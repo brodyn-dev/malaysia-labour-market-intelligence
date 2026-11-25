@@ -1,5 +1,17 @@
 # Progress Log
 
+## 2026-11-25 — Sync projek ke GitHub (private repo)
+
+User decide nak backup/sync projek ni ke GitHub, bukan simpan local git je. Repo baru dibuat
+di bawah akaun `brodyn-dev` (akaun GitHub yang dah authenticated kat mesin ni, sepadan dengan
+branding "BRODYN" dalam dashboard):
+
+- Nama repo: `malaysia-labour-market-intelligence`
+- Visibility: **Private** (boleh tukar ke public nanti bila ready showcase)
+- Remote `origin` → push dari commit sedia ada (`c4bc7c0` baseline)
+
+Takde perubahan fail baru pada point ni — working tree clean sejak commit lepas.
+
 ## 2026-11-25 — Refresh data DOSM: Jul 2026 → Sep 2026
 
 Data dalam `Malaysia_Labour_Market_Intelligence_v1.0.pbix` lapuk 2 bulan (dashboard tunjuk
