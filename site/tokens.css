@@ -24,15 +24,15 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* Dark palette after the FORMA case study (Behance): near-black planes, white type, Electric Crimson as the one accent; the extra series hues are added for chart legibility. */
-  --color-paper: #00030c; --color-paper-2: #070a14; --color-paper-3: #161b29;
-  --color-ink: #ffffff; --color-ink-2: #e6e8ee; --color-muted: #a9aebb; --color-dim: #7b8191;
-  --color-rule: #1a1f2e; --color-rule-2: #444b5e;
-  --color-accent: #ff3b61; --color-accent-2: #ff6b88; --color-accent-ink: #00030c; --color-focus: #ff6b88; --color-tint: #2b0b16;
-  --color-fill: #e60034; --color-on-fill: #ffffff;
-  --color-sheet: #0b0f1a; --color-deep: #c8002f; --color-on-deep: #ffffff; --color-on-deep-dim: #ffffff;
-  --color-error: #ff7a8a; --color-success: #4ade80; --color-warn: #ffb84d;
-  --series-1: #ff3b61; --series-2: #f5f5f5; --series-3: #ffb84d; --series-4: #3fd0c0; --series-5: #b69cff; --series-6: #8d94a6;
+  /* Dark palette after the FORMA case study (Behance), toned down: charcoal not pure black and soft white type (less halation), and a desaturated rose accent (saturated colours vibrate on dark; Material dark-theme guidance). Extra series hues are added for chart legibility. */
+  --color-paper: #0f1115; --color-paper-2: #14171d; --color-paper-3: #1f232b;
+  --color-ink: #ececf0; --color-ink-2: #d5d8df; --color-muted: #a3a9b5; --color-dim: #7c8391;
+  --color-rule: #252a33; --color-rule-2: #4a515f;
+  --color-accent: #e8808c; --color-accent-2: #f2a0a9; --color-accent-ink: #0f1115; --color-focus: #f2a0a9; --color-tint: #2e1a20;
+  --color-fill: #b23a4e; --color-on-fill: #ffffff;
+  --color-sheet: #171a21; --color-deep: #4d1a26; --color-on-deep: #f4f1f2; --color-on-deep-dim: #e6d6d9;
+  --color-error: #f08a96; --color-success: #6cd08f; --color-warn: #e6b45e;
+  --series-1: #e8808c; --series-2: #e4e6ec; --series-3: #e6b45e; --series-4: #5cc4b6; --series-5: #b5a2f0; --series-6: #8d94a6;
 }
 /* Print is always the light, plain paper version. */
 @media print {
