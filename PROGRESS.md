@@ -17,6 +17,12 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Sejarah ditulis semula (emel peribadi dibuang)
+
+- Atas permintaan user: seluruh sejarah `main` (18 commit) ditulis semula kepada emel noreply; pokok fail sebelum/selepas SAMA (disahkan), emel tiada dalam kandungan fail. Force push dengan `--force-with-lease` terikat pada SHA remote; audit CI lulus pada kepala baharu.
+- Semua SHA berubah. Klon lain perlu klon semula. Nama penulis (bukan emel) masih dalam commit.
+- Had: SHA commit lama mungkin masih boleh dicapai di GitHub sehingga pengumpulan sampah (boleh minta Sokongan GitHub purge). Salinan sandaran LOKAL masih memegang emel lama: branch `backup/pre-noreply-rewrite`, `backup/pre-history-rewrite`, ref `refs/original/*` dan fail `.bundle` dalam scratchpad sesi; padam selepas user puas hati.
+
 ## 2026-12-21 — Fail Power BI v1 dipindah ke archive/
 
 - Atas permintaan user: semua 13 fail legacy (`.pbix` x2, `.pdf`, `.pptx`, PNG/JPG, `ilovepdf_pages-to-jpg/`, zip, `Malaysia_Labour_Market_Intelligence_v1.0/Slide*.PNG`) dipindah dengan `git mv` ke `archive/powerbi-v1/`. Tiada fail dipadam atau ditukar kandungan; sejarah git dikekalkan (rename).
