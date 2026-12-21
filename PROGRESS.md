@@ -2,17 +2,33 @@
 
 ## Status semasa (kemas kini 2026-12-21)
 
-- **Rebuild v2 sedang jalan.** Fasa 1 (pipeline data) dan 2 (semakan data) siap. Fasa 3-6 belum mula.
+- **Rebuild v2 sedang jalan.** Fasa 1 (pipeline), 2 (semakan) dan 3 (analisis) siap. Fasa 4-6 (laporan web, auto-update, audit) belum mula.
 - Data terkini dalam repo: lfs_month sampai **Oct 2026** (OpenDOSM kemas kini 11 Dec 2026).
 - Power BI v1.0 kekal sebagai legacy; belum dipindah ke `archive/` (tunggu user setuju).
 
 ## Isu terbuka
+
+- **A04 (penting):** gaji sebenar terbitan DOSM tersirat harga naik hanya ~0.8%/tahun 2015-2025, nampak terlalu rendah. Dakwaan "gaji sebenar mengatasi produktiviti" (insight `pvw.gap_pts`) **belum sah** sehingga dibanding dengan CPI OpenDOSM (belum dimuat; keputusan user sama ada nak tambah sumber di luar folder labour).
 
 - D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan (sehingga ~800k LF pada 2022). Punca belum disahkan; soalan untuk DOSM. Jangan campur frekuensi dalam satu carta.
 - D13: jumlah negeri 1984-1990 kurang ~14-17k berbanding nasional. D14/D16/D17: ketakpadanan kecil pada beberapa bulan. Semua direkod dalam `data/checks.csv`.
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
+
+## 2026-12-21 — Rebuild v2 Fasa 3: analisis merentas dataset
+
+- `analysis/analyses.py` (dipanggil dari `build_data.py`): 11 tema (headline+COVID+bermusim, status pekerjaan,
+  tempoh menganggur, belia, guna tenaga kurang SRU/TRU, jantina, geografi negeri/daerah/parlimen,
+  sektor+produktiviti shift-share, gaji survei, gaji formal bulanan, produktiviti vs gaji).
+- Output: 24 jadual `data/derived/an_*.csv` + `data/derived/insights.csv` (151 fakta bernama, dengan unit,
+  tempoh, sumber, nota). Laporan web MESTI baca nombor dari `insights`, bukan taip tangan.
+- Semakan baru A01-A06: shift-share tepat, join nama negeri (fail kalau DOSM tukar nama), nilai finit.
+- Pilihan analis yang dinamakan sebagai pemalar: `MIN_LF_K=20` (abaikan daerah LF <20k), `BASE_YEAR=2015`.
+- Semakan kewajaran jumpa: puncak long-term Nov 2019 = bunyi sampel (diganti purata 3 bulan); gaji 2020 -15% =
+  nilai DOSM sebenar (COVID). Shift-share: ~97% kenaikan output/pekerja 2015-2025 datang dari dalam sektor.
+- Belum diuji: tafsiran SRU/TRU, sempadan baldi tempoh menganggur, nama seksyen MSIC (andaian MSIC 2008),
+  korelasi negeri (n=16, korelasi bukan sebab-akibat). Belum dibuat: analisis berasaskan CPI/GDP/penduduk.
 
 ## 2026-12-21 — Rebuild v2 Fasa 1+2: pipeline data dan semakan
 

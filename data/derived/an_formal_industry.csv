@@ -1,0 +1,17 @@
+sector,industry,date,employees,median,median_yoy_pct
+manufacturing,beverages_tobacco,2026-06-01,12458.0,3227.0,0.0
+manufacturing,electrical_electronic,2026-06-01,358398.0,2927.0,2.88
+manufacturing,food,2026-06-01,186149.0,2445.0,2.64
+manufacturing,minerals_metals,2026-06-01,154042.0,2900.0,3.57
+manufacturing,petroleum_chemical,2026-06-01,197361.0,2927.0,5.21
+manufacturing,textiles_apparel,2026-06-01,24264.0,2245.0,4.66
+manufacturing,transport_other,2026-06-01,247814.0,2900.0,3.57
+manufacturing,wood_paper,2026-06-01,91615.0,2582.0,3.28
+services,finance_insurance,2026-06-01,326430.0,6400.0,3.23
+services,food_accommodation,2026-06-01,326029.0,2064.0,3.2
+services,info_comm,2026-06-01,228021.0,5500.0,3.77
+services,other,2026-06-01,1267409.0,2945.0,5.18
+services,realestate_business,2026-06-01,878738.0,3056.0,1.87
+services,transport_storage,2026-06-01,310047.0,3082.0,2.73
+services,utilities,2026-06-01,79352.0,3445.0,4.39
+services,wholesale_retail,2026-06-01,1486831.0,2500.0,0.0

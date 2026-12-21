@@ -1,0 +1,153 @@
+key,theme,value,label,unit,period,source,note
+headline.lf.latest,headline,17406.8,,k,2026-10,lfs_month,
+headline.lf_employed.latest,headline,16890.1,,k,2026-10,lfs_month,
+headline.lf_unemployed.latest,headline,516.7,,k,2026-10,lfs_month,
+headline.lf_outside.latest,headline,7101.0,,k,2026-10,lfs_month,
+headline.u_rate.latest,headline,3.0,,%,2026-10,lfs_month,
+headline.p_rate.latest,headline,71.0,,%,2026-10,lfs_month,
+headline.ep_ratio.latest,headline,68.9,,%,2026-10,lfs_month,
+headline.employed.yoy_abs,headline,173.1,,k,2026-10,lfs_month,
+headline.employed.yoy_pct,headline,1.0355,,%,2026-10,lfs_month,
+headline.unemployed.yoy_abs,headline,3.8,,k,2026-10,lfs_month,
+headline.u_rate.yoy_pp,headline,0.0,,pp,2026-10,lfs_month,
+headline.wap.latest,headline,24507.8,,k,2026-10,lfs_month,Working-age population = labour force + outside labour force.
+headline.u_rate.min,headline,2.6,,%,2014-11,lfs_month,Reached in 4 month(s); period = latest.
+headline.u_rate.max,headline,5.3,,%,2020-05,lfs_month,
+covid.u_rate.avg_2019,covid,3.3,,%,2019,lfs_month,
+covid.u_rate.months_to_pre_covid,covid,42,2020-05,months,2023-11,lfs_month,Months from the peak month (label) until the rate first returned to the 2019 average.
+covid.employed.drop_k,covid,456.6,2020-02,k,2020-05,lfs_month,Pre-COVID employed peak (label) to the trough (period).
+covid.employed.recovered,covid,1,,,2021-04,lfs_month,First month employed regained the pre-COVID peak.
+seasonality.u_rate.max_gap,headline,0.076,,pp,month 1,"lfs_month,lfs_month_sa",Average raw-minus-seasonally-adjusted unemployment rate in the calendar month with the largest gap.
+status.employer.latest,status,3.64,,%,2026-10,lfs_month_status,
+status.employer.change_since_start,status,0.47,,pp,2016-01..2026-10,lfs_month_status,
+status.employee.latest,status,74.87,,%,2026-10,lfs_month_status,
+status.employee.change_since_start,status,0.43,,pp,2016-01..2026-10,lfs_month_status,
+status.own_account.latest,status,18.78,,%,2026-10,lfs_month_status,
+status.own_account.change_since_start,status,0.62,,pp,2016-01..2026-10,lfs_month_status,
+status.unpaid_family.latest,status,2.71,,%,2026-10,lfs_month_status,
+status.unpaid_family.change_since_start,status,-1.51,,pp,2016-01..2026-10,lfs_month_status,
+status.own_account.max,status,20.24,,%,2018-07,lfs_month_status,
+status.own_account.persons_latest,status,3171.8,,k,2026-10,lfs_month_status,"Own-account workers are a rough proxy for gig/informal work, not a measure of it."
+duration.long_term.latest,duration,5.31,,%,2026-06,lfs_month_duration,Share of ACTIVE unemployed looking for work for more than 12 months (bucket boundaries as labelled by DOSM; to be confirmed).
+duration.long_term.persons_latest,duration,21.8,,k,2026-06,lfs_month_duration,
+duration.inactive.latest,duration,20.65,,%,2026-06,lfs_month_duration,
+duration.long_term.persons_peak_3mo_avg,duration,70.3333,,k,2021-03,lfs_month_duration,Peak of the trailing 3-month average of long-term active unemployed persons.
+duration.long_term.avg_2019,duration,10.3692,,%,2019,lfs_month_duration,
+youth.u_rate_15_24.latest,youth,10.2,,%,2026-06,lfs_month_youth,
+youth.ratio.latest,youth,3.4,,x,2026-06,lfs_month_youth,Youth 15-24 rate divided by the overall rate.
+youth.share_of_unemployed.latest,youth,56.43,,%,2026-06,lfs_month_youth,
+youth.ratio.avg_2016_2019,youth,3.2235,,x,2016-2019,lfs_month_youth,
+youth.u_rate_15_24.max,youth,14.2,,%,2020-05,lfs_month_youth,
+underemp.sru.rate_latest,underemployment,35.0,,%,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",Skill-related underemployment rate as published by DOSM (definition and denominator not yet verified in DOSM metadata).
+underemp.sru.persons_latest,underemployment,1956.1,,k,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",
+underemp.sru.rate_male,underemployment,31.2,,%,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",
+underemp.sru.rate_female,underemployment,39.2,,%,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",
+underemp.tru.rate_latest,underemployment,0.8,,%,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",Time-related underemployment rate as published by DOSM (definition not yet verified).
+underemp.tru.persons_latest,underemployment,136.9,,k,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",
+underemp.slack_proxy.latest,underemployment,3.75,,%,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex","Own proxy, NOT an official measure: (unemployed + time-related underemployed persons) / labour force."
+underemp.sru.rate_first,underemployment,29.9,,%,2017-01,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",
+underemp.sru.rate_max,underemployment,37.9,,%,2021-01,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",
+underemp.sru.highest_age_group,underemployment,64.1,15-24,%,2026-07,lfs_qtr_sru_age,
+gender.p_gap.first,gender,40.8,,pp,1982-01,lfs_year_sex,
+gender.p_gap.latest,gender,26.7,,pp,2025-01,lfs_year_sex,
+gender.p_rate_female.latest,gender,56.6,,%,2025-01,lfs_year_sex,
+gender.p_rate_female.first,gender,44.5,,%,1982-01,lfs_year_sex,
+gender.p_gap.min,gender,25.2,,pp,2018-01,lfs_year_sex,
+gender.u_gap.latest,gender,0.1,,pp,2025-01,lfs_year_sex,Female minus male unemployment rate.
+gender.female_share_employed.latest,gender,37.35,,%,2025-01,lfs_year_sex,
+gender.wage_ratio.latest,gender,0.925,,ratio,2025-01,wages_state,Female median monthly wage divided by male median (overall Malaysia).
+gender.wage_ratio.first,gender,0.999,,ratio,2010-01,wages_state,
+gender.pay.share_cells_female_lower,gender,93.6508,,%,latest year,wages_*,"59 of 63 category cells (age, education, industry, occupation, ...) have female median below male."
+gender.pay.min_ratio,gender,0.622,age: 60-64,ratio,2025,wages_*,
+gender.pay.max_ratio,gender,1.347,"industry: Water supply, sewerage and waste",ratio,2025,wages_*,
+state.u_rate.highest,geography,5.8,Sabah,%,2026-07,lfs_qtr_state,
+state.u_rate.lowest,geography,1.3,W.P. Putrajaya,%,2026-07,lfs_qtr_state,
+state.u_rate.range_pp,geography,4.5,,pp,2026-07,lfs_qtr_state,
+state.u_rate.sd,geography,1.1098,,pp,2026-07,lfs_qtr_state,
+state.u_rate.sd_2019,geography,1.2429,,pp,2019,lfs_qtr_state,
+state.formal_wage.highest,geography,4245.0,W.P. Kuala Lumpur,RM,2026-06,formal_wages_state,
+state.formal_wage.lowest,geography,1827.0,Kelantan,RM,2026-06,formal_wages_state,
+state.productivity.highest,geography,337569.0,W.P. Putrajaya,RM,2025,productivity_state,
+state.productivity.lowest,geography,65967.0,Sabah,RM,2025,productivity_state,
+state.u_rate.biggest_rise_vs_2019,geography,0.78,W.P. Kuala Lumpur,pp,2026-07,lfs_qtr_state,
+state.corr.wage_vs_productivity,geography,0.48,,rho,2026-07,state tables,"Spearman rank correlation across 16 states (Pearson 0.104). Small sample, correlation is not causation; WP Kuala Lumpur and Labuan can dominate."
+state.corr.u_rate_vs_wage,geography,-0.58,,rho,2026-07,state tables,Spearman across 16 states (Pearson -0.292). Small sample.
+geo.district.count_used,geography,118,,areas,2024,lfs_district,"162 areas published, 6 with suppressed values, 38 below the 20k labour-force cut-off (analyst choice)."
+geo.district.u_rate_highest,geography,11.1,Tenom (Sabah),%,2024,lfs_district,
+geo.district.u_rate_lowest,geography,0.9,Barat Daya (Pulau Pinang),%,2024,lfs_district,
+geo.parliament.count_used,geography,209,,areas,2023,lfs_parlimen,"222 areas published, 0 with suppressed values, 13 below the 20k labour-force cut-off (analyst choice)."
+geo.parliament.u_rate_highest,geography,9.8,P.187 Kinabatangan (Sabah),%,2023,lfs_parlimen,
+geo.parliament.u_rate_lowest,geography,0.7,P.078 Cameron Highlands (Pahang),%,2023,lfs_parlimen,
+sector.agriculture.latest,sectors,8.9,,%,2025,employment_sector,
+sector.agriculture.change,sectors,-6.2,,pp,2001..2025,employment_sector,
+sector.industry.latest,sectors,26.1,,%,2025,employment_sector,
+sector.industry.change,sectors,-7.0,,pp,2001..2025,employment_sector,
+sector.services.latest,sectors,65.0,,%,2025,employment_sector,
+sector.services.change,sectors,13.3,,pp,2001..2025,employment_sector,
+sector.female.services_share,sectors,78.5,,%,2025,employment_sector,
+sector.male.services_share,sectors,56.9,,%,2025,employment_sector,
+prod.output_per_worker.end,productivity,104556.0,,RM,2025,productivity_annual,
+prod.output_per_worker.cagr,productivity,2.1993,,%/yr,2015..2025,productivity_annual,
+prod.output_per_hour.cagr,productivity,2.3245,,%/yr,2015..2025,productivity_annual,
+prod.hours_per_worker.change_pct,productivity,-1.3023,,%,2015..2025,productivity_annual,Total hours divided by employment; hours unit as published.
+prod.shiftshare.within_pct,productivity,97.1442,,%,2015..2025,productivity_annual,Share of the gain in output per worker that came from productivity gains inside sectors (rest = workers moving between sectors).
+prod.shiftshare.between_pct,productivity,2.8558,,%,2015..2025,productivity_annual,
+prod.sector.highest_level,productivity,1289065.0,Mining and quarrying,RM,2025,productivity_annual,
+prod.sector.lowest_level,productivity,52761.0,Construction,RM,2025,productivity_annual,
+prod.sector.fastest_cagr,productivity,3.75,Construction,%/yr,2015..2025,productivity_annual,
+prod.sector.largest_employment_share,productivity,62.61,Services,%,2025,productivity_annual,
+prod.subsector.highest_level,productivity,559249.0,Beverages and tobacco products,RM,2025,productivity_annual,
+prod.subsector.largest_employment,productivity,2921.0,Wholesale and retail trade,k,2025,productivity_annual,
+prod.qtr.output_per_worker_yoy,productivity,4.2,,%,2026-07,productivity_qtr,
+prod.qtr.output_per_hour_yoy,productivity,4.4,,%,2026-07,productivity_qtr,
+prod.qtr.gdp_yoy,productivity,5.5,,%,2026-07,productivity_qtr,
+prod.qtr.employment_yoy,productivity,1.2,,%,2026-07,productivity_qtr,
+wage.median.latest,wages,2940.0,,RM,2025,"wages_state,wages_real_state",
+wage.mean.latest,wages,3803.0,,RM,2025,"wages_state,wages_real_state",
+wage.median.cagr_nominal,wages,4.5885,,%/yr,2010..2025,"wages_state,wages_real_state",
+wage.median.cagr_real,wages,2.8377,,%/yr,2010..2025,"wages_state,wages_real_state",Real series as published; base year/deflator not verified (see check A04).
+wage.mean_over_median.latest,wages,1.294,,x,2025,"wages_state,wages_real_state",Higher means more right-skewed pay (a few high earners lift the mean).
+wage.mean_over_median.first,wages,1.291,,x,2010,"wages_state,wages_real_state",
+wage.implied_deflator.cagr,wages,1.7,,%/yr,2010..2025,"wages_state,wages_real_state",Price growth implied by nominal median / real median. Looks low; must be checked against the OpenDOSM CPI before any real-wage claim.
+wage.median.weakest_yoy,wages,-14.9877,,%,2020,wages_state,Weakest year-on-year change in the nominal median.
+wage.premium.tertiary_secondary.latest,wages,2.053,,x,2025,wages_education,
+wage.premium.tertiary_secondary.first,wages,2.04,,x,2010,wages_education,
+wage.premium.tertiary_none.latest,wages,2.784,,x,2025,wages_education,
+wage.tertiary.median_latest,wages,4571.0,,RM,2025,wages_education,
+wage.secondary.median_latest,wages,2227.0,,RM,2025,wages_education,
+wage.industry.highest,wages,5990.0,Education,RM,2025,wages_industry,
+wage.industry.lowest,wages,1813.0,"Agriculture, forestry and fishing",RM,2025,wages_industry,
+wage.occupation.highest,wages,6186.0,managers,RM,2025,wages_occupation,
+wage.occupation.lowest,wages,1758.0,elementary,RM,2025,wages_occupation,
+wage.skill.skilled_over_low,wages,2.8766,,x,2025,wages_skill,
+wage.strata.urban_over_rural,wages,1.485,,x,2025,wages_strata,
+wage.noncitizen.median_latest,wages,1713.0,,RM,2025,wages_noncitizen,
+wage.noncitizen.over_overall,wages,0.5827,,x,2025,"wages_noncitizen,wages_state",Non-citizen median divided by the all-worker median.
+formal.median.latest,formal_wages,3000.0,,RM,2026-06,"formal_wages_percentile,formal_wages_band",
+formal.p10.latest,formal_wages,1700.0,,RM,2026-06,"formal_wages_percentile,formal_wages_band",
+formal.p90.latest,formal_wages,9600.0,,RM,2026-06,"formal_wages_percentile,formal_wages_band",
+formal.p90_over_p10.latest,formal_wages,5.65,,x,2026-06,"formal_wages_percentile,formal_wages_band",
+formal.p90_over_p10.first,formal_wages,8.14,,x,2022-01,"formal_wages_percentile,formal_wages_band",
+formal.median.yoy_pct,formal_wages,4.75,,%,2026-06,"formal_wages_percentile,formal_wages_band",
+formal.p10.yoy_pct,formal_wages,2.16,,%,2026-06,"formal_wages_percentile,formal_wages_band",
+formal.p90.yoy_pct,formal_wages,4.35,,%,2026-06,"formal_wages_percentile,formal_wages_band",
+formal.employees.latest,formal_wages,7196639.0,,persons,2026-06,"formal_wages_percentile,formal_wages_band",
+formal.employees.yoy_pct,formal_wages,3.26,,%,2026-06,"formal_wages_percentile,formal_wages_band",
+formal.share_below_2000.latest,formal_wages,26.9,,%,2026-06,"formal_wages_percentile,formal_wages_band",
+formal.share_below_2000.first,formal_wages,37.37,,%,2022-01,"formal_wages_percentile,formal_wages_band",
+formal.share_10000_plus.latest,formal_wages,9.48,,%,2026-06,"formal_wages_percentile,formal_wages_band",
+formal.industry.highest,formal_wages,6400.0,finance_insurance,RM,2026-06,formal_wages_msic,
+formal.industry.lowest,formal_wages,2064.0,food_accommodation,RM,2026-06,formal_wages_msic,
+formal.industry.largest,formal_wages,1486831.0,wholesale_retail,persons,2026-06,formal_wages_msic,
+formal.industry.fastest_yoy,formal_wages,5.21,petroleum_chemical,%,2026-06,formal_wages_msic,
+formal.gender_ratio.latest,formal_wages,0.988,,ratio,2026-06,formal_wages,Female median / male median among formal employees.
+formal.ethnicity.highest,formal_wages,4564.0,chinese,RM,2026-06,formal_wages,
+formal.ethnicity.lowest,formal_wages,2300.0,other,RM,2026-06,formal_wages,
+formal.age.highest,formal_wages,3945.0,45-49,RM,2026-06,formal_wages,
+formal.vs_survey.median_ratio,formal_wages,0.9932,,x,2025,"formal_wages,wages_state",Admin-based formal-sector median vs the labour-force-survey median. Different populations and methods; do not treat as a revision.
+formal.vs_survey.coverage,formal_wages,67.1053,,%,2025,"formal_wages,wages_state",Formal employees as a share of survey wage recipients.
+pvw.output_per_worker.cagr,pvw,2.1991,,%/yr,2015..2025,"productivity_annual,wages_real_state,wages_state",
+pvw.real_median_wage.cagr,pvw,3.3842,,%/yr,2015..2025,"productivity_annual,wages_real_state,wages_state",
+pvw.nominal_median_wage.cagr,pvw,4.2341,,%/yr,2015..2025,"productivity_annual,wages_real_state,wages_state",
+pvw.gap_pts,pvw,-15.19,,index pts,2025,"productivity_annual,wages_real_state,wages_state",Output-per-worker index minus real median wage index (base year = 100). Negative means real wages outgrew productivity. Real wage deflator unverified (A04).
+pvw.employment.cagr,pvw,1.7316,,%/yr,2015..2025,"productivity_annual,wages_real_state,wages_state",

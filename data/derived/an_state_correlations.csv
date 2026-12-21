@@ -1,0 +1,11 @@
+var_a,var_b,n,pearson,spearman
+u_rate,p_rate,16,-0.279,-0.311
+u_rate,survey_wage_median,16,-0.421,-0.535
+u_rate,formal_wage_median,16,-0.292,-0.58
+u_rate,output_per_worker_rm,16,-0.349,-0.434
+p_rate,survey_wage_median,16,0.884,0.831
+p_rate,formal_wage_median,16,0.728,0.765
+p_rate,output_per_worker_rm,16,0.473,0.388
+survey_wage_median,formal_wage_median,16,0.717,0.856
+survey_wage_median,output_per_worker_rm,16,0.713,0.683
+formal_wage_median,output_per_worker_rm,16,0.104,0.48

@@ -1,0 +1,6 @@
+code,sector,employment_k_start,employment_k_end,employment_share_start,employment_share_end,output_per_worker_start,output_per_worker_end,output_per_worker_cagr_pct,within_contrib_rm,between_contrib_rm
+p1,Agriculture,1876.0,1880.0,13.41,11.32,51993.0,56571.0,0.85,566.0,-1135.0
+p2,Mining and quarrying,79.0,77.0,0.56,0.46,1304544.0,1289065.0,-0.12,-80.0,-1311.0
+p3,Manufacturing,2379.0,2838.0,17.0,17.08,110290.0,140720.0,2.47,5186.0,101.0
+p4,Construction,1517.0,1416.0,10.84,8.52,36508.0,52761.0,3.75,1574.0,-1035.0
+p5,Services,8141.0,10402.0,58.18,62.61,79091.0,99402.0,2.31,12267.0,3954.0
