@@ -19,6 +19,13 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 6) — Butang "Save PDF" pada semua halaman + reka letak cetak
+
+- Permintaan user: gaya "wrapped" (Spotify/Strava) untuk #/me + PDF simpan sendiri; PDF/cetak untuk semua halaman macam D Azi. Dipilih user: kad cerita langkah demi langkah; PDF #/me = ringkasan 1 halaman + lampiran sumber; **PDF semua halaman dahulu**.
+- Dibuat: butang "Save PDF / Simpan PDF" dalam topbar (window.print). Cetak: sentiasa tema cerah, satu lajur, tile angka satu baris di atas, nota (`details.more`) dan jadual data pendek (<=24 baris) dibuka automatik; jadual jujukan panjang kekal tertutup; jadual >200 baris dipotong kepada 100 baris pertama dengan nota "jadual penuh di laman web". Audit penuh CLEAN (34 PDF).
+- Pelajaran: `overflow-wrap: anywhere` pada td/th memecahkan lajur pertama jadual (satu huruf setiap baris); jangan guna.
+- **Belum:** wrapped #/me dan PDF ringkasan #/me; header cetak pelayar (tarikh/tajuk) masih keluar kecuali pengguna matikan dalam dialog cetak; halaman cetak ada ruang kosong kerana kad tidak dipecah.
+
 ## 2026-12-22 (sambungan 5) — Ketengahkan "Where do I stand?" (#/me)
 
 - Pita CTA dipindah ke atas Overview (bawah tajuk, sebelum tile dan carta); pautan sidebar #/me diberi latar tint dan garis halus. Audit penuh CLEAN, sloplint 0 FAIL. Dilihat pada Overview cerah sahaja.

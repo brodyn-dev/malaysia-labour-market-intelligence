@@ -22,6 +22,31 @@
     printSheet.replaceSync("@page { @bottom-left { content: " + q(id) + "; font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; width: 80%; } @bottom-right { content: " + q(when + " | " + LM.t("Page ", "Halaman ")) + " counter(page) " + q(" / ") + " counter(pages); font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; } }");
     if (!document.adoptedStyleSheets.includes(printSheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, printSheet];
   };
+  // Paper shows everything: notes and short data tables are opened for printing and closed again afterwards.
+  // Long series tables (many rows) stay closed so the page count stays reasonable.
+  let openedForPrint = [], hiddenForPrint = [], themeBeforePrint = null;
+  window.addEventListener("beforeprint", () => {
+    // Paper is always light, whatever the screen theme is.
+    themeBeforePrint = document.documentElement.getAttribute("data-theme");
+    document.documentElement.setAttribute("data-theme", "light");
+    openedForPrint = [...document.querySelectorAll("main details")].filter((d) => !d.open && (!d.classList.contains("alt") || d.querySelectorAll("tbody tr").length <= 24));
+    openedForPrint.forEach((d) => { d.open = true; });
+    // A very long table would run to dozens of pages: paper gets the first rows (in the order on screen) and a pointer to the website.
+    document.querySelectorAll("main .tablewrap table").forEach((tb) => {
+      const rows = [...tb.tBodies[0].rows], cap = 100;
+      if (rows.length <= 200) return;
+      rows.slice(cap).forEach((r) => { r.hidden = true; hiddenForPrint.push(r); });
+      const note = document.createElement("p");
+      note.className = "note print-cut";
+      note.textContent = LM.t(`Showing the first ${cap} of ${rows.length} rows, in the order shown on screen. The full table is on the website.`, `Menunjukkan ${cap} baris pertama daripada ${rows.length}, mengikut susunan di skrin. Jadual penuh ada di laman web.`);
+      tb.closest(".tablewrap").after(note); hiddenForPrint.push(note);
+    });
+  });
+  window.addEventListener("afterprint", () => {
+    if (themeBeforePrint) document.documentElement.setAttribute("data-theme", themeBeforePrint); else document.documentElement.removeAttribute("data-theme");
+    openedForPrint.forEach((d) => { d.open = false; }); openedForPrint = [];
+    hiddenForPrint.forEach((x) => { if (x.classList.contains("print-cut")) x.remove(); else x.hidden = false; }); hiddenForPrint = [];
+  });
   LM.n = (x, d = 1) => (x == null || Number.isNaN(x) ? "—" : new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(x));
   LM.date = (ms, kind) => {
     const dt = new Date(ms);
@@ -297,6 +322,10 @@
     if (sb) { sb.querySelector(".lbl").textContent = LM.t("Search", "Cari"); sb.setAttribute("aria-label", LM.t("Search pages and settings", "Cari halaman dan tetapan")); }
     document.getElementById("brand-sub").textContent = LM.t("Labour market intelligence", "Perisikan pasaran buruh");
     document.getElementById("btn-menu").textContent = LM.t("Menu", "Menu");
+    const pb = document.getElementById("btn-print");
+    pb.textContent = LM.t("Save PDF", "Simpan PDF");
+    pb.setAttribute("aria-label", LM.t("Save this page as a PDF or print it", "Simpan halaman ini sebagai PDF atau cetak"));
+    pb.onclick = () => window.print();
     document.getElementById("btn-lang").textContent = LM.lang === "ms" ? "EN" : "BM";
     document.getElementById("btn-lang").setAttribute("aria-label", LM.lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu");
     applyTheme(LM.theme);
