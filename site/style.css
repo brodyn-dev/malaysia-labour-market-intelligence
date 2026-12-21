@@ -19,7 +19,7 @@ a { color: var(--accent); }
 
 .top { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
 .top-in { max-width: var(--maxw); margin: 0 auto; padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
-.brand { display: flex; gap: 10px; align-items: center; color: var(--fg); text-decoration: none; }
+.brand { display: flex; gap: 10px; align-items: center; min-height: 44px; color: var(--fg); text-decoration: none; }
 .brand strong { display: block; font-size: 1rem; line-height: 1.2; }
 .brand small { display: block; font-size: 0.875rem; color: var(--muted); line-height: 1.2; }
 .brand-mark { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, var(--c0), var(--c2)); flex: none; }
@@ -51,9 +51,14 @@ h2 { font-size: 1.25rem; line-height: 1.3; margin: 0 0 4px; }
 .card .note { color: var(--muted); font-size: 0.875rem; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0; padding: 0; list-style: none; font-size: 0.875rem; }
 .legend li { display: flex; align-items: center; gap: 6px; }
-.sw { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
-.sw.s0 { background: var(--c0); } .sw.s1 { background: var(--c1); } .sw.s2 { background: var(--c2); }
-.sw.s3 { background: var(--c3); } .sw.s4 { background: var(--c4); } .sw.s5 { background: var(--c5); }
+.sw { display: inline-block; flex: none; }
+.sw { width: 24px; height: 4px; border-radius: 2px; background: var(--swc); }
+.sw.s0 { --swc: var(--c0); } .sw.s1 { --swc: var(--c1); } .sw.s2 { --swc: var(--c2); }
+.sw.s3 { --swc: var(--c3); } .sw.s4 { --swc: var(--c4); } .sw.s5 { --swc: var(--c5); }
+.sw.d1 { background: repeating-linear-gradient(90deg, var(--swc) 0 7px, transparent 7px 11px); }
+.sw.d2 { background: repeating-linear-gradient(90deg, var(--swc) 0 2px, transparent 2px 6px); }
+.sw.d3 { background: repeating-linear-gradient(90deg, var(--swc) 0 9px, transparent 9px 12px, var(--swc) 12px 14px, transparent 14px 17px); }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .readout { min-height: 1.5rem; font-size: 0.875rem; color: var(--fg); font-variant-numeric: tabular-nums; }
 .chart { width: 100%; touch-action: pan-y; }
 .chart svg { display: block; width: 100%; height: auto; }
@@ -61,7 +66,9 @@ h2 { font-size: 1.25rem; line-height: 1.3; margin: 0 0 4px; }
 .chart .grid-l { stroke: var(--grid); stroke-width: 1; }
 .chart .axis { stroke: var(--muted); stroke-width: 1; }
 .chart .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.chart .ln.dash { stroke-dasharray: 6 4; }
+.chart .ln.d1, .chart .ln.dash { stroke-dasharray: 7 4; }
+.chart .ln.d2 { stroke-dasharray: 2 4; }
+.chart .ln.d3 { stroke-dasharray: 9 3 2 3; }
 .chart .s0 { stroke: var(--c0); } .chart .s1 { stroke: var(--c1); } .chart .s2 { stroke: var(--c2); }
 .chart .s3 { stroke: var(--c3); } .chart .s4 { stroke: var(--c4); } .chart .s5 { stroke: var(--c5); }
 .chart .dot.s0 { fill: var(--c0); } .chart .dot.s1 { fill: var(--c1); } .chart .dot.s2 { fill: var(--c2); }
@@ -74,7 +81,7 @@ h2 { font-size: 1.25rem; line-height: 1.3; margin: 0 0 4px; }
 .chart .bar-v { fill: var(--fg); font-variant-numeric: tabular-nums; }
 .chart .ref { stroke: var(--c5); stroke-width: 1.5; stroke-dasharray: 2 4; }
 details.alt { margin-top: 8px; }
-details.alt summary { cursor: pointer; font-size: 0.875rem; color: var(--accent); min-height: 24px; }
+details.alt summary { cursor: pointer; font-size: 0.875rem; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
 .tablewrap { overflow: auto; max-height: 360px; border: 1px solid var(--line); border-radius: 8px; margin-top: 6px; }
 table { border-collapse: collapse; width: 100%; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -93,6 +100,7 @@ td.t, th.t { text-align: left; white-space: normal; }
 .loading, .noscript, .err { padding: 24px; }
 .err { color: var(--bad); }
 @media (max-width: 640px) {
+  .top { position: static; }
   h1 { font-size: 1.5rem; }
   .kpi .v { font-size: 1.5rem; }
   .card { padding: 12px; }

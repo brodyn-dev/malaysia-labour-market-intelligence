@@ -1,0 +1,59 @@
+# Manual accessibility and device test
+
+Automated checks (`analysis/audit.py`) and emulation cannot replace this. Run it on the live site, tick what passes,
+and record the result in `PROGRESS.md` (date, device, software, what failed).
+
+Live site: https://malaysia-labour-market.vercel.app
+
+## A. Screen reader on a computer (NVDA, free, Windows; or Narrator)
+
+1. Open the site. Press `Tab` once: you should hear "Skip to content". Press `Enter`: focus moves to the main content.
+2. Open the landmark list (NVDA: `D` jumps between landmarks). Expect banner, navigation "Sections", main, footer.
+3. Open the headings list (NVDA: `Insert+F7`, or `H` to step). Expect one level 1 heading per page, then level 2 headings
+   for each chart card, with no skipped levels.
+4. Choose a page from the navigation. Expect the new page title (the level 1 heading) to be read.
+5. Press `K`/`G` to reach a chart. You should hear the chart title followed by "The data table below has the values."
+   Press `Tab` to the "Data table" summary, `Enter` to open it, and read the table with `Ctrl+Alt+Arrow keys`.
+   Check that the column headers are announced with each value.
+6. Activate "Switch to Bahasa Melayu": you should hear "Bahasa Melayu" and the page text and your voice language
+   should switch. Activate the theme button: you should hear "Dark theme" or "Light theme".
+7. On the States and Data quality pages, activate a column heading button in a table: the sort should change and the
+   column should be announced as sorted.
+
+Pass criteria: every number you need can be reached through text or a table; nothing is announced as "unlabelled",
+"graphic" without a name, or "clickable" without a purpose.
+
+## B. Keyboard only (no mouse)
+
+1. `Tab` through the whole page: every control shows a visible focus ring, and the order follows the visual order.
+2. No keyboard trap: you can always `Tab` out of the data tables (they are scrollable regions).
+3. All of the navigation, language, theme, table sort and data-table buttons work with `Enter` or `Space`.
+
+## C. Real phone (Android with TalkBack, or iPhone with VoiceOver, plus a normal check without them)
+
+Without a screen reader:
+1. Open the site in the phone's browser in portrait and landscape. No sideways page scroll; text is readable
+   without zooming (body text 16 px).
+2. Tap a line chart: a readout of the values at that point appears above it.
+3. Tap targets (navigation, buttons, "Data table") are comfortable to hit with a thumb.
+4. Switch the phone to dark mode: the site follows it, text stays readable.
+5. Increase the system font size to the maximum: nothing is cut off or overlaps.
+6. Try the phone on mobile data, then reload: the page loads and the charts draw.
+
+With TalkBack or VoiceOver:
+1. Swipe through the page: the order is header, navigation, then content; headings can be navigated by the rotor/headings
+   control.
+2. Each chart is read with its title, and the data table can be opened and swiped through.
+3. The language and theme buttons announce their new state.
+
+## D. Print
+
+Print the Overview page to PDF (A4). Check there are no blank pages, text is not cut off at the edges, and the navigation
+and buttons are hidden. (Print layout was written but never tested.)
+
+## Known limits (documented, not defects)
+
+- Charts are images with a text alternative; the values are in the data table below each chart, not in the chart itself.
+  The hover and tap readout is visual only.
+- Lines in a chart differ by colour and by dash pattern.
+- The report is not independently audited.
