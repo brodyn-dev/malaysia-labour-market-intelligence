@@ -303,7 +303,7 @@
     const skip = document.querySelector(".skip");
     if (skip) skip.textContent = LM.t("Skip to content", "Langkau ke kandungan");
     const cur = LM.current();
-    const link = (r) => h("a", { href: "#/" + r.id, "aria-current": r.id === cur.id ? "page" : null }, LM.t(r.en, r.ms));
+    const link = (r) => h("a", { href: "#/" + r.id, class: r.id === "me" ? "feat" : null, "aria-current": r.id === cur.id ? "page" : null }, LM.t(r.en, r.ms));
     document.getElementById("nav").replaceChildren(...LM.routes.map(link));
     // The wide-screen sidebar groups the same pages under short headings.
     const side = [];
