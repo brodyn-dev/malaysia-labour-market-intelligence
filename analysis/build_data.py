@@ -18,6 +18,7 @@ import hashlib
 import io
 import json
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -164,7 +165,7 @@ def main():
                 continue
             # Normalise line endings so diffs reflect data, not transport.
             data = data.replace(b"\r\n", b"\n")
-            path.write_bytes(data)
+            path.write_bytes(data)  # raw snapshot; a failure here is loud and aborts the build
         try:
             cols, rows = parse(name, data)
         except Exception as e:
@@ -496,13 +497,26 @@ def run_warnings(t):
 
 
 # --------------------------------------------------------------------------- output
+def write_text(path, text):
+    """Write LF text, retrying briefly: OneDrive can lock a file for a moment (seen as OSError 22)."""
+    for attempt in range(6):
+        try:
+            path.write_text(text, encoding="utf-8", newline="\n")
+            return
+        except OSError:
+            if attempt == 5:
+                raise
+            time.sleep(0.5 * (attempt + 1))
+
+
 def write_csv(path, rows, cols):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f, lineterminator="\n")
-        w.writerow(cols)
-        for r in rows:
-            w.writerow(["" if r.get(c) is None else r.get(c) for c in cols])
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(cols)
+    for r in rows:
+        w.writerow(["" if r.get(c) is None else r.get(c) for c in cols])
+    write_text(path, buf.getvalue())
 
 
 def union_cols(rows):
@@ -544,8 +558,8 @@ def write_outputs(t, derived, meta_rows):
         core["derived"][n] = table_json(rows, union_cols(rows))
     # Static metadata only: the source dates make the file change when data changes, never otherwise.
     core["meta"]["_latest_monthly"] = t["lfs_month"][-1]["date"]
-    (SITE / "data.js").write_text("window.DATA=" + js(core) + ";\n", encoding="utf-8", newline="\n")
-    (SITE / "data_geo.js").write_text("window.DATA_GEO=" + js(geo) + ";\n", encoding="utf-8", newline="\n")
+    write_text(SITE / "data.js", "window.DATA=" + js(core) + ";\n")
+    write_text(SITE / "data_geo.js", "window.DATA_GEO=" + js(geo) + ";\n")
 
 
 def verify_outputs(t, derived):
