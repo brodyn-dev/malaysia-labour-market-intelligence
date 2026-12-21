@@ -19,6 +19,10 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 3) — Kad lebih lebar (user: jangan 3 petak sebaris di PC)
+
+- Grid kad: maksimum 2 sebaris pada skrin lebar (sebelum ini 3); kad ganjil terakhir penuh lebar. Tile angka utama kini satu baris di atas, carta utama penuh lebar di bawah (bukan tile kecil di tepi). Audit penuh CLEAN, sloplint 0 FAIL. Hanya Jobs disemak secara visual.
+
 ## 2026-12-22 (sambungan 2) — Workforce, Sectors, Mean vs median, Constituencies
 
 - Workforce: kawasan bertindan untuk tanggungan setiap 100 pekerja. Sectors: scatter KDNK lawan pekerjaan negeri. Mean vs median: dumbbell median/min mengikut negeri dan pekerjaan. Constituencies: scatter pengangguran kawasan parlimen awal lawan terkini. Audit penuh CLEAN.

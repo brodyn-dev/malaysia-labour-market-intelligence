@@ -19,18 +19,15 @@
   const kpi = (label, value, detail, spark) => h("div", { class: "kpi" }, h("div", { class: "l" }, label), h("div", { class: "v" }, value), h("div", { class: "d" }, detail || "\u00a0"), spark ? LM.spark(spark) : "");
   // A stat tile: label on top, the figure big at the bottom, a short note under it, optionally a trend line.
   const stat = (label, value, detail, spark) => h("div", { class: "stat" }, h("div", { class: "stat-l" }, label), h("div", { class: "stat-v" }, value), h("div", { class: "stat-d" }, detail || "\u00a0"), spark || "");
-  // Lay a grid of cards out on a six-column track: three to a row on a wide screen, never a lone card on the last row. Cards flagged wide stay full width.
+  // Lay a grid of cards out two to a row on a wide screen (wide cards are easier to read); a lone last card spans the full width. Cards flagged wide stay full width.
   function spread(grid) {
     const cards = [...grid.children];
     if (!cards.length) return;
     grid.classList.add("wide-grid");
     let run = [];
     const flush = () => {
-      const k = run.length, rem = k % 3, full = k === 1 ? 0 : rem === 0 ? k : rem === 2 ? k - 2 : Math.max(0, k - 4), sp = [];
-      for (let i = 0; i < full; i++) sp.push(2);
-      if (k === 1) sp.push(6); else if (rem === 2) sp.push(3, 3); else if (rem === 1 && k > 1) sp.push(3, 3, 3, 3);
-      run.forEach((c, i) => c.classList.add("span-" + sp[i]));
-      if (k % 2 === 1) run[k - 1].classList.add("wide");
+      run.forEach((c, i) => c.classList.add(run.length % 2 === 1 && i === run.length - 1 ? "span-6" : "span-3"));
+      if (run.length % 2 === 1) run[run.length - 1].classList.add("wide");
       run = [];
     };
     cards.forEach((c) => { if (c.classList.contains("wide")) { flush(); c.classList.add("span-6"); } else run.push(c); });
