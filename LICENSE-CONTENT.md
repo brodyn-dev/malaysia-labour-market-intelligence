@@ -7,6 +7,7 @@ The report text, charts and the derived analysis tables (`data/derived/`, `data/
 <https://creativecommons.org/licenses/by/4.0/legalcode>
 
 This licence covers only this project's own work. The underlying source data (`data/raw/`) belongs to the Department of
-Statistics Malaysia and is governed by DOSM's own terms, which this project has not verified. See [NOTICE.md](NOTICE.md).
+Statistics Malaysia and is licensed by DOSM under CC BY 4.0 (checked per table on the OpenDOSM catalogue; one table
+unconfirmed). Attribution and the list of changes are in [NOTICE.md](NOTICE.md).
 
 The source code is licensed separately under the MIT licence in [LICENSE](LICENSE).

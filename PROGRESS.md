@@ -17,6 +17,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Lesen data DOSM disemak (CC BY 4.0)
+
+- Dibaca terus dari halaman katalog OpenDOSM: "made open under CC BY 4.0", pautan lesen creativecommons.org/licenses/by/4.0. Dari 80 jadual, **79 disahkan satu persatu** (halaman katalog dibuka dan teks lesen ditemui; jadual `cpi_*` ialah id katalog `cpi_headline`/`cpi_core`/`cpi_state`/..., `mei` ialah `economic_indicators`).
+- **1 jadual TIDAK disahkan**: `productivity_annual_p14` tiada halaman katalog yang dijumpai (folder `labour` sama dengan yang lain, tetapi ini andaian). Terma laman web DOSM dan terma di luar halaman katalog TIDAK disemak (tiada pautan ke terma di open.dosm.gov.my).
+- Syarat CC BY 4.0 dipenuhi: kredit + pautan lesen + nyatakan perubahan, dalam `NOTICE.md`, README dan pengaki laporan (EN/BM). Laporan bukan angka rasmi DOSM dan tidak diendors.
+- Lesen kod/kandungan projek sendiri (MIT, CC BY 4.0) tidak bercanggah dengan CC BY 4.0 data sumber.
+- Bukan nasihat undang-undang.
+
 ## 2026-12-21 — GitHub Actions dinaikkan (Node 24)
 
 - `actions/checkout` v4 -> v7, `actions/setup-python` v5 -> v7 (versi dari `releases/latest`; setup-python v7 membuang input `pip-install`, tidak digunakan di sini). Menghilangkan amaran penamatan Node 20.
