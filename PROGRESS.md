@@ -5,7 +5,7 @@
 - **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 11 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Harga, Negeri, Daerah, Produktiviti sektor, Ekonomi, Penduduk, Kualiti data. Repo GitHub kekal PRIVATE.
 - Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 73 semakan data (0 gagal, 18 amaran).
 - Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
-- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: CPI berpendapatan rendah/bandar-luar bandar, persentil, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
+- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: persentil pendapatan isi rumah, kemiskinan/Gini negeri dan jalan HIES, perbandingan eksport lawan pekerjaan pembuatan, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
 - **Belum diuji:** pembaca skrin, telefon sebenar, cetak/PDF (skrip: `docs/manual-test.md`); laluan commit bot dengan data DOSM baharu.
 
 ## Isu terbuka
@@ -18,6 +18,13 @@
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
+
+## 2026-12-21 — Halaman Kos sara hidup dikembangkan (bukan halaman baharu)
+
+- Halaman `#/prices` (menu "Harga", tajuk "Kos sara hidup") SUDAH wujud dengan 2 carta; saya kembangkan menjadi 9 kad dan 6 KPI, bukan buat halaman kedua bertajuk sama. Tambahan: inflasi keseluruhan lawan teras (bulanan), gaji formal sepersepuluh bawah lawan harga berpendapatan rendah, kategori naik paling pantas/perlahan (dipilih dari data, bukan ditetapkan), harga berpendapatan rendah lawan semua isi rumah ikut kategori, bandar lawan luar bandar, jadual negeri x kategori (16 negeri), jadual semua kategori.
+- Tiada jadual terbitan baharu; semua guna jadual sedia ada. Indeks harga negeri tidak dibandingkan paras (hanya pertumbuhan).
+- Kaveat dikekalkan: tiada pemberat perbelanjaan dalam data terbuka (jangkaan jurang berpendapatan rendah tidak boleh dijejak kepada kategori); takrif "berpendapatan rendah" dan "teras" ialah milik DOSM, tidak dihasilkan semula. Nama kategori ialah nama Inggeris DOSM.
+- Audit 88 render, CLEAN.
 
 ## 2026-12-21 — Halaman Produktiviti sektor, dan pembetulan shift-share
 
