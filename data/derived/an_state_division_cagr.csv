@@ -1,0 +1,225 @@
+state,division,name,cagr_pct
+Johor,overall,All items,1.92
+Kedah,overall,All items,1.31
+Kelantan,overall,All items,1.34
+Melaka,overall,All items,1.53
+Negeri Sembilan,overall,All items,1.65
+Pahang,overall,All items,1.67
+Perak,overall,All items,1.52
+Perlis,overall,All items,1.44
+Pulau Pinang,overall,All items,1.93
+Sabah,overall,All items,1.2
+Sarawak,overall,All items,1.5
+Selangor,overall,All items,2.16
+Terengganu,overall,All items,1.47
+W.P. Kuala Lumpur,overall,All items,1.83
+W.P. Labuan,overall,All items,0.79
+W.P. Putrajaya,overall,All items,2.28
+Johor,01,Food & Beverages,3.09
+Kedah,01,Food & Beverages,1.88
+Kelantan,01,Food & Beverages,1.99
+Melaka,01,Food & Beverages,2.68
+Negeri Sembilan,01,Food & Beverages,2.73
+Pahang,01,Food & Beverages,2.55
+Perak,01,Food & Beverages,2.4
+Perlis,01,Food & Beverages,2.33
+Pulau Pinang,01,Food & Beverages,3.05
+Sabah,01,Food & Beverages,2.05
+Sarawak,01,Food & Beverages,2.44
+Selangor,01,Food & Beverages,3.56
+Terengganu,01,Food & Beverages,2.44
+W.P. Kuala Lumpur,01,Food & Beverages,3.09
+W.P. Labuan,01,Food & Beverages,1.88
+W.P. Putrajaya,01,Food & Beverages,3.83
+Johor,02,Alcoholic Beverages & Tobacco,2.24
+Kedah,02,Alcoholic Beverages & Tobacco,2.26
+Kelantan,02,Alcoholic Beverages & Tobacco,2.2
+Melaka,02,Alcoholic Beverages & Tobacco,1.97
+Negeri Sembilan,02,Alcoholic Beverages & Tobacco,2.12
+Pahang,02,Alcoholic Beverages & Tobacco,2.15
+Perak,02,Alcoholic Beverages & Tobacco,2.12
+Perlis,02,Alcoholic Beverages & Tobacco,2.18
+Pulau Pinang,02,Alcoholic Beverages & Tobacco,2.31
+Sabah,02,Alcoholic Beverages & Tobacco,1.85
+Sarawak,02,Alcoholic Beverages & Tobacco,1.45
+Selangor,02,Alcoholic Beverages & Tobacco,2.09
+Terengganu,02,Alcoholic Beverages & Tobacco,2.23
+W.P. Kuala Lumpur,02,Alcoholic Beverages & Tobacco,2.49
+W.P. Labuan,02,Alcoholic Beverages & Tobacco,2.14
+W.P. Putrajaya,02,Alcoholic Beverages & Tobacco,2.33
+Johor,03,Clothing & Footwear,-0.02
+Kedah,03,Clothing & Footwear,-1.19
+Kelantan,03,Clothing & Footwear,-0.33
+Melaka,03,Clothing & Footwear,-1.95
+Negeri Sembilan,03,Clothing & Footwear,0.18
+Pahang,03,Clothing & Footwear,-0.84
+Perak,03,Clothing & Footwear,-0.71
+Perlis,03,Clothing & Footwear,-1.12
+Pulau Pinang,03,Clothing & Footwear,-1.03
+Sabah,03,Clothing & Footwear,-0.82
+Sarawak,03,Clothing & Footwear,-0.83
+Selangor,03,Clothing & Footwear,-0.12
+Terengganu,03,Clothing & Footwear,-0.4
+W.P. Kuala Lumpur,03,Clothing & Footwear,-2.54
+W.P. Labuan,03,Clothing & Footwear,-1.46
+W.P. Putrajaya,03,Clothing & Footwear,-0.01
+Johor,04,"Housing, Water, Electricity, Gas & Other Fuels",1.72
+Kedah,04,"Housing, Water, Electricity, Gas & Other Fuels",1.56
+Kelantan,04,"Housing, Water, Electricity, Gas & Other Fuels",0.92
+Melaka,04,"Housing, Water, Electricity, Gas & Other Fuels",1.62
+Negeri Sembilan,04,"Housing, Water, Electricity, Gas & Other Fuels",1.42
+Pahang,04,"Housing, Water, Electricity, Gas & Other Fuels",1.7
+Perak,04,"Housing, Water, Electricity, Gas & Other Fuels",0.94
+Perlis,04,"Housing, Water, Electricity, Gas & Other Fuels",0.99
+Pulau Pinang,04,"Housing, Water, Electricity, Gas & Other Fuels",2.04
+Sabah,04,"Housing, Water, Electricity, Gas & Other Fuels",0.89
+Sarawak,04,"Housing, Water, Electricity, Gas & Other Fuels",1.28
+Selangor,04,"Housing, Water, Electricity, Gas & Other Fuels",1.9
+Terengganu,04,"Housing, Water, Electricity, Gas & Other Fuels",0.77
+W.P. Kuala Lumpur,04,"Housing, Water, Electricity, Gas & Other Fuels",1.95
+W.P. Labuan,04,"Housing, Water, Electricity, Gas & Other Fuels",0.04
+W.P. Putrajaya,04,"Housing, Water, Electricity, Gas & Other Fuels",2.19
+Johor,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.54
+Kedah,05,"Furnishings, Household Equipment & Routine Household Maintenance",0.9
+Kelantan,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.08
+Melaka,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.29
+Negeri Sembilan,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.01
+Pahang,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.61
+Perak,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.28
+Perlis,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.2
+Pulau Pinang,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.53
+Sabah,05,"Furnishings, Household Equipment & Routine Household Maintenance",0.66
+Sarawak,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.0
+Selangor,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.86
+Terengganu,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.0
+W.P. Kuala Lumpur,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.82
+W.P. Labuan,05,"Furnishings, Household Equipment & Routine Household Maintenance",-0.55
+W.P. Putrajaya,05,"Furnishings, Household Equipment & Routine Household Maintenance",1.51
+Johor,06,Health,1.78
+Kedah,06,Health,1.17
+Kelantan,06,Health,1.42
+Melaka,06,Health,1.12
+Negeri Sembilan,06,Health,1.47
+Pahang,06,Health,1.2
+Perak,06,Health,1.48
+Perlis,06,Health,1.39
+Pulau Pinang,06,Health,1.48
+Sabah,06,Health,1.19
+Sarawak,06,Health,1.28
+Selangor,06,Health,1.63
+Terengganu,06,Health,1.24
+W.P. Kuala Lumpur,06,Health,0.36
+W.P. Labuan,06,Health,2.35
+W.P. Putrajaya,06,Health,1.04
+Johor,07,Transport,1.33
+Kedah,07,Transport,0.99
+Kelantan,07,Transport,0.86
+Melaka,07,Transport,0.81
+Negeri Sembilan,07,Transport,0.93
+Pahang,07,Transport,1.13
+Perak,07,Transport,1.17
+Perlis,07,Transport,0.65
+Pulau Pinang,07,Transport,1.04
+Sabah,07,Transport,0.82
+Sarawak,07,Transport,1.18
+Selangor,07,Transport,1.81
+Terengganu,07,Transport,1.08
+W.P. Kuala Lumpur,07,Transport,1.3
+W.P. Labuan,07,Transport,0.86
+W.P. Putrajaya,07,Transport,2.23
+Johor,08,Information & Communication,-1.03
+Kedah,08,Information & Communication,-1.19
+Kelantan,08,Information & Communication,-0.75
+Melaka,08,Information & Communication,-0.79
+Negeri Sembilan,08,Information & Communication,-0.72
+Pahang,08,Information & Communication,-0.15
+Perak,08,Information & Communication,-0.49
+Perlis,08,Information & Communication,-0.59
+Pulau Pinang,08,Information & Communication,-1.24
+Sabah,08,Information & Communication,-0.67
+Sarawak,08,Information & Communication,-1.01
+Selangor,08,Information & Communication,-1.31
+Terengganu,08,Information & Communication,-0.96
+W.P. Kuala Lumpur,08,Information & Communication,-1.82
+W.P. Labuan,08,Information & Communication,-1.2
+W.P. Putrajaya,08,Information & Communication,-1.51
+Johor,09,"Recreation, Sport & Culture",1.21
+Kedah,09,"Recreation, Sport & Culture",1.14
+Kelantan,09,"Recreation, Sport & Culture",0.69
+Melaka,09,"Recreation, Sport & Culture",0.85
+Negeri Sembilan,09,"Recreation, Sport & Culture",1.32
+Pahang,09,"Recreation, Sport & Culture",0.8
+Perak,09,"Recreation, Sport & Culture",1.23
+Perlis,09,"Recreation, Sport & Culture",2.09
+Pulau Pinang,09,"Recreation, Sport & Culture",1.21
+Sabah,09,"Recreation, Sport & Culture",0.9
+Sarawak,09,"Recreation, Sport & Culture",0.87
+Selangor,09,"Recreation, Sport & Culture",1.42
+Terengganu,09,"Recreation, Sport & Culture",0.91
+W.P. Kuala Lumpur,09,"Recreation, Sport & Culture",1.56
+W.P. Labuan,09,"Recreation, Sport & Culture",0.78
+W.P. Putrajaya,09,"Recreation, Sport & Culture",1.06
+Johor,10,Education,2.61
+Kedah,10,Education,0.88
+Kelantan,10,Education,1.1
+Melaka,10,Education,1.29
+Negeri Sembilan,10,Education,0.71
+Pahang,10,Education,1.12
+Perak,10,Education,0.81
+Perlis,10,Education,0.77
+Pulau Pinang,10,Education,1.47
+Sabah,10,Education,1.2
+Sarawak,10,Education,1.28
+Selangor,10,Education,1.4
+Terengganu,10,Education,0.92
+W.P. Kuala Lumpur,10,Education,1.39
+W.P. Labuan,10,Education,1.06
+W.P. Putrajaya,10,Education,1.3
+Johor,11,Restaurant & Accommodation Services,2.79
+Kedah,11,Restaurant & Accommodation Services,2.15
+Kelantan,11,Restaurant & Accommodation Services,1.71
+Melaka,11,Restaurant & Accommodation Services,1.86
+Negeri Sembilan,11,Restaurant & Accommodation Services,1.95
+Pahang,11,Restaurant & Accommodation Services,2.08
+Perak,11,Restaurant & Accommodation Services,2.3
+Perlis,11,Restaurant & Accommodation Services,2.46
+Pulau Pinang,11,Restaurant & Accommodation Services,2.81
+Sabah,11,Restaurant & Accommodation Services,2.81
+Sarawak,11,Restaurant & Accommodation Services,2.58
+Selangor,11,Restaurant & Accommodation Services,2.82
+Terengganu,11,Restaurant & Accommodation Services,2.35
+W.P. Kuala Lumpur,11,Restaurant & Accommodation Services,2.42
+W.P. Labuan,11,Restaurant & Accommodation Services,1.64
+W.P. Putrajaya,11,Restaurant & Accommodation Services,3.73
+Johor,12,Insurance & Financial Services,0.15
+Kedah,12,Insurance & Financial Services,1.01
+Kelantan,12,Insurance & Financial Services,0.32
+Melaka,12,Insurance & Financial Services,0.87
+Negeri Sembilan,12,Insurance & Financial Services,0.22
+Pahang,12,Insurance & Financial Services,0.55
+Perak,12,Insurance & Financial Services,0.97
+Perlis,12,Insurance & Financial Services,0.78
+Pulau Pinang,12,Insurance & Financial Services,1.15
+Sabah,12,Insurance & Financial Services,0.15
+Sarawak,12,Insurance & Financial Services,-0.16
+Selangor,12,Insurance & Financial Services,0.12
+Terengganu,12,Insurance & Financial Services,0.23
+W.P. Kuala Lumpur,12,Insurance & Financial Services,0.8
+W.P. Labuan,12,Insurance & Financial Services,0.44
+W.P. Putrajaya,12,Insurance & Financial Services,1.03
+Johor,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",1.77
+Kedah,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",1.71
+Kelantan,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",2.1
+Melaka,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",1.76
+Negeri Sembilan,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",1.37
+Pahang,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",1.72
+Perak,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",1.93
+Perlis,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",1.48
+Pulau Pinang,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",2.01
+Sabah,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",1.17
+Sarawak,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",1.48
+Selangor,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",2.04
+Terengganu,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",2.22
+W.P. Kuala Lumpur,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",1.44
+W.P. Labuan,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",1.71
+W.P. Putrajaya,13,"Personal Care, Social Protection & Miscellaneous Goods & Services",2.25

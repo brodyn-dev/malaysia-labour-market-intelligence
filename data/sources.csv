@@ -46,3 +46,8 @@ cpi_2d,7882,1980-01-01,2026-11-01,date|division|index,"Fri, 18 Dec 2026 04:20:41
 cpi_2d_annual,542,1960-01-01,2025-01-01,date|division|index,"Fri, 18 Dec 2026 04:20:41 GMT",dc3f30983259fe1f9496aabdbf29f334,4798bf7f60e0d292beb56952f97f898c3e9b6fcdb952f61835907fb5c3c5420e
 cpi_2d_annual_inflation,528,1961-01-01,2025-01-01,date|division|inflation,"Fri, 18 Dec 2026 04:20:41 GMT",3bc2b5cf3e627af4ddfcb0067a0a9716,04f5d9d3c0dc07b79cc0b6efce7e1f3efbd20fea37f60662b469e244491fa125
 cpi_2d_state,45472,2010-01-01,2026-11-01,state|date|division|index,"Fri, 18 Dec 2026 04:20:44 GMT",d12fa315f1b77da0db80bef2bb6e9e24,c5c54c541b1291afece5e4054d04bbbda7a230a8db36b3f7935005ef70301ab9
+cpi_2d_lowincome,2842,2010-01-01,2026-11-01,date|division|index,"Fri, 18 Dec 2026 04:20:45 GMT",23bead6f7e782a5dab445268946368e2,f1d6f2bb308e969b9a0a23cec364c530bc94280b25b347a6502a60368a012559
+cpi_2d_strata,5684,2010-01-01,2026-11-01,strata|date|division|index,"Fri, 18 Dec 2026 04:20:45 GMT",8ddc0e71136c4addfc46e4903c21dc97,640fb7f17134d199ea1b859dec94c28e1d5271845115b82060aa70478d84753a
+cpi_2d_core,1498,2018-01-01,2026-11-01,date|division|index,"Fri, 18 Dec 2026 04:20:43 GMT",92ba12ab6352ee8dd6fe55efd3c53825,66a5e9aa116cfa129dc31e5fd107a5ac84e2503b131facd0174c19561e3c43ca
+msic,2009,,,digits|section|division|group|class|item|desc_en|exclude_en|include_en|desc_bm|exclude_bm|include_bm|canonical,"Fri, 13 Nov 2026 09:21:33 GMT",d4693e93da68e310d5df80899b4efbc2,8a5db4ea3b5dc4fe728c0ee2c1bee65b91c4f94b313bbacbd6a7f2a69b18bfa7
+mcoicop,343,,,digits|division|group|class|subclass|desc_en|desc_bm,"Fri, 13 Nov 2026 09:21:32 GMT",6158602d678b7d9fc647ae60cfb971e8,07fc0f8a7f17ca0356959feb41529653b3d1b68a9a810ebdad323865a062248d

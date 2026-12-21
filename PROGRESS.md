@@ -17,6 +17,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Analisis COICOP (kos sara hidup) + kamus rasmi MSIC/COICOP
+
+- Sumber baru (kini 52): `cpi_2d_lowincome`, `cpi_2d_strata` (urban/rural), `cpi_2d_core`, dan kamus rasmi `dictionaries/msic`, `dictionaries/mcoicop`. Nama bahagian CPI dan seksyen MSIC kini dari kamus DOSM, bukan taip tangan. **Andaian MSIC 2008 dahulu disahkan betul.** Semakan A09/A10 lulus.
+- `analyses.cost_of_living()`: inflasi 13 bahagian (kadar, relatif vs keseluruhan, volatiliti), jalur indeks, gaji vs keperluan (makanan, perumahan, kesihatan, pengangkutan, pendidikan), isi rumah low-income, urban vs rural, headline vs core, p10 formal vs harga low-income, bahagian ikut negeri. 13 jadual `an_coicop_*`, `an_cpi_*`, `an_wage_vs_necessities`, `an_state_division_cagr`.
+- Penemuan 2015-2025: harga makanan +32.5% (paling laju), gaji median nominal +51%, CPI keseluruhan +19.3%; gaji mengatasi semua kategori keperluan tapi paling kurang untuk makanan (indeks 114). Hanya 3 daripada 13 bahagian lebih mahal secara relatif (makanan, restoran, alkohol/tembakau). Maklumat & Komunikasi turun -1.1%/thn tapi naik 3.15% YoY Nov 2026 (tertinggi). Pengangkutan paling bergolak (-10% pada 2020).
+- Low-income: CPI isi rumah berpendapatan rendah hampir sama dengan keseluruhan (-0.05pp/thn). Gaji formal p10 Jun 2026 +0.89% sebenar (vs CPI low-income), 2 daripada 12 bulan negatif.
+- **Had:** CPI tiada pemberat, jadi semua analisis ialah perubahan HARGA bahagian, bukan sumbangan kepada inflasi. Gaji median nasional bukan gaji isi rumah low-income. Punca lonjakan volatiliti alkohol/tembakau tidak disahkan.
+
 ## 2026-12-21 — Tambah CPI negeri (cpi_2d_state) dan gaji sebenar ikut negeri
 
 - Sumber ke-47: `cpi_2d_state` (45k baris, 13 bahagian). Hanya siri `overall` masuk `site/data_geo.js` (`SITE_FILTER`); penuh kekal di `data/raw/`. Semakan D25 (CPI nasional dalam julat negeri), D26 (16 negeri lengkap tiap bulan), A07 (padanan negeri-tahun) lulus.
@@ -30,7 +38,7 @@
 - Sumber baru: `cpi_2d`, `cpi_2d_annual`, `cpi_2d_annual_inflation` dari `storage.dosm.gov.my/cpi/` (2010=100). Pipeline kini 46 sumber. Semakan baru D23/D24 (CPI konsisten dalaman) lulus.
 - `analyses.real_wages()`: gaji sebenar kiraan sendiri, jadual `an_real_wage_compare` dan `an_formal_real_yoy` (gaji formal bulanan dinyahflasi CPI YoY). Insight baru: kadar sebenar median/p10/p90 formal, CPI terkini.
 - Penemuan: siri gaji sebenar DOSM TIDAK sepadan CPI (A04); dakwaan awal jurang -15 mata terlalu besar (kini -2.6).
-- Belum: analisis 13 bahagian COICOP (kos sara hidup ikut kategori); data sudah ada dalam `data/raw/cpi_2d*.csv`.
+- Belum: pemberat belanjawan (mungkin dari dataset `hies`) untuk "inflasi peribadi" ikut kumpulan pendapatan dan sumbangan bahagian kepada inflasi.
 
 ## 2026-12-21 — Rebuild v2 Fasa 3: analisis merentas dataset
 

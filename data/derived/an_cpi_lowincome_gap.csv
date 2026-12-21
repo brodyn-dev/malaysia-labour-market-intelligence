@@ -1,0 +1,15 @@
+division,name,lowincome_cagr_pct,all_cagr_pct,cagr_gap_pp,lowincome_yoy_latest_pct,all_yoy_latest_pct,yoy_gap_pp
+overall,All items,1.74,1.78,-0.05,1.7,1.85,-0.15
+01,Food & Beverages,2.54,2.86,-0.32,1.5,1.76,-0.26
+02,Alcoholic Beverages & Tobacco,2.09,2.13,-0.03,0.61,0.79,-0.18
+03,Clothing & Footwear,-0.55,-0.61,0.06,0.0,0.22,-0.22
+04,"Housing, Water, Electricity, Gas & Other Fuels",1.44,1.64,-0.2,2.43,2.44,-0.02
+05,"Furnishings, Household Equipment & Routine Household Maintenance",1.33,1.49,-0.16,0.57,0.47,0.1
+06,Health,1.43,1.41,0.01,1.43,1.43,-0.0
+07,Transport,1.03,1.31,-0.28,2.69,2.96,-0.27
+08,Information & Communication,-0.69,-1.1,0.41,2.03,3.15,-1.12
+09,"Recreation, Sport & Culture",1.13,1.22,-0.1,0.91,1.16,-0.24
+10,Education,1.1,1.42,-0.32,1.61,1.69,-0.08
+11,Restaurant & Accommodation Services,2.88,2.56,0.33,2.79,2.02,0.77
+12,Insurance & Financial Services,0.43,0.5,-0.07,0.6,1.2,-0.59
+13,"Personal Care, Social Protection & Miscellaneous Goods & Services",1.6,1.79,-0.19,0.23,0.22,0.0
