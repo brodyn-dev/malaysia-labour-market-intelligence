@@ -1,0 +1,34 @@
+id,area,severity,status,title,detail
+D01,lfs_month,info,pass,Labour force = employed + unemployed,"202 comparisons, max |diff| 0.10k (tolerance 0.15k)."
+D02,lfs_month,info,pass,Unemployment rate matches unemployed / labour force,"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."
+D03,lfs_month,info,pass,Participation rate matches labour force / (LF + outside LF),"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."
+D04,lfs_month,info,pass,Employment-to-population matches employed / (LF + outside LF),"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."
+D05,lfs_month_sa,warning,warn,Seasonally adjusted LF = employed + unemployed,"195/202 comparisons exceed 0.15k; worst +29.50k at 2019-08. SA components are likely adjusted independently, so they need not add up; use the SA rates, not SA levels sums."
+D06,lfs_month_sa,info,pass,Seasonally adjusted vs raw unemployment rate stay close,"202 comparisons, max |diff| 0.20pp (tolerance 0.3pp)."
+D07,frequency,warning,warn,Quarterly levels equal the average of the 3 monthly levels,"186/201 comparisons exceed 1.0k; worst -195.40k at 2022-04 lf_employed. Monthly series run higher than the quarterly series (largest 2021-2023). Do not mix monthly and quarterly levels on one chart; cause not confirmed (possible different weighting vintage), question for DOSM."
+D08,frequency,warning,warn,Annual levels equal the average of the 12 monthly levels,47/48 comparisons exceed 1.0k; worst -798.97k at 2022 lf. Same pattern as D07; gap peaks around 2020-2023. Use one frequency per chart.
+D09,frequency,warning,warn,Annual levels equal the average of the 4 quarterly levels,45/48 comparisons exceed 1.0k; worst -623.92k at 2022 lf. Annual and quarterly series also differ in 2020-2023.
+D10,lfs_year_sex,info,pass,Male + female = both sexes,"168 comparisons, max |diff| 0.10k (tolerance 0.15k)."
+D11,lfs_year_sex,info,pass,'both' rows equal the national annual table,"126 comparisons, max |diff| 0.00k (tolerance 0.15k)."
+D12,state,info,pass,Sum of 16 states equals national quarterly table,"117 comparisons, max |diff| 0.40k (tolerance 0.5k)."
+D13,state,warning,warn,Sum of states equals national annual labour force (1982-2025),7/42 comparisons exceed 1.0k; worst -17.20k at 1984. Years 1984-1990 are ~14-17k short; likely a region missing in early state tables (not confirmed).
+D14,duration,warning,warn,Unemployed = active + inactive,1/126 comparisons exceed 0.5k; worst +7.60k at 2021-06.
+D15,duration,info,pass,Active unemployed = sum of duration buckets,"126 comparisons, max |diff| 0.10k (tolerance 0.5k)."
+D16,duration,warning,warn,Duration total equals monthly unemployed,"4/126 comparisons exceed 0.5k; worst +6.00k at 2025-10. Mismatches are recent months, probably revisions not carried to both tables."
+D17,status,warning,warn,Employed = employer + employee + own-account + unpaid family,1/130 comparisons exceed 0.5k; worst +1.10k at 2026-09.
+D18,status,info,pass,Status table employed equals monthly employed,"130 comparisons, max |diff| 0.00k (tolerance 0.15k)."
+D19,youth,info,pass,Unemployed 15-24 <= 15-30 <= all unemployed,All months consistent.
+D20,sector,info,pass,Sector proportions sum to 100%,"75 comparisons, max |diff| 0.40pp (tolerance 0.6pp)."
+D21,wages,info,pass,Formal wage percentiles strictly increase p10..p90,All months consistent.
+D22,wages,info,warn,Mean wage >= median wage (right-skewed pay),31 of 3312 rows have mean below median.
+R01,pipeline,info,pass,All sources downloaded and parsed with strict numeric typing,"43 of 43 sources, 25393 rows."
+R02,pipeline,info,pass,Source schemas unchanged versus data/sources.csv baseline,Column lists compared with the previously committed baseline.
+R03,pipeline,info,pass,No duplicate keys in any table,
+R04,pipeline,info,pass,Monthly and quarterly series have no missing periods,
+R05,pipeline,info,pass,All dates are ISO first-of-month,
+R06,pipeline,info,pass,"data.js, data_geo.js and derived tables round-trip to the source",43 tables verified; derived rates reproduce the official latest month.
+W01,coverage,warning,warn,Tables contain blank (suppressed/missing) values,"Blanks are kept as null, never filled: formal_wages_msic(54), formal_wages_msic_age(462), lfs_district(441), productivity_annual_p14(12)"
+W02,coverage,info,pass,Coverage differs per dataset; compare only overlapping periods,lfs_month 2010-01..2026-10; lfs_qtr 2010-01..2026-07; lfs_year 1982-01..2025-01; lfs_month_duration 2016-01..2026-06; lfs_month_youth 2016-01..2026-06; formal_wages 2022-01..2026-06; wages_age 2010-01..2025-01; employment_sector 2001-01..2025-01; productivity_qtr 2015-01..2026-07
+W03,methodology,warning,warn,Census trend break in labour force estimates,"Per the previous dashboard note: data before 2025 is based on the 2010 Census population, data from 2025 on the 2020 Census. Mark the break on long-run charts. Not yet verified against the DOSM metadata page."
+W04,methodology,info,pass,Units,"LFS levels are in '000 persons (consistent with 17,406.8 = 17.4M labour force); rates in %. formal_wages_* employees are persons (not '000). Wages in RM."
+W05,scope,info,warn,Not yet cross-checked,"District, parliament and DUN tables vs state totals; wages_* vs formal_wages_*; productivity_* internal identities."
