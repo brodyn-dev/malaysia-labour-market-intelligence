@@ -10,7 +10,8 @@
   const since = (year) => (r) => ms(r.date ?? r.year) >= Date.UTC(year, 0, 1);
   const card = (title, desc, body, note, wide) => h("section", { class: "card" + (wide ? " wide" : "") }, h("h2", {}, title), desc ? h("p", {}, desc) : "", body, note ? h("p", { class: "note" }, note) : "");
   const kpi = (label, value, detail) => h("div", { class: "kpi" }, h("div", { class: "l" }, label), h("div", { class: "v" }, value), h("div", { class: "d" }, detail || "\u00a0"));
-  const page = (title, lede, ...kids) => h("div", {}, h("h1", {}, title), h("p", { class: "lede" }, lede), ...kids, h("p", { class: "status" }, t("Automated checks only, not yet audited", "Semakan automatik sahaja, belum diaudit")));
+  const eyebrow = () => { const c = LM.current(), g = (LM.groups || []).find((x) => x.id === c.g); return g ? h("div", { class: "eyebrow" }, t(g.en, g.ms)) : ""; };
+  const page = (title, lede, ...kids) => h("div", {}, eyebrow(), h("h1", {}, title), h("p", { class: "lede" }, lede), ...kids, h("p", { class: "status" }, t("Automated checks only, not yet audited", "Semakan automatik sahaja, belum diaudit")));
   const chk = (id) => (window.CHECKS || []).find((c) => c.id === id);
   const cav = (id) => { const c = chk(id); return c ? h("p", { class: "cav" }, h("strong", {}, t("Caveat: ", "Kaveat: ")), c.title + ". " + c.detail) : ""; };
   const sgn = (x, d = 1) => (x > 0 ? "+" : "") + n(x, d);
@@ -24,7 +25,7 @@
     const emp = LM.val("headline.lf_employed.latest") / 1000, lf = LM.val("headline.lf.latest") / 1000;
     const peakAt = ms(String(LM.raw("headline.u_rate.max").period).slice(0, 10)), peak = LM.val("headline.u_rate.max");
     const stat = (label, value, detail) => h("div", { class: "stat" }, h("div", { class: "stat-v" }, value), h("div", { class: "stat-l" }, label), h("div", { class: "stat-d" }, detail));
-    return h("div", { class: "home" },
+    return h("div", { class: "home" }, eyebrow(),
       h("h1", { class: "hero-h" }, t(`Unemployment is ${v("headline.u_rate.latest")}%, down from a COVID peak of ${v("headline.u_rate.max")}%`, `Pengangguran ${v("headline.u_rate.latest")}%, turun daripada puncak COVID ${v("headline.u_rate.max")}%`)),
       h("p", { class: "lede" }, t(`Latest monthly labour force survey: ${mo}. It took ${v("covid.u_rate.months_to_pre_covid", 0)} months to get back to the 2019 average of ${v("covid.u_rate.avg_2019")}%.`, `Tinjauan tenaga buruh bulanan terkini: ${mo}. Ia mengambil ${v("covid.u_rate.months_to_pre_covid", 0)} bulan untuk kembali ke purata 2019, ${v("covid.u_rate.avg_2019")}%.`)),
       h("div", { class: "hero" },
@@ -1036,22 +1037,22 @@
   }
 
   LM.routes.push(
-    { id: "overview", en: "Overview", ms: "Ringkasan", render: overview },
-    { id: "me", en: "Where do I stand?", ms: "Di mana kedudukan saya?", render: meView },
-    { id: "jobs", en: "Jobs", ms: "Pekerjaan", render: jobs },
-    { id: "pay", en: "Pay", ms: "Gaji", render: pay },
-    { id: "wages", en: "Pay detail", ms: "Gaji terperinci", render: wages },
-    { id: "meanmedian", en: "Mean vs median pay", ms: "Gaji min lawan median", render: meanMedian },
-    { id: "prices", en: "Prices", ms: "Harga", render: prices },
-    { id: "states", en: "States", ms: "Negeri", render: states },
-    { id: "districts", en: "Districts", ms: "Daerah", render: districts },
-    { id: "constituencies", en: "Parliament and DUN", ms: "Parlimen dan DUN", render: constituencies },
-    { id: "sectors", en: "Sector productivity", ms: "Produktiviti sektor", render: sectors },
-    { id: "economy", en: "Economy", ms: "Ekonomi", render: economy },
-    { id: "exports", en: "Exports and jobs", ms: "Eksport dan pekerjaan", render: exportsPage },
-    { id: "people", en: "People", ms: "Penduduk", render: people },
-    { id: "workforce", en: "Population and labour force", ms: "Penduduk dan tenaga buruh", render: workforce },
-    { id: "households", en: "Households and poverty", ms: "Isi rumah dan kemiskinan", render: households },
-    { id: "quality", en: "Data quality", ms: "Kualiti data", render: quality });
+    { id: "overview", g: "start", en: "Overview", ms: "Ringkasan", render: overview },
+    { id: "me", g: "start", en: "Where do I stand?", ms: "Di mana kedudukan saya?", render: meView },
+    { id: "jobs", g: "work", en: "Jobs", ms: "Pekerjaan", render: jobs },
+    { id: "pay", g: "work", en: "Pay", ms: "Gaji", render: pay },
+    { id: "wages", g: "work", en: "Pay detail", ms: "Gaji terperinci", render: wages },
+    { id: "meanmedian", g: "work", en: "Mean vs median pay", ms: "Gaji min lawan median", render: meanMedian },
+    { id: "prices", g: "living", en: "Prices", ms: "Harga", render: prices },
+    { id: "states", g: "places", en: "States", ms: "Negeri", render: states },
+    { id: "districts", g: "places", en: "Districts", ms: "Daerah", render: districts },
+    { id: "constituencies", g: "places", en: "Parliament and DUN", ms: "Parlimen dan DUN", render: constituencies },
+    { id: "sectors", g: "economy", en: "Sector productivity", ms: "Produktiviti sektor", render: sectors },
+    { id: "economy", g: "economy", en: "Economy", ms: "Ekonomi", render: economy },
+    { id: "exports", g: "economy", en: "Exports and jobs", ms: "Eksport dan pekerjaan", render: exportsPage },
+    { id: "people", g: "economy", en: "People", ms: "Penduduk", render: people },
+    { id: "workforce", g: "economy", en: "Population and labour force", ms: "Penduduk dan tenaga buruh", render: workforce },
+    { id: "households", g: "living", en: "Households and poverty", ms: "Isi rumah dan kemiskinan", render: households },
+    { id: "quality", g: "data", en: "Data quality", ms: "Kualiti data", render: quality });
   LM.start();
 })();
