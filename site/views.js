@@ -25,7 +25,9 @@
     const peakAt = ms(String(LM.raw("headline.u_rate.max").period).slice(0, 10)), peak = LM.val("headline.u_rate.max");
     const stat = (label, value, detail) => h("div", { class: "stat" }, h("div", { class: "stat-v" }, value), h("div", { class: "stat-l" }, label), h("div", { class: "stat-d" }, detail));
     return h("div", { class: "home" },
-      h("h1", { class: "hero-h" }, t(`Unemployment is ${v("headline.u_rate.latest")}%, down from a COVID peak of ${v("headline.u_rate.max")}%`, `Pengangguran ${v("headline.u_rate.latest")}%, turun daripada puncak COVID ${v("headline.u_rate.max")}%`)),
+      h("h1", { class: "hero-h" }, ...(LM.lang === "ms"
+        ? [`Pengangguran ${v("headline.u_rate.latest")}%,`, h("span", { class: "dim" }, ` turun daripada puncak COVID ${v("headline.u_rate.max")}%`)]
+        : [`Unemployment is ${v("headline.u_rate.latest")}%,`, h("span", { class: "dim" }, ` down from a COVID peak of ${v("headline.u_rate.max")}%`)])),
       h("p", { class: "lede" }, t(`Latest monthly labour force survey: ${mo}. It took ${v("covid.u_rate.months_to_pre_covid", 0)} months to get back to the 2019 average of ${v("covid.u_rate.avg_2019")}%.`, `Tinjauan tenaga buruh bulanan terkini: ${mo}. Ia mengambil ${v("covid.u_rate.months_to_pre_covid", 0)} bulan untuk kembali ke purata 2019, ${v("covid.u_rate.avg_2019")}%.`)),
       h("div", { class: "hero" },
         h("div", { class: "hero-chart" },
@@ -37,7 +39,7 @@
           stat(t("Employed", "Bekerja"), `${n(emp, 2)} M`, t(`${pp("headline.employed.yoy_pct")}% vs a year earlier`, `${pp("headline.employed.yoy_pct")}% berbanding setahun lalu`)),
           stat(t("Labour force", "Tenaga buruh"), `${n(lf, 2)} M`, t(`Employment-to-population ${v("headline.ep_ratio.latest")}%`, `Nisbah pekerjaan-penduduk ${v("headline.ep_ratio.latest")}%`)))),
       h("div", { class: "cta" },
-        h("h2", { class: "cta-t" }, t("Where do you stand?", "Di mana kedudukan anda?")),
+        h("div", { class: "cta-t", role: "heading", "aria-level": "2" }, t("Where do you stand?", "Di mana kedudukan anda?")),
         h("p", { class: "cta-d" }, t("Type your pay or household income, or say how long you have been looking for work, and see where you fall among Malaysians. Nothing you type leaves your browser.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sudah berapa lama mencari kerja, dan lihat kedudukan anda dalam kalangan rakyat Malaysia. Apa yang anda taip tidak keluar dari pelayar anda.")),
         h("a", { class: "cta-go", href: "#/me" }, t("Try it", "Cuba"))),
       h("div", { class: "grid" },
