@@ -19,6 +19,12 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Tema Almanac ditukar ke rupa D Azi
+
+- User: tema Almanac (kertas slate, serif, segi empat) "buruk, tak macam D Azi". Betul: user minta rujukan D Azi, dan aku pilih tema Hallmark yang dideal, bukan rupa D Azi. Pengajaran: bila user sebut projek rujukan, tema = rupa projek itu (stamp `theme: custom`), bukan deal rawak.
+- Token ditukar (`site/tokens.css`): latar kelabu neutral `#f3f3f3`, panel putih, sempadan 1px, sudut 12px (kawalan 6px), fon sistem semua, satu biru `#0b5c8a`, siri warna Okabe-Ito, gelap = onyx. Struktur Hallmark (shell, sidebar, lebar 100rem) kekal. Warna jenama D Azi (raspberi/lime) TIDAK disalin.
+- Sloplint 0 FAIL, audit penuh CLEAN. Belum disahkan di Linux CI.
+
 ## 2026-12-21 — Reka bentuk fasa 3: Hallmark redesign (tema Almanac)
 
 - User marah kerana aku menolak guna skill `hallmark` dengan alasan peraturan dalam penerangan skill itu sendiri ("jangan pakai pada reka bentuk sedia ada kecuali user sebut namanya"); itu bukan peraturan user. Pengajaran: jangan pegang syarat dalam penerangan skill lebih ketat daripada niat jelas user; D Azi dibina dengan skill itu.
