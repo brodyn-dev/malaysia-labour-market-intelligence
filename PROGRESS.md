@@ -19,6 +19,15 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Padan D Azi pada huruf, saiz, bentuk, layout, kedudukan
+
+- User jelaskan: "refer D Azi" bermaksud TIPOGRAFI, SAIZ, BENTUK, LAYOUT, KEDUDUKAN, bukan warna/tema. Warna dan tema akan datang dari contoh Behance yang user beri nanti (jangan putuskan sendiri). Pengajaran: tanya/ukur apa yang dimaksudkan dengan "rujuk" sebelum tukar apa-apa; jangan tafsir sebagai tema.
+- Dipadankan dari `D Azi/site/styles.css`: skala huruf (1.125 / 1.266 / 1.424 / 1.802rem, h1 clamp 1.5-2rem berat 600), badan 16px, label 14px, topbar melekit 3.5rem + sidebar 17rem melekit di bawahnya, pautan sidebar 36px/14px/sudut 6px, main padding 24, jurang panel 24, panel padding 24 sudut 12 sempadan 1px, stat 11.5rem padding 16 nilai 1.802rem, jadual head biasa (tidak melekit), butang 36px.
+- Dibuang: tanda jenama segi empat (D Azi tiada), penanda sidebar, kepala jadual melekit.
+- Audit: sasaran pautan sidebar diturunkan 44 -> 36px (selaras D Azi; WCAG 2.2 AA minimum 24px). Menu telefon kekal 44px.
+- Warna masih sementara (kelabu neutral + biru lama) sehingga contoh Behance diterima.
+- Sloplint 0 FAIL, audit penuh CLEAN. Belum disahkan di Linux CI. Belum diambil dari D Azi: ikon sidebar, Ctrl+K, togol Details.
+
 ## 2026-12-21 — Tema Almanac ditukar ke rupa D Azi
 
 - User: tema Almanac (kertas slate, serif, segi empat) "buruk, tak macam D Azi". Betul: user minta rujukan D Azi, dan aku pilih tema Hallmark yang dideal, bukan rupa D Azi. Pengajaran: bila user sebut projek rujukan, tema = rupa projek itu (stamp `theme: custom`), bukan deal rawak.
