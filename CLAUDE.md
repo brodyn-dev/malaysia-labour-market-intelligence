@@ -2,7 +2,25 @@
 
 **Baca [PROGRESS.md](PROGRESS.md) dulu sebelum mula kerja, dan update dia lepas keputusan/pembetulan penting.**
 
-## Apa projek ni
+## ARAH BARU (rebuild v2, mula 2026-12-21)
+
+Projek ni dibina semula dari kosong sebagai **laporan web statik** (resipi skill `laporan-data-pro`,
+sama macam projek D Azi), auto-update dari OpenDOSM. Fail Power BI di bawah = **legacy v1**, kekal
+sebagai rujukan portfolio (jangan delete). Rancangan fasa: 1 pipeline data, 2 semakan data,
+3 analisis, 4 laporan web, 5 auto-update (GitHub Actions), 6 audit.
+
+Peraturan v2:
+- Satu sumber kebenaran: 43 CSV di `https://storage.dosm.gov.my/labour/`. Satu skrip:
+  `python analysis/build_data.py` (`--offline` guna `data/raw/`). Output `data/`, `site/data.js`,
+  `site/data_geo.js` dijana; **jangan edit tangan**. Mesti deterministik (hash sama bila data sama).
+- Browser tak boleh tarik CSV OpenDOSM terus (tiada CORS), jadi update guna build berjadual, bukan fetch live.
+- `data/checks.csv`: R* = integriti pipeline (mesti pass, skrip exit 1 kalau gagal), D* = konsistensi
+  dalaman DOSM (amaran, jangan "betulkan" senyap), W* = liputan/kaveat.
+- Jangan campur siri bulanan, suku tahun dan tahunan dalam satu carta (lihat D07-D09). Tanda trend break Census (W03).
+- Semua angka dalam teks laporan dikira dari data, bukan ditaip tangan. Teks UI/komen/commit = English.
+- Jangan push atau tukar visibiliti repo tanpa user minta jelas.
+
+## Apa projek ni (legacy v1)
 
 Dashboard Power BI (portfolio/learning project) yang analyze labour market Malaysia —
 Labour Force, Employment, Unemployment, Participation Rate — guna data dari

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+.claude/
+.vercel/
+node_modules/

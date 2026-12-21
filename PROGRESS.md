@@ -1,5 +1,35 @@
 # Progress Log
 
+## Status semasa (kemas kini 2026-12-21)
+
+- **Rebuild v2 sedang jalan.** Fasa 1 (pipeline data) dan 2 (semakan data) siap. Fasa 3-6 belum mula.
+- Data terkini dalam repo: lfs_month sampai **Oct 2026** (OpenDOSM kemas kini 11 Dec 2026).
+- Power BI v1.0 kekal sebagai legacy; belum dipindah ke `archive/` (tunggu user setuju).
+
+## Isu terbuka
+
+- D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan (sehingga ~800k LF pada 2022). Punca belum disahkan; soalan untuk DOSM. Jangan campur frekuensi dalam satu carta.
+- D13: jumlah negeri 1984-1990 kurang ~14-17k berbanding nasional. D14/D16/D17: ketakpadanan kecil pada beberapa bulan. Semua direkod dalam `data/checks.csv`.
+- W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
+- Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
+- Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
+
+## 2026-12-21 — Rebuild v2 Fasa 1+2: pipeline data dan semakan
+
+Keputusan user: bina semula dari kosong sebagai laporan web statik auto-update (macam D Azi).
+
+- Survey OpenDOSM: **43 dataset labour** boleh dimuat turun tanpa API key (LFS bulanan/suku/tahunan,
+  status pekerjaan, tempoh menganggur, belia, SRU/TRU, negeri/daerah/parlimen/DUN, sektor, gaji survei,
+  gaji formal, produktiviti). Server tak hantar header CORS, jadi browser tak boleh fetch terus;
+  auto-update mesti melalui build berjadual (Fasa 5).
+- `analysis/build_data.py` (stdlib sahaja): muat turun, parse ketat, jana `data/sources.csv`,
+  `data/derived/*.csv`, `data/checks.csv`, `site/data.js`, `site/data_geo.js`. `data/raw/` disimpan
+  dalam git supaya build boleh diulang offline (~1.2 MB, data awam).
+- Kebolehulangan diuji: hash output sama untuk online, `--offline`, dan online semula.
+- Semakan: 33 checks, 0 fail, 12 amaran (semua ketakpadanan dalam data sumber, bukan bug skrip).
+- Pembetulan kepada anggaran awal aku: dataset ialah 43, bukan 44.
+- Belum diuji: CI/GitHub Actions, paparan web, rendering, aksesibiliti.
+
 ## 2026-11-25 — Sync projek ke GitHub (private repo)
 
 User decide nak backup/sync projek ni ke GitHub, bukan simpan local git je. Repo baru dibuat
