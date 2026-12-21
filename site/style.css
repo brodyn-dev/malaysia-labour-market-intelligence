@@ -85,6 +85,7 @@ main:focus { outline: none; }
 .cav { border: 0; border-top: var(--rule-hair) solid var(--color-warn); padding: var(--space-xs) 0; margin: var(--space-sm) 0; }
 .foot { margin: var(--space-xl) 0 0; padding: var(--space-xl) var(--space-lg); background: var(--color-deep); color: var(--color-on-deep-dim); border-radius: var(--radius-lg) var(--radius-lg) 0 0; font-size: var(--text-sm); }
 .foot p { margin: var(--space-2xs) 0; max-width: 75ch; }
+.foot a { color: var(--color-on-deep); }
 .foot p:last-child { color: var(--color-on-deep); font-size: var(--text-lg); letter-spacing: var(--tracking-display); margin-top: var(--space-md); }
 
 .home { display: block; }

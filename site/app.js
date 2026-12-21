@@ -348,7 +348,7 @@
       h("p", {}, LM.t("Contains data from the Department of Statistics Malaysia (DOSM) via OpenDOSM, licensed CC BY 4.0. The data was changed: filtered, aggregated, combined and deflated. Latest monthly labour data: ", "Mengandungi data Jabatan Perangkaan Malaysia (DOSM) melalui OpenDOSM, dilesenkan CC BY 4.0. Data telah diubah: ditapis, diagregat, digabung dan dinyahflasi. Data buruh bulanan terkini: "), LM.date(LM.ms(window.DATA.meta._latest_monthly), "m"), "."),
       h("p", {}, LM.t(`Automated checks: ${n("pass")} pass, ${n("warn")} warnings, ${n("fail")} failures. Not yet independently audited.`, `Semakan automatik: ${n("pass")} lulus, ${n("warn")} amaran, ${n("fail")} gagal. Belum diaudit secara bebas.`)),
       h("p", {}, LM.t("This is an independent analysis, not an official DOSM product. Figures are computed from the published tables; estimates and unverified interpretations are labelled.", "Ini analisis bebas, bukan produk rasmi DOSM. Angka dikira daripada jadual terbitan; anggaran dan tafsiran yang belum disahkan ditandakan.")),
-      h("p", {}, "BRODYN | Business Intelligence & Analytics"));
+      h("p", {}, "BRODYN | Business Intelligence & Analytics. ", h("a", { href: "#/about" }, LM.t("About and method", "Tentang dan kaedah"))));
   }
   LM.say = (msg) => { const a = document.getElementById("announce"); if (a) { a.textContent = ""; setTimeout(() => { a.textContent = msg; }, 50); } };
   LM.current = () => LM.routes.find((r) => "#/" + r.id === location.hash) || LM.routes[0];
