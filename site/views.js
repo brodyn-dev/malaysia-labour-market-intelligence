@@ -10,8 +10,7 @@
   const since = (year) => (r) => ms(r.date ?? r.year) >= Date.UTC(year, 0, 1);
   const card = (title, desc, body, note, wide) => h("section", { class: "card" + (wide ? " wide" : "") }, h("h2", {}, title), desc ? h("p", {}, desc) : "", body, note ? h("p", { class: "note" }, note) : "");
   const kpi = (label, value, detail) => h("div", { class: "kpi" }, h("div", { class: "l" }, label), h("div", { class: "v" }, value), h("div", { class: "d" }, detail || "\u00a0"));
-  const eyebrow = () => { const c = LM.current(), g = (LM.groups || []).find((x) => x.id === c.g); return g ? h("div", { class: "eyebrow" }, t(g.en, g.ms)) : ""; };
-  const page = (title, lede, ...kids) => h("div", {}, eyebrow(), h("h1", {}, title), h("p", { class: "lede" }, lede), ...kids, h("p", { class: "status" }, t("Automated checks only, not yet audited", "Semakan automatik sahaja, belum diaudit")));
+  const page = (title, lede, ...kids) => h("div", {}, h("h1", {}, title), h("p", { class: "lede" }, lede), ...kids, h("p", { class: "status" }, t("Automated checks only, not yet audited", "Semakan automatik sahaja, belum diaudit")));
   const chk = (id) => (window.CHECKS || []).find((c) => c.id === id);
   const cav = (id) => { const c = chk(id); return c ? h("p", { class: "cav" }, h("strong", {}, t("Caveat: ", "Kaveat: ")), c.title + ". " + c.detail) : ""; };
   const sgn = (x, d = 1) => (x > 0 ? "+" : "") + n(x, d);
@@ -25,7 +24,7 @@
     const emp = LM.val("headline.lf_employed.latest") / 1000, lf = LM.val("headline.lf.latest") / 1000;
     const peakAt = ms(String(LM.raw("headline.u_rate.max").period).slice(0, 10)), peak = LM.val("headline.u_rate.max");
     const stat = (label, value, detail) => h("div", { class: "stat" }, h("div", { class: "stat-v" }, value), h("div", { class: "stat-l" }, label), h("div", { class: "stat-d" }, detail));
-    return h("div", { class: "home" }, eyebrow(),
+    return h("div", { class: "home" },
       h("h1", { class: "hero-h" }, t(`Unemployment is ${v("headline.u_rate.latest")}%, down from a COVID peak of ${v("headline.u_rate.max")}%`, `Pengangguran ${v("headline.u_rate.latest")}%, turun daripada puncak COVID ${v("headline.u_rate.max")}%`)),
       h("p", { class: "lede" }, t(`Latest monthly labour force survey: ${mo}. It took ${v("covid.u_rate.months_to_pre_covid", 0)} months to get back to the 2019 average of ${v("covid.u_rate.avg_2019")}%.`, `Tinjauan tenaga buruh bulanan terkini: ${mo}. Ia mengambil ${v("covid.u_rate.months_to_pre_covid", 0)} bulan untuk kembali ke purata 2019, ${v("covid.u_rate.avg_2019")}%.`)),
       h("div", { class: "hero" },
@@ -37,10 +36,10 @@
           stat(t("Participation rate", "Kadar penyertaan"), `${v("headline.p_rate.latest")}%`, t("Labour force / population 15-64", "Tenaga buruh / penduduk 15-64")),
           stat(t("Employed", "Bekerja"), `${n(emp, 2)} M`, t(`${pp("headline.employed.yoy_pct")}% vs a year earlier`, `${pp("headline.employed.yoy_pct")}% berbanding setahun lalu`)),
           stat(t("Labour force", "Tenaga buruh"), `${n(lf, 2)} M`, t(`Employment-to-population ${v("headline.ep_ratio.latest")}%`, `Nisbah pekerjaan-penduduk ${v("headline.ep_ratio.latest")}%`)))),
-      h("a", { class: "cta", href: "#/me" },
-        h("span", { class: "cta-t" }, t("Where do you stand?", "Di mana kedudukan anda?")),
-        h("span", { class: "cta-d" }, t("Type your pay or household income, or say how long you have been looking for work, and see where you fall among Malaysians. Nothing you type leaves your browser.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sudah berapa lama mencari kerja, dan lihat kedudukan anda dalam kalangan rakyat Malaysia. Apa yang anda taip tidak keluar dari pelayar anda.")),
-        h("span", { class: "cta-go" }, t("Try it", "Cuba"))),
+      h("div", { class: "cta" },
+        h("h2", { class: "cta-t" }, t("Where do you stand?", "Di mana kedudukan anda?")),
+        h("p", { class: "cta-d" }, t("Type your pay or household income, or say how long you have been looking for work, and see where you fall among Malaysians. Nothing you type leaves your browser.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sudah berapa lama mencari kerja, dan lihat kedudukan anda dalam kalangan rakyat Malaysia. Apa yang anda taip tidak keluar dari pelayar anda.")),
+        h("a", { class: "cta-go", href: "#/me" }, t("Try it", "Cuba"))),
       h("div", { class: "grid" },
         card(t("Participation and employment ratio", "Penyertaan dan nisbah pekerjaan"), "",
           LM.line([ser("headline_monthly", "date", "p_rate_calc", t("Participation rate", "Kadar penyertaan"), 0), ser("headline_monthly", "date", "ep_ratio_calc", t("Employment / population", "Pekerjaan / penduduk"), 2)], { unit: "%", title: t("Participation and employment ratio", "Penyertaan dan nisbah pekerjaan") })),
