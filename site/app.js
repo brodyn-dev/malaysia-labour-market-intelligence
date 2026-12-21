@@ -107,7 +107,7 @@
     const draw = () => {
       const W = Math.max(240, holder.clientWidth || wrap.clientWidth || 320), H = opts.height || (W < 480 ? 240 : 300);
       // Direct labels at the end of each line (no legend to look up) when there is room; otherwise the legend stays.
-      const longest = Math.max(...series.map((s) => s.label.length)), need = longest * 7 + 22;
+      const longest = Math.max(...series.map((s) => s.label.length)), need = longest * 8.5 + 26;
       const direct = opts.direct !== false && series.length > 1 && series.length <= 4 && need <= W * 0.3;
       legend.hidden = direct;
       const m = { l: 46, r: direct ? need : 18, t: 14, b: 26 }, ph = H - m.t - m.b;
