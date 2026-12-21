@@ -19,6 +19,10 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 8) — Kotak pilihan #/me terbuka secara lalai
+
+- User: orang tak tekan "Compare with more (optional)". Kini `details.more` dalam borang #/me sentiasa terbuka (tajuk "Add more to compare (optional)"), dan slaid ringkasan beri petunjuk bila hanya satu perbandingan. Audit penuh CLEAN. Dilihat pada telefon-lebar mod gelap sahaja; kesan pada kadar isian tidak boleh diukur (tiada analitik).
+
 ## 2026-12-22 (sambungan 7) — "Where do I stand?" gaya wrapped + ringkasan PDF
 
 - Keputusan #/me kini kad cerita: satu keputusan setiap slaid (ayat utama besar), butang Back/Next, bar kemajuan, anak panah kiri/kanan, dan slaid terakhir "Your snapshot" (latar gelap, ayat utama, jawapan anda, ringkasan setiap kad, butang Save as PDF). Dikira dalam pelayar; tiada apa dihantar (jawapan tidak masuk URL/storan).

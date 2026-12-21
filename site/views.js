@@ -460,6 +460,7 @@
       h("div", { class: "sum-k" }, t(`Your snapshot, ${when}`, `Ringkasan anda, ${when}`)),
       h("div", { class: "sum-t", role: "heading", "aria-level": "2" }, lines.length ? lines[0].text : t("Your snapshot", "Ringkasan anda")),
       answers.length ? h("p", { class: "sum-d" }, t("You entered: ", "Anda masukkan: ") + answers.join("; ") + ".") : "",
+      slides.length === 1 ? h("p", { class: "sum-d" }, t("Only one comparison so far. Fill in the optional boxes in the form (state, age and so on) to see more.", "Baru satu perbandingan. Isi kotak pilihan dalam borang (negeri, umur dan sebagainya) untuk lihat lebih banyak.")) : "",
       lines.length > 1 ? h("ul", { class: "sum-l" }, lines.slice(1).map((l) => h("li", {}, h("strong", {}, l.title + ": "), l.text))) : "",
       h("p", { class: "sum-d" }, t("Estimates from published DOSM data, for orientation only; not advice. Computed in your browser; nothing you typed was sent anywhere.", "Anggaran daripada data DOSM yang diterbitkan, untuk panduan sahaja; bukan nasihat. Dikira dalam pelayar anda; tiada yang anda taip dihantar ke mana-mana.")),
       h("button", { type: "button", class: "cta-go sum-go", onclick: () => window.print() }, t("Save as PDF", "Simpan sebagai PDF")));
@@ -718,7 +719,7 @@
     const sel = (id, value, opts, set, placeholder) => h("select", { id, onchange: (e) => { set(e.target.value); refresh(); } },
       h("option", { value: "" }, placeholder || t("Not specified", "Tidak dinyatakan")), opts.map(([val, text]) => h("option", { value: val, selected: val === value ? true : null }, text)));
     const money = (id, key) => h("input", { id, type: "text", inputmode: "numeric", autocomplete: "off", value: me[key], oninput: (e) => { me[key] = e.target.value; later(); } });
-    const more = (open, ...kids) => h("details", { class: "more", open: open ? true : null }, h("summary", {}, t("Compare with more (optional)", "Banding dengan lebih banyak (pilihan)")), ...kids);
+    const more = (open, ...kids) => h("details", { class: "more", open: true }, h("summary", {}, t("Add more to compare (optional)", "Tambah untuk banding lebih banyak (pilihan)")), ...kids);
     // A district list that follows the chosen state.
     const distPicker = (id, getState, getDist, setDist) => {
       const el = h("select", { id, onchange: (e) => { setDist(e.target.value); refresh(); } });
