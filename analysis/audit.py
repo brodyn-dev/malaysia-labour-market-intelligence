@@ -322,6 +322,7 @@ function layoutChecks(doc, win, tag) {
   var tsz = {}; doc.querySelectorAll("main table:not(.ledger)").forEach(function (t) { var c = t.querySelector("td,th"); if (c && t.getBoundingClientRect().width) tsz[win.getComputedStyle(c).fontSize] = 1; }); if (Object.keys(tsz).length > 1) add("tables use different font sizes on one page", tag + " " + Object.keys(tsz).join(" / "));
   doc.querySelectorAll("main .tablewrap table").forEach(function (t) { var w = t.closest(".tablewrap"); if (w.getBoundingClientRect().width > 0 && t.getBoundingClientRect().width < w.clientWidth * 0.95) add("table does not fill its box", tag + " " + Math.round(t.getBoundingClientRect().width) + "/" + w.clientWidth + " '" + (t.querySelector("caption") ? t.querySelector("caption").textContent.slice(0, 24) : "") + "'"); });
   doc.querySelectorAll("main svg").forEach(function (svg) {
+    if (svg.getAttribute("aria-hidden") === "true") return; // decorative (a sparkline inside a stat tile): the tile text carries the number
     if (!svg.closest(".chart") || !svg.closest(".chart").querySelector("details.alt")) add("chart without a data table", tag);
     if (!svg.getAttribute("aria-label") && svg.getAttribute("role") === "img") add("chart without a text label", tag);
     var sr = svg.getBoundingClientRect(); if (!sr.width) return;

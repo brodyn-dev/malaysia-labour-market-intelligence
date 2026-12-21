@@ -61,6 +61,7 @@
     return e;
   };
   const h = LM.h;
+  LM.sv = sv;
 
   // ---------- data access
   LM.D = () => window.DATA;
@@ -194,21 +195,24 @@
     const fmt = opts.fmt || ((v) => LM.n(v, 1));
     wrap.append(holder, altTable([{ label: opts.valueLabel || LM.t("Value", "Nilai"), pts: items.map((it, i) => [i, it.value]), cats: items.map((i) => i.label) }], { cat: true, fmt }));
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320), rowH = 44, H = items.length * rowH + 6, bx = 4;
+      const W = Math.max(240, holder.clientWidth || 320);
+      // On a wide chart the label sits left of its bar (one tight row); on a narrow one it sits above.
+      const inline = W >= 440, leftW = inline ? Math.min(W * 0.42, Math.max(...items.map((i) => i.label.length)) * 7 + 10) : 0, rowH = inline ? 30 : 44, H = items.length * rowH + 6, bx = leftW + 4;
       const vals = items.map((i) => i.value);
       // Value labels use the mono face (about 8px a character on wide fallback fonts), so room is reserved by the longest one.
-      const room = Math.max(64, Math.max(...items.map((i) => (fmt(i.value) + (opts.unit || "")).length)) * 8.5 + 12), bw = W - 8 - room;
+      const room = Math.max(64, Math.max(...items.map((i) => (fmt(i.value) + (opts.unit || "")).length)) * 8.5 + 12), bw = W - bx - 4 - room;
       const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals, opts.max ?? -Infinity);
       const X = (v) => bx + ((v - lo) / (hi - lo || 1)) * bw, z = X(0);
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": (opts.title || "") + ". " + LM.t("The data table below has the values.", "Jadual data di bawah mengandungi nilai.") });
       items.forEach((it, i) => {
         const y = i * rowH + 3, x = Math.min(z, X(it.value)), w = Math.abs(X(it.value) - z);
-        const lab = it.label.length > Math.floor(W / 7) ? it.label.slice(0, Math.floor(W / 7) - 1) + "…" : it.label;
-        svg.append(sv("text", { class: "bar-l", x: bx, y: y + 14 }, lab),
-          sv("rect", { class: "bar" + (it.value < 0 ? " neg" : ""), x, y: y + 20, width: Math.max(w, 1), height: 14, rx: 3 }),
-          sv("text", { class: "bar-v", x: Math.max(X(it.value), z) + 6, y: y + 32 }, fmt(it.value) + (opts.unit || "")),
+        const maxc = inline ? Math.floor((leftW - 6) / 6.8) : Math.floor(W / 7), lab = it.label.length > maxc ? it.label.slice(0, maxc - 1) + "…" : it.label;
+        const by = inline ? y + 7 : y + 20;
+        svg.append(sv("text", { class: "bar-l", x: inline ? 0 : bx, y: inline ? y + 19 : y + 14 }, lab),
+          sv("rect", { class: "bar" + (it.value < 0 ? " neg" : ""), x, y: by, width: Math.max(w, 1), height: 14, rx: 3 }),
+          sv("text", { class: "bar-v", x: Math.max(X(it.value), z) + 6, y: by + 12 }, fmt(it.value) + (opts.unit || "")),
           // The zero line is drawn only beside each bar, so it never strikes through a label.
-          sv("line", { class: "axis", x1: z, x2: z, y1: y + 19, y2: y + 35 }));
+          sv("line", { class: "axis", x1: z, x2: z, y1: by - 1, y2: by + 15 }));
       });
       holder.replaceChildren(svg);
     };
@@ -224,6 +228,8 @@
     const body = xs.map((x) => h("tr", {}, h("th", { scope: "row" }, opts.cat ? series[0].cats[x] : LM.date(x, opts.xKind || "m")), maps.map((m) => h("td", {}, m.has(x) ? fmt(m.get(x)) : "—"))));
     return h("details", { class: "alt" }, h("summary", {}, LM.t("Data table", "Jadual data")), h("div", { class: "tablewrap", tabindex: "0", role: "region", "aria-label": LM.t("Data table", "Jadual data") }, h("table", {}, h("thead", {}, head), h("tbody", {}, body))));
   }
+
+  LM.niceTicks = niceTicks; LM.altTable = altTable;
 
   // draw after attach and on resize
   const pending = new Set();
