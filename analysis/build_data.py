@@ -130,6 +130,8 @@ def parse(name, raw_bytes):
     text = raw_bytes.decode("utf-8-sig")
     reader = csv.DictReader(io.StringIO(text))
     cols = reader.fieldnames
+    if not cols:
+        raise ValueError("empty file: no header row")
     rows = []
     for rec in reader:
         row = {}
@@ -142,6 +144,8 @@ def parse(name, raw_bytes):
             else:
                 row[c] = float(v)  # raises ValueError on drift -> R01 fails loudly
         rows.append(row)
+    if not rows:
+        raise ValueError("no data rows (an error page or an empty download?)")
     return cols, rows
 
 
@@ -233,6 +237,12 @@ def main():
         return 1
 
     run_pipeline_checks(tables, cols_of, prev)
+    broken = [c for c in checks if c["status"] == "fail"]
+    if broken:  # stop here with a readable reason instead of crashing later in the analyses
+        checks.sort(key=lambda c: c["id"])
+        write_csv(ROOT / "data" / "checks.csv", checks, ["id", "area", "severity", "status", "title", "detail"])
+        print("BUILD FAILED: " + "; ".join(f"{c['id']} {c['title']}: {c['detail'][:160]}" for c in broken))
+        return 1
     derived = build_derived(tables)
     run_dosm_checks(tables)
     run_warnings(tables)
@@ -312,6 +322,25 @@ def run_pipeline_checks(tables, cols_of, prev):
         add("R05", "pipeline", "error", "fail", "Unexpected date format", ", ".join(bad))
     else:
         add("R05", "pipeline", "info", "pass", "All dates are ISO first-of-month")
+
+    # R07 sources keep their history: no loss of more than a tenth of the rows, and no loss of the latest period, versus the previous committed build
+    lost = []
+    for n, rows in tables.items():
+        p = prev.get(n)
+        if not p or not str(p.get("rows", "")).isdigit():
+            continue
+        old_rows = int(p["rows"])
+        dates = [r["date"] for r in rows if r.get("date")]
+        newest = max(dates) if dates else ""
+        if len(rows) < 0.9 * old_rows:
+            lost.append(f"{n}: {old_rows} -> {len(rows)} rows")
+        elif p.get("date_max") and newest and newest < p["date_max"]:
+            lost.append(f"{n}: latest period {p['date_max'][:7]} -> {newest[:7]}")
+    if lost:
+        add("R07", "pipeline", "error", "fail", "A source lost history since the last build", "; ".join(lost[:6]))
+    else:
+        add("R07", "pipeline", "info", "pass", "No source lost rows or its latest period since the last build",
+            "Row counts and latest dates compared with the previously committed baseline (data/sources.csv).")
 
 
 # --------------------------------------------------------------------------- derived tables
