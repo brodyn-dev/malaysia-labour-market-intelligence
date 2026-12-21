@@ -9,7 +9,7 @@
   };
 
   // ---------- language and theme
-  LM.lang = store.get("lm.lang") || ((navigator.language || "").toLowerCase().startsWith("ms") ? "ms" : "en");
+  LM.lang = store.get("lm.lang") === "ms" ? "ms" : "en"; // English until the visitor chooses otherwise
   LM.t = (en, ms) => (LM.lang === "ms" && ms ? ms : en);
   const locale = () => (LM.lang === "ms" ? "ms-MY" : "en-GB");
   // Printed pages carry an identifying footer through @page margin boxes. The sheet is built from script
@@ -65,7 +65,7 @@
       b.setAttribute("aria-label", th === "dark" ? LM.t("Switch to light theme", "Tukar ke tema cerah") : LM.t("Switch to dark theme", "Tukar ke tema gelap"));
     }
   }
-  LM.theme = store.get("lm.theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  LM.theme = store.get("lm.theme") === "dark" ? "dark" : "light"; // light until the visitor chooses otherwise
 
   // ---------- DOM helpers (text nodes only, so no HTML is ever parsed)
   LM.h = function h(tag, props, ...kids) {
@@ -294,6 +294,7 @@
   const ICON = {
     overview: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
     me: "M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6",
+    more: "M4 12h2M11 12h2M18 12h2",
     print: "M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2M7 14h10v7H7z",
     jobs: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
     pay: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v10M15 9.5c-.6-.9-1.7-1.3-3-1.3-1.7 0-3 .8-3 2.1s1.3 1.9 3 2.2 3 .8 3 2.2-1.3 2.1-3 2.1c-1.3 0-2.4-.4-3-1.3",
@@ -314,7 +315,6 @@
     sun: "M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
     moon: "M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z",
     language: "M3 5h12M9 3v2M5 5c1 5 4 8 8 9M13 5c-1 5-4 8-8 9M14 21l4-9 4 9M15.5 18h5",
-    print: "M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2M7 14h10v7H7z",
   };
   LM.icon = (name) => sv("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "ico" }, sv("path", { d: ICON[name] || ICON.overview }));
   function shell() {
@@ -322,7 +322,9 @@
     const sb = document.getElementById("btn-search");
     if (sb) { sb.querySelector(".lbl").textContent = LM.t("Search", "Cari"); sb.setAttribute("aria-label", LM.t("Search pages and settings", "Cari halaman dan tetapan")); }
     document.getElementById("brand-sub").textContent = LM.t("Labour market intelligence", "Perisikan pasaran buruh");
-    document.getElementById("btn-menu").textContent = LM.t("Menu", "Menu");
+    const mb = document.getElementById("btn-menu");
+    mb.replaceChildren(LM.icon("more"), h("span", {}, LM.t("More", "Lagi")));
+    mb.setAttribute("aria-label", LM.t("More pages", "Lagi halaman"));
     const pb = document.getElementById("btn-print");
     pb.replaceChildren(LM.icon("print"));
     pb.setAttribute("aria-label", LM.t("Save this page as a PDF or print it", "Simpan halaman ini sebagai PDF atau cetak"));
@@ -336,6 +338,9 @@
     const cur = LM.current();
     const link = (r) => h("a", { href: "#/" + r.id, class: r.id === "me" ? "feat" : null, "aria-current": r.id === cur.id ? "page" : null }, LM.t(r.en, r.ms));
     document.getElementById("nav").replaceChildren(...LM.routes.map(link));
+    // Phone tab bar: the four pages most visitors want, then the rest behind "More" (a labelled button, not a bare icon).
+    const tab = (id, en, ms) => h("a", { href: "#/" + id, "aria-current": id === cur.id ? "page" : null }, LM.icon(id), h("span", {}, LM.t(en, ms)));
+    document.getElementById("tabs").replaceChildren(tab("overview", "Overview", "Gambaran"), tab("me", "Compare", "Banding"), tab("jobs", "Jobs", "Kerja"), tab("pay", "Pay", "Gaji"));
     // The wide-screen sidebar groups the same pages under short headings.
     const side = [];
     LM.groups.forEach((g) => {
@@ -382,7 +387,8 @@
     mbtn.addEventListener("click", () => setMenu(!top.classList.contains("menu-open")));
     navEl.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false, true); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && top.classList.contains("menu-open")) setMenu(false, true); });
-    document.addEventListener("click", (e) => { if (top.classList.contains("menu-open") && !top.contains(e.target)) setMenu(false); });
+    document.addEventListener("click", (e) => { if (top.classList.contains("menu-open") && !top.contains(e.target) && !e.target.closest("#tabbar")) setMenu(false); });
+    document.getElementById("tabs").addEventListener("click", () => setMenu(false));
     document.getElementById("btn-lang").addEventListener("click", () => { setMenu(false); LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); LM.render(); LM.say(LM.lang === "ms" ? "Bahasa Melayu" : "English"); });
     document.getElementById("btn-theme").addEventListener("click", () => { setMenu(false); LM.theme = LM.theme === "dark" ? "light" : "dark"; store.set("lm.theme", LM.theme); applyTheme(LM.theme); LM.render(); LM.say(LM.theme === "dark" ? LM.t("Dark theme", "Tema gelap") : LM.t("Light theme", "Tema cerah")); });
     window.addEventListener("hashchange", () => { LM.render(); const h1 = document.querySelector("main h1"); (h1 || document.getElementById("main")).focus(); window.scrollTo(0, 0); });

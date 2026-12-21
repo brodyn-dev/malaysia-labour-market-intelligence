@@ -19,6 +19,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 13) — Default EN + cerah, skrin pertama baharu, header besar, tab bar telefon
+
+- Default: bahasa Inggeris dan tema cerah sehingga pelawat pilih (disimpan seperti dulu). Auto-pilih BM/gelap ikut peranti dibuang.
+- Skrin pertama Overview: tajuk kini menerangkan laman ("Malaysia's jobs, pay and prices, in official numbers") + satu ayat sumber/tarikh, kemudian CTA, kemudian empat tile (pengangguran, bekerja, gaji median, harga pengguna), kemudian carta. Sebelum ini tajuk ialah satu statistik ("Unemployment is 3.0%") yang tidak menerangkan laman. Rujukan online: panduan dashboard (headline KPI dahulu, peraturan lima saat, perbandingan lebih berguna daripada nombor kosong); tiada sumber khusus untuk portal statistik awam, jadi pilihan ini penilaian, bukan bukti.
+- Header: nama jenama `--text-xl` tebal 600, subtajuk `--text-sm`.
+- Telefon: butang "Menu" menurun diganti bar tab bawah (Overview, Compare, Jobs, Pay, More). "More" buka senarai penuh halaman sebagai lembaran di atas bar. Rujukan: NN/g (navigasi tersembunyi kurang ditemui daripada yang kelihatan; label teks lebih baik daripada ikon sahaja), Smashing (maksimum lima tab). Tiada kajian NN/g yang membandingkan terus bar bawah lawan hamburger, jadi ini juga penilaian. Butang cetak header disembunyikan pada telefon.
+- Audit penuh CLEAN. Belum diuji pada telefon sebenar; dilihat pada 390 dan 1920 px sahaja.
+
 ## 2026-12-22 (sambungan 12) — Nama dibuang dari sejarah, repo dijadikan public
 
 - Atas arahan user: nama pengarang komit ditukar kepada `brodyn-dev` (semua 82 komit) dengan `git filter-branch`; pokok fail kekal sama (hash tree sama sebelum dan selepas). Sandaran cermin sebelum tulis semula disimpan di luar repo (folder sementara sesi). Push `--force-with-lease` terhadap SHA lama yang dijangka. SHA lama masih mungkin boleh dicapai di GitHub seketika melalui SHA langsung sehingga GitHub membersihkannya.
