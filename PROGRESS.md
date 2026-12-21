@@ -17,6 +17,15 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Tambah penduduk, KDNK, penunjuk ekonomi (mei)
+
+- 8 sumber baru (kini 70): `population_malaysia`, `gdp_qtr_real`, `gdp_qtr_real_sa`, `gdp_annual_real_supply`, `gdp_annual_nominal_income`, `gdp_state_real_supply`, `gdp_lookup`, `mei`. `population_state` (270k baris) sengaja TIDAK ditambah (terlalu berat; `lfs_qtr_state` sudah ada penduduk umur bekerja ikut negeri). Semakan D33-D41 (D40 amaran kecil: jumlah negeri 2022 beza 0.17%), A12-A16.
+- `analyses.macro_links()`: struktur penduduk, penyebut LFS, KDNK vs pekerjaan (suku tahun), KDNK negeri vs pekerjaan, bahagian buruh, MEI vs pengangguran.
+- Penemuan: penduduk 15-64 ialah 70.4% (masih naik, belum puncak) tapi 65+ naik 4.5%/thn (vs 1.4% untuk 15-64); nisbah tanggungan umur tua 7.4% -> 11.9% (2010-2026). 67% pertumbuhan tenaga buruh 2010-2024 dari penduduk, selebihnya penyertaan. Bahagian buruh KDNK (pampasan pekerja) 33.9% (2025), puncak 37.4% (2020), terendah 31.7% (2010); lebihan operasi 62%. Pampasan per pekerja nominal +3.45%/thn vs KDNK nominal per pekerja +3.78%/thn (2015-2025): setara (nominal vs nominal), jurang -0.33pp/thn. Median gaji survei +4.23%/thn (lebih laju daripada kedua-duanya).
+- KDNK tidak menerangkan pengangguran/pekerjaan 2016-2026 (tanpa COVID): R2 0.004 dan 0.06. Semasa COVID: KDNK -16.9% (Apr 2020) tapi pekerjaan hanya -1.3%. Indeks petunjuk utama (MEI) tiada kaitan berguna dengan perubahan pengangguran kemudian (|r| <= 0.1 tanpa COVID). Pertumbuhan KDNK negeri vs pertumbuhan gaji sebenar: rho -0.32 (n=15, bukan sebab-akibat).
+- Pengesahan: A02 jurang 1.34% = tepat bahagian duti import (p6 dalam jadual KDNK), bukan tekaan lagi.
+- Had: bahagian buruh dianggar rendah kerana pendapatan bekerja sendiri dalam lebihan operasi (tak disahkan dalam nota DOSM); anggaran penduduk bukan warganegara tidak pasti; diffusion index >50 = konvensyen sahaja.
+
 ## 2026-12-21 — Tambah HIES (pendapatan, kemiskinan, Gini isi rumah)
 
 - 10 sumber baru (kini 62): `hh_income`, `hh_income_state`, `hh_inequality`, `hh_inequality_state`, `hh_poverty`, `hh_poverty_state`, `hies_state`, `hies_district`, `hies_malaysia_percentile`, `hies_state_percentile`. Jadual persentil: hanya variable `median` masuk site (mean/min/max kekal di raw). Semakan baru D27-D32 (konsistensi dalaman HIES) dan A11 (padanan daerah HIES-LFS, 96%) lulus.
@@ -47,6 +56,8 @@
 - `analyses.real_wages()`: gaji sebenar kiraan sendiri, jadual `an_real_wage_compare` dan `an_formal_real_yoy` (gaji formal bulanan dinyahflasi CPI YoY). Insight baru: kadar sebenar median/p10/p90 formal, CPI terkini.
 - Penemuan: siri gaji sebenar DOSM TIDAK sepadan CPI (A04); dakwaan awal jurang -15 mata terlalu besar (kini -2.6).
 - Pemberat belanjawan ikut kategori (untuk "inflasi peribadi" / sumbangan kepada inflasi) TIADA dalam data terbuka OpenDOSM; katalog disemak, HIES hanya ada jumlah perbelanjaan. Jangan reka pemberat.
+- **A16 (penting untuk laporan):** populasi umur bekerja siri LFS bulanan sehingga +4.8% (2022) dan suku tahun +4.0% di atas anggaran penduduk 15-64, manakala jadual tahunan padan (dalam 1.4%). Ini menerangkan D07-D09 (kemungkinan kesan vintaj pemberat penduduk; hipotesis, belum disahkan DOSM). Ambil KADAR dari bulanan, PARAS dari tahunan/suku tahun; jangan campur frekuensi.
+- A15: KDNK W.P. Putrajaya hanya dari 2023; dikecualikan dari perbandingan 2015-2024 (output sebelum itu mungkin dalam negeri lain, belum disahkan).
 - W06: kemiskinan mutlak melompat 0.4% (2016) -> 5.6% (2019), kemungkinan perubahan kaedah/garis kemiskinan; belum disahkan. Banding 2019 ke atas sahaja.
 
 ## 2026-12-21 — Rebuild v2 Fasa 3: analisis merentas dataset

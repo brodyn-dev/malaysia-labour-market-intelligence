@@ -1,15 +1,20 @@
 id,area,severity,status,title,detail
 A01,analysis,info,pass,Productivity shift-share adds up exactly (within + between = total change),Residual 0.0000 RM per worker over 2015-2025.
-A02,analysis,info,pass,Sum of 5 main sectors reproduces published overall output per worker,"Computed 103,152 vs published 104,556 RM (1.34% apart). Overall GDP also includes taxes less subsidies on products, which are not in any sector."
+A02,analysis,info,pass,"Sum of 5 main sectors reproduces published overall output per worker, apart from import duties","Computed 103,152 vs published 104,556 RM (1.34% apart). Import duties (GDP production table sector p6) are 1.34% of GDP and belong to no sector, which explains the gap."
 A03,analysis,info,pass,"State names join across LFS, wages, formal wages and productivity",16 states matched in all four tables.
 A04,analysis,warning,warn,Published real wages are consistent with CPI deflation,Over 2015..2025 the series DOSM publishes as real wages implies 0.82%/yr price growth vs CPI 1.78%/yr (gap -0.96pp/yr). The published series is therefore NOT plain CPI deflation (deflator not documented in the file). This project uses its own CPI-deflated wages for real-wage claims.
 A05,analysis,info,warn,Formal-sector and survey wages measure different populations,"2025: formal median is 2,920 vs survey 2,940 RM; formal covers about 67% of survey recipients."
-A06,analysis,info,pass,All insight values are finite numbers,289 insights.
+A06,analysis,info,pass,All insight values are finite numbers,343 insights.
 A07,analysis,info,pass,Every state wage observation has a matching state CPI year,256 state-year wage observations matched.
 A08,analysis,info,pass,State real-wage growth ranking is stable to the choice of endpoints,Spearman 0.88 between 2015->2025 endpoints and 3-year-average endpoints. 
 A09,analysis,info,pass,Every CPI division has an official COICOP name,13 divisions named from the DOSM dictionary.
 A10,analysis,info,pass,"Low-income, urban and rural CPI cover the same divisions as national CPI",Same 14 series each.
 A11,analysis,info,pass,District names join between HIES and the labour force survey,96% of 162 HIES districts have a labour-force-survey row; 114 have a usable unemployment rate (labour force >= 20k).
+A12,analysis,info,pass,Annual LFS working-age population matches the population aged 15-64 (2010 onwards),Ratio ranges 0.986 to 1.002 (largest gap 1.4%): the annual survey table is effectively benchmarked to the population estimate.
+A13,analysis,info,pass,State GDP joins with state employment,"15 states matched (Supra, offshore/unallocated GDP, excluded)."
+A14,analysis,info,pass,Labour share of GDP is between 0 and 100% in every year,16 years.
+A15,analysis,warning,warn,State GDP is published for the full 2015-2024 window,"Excluded for lack of data: W.P. Putrajaya (GDP series starts 2023). Before that its output is probably inside another state (not verified), so the other states' 2015-2024 growth may carry a boundary effect."
+A16,analysis,warning,warn,Monthly and quarterly LFS levels run above the population base that the annual table matches,"Working-age population versus the population estimate (15-64): annual table within 1.4% in every year since 2010; quarterly peaks +4.0% in 2022; monthly peaks +4.8% in 2022 (latest 2025: +1.1%). The gaps peak in the same years as checks D07-D09 (2020-2023), so the level gap between the series is probably a population-weighting vintage effect (hypothesis, not confirmed by DOSM). Take RATES from the monthly series; take LEVELS (labour force, employed, unemployed) from the annual table where possible, otherwise quarterly, and never mix frequencies on one chart."
 D01,lfs_month,info,pass,Labour force = employed + unemployed,"202 comparisons, max |diff| 0.10k (tolerance 0.15k)."
 D02,lfs_month,info,pass,Unemployment rate matches unemployed / labour force,"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."
 D03,lfs_month,info,pass,Participation rate matches labour force / (LF + outside LF),"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."
@@ -42,13 +47,22 @@ D29,hies,info,pass,HIES state poverty equals the poverty state table,"32 compari
 D30,hies,info,pass,National income percentiles never decrease from p1 to p100,All survey years consistent.
 D31,hies,info,pass,State income at the 50th percentile is close to the state median income (relative),"32 comparisons, max |diff| 1.10% (tolerance 2.0%)."
 D32,hies,info,pass,Mean household expenditure is below mean household income in every state-year,32 state-years checked.
-R01,pipeline,info,pass,All sources downloaded and parsed with strict numeric typing,"62 of 62 sources, 113929 rows."
+D33,population,info,pass,Male + female = both sexes (total population),"57 comparisons, max |diff| 0.10k (tolerance 0.3k)."
+D34,population,info,pass,Sum of 5-year age groups equals total population,"36 comparisons, max |diff| 0.40k (tolerance 1.0k)."
+D35,gdp,info,pass,"GDP = sum of production sectors p1..p6 (real, annual)","11 comparisons, max |diff| 0.00RM mil (tolerance 1.5RM mil)."
+D36,gdp,info,pass,Productivity-table GDP equals the GDP production table,"66 comparisons, max |diff| 0.50RM mil (tolerance 1.5RM mil)."
+D37,gdp,info,pass,Published quarterly GDP growth matches the change in quarterly GDP levels,"43 comparisons, max |diff| 0.05pp (tolerance 0.15pp)."
+D38,gdp,info,pass,Four quarters of real GDP add up to annual real GDP (relative),"11 comparisons, max |diff| 0.00% (tolerance 0.3%)."
+D39,gdp,info,pass,GDP (income) = compensation of employees + operating surplus + net taxes,"16 comparisons, max |diff| 1.00RM mil (tolerance 1.5RM mil)."
+D40,gdp,warning,warn,Sum of state (and Supra) GDP equals national real GDP,1/11 comparisons exceed 1.5RM mil; worst -2363.32RM mil at 2022.
+D41,mei,info,pass,Economic indicators index covers every month,"428 months, 1991-01..2026-08."
+R01,pipeline,info,pass,All sources downloaded and parsed with strict numeric typing,"70 of 70 sources, 135040 rows."
 R02,pipeline,info,pass,Source schemas unchanged versus data/sources.csv baseline,Column lists compared with the previously committed baseline.
 R03,pipeline,info,pass,No duplicate keys in any table,
 R04,pipeline,info,pass,Monthly and quarterly series have no missing periods,
 R05,pipeline,info,pass,All dates are ISO first-of-month,
-R06,pipeline,info,pass,"data.js, data_geo.js and derived tables round-trip to the source",62 tables verified; derived rates reproduce the official latest month.
-W01,coverage,warning,warn,Tables contain blank (suppressed/missing) values,"Blanks are kept as null, never filled: formal_wages_msic(54), formal_wages_msic_age(462), lfs_district(441), productivity_annual_p14(12), cpi_2d(1464), cpi_2d_core(107), hh_income_state(11), hh_poverty(10), hh_poverty_state(134), hies_malaysia_percentile(6), hies_state_percentile(96)"
+R06,pipeline,info,pass,"data.js, data_geo.js and derived tables round-trip to the source",70 tables verified; derived rates reproduce the official latest month.
+W01,coverage,warning,warn,Tables contain blank (suppressed/missing) values,"Blanks are kept as null, never filled: formal_wages_msic(54), formal_wages_msic_age(462), lfs_district(441), productivity_annual_p14(12), cpi_2d(1464), cpi_2d_core(107), hh_income_state(11), hh_poverty(10), hh_poverty_state(134), hies_malaysia_percentile(6), hies_state_percentile(96), gdp_annual_nominal_income(10), gdp_state_real_supply(1)"
 W02,coverage,info,pass,Coverage differs per dataset; compare only overlapping periods,lfs_month 2010-01..2026-10; lfs_qtr 2010-01..2026-07; lfs_year 1982-01..2025-01; lfs_month_duration 2016-01..2026-06; lfs_month_youth 2016-01..2026-06; formal_wages 2022-01..2026-06; wages_age 2010-01..2025-01; employment_sector 2001-01..2025-01; productivity_qtr 2015-01..2026-07
 W03,methodology,warning,warn,Census trend break in labour force estimates,"Per the previous dashboard note: data before 2025 is based on the 2010 Census population, data from 2025 on the 2020 Census. Mark the break on long-run charts. Not yet verified against the DOSM metadata page."
 W04,methodology,info,pass,Units,"LFS levels are in '000 persons (consistent with 17,406.8 = 17.4M labour force); rates in %. formal_wages_* employees are persons (not '000). Wages in RM."
