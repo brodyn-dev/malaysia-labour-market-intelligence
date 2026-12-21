@@ -19,6 +19,11 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan) — Prices, Households, Economy, Exports disusun semula
+
+- Prices: heatmap negeri x kategori COICOP (nama kategori dipendekkan kepada perkataan pertama). Households: peta petak untuk kemiskinan dan Gini negeri, scatter pendapatan lawan kemiskinan negeri, lajur untuk pendapatan mengikut persentil. Economy: sparkline pada tile. Exports: scatter eksport lawan pekerjaan kilang (tanpa 2020-21). Audit penuh CLEAN.
+- **Masih belum:** Workforce, Sectors, Mean vs median, Constituencies, Wages. Telefon dan mod gelap halaman baharu belum disemak menyeluruh.
+
 ## 2026-12-22 — Bab analis data: lebih banyak jenis visual, susun atur PC lebih luas
 
 **Rujukan online (amalan analis profesional):** tentukan soalan dulu; semakan kualiti data; boleh diulang (versi); dokumentasi; storytelling. Susun atur dashboard: KPI di atas, trend, pecahan, jadual terperinci di bawah; guna lebar penuh; 3-7 KPI. Pilih carta ikut soalan: bar = kategori, garis = masa, donut hanya untuk beberapa bahagian, scatter = dua pemboleh ubah, heatmap = grid dua hala. (Sumber dalam mesej sesi; tiada sumber ditemui untuk small multiples/slope/sparkline, jadi tidak diklaim.)
