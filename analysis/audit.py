@@ -22,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import http.server
 import json
+import os
 import re
 import shutil
 import socketserver
@@ -405,7 +406,9 @@ def run_browser(quick: bool) -> None:
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         prof = tempfile.mkdtemp(prefix="report-audit-")
         try:
-            r = subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={prof}", "--disable-extensions",
+            # CI runners restrict the user namespaces Chrome's sandbox needs; the page under test is our own local file.
+            extra = ["--no-sandbox"] if os.environ.get("CI") else []
+            r = subprocess.run([exe, *extra, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={prof}", "--disable-extensions",
                                 "--virtual-time-budget=300000", "--dump-dom", f"http://127.0.0.1:{port}/__audit.html"],
                                capture_output=True, text=True, timeout=420)
         except subprocess.TimeoutExpired:

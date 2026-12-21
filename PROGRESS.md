@@ -17,6 +17,15 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Fasa 5: auto-update (workflow ditulis, BELUM dijalankan)
+
+- `.github/workflows/update-data.yml`: setiap hari 02:17 UTC (+ manual) bina data dari OpenDOSM, jalankan audit statik, commit `data/` dan `site/` hanya jika ada perubahan (binaan deterministik, jadi sumber sama = tiada commit). Jika semakan R* gagal, binaan keluar 1 dan tiada apa di-commit. Commit oleh `github-actions[bot]` (emel noreply).
+- `.github/workflows/audit.yml`: audit penuh (termasuk pelayar) pada setiap push ke main dan PR.
+- `audit.py`: tambah `--no-sandbox` Chrome bila `CI` ditetapkan.
+- BELUM diuji: kedua-dua workflow tidak pernah dijalankan (sintaks YAML tidak disahkan secara automatik, tiada pengesah dipasang); binaan Linux belum dibuktikan menghasilkan bait sama seperti Windows (fail ditulis LF; jika commit palsu muncul pada larian pertama, ini puncanya); audit pelayar pada runner belum dibuktikan jalan.
+- BELUM putus: hosting/deploy (tiada langkah deploy lagi; Vercel disebut sebagai pilihan). Komit botol ke `main` memerlukan `main` tidak dilindungi.
+- Tiada push dibuat. Push pertama akan menghidupkan workflow.
+
 ## 2026-12-21 — Fasa 6: audit automatik (CLEAN)
 
 - `analysis/audit.py` (dari templat skill `laporan-data-pro`, disesuaikan). Jalankan `python -I analysis/audit.py` (`--static` untuk bahagian pantas). Statik: binaan semula boleh diulang (5 fail dijana, `--offline`), semakan data (R* mesti pass), kunci insight dan nama jadual dalam views wujud, tiada nombor ditaip tangan dalam teks, kesegaran data (amaran >120 hari), corak tak selamat, pasangan EN/BM, rahsia, keterlihatan repo. Pelayar (Edge headless): 8 halaman x BM/EN x 320/390/768/1280px, limpahan, label carta bertindih/terpotong, kontras WCAG AA kedua-dua tema, sasaran sentuh >=24px, setiap carta ada jadual data, ralat skrip.
