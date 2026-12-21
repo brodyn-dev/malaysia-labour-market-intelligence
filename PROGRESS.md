@@ -19,6 +19,11 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 5) — Ketengahkan "Where do I stand?" (#/me)
+
+- Pita CTA dipindah ke atas Overview (bawah tajuk, sebelum tile dan carta); pautan sidebar #/me diberi latar tint dan garis halus. Audit penuh CLEAN, sloplint 0 FAIL. Dilihat pada Overview cerah sahaja.
+- **Idea belum dibuat:** pita kecil di hujung setiap halaman kandungan; cadangan "cuba ini" dalam carian Ctrl+K; ukur klik (tiada analitik, jadi tidak boleh).
+
 ## 2026-12-22 (sambungan 4) — Heatmap warna lebih jelas
 
 - Ramp warna heatmap dan peta petak diperkuat (kelegapan 0.1 hingga 1.0 berbanding 0.1 hingga 0.5). Sel paling kuat guna isian padu dan teks bertukar warna (token `--color-on-series`) supaya kontras kekal; julat kelegapan 0.6 hingga 0.85 sengaja dilangkau. Audit penuh CLEAN; dilihat pada Prices, cerah dan gelap. Peta petak (States, Households) tidak dilihat semula.
