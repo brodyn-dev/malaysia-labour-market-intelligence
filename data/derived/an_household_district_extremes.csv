@@ -1,0 +1,31 @@
+kind,rank,state,district,income_median,poverty_pct,gini,year
+poorest,1,Sabah,Pitas,2785.0,50.0,0.411,2024
+poorest,2,Sabah,Tongod,3470.0,41.5,0.344,2024
+poorest,3,Sabah,Kota Marudu,2877.0,40.0,0.421,2024
+poorest,4,Sabah,Kudat,3249.0,35.3,0.385,2024
+poorest,5,Sabah,Beluran,4436.0,33.0,0.314,2024
+poorest,6,Sabah,Semporna,4059.0,30.4,0.411,2024
+poorest,7,Sabah,Kunak,4539.0,29.2,0.484,2024
+poorest,8,Sabah,Membakut,4037.0,27.4,0.357,2024
+poorest,9,Sabah,Kalabakan,3304.0,26.8,0.447,2024
+poorest,10,Sarawak,Daro,3806.0,26.8,0.326,2024
+richest,1,Selangor,Ulu Langat,11404.0,0.1,0.219,2024
+richest,2,Selangor,Sepang,11131.0,0.1,0.332,2024
+richest,3,Selangor,Gombak,10777.0,2.1,0.366,2024
+richest,4,Selangor,Petaling,10688.0,1.0,0.387,2024
+richest,5,Selangor,Kuala Langat,10583.0,0.3,0.16,2024
+richest,6,Johor,Johor Bahru,8977.0,1.9,0.35,2024
+richest,7,Pulau Pinang,Barat Daya,8919.0,0.4,0.368,2024
+richest,8,Selangor,Klang,8837.0,1.0,0.299,2024
+richest,9,Selangor,Ulu Selangor,8485.0,0.4,0.299,2024
+richest,10,Johor,Kulai,8406.0,0.1,0.319,2024
+lowest_income,1,Sarawak,Pantu,2525.0,10.9,0.222,2024
+lowest_income,2,Sarawak,Bukit Mabong,2589.0,6.3,0.333,2024
+lowest_income,3,Sarawak,Sebuyau,2717.0,21.4,0.31,2024
+lowest_income,4,Sabah,Pitas,2785.0,50.0,0.411,2024
+lowest_income,5,Sabah,Kota Marudu,2877.0,40.0,0.421,2024
+lowest_income,6,Kelantan,Kuala Krai,2994.0,20.2,0.342,2024
+lowest_income,7,Sarawak,Lingga,2999.0,6.3,0.27,2024
+lowest_income,8,Kelantan,Jeli,3008.0,10.1,0.315,2024
+lowest_income,9,Sarawak,Tebedu,3024.0,25.8,0.249,2024
+lowest_income,10,Sarawak,Song,3052.0,11.3,0.344,2024

@@ -1,0 +1,16 @@
+var_a,var_b,n,pearson,spearman
+poverty_pct,income_median,16,-0.71,-0.914
+poverty_pct,gini,16,0.418,0.27
+poverty_pct,u_rate_avg_year,16,0.592,0.557
+poverty_pct,survey_wage_median,16,-0.623,-0.839
+poverty_pct,spend_share_of_mean_income_pct,16,0.054,0.387
+income_median,gini,16,-0.011,-0.072
+income_median,u_rate_avg_year,16,-0.32,-0.558
+income_median,survey_wage_median,16,0.893,0.882
+income_median,spend_share_of_mean_income_pct,16,-0.482,-0.49
+gini,u_rate_avg_year,16,0.392,0.274
+gini,survey_wage_median,16,0.084,0.018
+gini,spend_share_of_mean_income_pct,16,-0.391,-0.2
+u_rate_avg_year,survey_wage_median,16,-0.288,-0.605
+u_rate_avg_year,spend_share_of_mean_income_pct,16,-0.54,-0.227
+survey_wage_median,spend_share_of_mean_income_pct,16,-0.381,-0.5
