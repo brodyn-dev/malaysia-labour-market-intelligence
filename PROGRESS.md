@@ -19,6 +19,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 15) — Nota pasang PWA, menu More jelas, slaid telefon padat
+
+- Nota pasang: kad "Install it on your phone" di halaman About (langkah Android, iPhone, komputer) dan butang "Install now" bila pelayar Chromium menawarkan `beforeinstallprompt`; pautan "Install as an app" di footer. Sebelum ini tiada nota langsung.
+- Menu More: tajuk kategori kini label senyap dengan garis (bukan butang), halaman ialah jubin berbingkai dengan anak panah. Rujukan: NN/g (pautan menu mesti jelas berbeza daripada latar; objek klik perlu petunjuk klik) dan Baymard (tajuk statik melanggar jangkaan, tapi kita memilih label senyap kerana tajuk memang tidak ada halaman sendiri). Hasil carian tidak merujuk artikel NN/g khusus, jadi ini penilaian.
+- Where do I stand pada telefon: slaid dipadatkan (nombor 3.25rem, waffle di sisi nombor pada >=24rem, pautan Full chart/Notes sebaris), bar Back/Next melekat di atas tab bar dengan Next berisi warna, skrol automatik ke keputusan bila keputusan pertama muncul, dan slaid baharu dibawa ke atas bila ditekan Next. Rujukan: Salt (bar butang tetap di bawah), Visa (kedudukan Back/Next boleh dijangka), Oracle (butang lebih baik daripada swipe). Tiada sumber untuk kedominanan butang; itu penilaian.
+- Pada <26rem kaunter "1 of 4" disembunyikan secara visual (dibaca skrin pembaca); bar kemajuan menunjukkan kedudukan.
+- Audit penuh CLEAN. Dilihat pada 390 px sahaja; belum diuji pada telefon sebenar atau mod gelap.
+
 ## 2026-12-22 (sambungan 14) — Menu More berkumpulan, KPI atas carta, donut tengah, kontras kad
 
 - Lembaran "More" (telefon) kini berkumpulan seperti sidebar (Start, Work and pay, Cost of living, Places, Economy and people, Data).

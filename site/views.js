@@ -465,12 +465,12 @@
     else if (sp.kind === "vs") vis = LM.versus(sp.a, sp.b, { fmt: sp.fmt, title: p.title });
     else vis = p.body;
     if (sp.kind !== "keep") tail.push(h("details", { class: "more" }, h("summary", {}, t("Full chart", "Carta penuh")), p.body));
-    return h("section", { class: "card slide hero-slide tone-" + (sp.tone || "flat") },
+    return h("section", { class: "card slide hero-slide k-" + sp.kind + " tone-" + (sp.tone || "flat") },
       h("h2", {}, p.title),
       h("div", { class: "sl-big" }, sp.big),
       h("div", { class: "sl-cap" }, sp.cap),
       h("div", { class: "sl-vis" }, vis),
-      ...tail, more([p.desc, p.note]));
+      h("div", { class: "sl-more" }, ...tail, more([p.desc, p.note])));
   }
   function meStory(cards, answers) {
     const slides = cards.map(meSlide);
@@ -490,17 +490,19 @@
     let i = 0;
     const status = h("span", { class: "story-n", role: "status" });
     const bar = h("div", { class: "story-bar", "aria-hidden": "true" }, all.map(() => h("span", {})));
-    const back = h("button", { type: "button", class: "tool", onclick: () => go(i - 1) }, t("Back", "Kembali"));
-    const next = h("button", { type: "button", class: "tool story-next", onclick: () => go(i + 1) }, t("Next", "Seterusnya"));
-    function go(k) {
+    const back = h("button", { type: "button", class: "tool", onclick: () => go(i - 1, true) }, t("Back", "Kembali"));
+    const next = h("button", { type: "button", class: "tool story-next", onclick: () => go(i + 1, true) }, t("Next", "Seterusnya"));
+    function go(k, user) {
       i = Math.max(0, Math.min(all.length - 1, k));
       all.forEach((s, j) => { s.hidden = j !== i; });
       [...bar.children].forEach((b, j) => b.classList.toggle("on", j <= i));
       status.textContent = t(`${i + 1} of ${all.length}`, `${i + 1} daripada ${all.length}`);
       back.disabled = i === 0; next.disabled = i === all.length - 1;
       LM.flushMount();
+      // On a phone a slide can be taller than the screen: bring the next one back to its top.
+      if (user && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
     }
-    const el = h("div", { class: "story", onkeydown: (e) => { if (!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { if (e.key === "ArrowRight") go(i + 1); else if (e.key === "ArrowLeft") go(i - 1); } } },
+    const el = h("div", { class: "story", onkeydown: (e) => { if (!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { if (e.key === "ArrowRight") go(i + 1, true); else if (e.key === "ArrowLeft") go(i - 1, true); } } },
       bar, ...all, h("div", { class: "story-nav" }, back, status, next));
     go(0);
     return el;
@@ -748,8 +750,11 @@
         t("The pay and income tables only describe people and households who have some. If you are between jobs, the job-search comparison is the one that fits.", "Jadual gaji dan pendapatan hanya menggambarkan mereka yang ada pendapatan. Jika anda sedang di antara kerja, perbandingan carian kerja yang sesuai."), noIncome)];
       else if (money && (x == null || x < 0 || x > 1e6)) cards = [h("p", { class: "err", role: "status" }, t("Enter a monthly amount in ringgit, above zero and not unreasonably large.", "Masukkan jumlah bulanan dalam ringgit, melebihi sifar dan tidak terlalu besar."))];
       else { cards = mode === "pay" ? mePayResults(x, qq) : mode === "house" ? meHouseResults(x, qq) : mode === "seek" ? meSeekResults(qq) : mode === "self" ? meSelfResults(qq) : meGradResults(qq); isResult = true; }
+      const hadStory = !!out.querySelector(".story");
       out.replaceChildren(...(isResult ? [meStory(cards, meAnswers())] : cards), meLimits(mode));
       LM.flushMount();
+      // On a phone the form fills the screen: when the first result appears, bring it into view.
+      if (isResult && !hadStory && getComputedStyle(document.getElementById("tabbar")).display !== "none") out.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     };
     const later = () => { clearTimeout(timer); timer = setTimeout(refresh, 250); };
     const field = (id, label, why, control) => h("div", { class: "field" }, h("label", { for: id }, label), control, why ? h("p", { class: "note hint" }, why) : "");
@@ -1225,6 +1230,13 @@
           li(t(`Consumer prices: ${cpiTo}.`, `Harga pengguna: ${cpiTo}.`)),
           li(t("Pay, household and population tables are yearly, so they run to the latest year DOSM has published.", "Jadual gaji, isi rumah dan penduduk adalah tahunan, jadi ia sampai tahun terkini yang DOSM terbitkan.")),
           li(t("Each page and chart names its period.", "Setiap halaman dan carta menyatakan tempohnya.")))),
+        card(t("Install it on your phone", "Pasang di telefon anda"), t("Open it like an app, with its own icon and no browser bar. It is the same site, not a separate download.", "Buka seperti aplikasi, dengan ikon sendiri dan tanpa bar pelayar. Ia laman yang sama, bukan muat turun berasingan."), h("div", { id: "install" },
+          h("ul", {},
+            li(h("strong", {}, "Android (Chrome): "), t("open the browser menu, then choose Install app or Add to Home screen.", "buka menu pelayar, kemudian pilih Install app atau Add to Home screen.")),
+            li(h("strong", {}, "iPhone (Safari): "), t("tap the Share button, then Add to Home Screen.", "ketik butang Share, kemudian Add to Home Screen.")),
+            li(h("strong", {}, t("Computer (Chrome or Edge): ", "Komputer (Chrome atau Edge): "), ), t("use the install icon at the end of the address bar.", "guna ikon pasang di hujung bar alamat."))),
+          LM.installEvent ? h("button", { type: "button", class: "tool story-next", onclick: () => { const ev = LM.installEvent; LM.installEvent = null; ev.prompt(); } }, t("Install now", "Pasang sekarang")) : ""),
+          t("The figures always load from the internet; offline, the app opens but shows a message instead of numbers.", "Angka sentiasa dimuatkan dari internet; luar talian, aplikasi terbuka tetapi memaparkan mesej, bukan angka.")),
         card(t("What to be careful about", "Perkara perlu berhati-hati"), "", h("ul", {},
           li(t("This is an independent analysis, not an official DOSM product, and it has not been independently audited.", "Ini analisis bebas, bukan produk rasmi DOSM, dan belum diaudit secara bebas.")),
           li(t("Some figures are estimates. They are labelled, and the reason is in the Notes.", "Sesetengah angka ialah anggaran. Ia dilabel, dan sebabnya ada dalam Nota.")),
