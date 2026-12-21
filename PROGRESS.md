@@ -19,6 +19,13 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Ikon sidebar dan palet Ctrl+K (corak D Azi)
+
+- Ikon: `LM.icon(name)` dalam `app.js`, 24px, garis sahaja, path ditulis sendiri (tiada font/library/imej); satu ikon setiap halaman dalam sidebar. Menu telefon (dropdown) tiada ikon.
+- Palet: `site/palette.js`. Ctrl+K / Cmd+K / "/" buka dialog (combobox + listbox, fokus kekal dalam input, anak panah, Enter, Esc, fokus dikembalikan, `aria-live` bilangan keputusan). Item: semua halaman (dengan kata carian tambahan, cth "salary" -> Pay) + tindakan tema, bahasa, cetak. Tiada data dicari, tiada apa disimpan atau diletak di alamat. Butang "Search / Ctrl K" di bar atas (ikon sahaja di telefon).
+- Audit: `paletteScenario` (butang, buka dengan Ctrl+K, fokus, ≥15 pilihan, mesej tiada padanan, Enter buka halaman, alamat tak berubah, Esc tutup + fokus kembali) pada semua lebar dan kedua-dua bahasa. Audit penuh CLEAN, sloplint 0 FAIL.
+- Belum: uji pembaca skrin sebenar dan telefon sebenar untuk palet; carian dalam data (negeri/daerah) belum ada; togol "Details" D Azi belum diambil.
+
 ## 2026-12-21 — Padan D Azi pada huruf, saiz, bentuk, layout, kedudukan
 
 - User jelaskan: "refer D Azi" bermaksud TIPOGRAFI, SAIZ, BENTUK, LAYOUT, KEDUDUKAN, bukan warna/tema. Warna dan tema akan datang dari contoh Behance yang user beri nanti (jangan putuskan sendiri). Pengajaran: tanya/ukur apa yang dimaksudkan dengan "rujuk" sebelum tukar apa-apa; jangan tafsir sebagai tema.

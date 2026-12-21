@@ -409,6 +409,35 @@ function contrastChecks(doc, win, tag) {
 function fire(win, el, type) { el.dispatchEvent(new win.Event(type, {bubbles: true})); }
 function setField(doc, win, id, val, type) { var el = doc.getElementById(id); if (!el) { add("personal page: field missing", id); return null; } el.value = val; fire(win, el, type || "change"); return el; }
 function firstOption(doc, id) { var el = doc.getElementById(id); return el && el.options.length > 1 ? el.options[1].value : ""; }
+// The command palette: Ctrl+K opens it, typing filters, Enter opens the page, Escape closes it and returns focus. It is checked at every width.
+async function paletteScenario(doc, win, lang, w) {
+  var tag = lang + "/" + w, btn = doc.getElementById("btn-search"), search0 = win.location.search;
+  if (!btn) { add("palette: search button missing", tag); return; }
+  if (btn.getBoundingClientRect().height < 36) add("palette: search button under 36px tall", tag);
+  btn.focus();
+  doc.dispatchEvent(new win.KeyboardEvent("keydown", {key: "k", ctrlKey: true, bubbles: true})); await wait(200);
+  var scrim = doc.querySelector(".pal-scrim"), inp = doc.querySelector(".pal-input");
+  if (!scrim || scrim.hidden || !inp) { add("palette: Ctrl+K did not open it", tag); return; }
+  if (doc.activeElement !== inp) add("palette: focus not in the search box", tag);
+  layoutChecks(doc, win, "palette/" + tag);
+  var opts = doc.querySelectorAll(".pal-opt").length;
+  if (opts < 15) add("palette: too few options when empty", tag + " " + opts);
+  inp.value = "zzzzqq"; fire(win, inp, "input"); await wait(100);
+  if (!doc.querySelector(".pal-empty")) add("palette: no empty message for no match", tag);
+  inp.value = lang === "ms" ? "harga" : "price"; fire(win, inp, "input"); await wait(100);
+  var first = doc.querySelector(".pal-opt .pal-l");
+  if (!first) { add("palette: no result for a page name", tag); return; }
+  inp.dispatchEvent(new win.KeyboardEvent("keydown", {key: "Enter", bubbles: true})); await wait(400);
+  if (!scrim.hidden) add("palette: still open after Enter", tag);
+  if (win.location.hash !== "#/prices") add("palette: Enter did not open the page", tag + " " + win.location.hash);
+  if (win.location.search !== search0 || win.location.href.indexOf("zzzz") >= 0 || win.location.href.indexOf("price") !== win.location.href.indexOf("#/price") + 2) add("palette: typed text reached the address", tag);
+  var before = doc.activeElement;
+  doc.dispatchEvent(new win.KeyboardEvent("keydown", {key: "k", ctrlKey: true, bubbles: true})); await wait(150);
+  doc.querySelector(".pal").dispatchEvent(new win.KeyboardEvent("keydown", {key: "Escape", bubbles: true})); await wait(150);
+  if (!doc.querySelector(".pal-scrim").hidden) add("palette: Escape did not close it", tag);
+  if (doc.activeElement !== before) add("palette: focus not returned after Escape", tag + " " + (doc.activeElement && doc.activeElement.tagName) + "#" + (doc.activeElement && doc.activeElement.id));
+  win.location.hash = "#/overview"; await wait(CFG.settle);
+}
 async function meScenario(doc, win, lang, w) {
   var tag = lang + "/" + w, hash0 = win.location.hash, search0 = win.location.search;
   var pay = doc.querySelector('input[name="me-mode"][value="pay"]'), house = doc.querySelector('input[name="me-mode"][value="house"]');
@@ -477,6 +506,7 @@ async function run() {
         layoutChecks(doc, win, VIEWS[vi] + "/" + lang + "/" + w);
         if (w === CFG.contrastWidth) { contrastChecks(doc, win, VIEWS[vi] + "/" + lang + "/light"); }
         if (VIEWS[vi] === "me") await meScenario(doc, win, lang, w);
+        if (VIEWS[vi] === "overview") await paletteScenario(doc, win, lang, w);
       }
     }
     if (w === CFG.contrastWidth) {
