@@ -110,6 +110,7 @@ def run(t, add):
     geography(t, tables, I, add)
     sectors_and_productivity(t, tables, I, add)
     wages(t, tables, I, add)
+    real_wages(t, tables, I, add)
     formal_wages(t, tables, I, add)
     productivity_vs_wages(t, tables, I, add)
 
@@ -572,19 +573,13 @@ def wages(t, tables, I, add):
     I("wage.mean.latest", "wages", b["mean_nominal"], "RM", b["date"][:4], S)
     I("wage.median.cagr_nominal", "wages", cagr(a["median_nominal"], b["median_nominal"], n), "%/yr", pr, S)
     I("wage.median.cagr_real", "wages", cagr(a["median_real"], b["median_real"], n), "%/yr", pr, S,
-      note="Real series as published; base year/deflator not verified (see check A04).")
+      note="Real series as DOSM publishes it. It does NOT match CPI deflation (check A04); prefer wage.real_median.cagr_cpi.")
     I("wage.mean_over_median.latest", "wages", b["mean_over_median"], "x", b["date"][:4], S, note="Higher means more right-skewed pay (a few high earners lift the mean).")
     I("wage.mean_over_median.first", "wages", a["mean_over_median"], "x", a["date"][:4], S)
     d0 = rows[0]["implied_deflator_median"]
     dl = rows[-1]["implied_deflator_median"]
-    infl = cagr(d0, dl, n)
-    infl_15 = cagr(next(x for x in rows if x["date"] == BASE_YEAR)["implied_deflator_median"], dl, yr(b["date"]) - yr(BASE_YEAR))
-    I("wage.implied_deflator.cagr", "wages", infl, "%/yr", pr, S,
-      note="Price growth implied by nominal median / real median. Looks low; must be checked against the OpenDOSM CPI before any real-wage claim.")
-    add("A04", "analysis", "warning", "warn", "Published real wages cannot yet be verified against CPI",
-        f"Implied deflator (nominal / real median) is {d0} in {a['date'][:4]} (a 2010-based series would be 1.0) and implies only "
-        f"{infl_15:.2f}%/yr price growth over {yr(BASE_YEAR)}-{yr(b['date'])}, which looks low. Real-wage and wage-vs-productivity "
-        "findings are quoted as published but are UNVERIFIED until compared with the OpenDOSM CPI (not yet loaded).")
+    I("wage.implied_deflator.cagr", "wages", cagr(d0, dl, n), "%/yr", pr, S,
+      note="Price growth implied by the published real series (nominal median / real median). Compared with CPI in check A04.")
     # growth by year for the pandemic dip
     yoy = [(rows[i]["date"], pct(rows[i - 1]["median_nominal"], rows[i]["median_nominal"])) for i in range(1, len(rows))]
     lo = min(yoy, key=lambda x: x[1])
@@ -642,6 +637,79 @@ def wages(t, tables, I, add):
     I("wage.noncitizen.median_latest", "wages", ncl["wages_median"], "RM", ncl["date"][:4], "wages_noncitizen")
     I("wage.noncitizen.over_overall", "wages", ncl["wages_median"] / ws[ncl["date"]]["wages_median"], "x", ncl["date"][:4], "wages_noncitizen,wages_state",
       note="Non-citizen median divided by the all-worker median.")
+
+
+# ----------------------------------------------------------------------------- 9b. real wages from CPI
+def real_wages(t, tables, I, add):
+    cpi = {x["date"][:4]: x["index"] for x in t["cpi_2d_annual"] if x["division"] == "overall"}
+    ws = {x["date"]: x for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
+    rl = {x["date"]: x for x in t["wages_real_state"] if x["state"] == "Malaysia"}
+    rows = []
+    for d in sorted(ws):
+        y = d[:4]
+        if y not in cpi or d not in rl:
+            continue
+        defl = cpi[y] / cpi["2010"]  # CPI base year 2010 = 100
+        w = ws[d]
+        rows.append({"date": d, "cpi_index": cpi[y], "nominal_median": w["wages_median"], "nominal_mean": w["wages_mean"],
+                     "real_median_cpi_2010rm": r(w["wages_median"] / defl, 1), "real_mean_cpi_2010rm": r(w["wages_mean"] / defl, 1),
+                     "real_median_dosm": rl[d]["wages_median_real"], "real_mean_dosm": rl[d]["wages_mean_real"],
+                     "cpi_deflator": r(defl, 4), "dosm_implied_deflator": r(w["wages_median"] / rl[d]["wages_median_real"], 4)})
+    for x in rows:
+        x["dosm_over_cpi_real_median"] = r(x["real_median_dosm"] / x["real_median_cpi_2010rm"], 3)
+    tables["an_real_wage_compare"] = rows
+    a, b = rows[0], rows[-1]
+    s15 = next(x for x in rows if x["date"] == BASE_YEAR)
+    n, n15 = yr(b["date"]) - yr(a["date"]), yr(b["date"]) - yr(BASE_YEAR)
+    S = "wages_state,wages_real_state,cpi_2d_annual"
+    per, per15 = f"{yr(a['date'])}..{yr(b['date'])}", f"{yr(BASE_YEAR)}..{yr(b['date'])}"
+    I("cpi.cagr", "real_wages", cagr(a["cpi_index"], b["cpi_index"], n), "%/yr", per, "cpi_2d_annual")
+    I("cpi.cagr_2015", "real_wages", cagr(s15["cpi_index"], b["cpi_index"], n15), "%/yr", per15, "cpi_2d_annual")
+    I("wage.real_median.cagr_cpi", "real_wages", cagr(a["real_median_cpi_2010rm"], b["real_median_cpi_2010rm"], n), "%/yr", per, S,
+      note="Nominal median wage deflated with the overall CPI (2010 = 100). Our own calculation.")
+    I("wage.real_median.cagr_cpi_2015", "real_wages", cagr(s15["real_median_cpi_2010rm"], b["real_median_cpi_2010rm"], n15), "%/yr", per15, S)
+    I("wage.real_mean.cagr_cpi", "real_wages", cagr(a["real_mean_cpi_2010rm"], b["real_mean_cpi_2010rm"], n), "%/yr", per, S)
+    I("wage.real_median.latest_cpi", "real_wages", b["real_median_cpi_2010rm"], "RM (2010 prices)", b["date"][:4], S)
+    I("wage.real_median.cagr_dosm_2015", "real_wages", cagr(s15["real_median_dosm"], b["real_median_dosm"], n15), "%/yr", per15, S,
+      note="Published DOSM real series, shown only for comparison.")
+    I("wage.implied_deflator.cagr_2015", "real_wages", cagr(s15["dosm_implied_deflator"], b["dosm_implied_deflator"], n15), "%/yr", per15, S)
+    gap = cagr(s15["dosm_implied_deflator"], b["dosm_implied_deflator"], n15) - cagr(s15["cpi_index"], b["cpi_index"], n15)
+    I("wage.deflator_gap_vs_cpi", "real_wages", gap, "pp/yr", per15, S, note="Published implied deflator growth minus CPI growth.")
+    bad = abs(gap) > 0.5
+    add("A04", "analysis", "warning" if bad else "info", "warn" if bad else "pass",
+        "Published real wages are consistent with CPI deflation",
+        f"Over {per15} the series DOSM publishes as real wages implies {cagr(s15['dosm_implied_deflator'], b['dosm_implied_deflator'], n15):.2f}%/yr price growth "
+        f"vs CPI {cagr(s15['cpi_index'], b['cpi_index'], n15):.2f}%/yr (gap {gap:+.2f}pp/yr). "
+        + ("The published series is therefore NOT plain CPI deflation (deflator not documented in the file). "
+           "This project uses its own CPI-deflated wages for real-wage claims." if bad else ""))
+
+    # Monthly formal wages deflated by monthly CPI (year-on-year)
+    cm = {x["date"]: x["index"] for x in t["cpi_2d"] if x["division"] == "overall"}
+    fd = {x["date"]: x for x in t["formal_wages_percentile"]}
+    out = []
+    for d in sorted(fd):
+        d12 = add_months(d, -12)
+        if d12 in fd and d in cm and d12 in cm:
+            infl = 100 * (cm[d] / cm[d12] - 1)
+            row = {"date": d, "cpi_yoy_pct": r(infl, 2)}
+            for k in ("p10", "p50", "p90"):
+                g = 100 * (fd[d][k] / fd[d12][k] - 1)
+                row[f"{k}_nominal_yoy_pct"] = r(g, 2)
+                row[f"{k}_real_yoy_pct"] = r(100 * ((1 + g / 100) / (1 + infl / 100) - 1), 2)
+            out.append(row)
+    tables["an_formal_real_yoy"] = out
+    l = out[-1]
+    S2, p = "formal_wages_percentile,cpi_2d", ym(l["date"])
+    I("formal.cpi_yoy.latest", "real_wages", l["cpi_yoy_pct"], "%", p, S2)
+    for k in ("p10", "p50", "p90"):
+        I(f"formal.real_{k}_yoy.latest", "real_wages", l[f"{k}_real_yoy_pct"], "%", p, S2,
+          note="Nominal year-on-year change deflated by overall CPI year-on-year.")
+    last12 = out[-12:]
+    I("formal.real_median_negative_months", "real_wages", sum(1 for x in last12 if x["p50_real_yoy_pct"] < 0), "of 12 months",
+      f"{ym(last12[0]['date'])}..{p}", S2, note="Months in the latest 12 where the formal median fell in real terms year-on-year.")
+    cl = max(x["date"] for x in t["cpi_2d"] if x["division"] == "overall")
+    I("cpi.index.latest", "real_wages", cm[cl], "index (2010=100)", ym(cl), "cpi_2d")
+    I("cpi.yoy.latest_month", "real_wages", 100 * (cm[cl] / cm[add_months(cl, -12)] - 1), "%", ym(cl), "cpi_2d")
 
 
 # ----------------------------------------------------------------------------- 10. formal wages (monthly)
@@ -757,27 +825,36 @@ def productivity_vs_wages(t, tables, I, add):
     pa = {x["date"]: x for x in t["productivity_annual"] if x["sector"] == "p0" and x["series"] == "abs"}
     ws = {x["date"]: x for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
     rl = {x["date"]: x for x in t["wages_real_state"] if x["state"] == "Malaysia"}
-    dates = [d for d in sorted(pa) if d in ws and d in rl and d >= BASE_YEAR]
+    own = {x["date"]: x for x in tables["an_real_wage_compare"]}
+    dates = [d for d in sorted(pa) if d in ws and d in rl and d in own and d >= BASE_YEAR]
     b = dates[0]
     rows = []
     for d in dates:
         row = {"date": d,
                "output_per_worker_idx": r(100 * pa[d]["output_employment"] / pa[b]["output_employment"], 2),
                "output_per_hour_idx": r(100 * pa[d]["output_hour"] / pa[b]["output_hour"], 2),
-               "real_median_wage_idx": r(100 * rl[d]["wages_median_real"] / rl[b]["wages_median_real"], 2),
+               "real_median_wage_idx": r(100 * own[d]["real_median_cpi_2010rm"] / own[b]["real_median_cpi_2010rm"], 2),
+               "real_median_wage_idx_dosm": r(100 * rl[d]["wages_median_real"] / rl[b]["wages_median_real"], 2),
                "nominal_median_wage_idx": r(100 * ws[d]["wages_median"] / ws[b]["wages_median"], 2),
                "employment_idx": r(100 * pa[d]["employment"] / pa[b]["employment"], 2),
                "hours_per_worker_idx": r(100 * (pa[d]["hours"] / pa[d]["employment"]) / (pa[b]["hours"] / pa[b]["employment"]), 2)}
         row["gap_productivity_minus_real_wage_pts"] = r(row["output_per_worker_idx"] - row["real_median_wage_idx"], 2)
+        row["gap_vs_dosm_real_wage_pts"] = r(row["output_per_worker_idx"] - row["real_median_wage_idx_dosm"], 2)
         rows.append(row)
     tables["an_productivity_vs_wages"] = rows
     e = rows[-1]
     n = yr(e["date"]) - yr(b)
     period = f"{yr(b)}..{yr(e['date'])}"
-    S = "productivity_annual,wages_real_state,wages_state"
+    S = "productivity_annual,wages_state,cpi_2d_annual"
     I("pvw.output_per_worker.cagr", "pvw", cagr(100, e["output_per_worker_idx"], n), "%/yr", period, S)
-    I("pvw.real_median_wage.cagr", "pvw", cagr(100, e["real_median_wage_idx"], n), "%/yr", period, S)
+    I("pvw.real_median_wage.cagr", "pvw", cagr(100, e["real_median_wage_idx"], n), "%/yr", period, S,
+      note="Median wage deflated by CPI (own calculation).")
+    I("pvw.real_median_wage_dosm.cagr", "pvw", cagr(100, e["real_median_wage_idx_dosm"], n), "%/yr", period, "wages_real_state",
+      note="Published DOSM real series; inconsistent with CPI (check A04); shown for comparison only.")
+    I("pvw.gap_pts_dosm", "pvw", e["gap_vs_dosm_real_wage_pts"], "index pts", e["date"][:4], "wages_real_state",
+      note="Same gap using the published DOSM real series. Unreliable (A04).")
     I("pvw.nominal_median_wage.cagr", "pvw", cagr(100, e["nominal_median_wage_idx"], n), "%/yr", period, S)
     I("pvw.gap_pts", "pvw", e["gap_productivity_minus_real_wage_pts"], "index pts", e["date"][:4], S,
-      note="Output-per-worker index minus real median wage index (base year = 100). Negative means real wages outgrew productivity. Real wage deflator unverified (A04).")
+      note="Output-per-worker index minus CPI-deflated median wage index (base year = 100). Negative means real wages outgrew productivity. "
+           "Caveat: productivity is deflated with GDP prices and wages with CPI, so the two are not strictly like-for-like.")
     I("pvw.employment.cagr", "pvw", cagr(100, e["employment_idx"], n), "%/yr", period, S)

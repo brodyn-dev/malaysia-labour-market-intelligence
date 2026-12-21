@@ -105,10 +105,10 @@ prod.qtr.employment_yoy,productivity,1.2,,%,2026-07,productivity_qtr,
 wage.median.latest,wages,2940.0,,RM,2025,"wages_state,wages_real_state",
 wage.mean.latest,wages,3803.0,,RM,2025,"wages_state,wages_real_state",
 wage.median.cagr_nominal,wages,4.5885,,%/yr,2010..2025,"wages_state,wages_real_state",
-wage.median.cagr_real,wages,2.8377,,%/yr,2010..2025,"wages_state,wages_real_state",Real series as published; base year/deflator not verified (see check A04).
+wage.median.cagr_real,wages,2.8377,,%/yr,2010..2025,"wages_state,wages_real_state",Real series as DOSM publishes it. It does NOT match CPI deflation (check A04); prefer wage.real_median.cagr_cpi.
 wage.mean_over_median.latest,wages,1.294,,x,2025,"wages_state,wages_real_state",Higher means more right-skewed pay (a few high earners lift the mean).
 wage.mean_over_median.first,wages,1.291,,x,2010,"wages_state,wages_real_state",
-wage.implied_deflator.cagr,wages,1.7,,%/yr,2010..2025,"wages_state,wages_real_state",Price growth implied by nominal median / real median. Looks low; must be checked against the OpenDOSM CPI before any real-wage claim.
+wage.implied_deflator.cagr,wages,1.7,,%/yr,2010..2025,"wages_state,wages_real_state",Price growth implied by the published real series (nominal median / real median). Compared with CPI in check A04.
 wage.median.weakest_yoy,wages,-14.9877,,%,2020,wages_state,Weakest year-on-year change in the nominal median.
 wage.premium.tertiary_secondary.latest,wages,2.053,,x,2025,wages_education,
 wage.premium.tertiary_secondary.first,wages,2.04,,x,2010,wages_education,
@@ -123,6 +123,22 @@ wage.skill.skilled_over_low,wages,2.8766,,x,2025,wages_skill,
 wage.strata.urban_over_rural,wages,1.485,,x,2025,wages_strata,
 wage.noncitizen.median_latest,wages,1713.0,,RM,2025,wages_noncitizen,
 wage.noncitizen.over_overall,wages,0.5827,,x,2025,"wages_noncitizen,wages_state",Non-citizen median divided by the all-worker median.
+cpi.cagr,real_wages,2.0007,,%/yr,2010..2025,cpi_2d_annual,
+cpi.cagr_2015,real_wages,1.7826,,%/yr,2015..2025,cpi_2d_annual,
+wage.real_median.cagr_cpi,real_wages,2.5369,,%/yr,2010..2025,"wages_state,wages_real_state,cpi_2d_annual",Nominal median wage deflated with the overall CPI (2010 = 100). Our own calculation.
+wage.real_median.cagr_cpi_2015,real_wages,2.4085,,%/yr,2015..2025,"wages_state,wages_real_state,cpi_2d_annual",
+wage.real_mean.cagr_cpi,real_wages,2.5522,,%/yr,2010..2025,"wages_state,wages_real_state,cpi_2d_annual",
+wage.real_median.latest_cpi,real_wages,2184.2,,RM (2010 prices),2025,"wages_state,wages_real_state,cpi_2d_annual",
+wage.real_median.cagr_dosm_2015,real_wages,3.3844,,%/yr,2015..2025,"wages_state,wages_real_state,cpi_2d_annual","Published DOSM real series, shown only for comparison."
+wage.implied_deflator.cagr_2015,real_wages,0.8218,,%/yr,2015..2025,"wages_state,wages_real_state,cpi_2d_annual",
+wage.deflator_gap_vs_cpi,real_wages,-0.9608,,pp/yr,2015..2025,"wages_state,wages_real_state,cpi_2d_annual",Published implied deflator growth minus CPI growth.
+formal.cpi_yoy.latest,real_wages,1.93,,%,2026-06,"formal_wages_percentile,cpi_2d",
+formal.real_p10_yoy.latest,real_wages,0.23,,%,2026-06,"formal_wages_percentile,cpi_2d",Nominal year-on-year change deflated by overall CPI year-on-year.
+formal.real_p50_yoy.latest,real_wages,2.76,,%,2026-06,"formal_wages_percentile,cpi_2d",Nominal year-on-year change deflated by overall CPI year-on-year.
+formal.real_p90_yoy.latest,real_wages,2.37,,%,2026-06,"formal_wages_percentile,cpi_2d",Nominal year-on-year change deflated by overall CPI year-on-year.
+formal.real_median_negative_months,real_wages,2,,of 12 months,2025-07..2026-06,"formal_wages_percentile,cpi_2d",Months in the latest 12 where the formal median fell in real terms year-on-year.
+cpi.index.latest,real_wages,137.6,,index (2010=100),2026-11,cpi_2d,
+cpi.yoy.latest_month,real_wages,1.8505,,%,2026-11,cpi_2d,
 formal.median.latest,formal_wages,3000.0,,RM,2026-06,"formal_wages_percentile,formal_wages_band",
 formal.p10.latest,formal_wages,1700.0,,RM,2026-06,"formal_wages_percentile,formal_wages_band",
 formal.p90.latest,formal_wages,9600.0,,RM,2026-06,"formal_wages_percentile,formal_wages_band",
@@ -146,8 +162,10 @@ formal.ethnicity.lowest,formal_wages,2300.0,other,RM,2026-06,formal_wages,
 formal.age.highest,formal_wages,3945.0,45-49,RM,2026-06,formal_wages,
 formal.vs_survey.median_ratio,formal_wages,0.9932,,x,2025,"formal_wages,wages_state",Admin-based formal-sector median vs the labour-force-survey median. Different populations and methods; do not treat as a revision.
 formal.vs_survey.coverage,formal_wages,67.1053,,%,2025,"formal_wages,wages_state",Formal employees as a share of survey wage recipients.
-pvw.output_per_worker.cagr,pvw,2.1991,,%/yr,2015..2025,"productivity_annual,wages_real_state,wages_state",
-pvw.real_median_wage.cagr,pvw,3.3842,,%/yr,2015..2025,"productivity_annual,wages_real_state,wages_state",
-pvw.nominal_median_wage.cagr,pvw,4.2341,,%/yr,2015..2025,"productivity_annual,wages_real_state,wages_state",
-pvw.gap_pts,pvw,-15.19,,index pts,2025,"productivity_annual,wages_real_state,wages_state",Output-per-worker index minus real median wage index (base year = 100). Negative means real wages outgrew productivity. Real wage deflator unverified (A04).
-pvw.employment.cagr,pvw,1.7316,,%/yr,2015..2025,"productivity_annual,wages_real_state,wages_state",
+pvw.output_per_worker.cagr,pvw,2.1991,,%/yr,2015..2025,"productivity_annual,wages_state,cpi_2d_annual",
+pvw.real_median_wage.cagr,pvw,2.4085,,%/yr,2015..2025,"productivity_annual,wages_state,cpi_2d_annual",Median wage deflated by CPI (own calculation).
+pvw.real_median_wage_dosm.cagr,pvw,3.3842,,%/yr,2015..2025,wages_real_state,Published DOSM real series; inconsistent with CPI (check A04); shown for comparison only.
+pvw.gap_pts_dosm,pvw,-15.19,,index pts,2025,wages_real_state,Same gap using the published DOSM real series. Unreliable (A04).
+pvw.nominal_median_wage.cagr,pvw,4.2341,,%/yr,2015..2025,"productivity_annual,wages_state,cpi_2d_annual",
+pvw.gap_pts,pvw,-2.57,,index pts,2025,"productivity_annual,wages_state,cpi_2d_annual","Output-per-worker index minus CPI-deflated median wage index (base year = 100). Negative means real wages outgrew productivity. Caveat: productivity is deflated with GDP prices and wages with CPI, so the two are not strictly like-for-like."
+pvw.employment.cagr,pvw,1.7316,,%/yr,2015..2025,"productivity_annual,wages_state,cpi_2d_annual",
