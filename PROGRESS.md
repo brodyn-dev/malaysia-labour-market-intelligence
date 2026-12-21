@@ -19,6 +19,13 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 11) — Butang PDF ikon, footer baharu, PWA, imbasan sebelum public
+
+- Butang `Save PDF` di header kini ikon pencetak (aria-label dan title kekal). Footer disusun semula: tiga lajur (jenama, Teroka, Data) dan satu baris penafian, dalam bekas 80rem di tengah.
+- PWA: `manifest.webmanifest`, ikon PNG (dilukis `analysis/make_icons.py`, perlu PyMuPDF, output di-commit), `sw.js` (rangkaian dahulu, cache hanya untuk luar talian; `data*.js` dan `checks.js` TIDAK pernah di-cache, ikut peraturan projek), CSP tambah `manifest-src` dan `worker-src`, `?v=1` pada aset (audit minta serasi dengan `VERSION` dalam sw.js). Luar talian: shell terbuka tetapi paparan angka memberi mesej "tidak dapat dimuatkan". Belum diuji pada telefon sebenar (pemasangan Android/iOS).
+- Imbasan sebelum public: 209 fail dijejak, 81 komit, satu pengarang. Tiada emel peribadi, laluan mesin, token atau fail .env dalam fail dan sejarah (corak gmail/hafiz/C:\Users/ghp_/github_pat/password dicari). Fail Power BI: metadata pptx hanya "Power BI" (lastModifiedBy "Brian Butler" ialah lalai templat), PDF "PDFium", tiada laluan/emel dalam bahagian pbix yang tidak termampat; model data pbix termampat jadi tidak dapat dibaca penuh. Tangkapan skrin dilihat: tiada maklumat peribadi. **Satu perkara:** nama sebenar pemilik ada sebagai nama pengarang komit (emel noreply sahaja).
+- Audit penuh CLEAN.
+
 ## 2026-12-22 (sambungan 10) — Halaman About and method (kepercayaan dan akauntabiliti)
 
 - User: pelawat perlu nampak untuk apa laman ini, sumber, kekinian, pembuat, kaedah dan saluran hubungan. Halaman baharu `#/about` (kumpulan Data): tujuan, sumber DOSM, data terkini (dari `meta`, bukan ditaip), bilangan semakan, kaedah 4 langkah, perkara berhati-hati, pembuat (jenama BRODYN sahaja, keputusan user), lesen. Pautan di footer.
