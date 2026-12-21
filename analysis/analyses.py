@@ -109,6 +109,7 @@ def run(t, add):
     gender(t, tables, I, add)
     geography(t, tables, I, add)
     constituencies(t, tables, I, add)
+    me_profile(t, tables, I, add)
     sectors_and_productivity(t, tables, I, add)
     wages(t, tables, I, add)
     real_wages(t, tables, I, add)
@@ -665,6 +666,71 @@ def constituencies(t, tables, I, add):
         "Constituency rows with identical values (likely copied, not estimated)",
         (f"{COPY_MIN} or more rows of one state and year with the same labour force, employed, unemployed and outside-labour-force figures: " + "; ".join(cp)
          + ". These rows are shown but left out of trends and rankings. The cause is not established.") if cp else "No state-year has identical rows.")
+
+
+# ----------------------------------------------------------------------------- 8d. "where do I stand": lookup tables for the personal comparison page
+BAND_ORDER = ("below_2000", "2000-2999", "3000-3999", "4000-4999", "5000-5999", "6000-6999", "7000-7999", "8000-8999", "9000-9999",
+              "10000-10999", "11000-11999", "12000-12999", "13000-13999", "14000-14999", "15000_above")
+KNOT_TOL_PP = 2.5  # the two ways of locating a wage in the distribution should agree within this many points
+
+
+def _interp(knots, x):
+    """Linear interpolation of cumulative share at wage x between (wage, cum) knots; None outside the knots."""
+    for (x0, y0), (x1, y1) in zip(knots, knots[1:]):
+        if x0 <= x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0) if x1 > x0 else y1
+    return None
+
+
+def me_profile(t, tables, I, add):
+    """Tables the browser uses to place a person's pay or household income in DOSM's published distributions.
+    Nothing here is personal data; the visitor's own figures never leave the browser."""
+    d = max(x["date"] for x in t["formal_wages_band"])
+    by = {x["band"]: x["employees"] for x in t["formal_wages_band"] if x["date"] == d}
+    pc = next(x for x in t["formal_wages_percentile"] if x["date"] == d)
+    total = sum(by[b] for b in BAND_ORDER)
+    band_knots, cum = [], 0.0
+    for i, b in enumerate(BAND_ORDER[:-1]):
+        cum += by[b]
+        band_knots.append((2000.0 + 1000.0 * i, 100.0 * cum / total))
+    pct_knots = [(float(pc[f"p{k}"]), float(k)) for k in range(10, 100, 10)]
+    knots = sorted([(w, c, "percentile") for w, c in pct_knots] + [(w, c, "band") for w, c in band_knots])  # ties keep both; the page interpolates between neighbours
+    tables["an_me_wage_knots"] = [{"wage": w, "cum_pct": r(c, 2), "kind": k} for w, c, k in knots]
+    diffs = [(abs(_interp(band_knots, w) - c), w) for w, c in pct_knots if _interp(band_knots, w) is not None]
+    worst = max(diffs)
+    mono = all(b[1] >= a[1] for a, b in zip(knots, knots[1:]))
+    S = "formal_wages_band,formal_wages_percentile"
+    I("me.wage.employees", "personal", total, "employees", ym(d), S)
+    I("me.wage.median", "personal", pc["p50"], "RM", ym(d), S)
+    I("me.wage.knot_error", "personal", worst[0], "pp", ym(d), S, note="Largest gap between the share below a decile wage and the share found from the RM1,000 bands alone; used as the uncertainty of the estimated position.")
+    ok = mono and worst[0] <= KNOT_TOL_PP
+    add("A28", "analysis", "info" if ok else "warning", "pass" if ok else "warn", "Pay position lookup is consistent",
+        (f"Band counts and decile wages agree: the largest gap is {worst[0]:.1f} points (at RM{worst[1]:.0f}); the cumulative share never decreases." if ok
+         else f"Band counts and decile wages differ by up to {worst[0]:.1f} points (at RM{worst[1]:.0f}) or the cumulative share decreases; the position estimate on the personal page is less reliable."))
+
+    st = [x for x in t["formal_wages_state"] if x["date"] == d]
+    tables["an_me_state_wage"] = [{"state": x["state"], "employees": x["employees"], "median": x["wages_median"], "date": d} for x in sorted(st, key=lambda x: x["state"])]
+
+    hy = max(x["date"] for x in t["hies_state_percentile"])
+    hh = []
+    for x in t["hies_state_percentile"]:
+        if x["date"] == hy and x["variable"] == "median" and x["income"] is not None:
+            hh.append({"state": x["state"], "percentile": int(x["percentile"]), "income": x["income"]})
+    for x in t["hies_malaysia_percentile"]:
+        if x["date"] == hy and x["variable"] == "median" and x["income"] is not None:
+            hh.append({"state": "Malaysia", "percentile": int(x["percentile"]), "income": x["income"]})
+    hh.sort(key=lambda x: (x["state"], x["percentile"]))
+    tables["an_me_hh_percentile"] = hh
+    bad = []
+    for s in sorted({x["state"] for x in hh}):
+        v = [x["income"] for x in hh if x["state"] == s]
+        if len(v) < 99 or any(b < a for a, b in zip(v, v[1:])):
+            bad.append(s)
+    I("me.hh.year", "personal", int(hy[:4]), "year", hy[:4], "hies_state_percentile,hies_malaysia_percentile")
+    I("me.hh.median", "personal", next(x["income"] for x in hh if x["state"] == "Malaysia" and x["percentile"] == 50), "RM", hy[:4], "hies_malaysia_percentile")
+    add("A29", "analysis", "info" if not bad else "warning", "pass" if not bad else "warn", "Household income percentile lookup is complete and ordered",
+        "Every state and Malaysia has about a hundred percentile points and income never falls from one percentile to the next." if not bad
+        else "Missing or decreasing percentile incomes for: " + ", ".join(bad) + ". The household position on the personal page is hidden or less reliable for these.")
 
 
 # ----------------------------------------------------------------------------- 8. sectors, shift-share, productivity
