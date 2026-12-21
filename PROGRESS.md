@@ -19,6 +19,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Semakan carta bar dalam audit
+
+- **Sebab:** pepijat paksi carta garis bertahan lama kerana audit tidak mengukur data lawan kawasan plot. Carta bar (`LM.bars`) tidak diperiksa langsung, jadi aku tidak boleh menganggapnya selamat.
+- **Semakan baharu (`analysis/audit.py`, harness):** (1) bar tidak keluar dari carta, (2) bilangan bar = baris jadual data, (3) tanda bar (kelas `neg`) = tanda nilai, (4) panjang bar berkadar dengan nilai dalam jadual, **sedar-pembundaran** (toleransi dua kali separuh unit digit terakhir + 3% nilai; versi pertama tanpa ini memberi 32 positif palsu pada carta jurang bermusim kerana jadual membundarkan nilai), (5) garis paksi tidak melalui label, (6) tiada `NaN`/`undefined`/`Infinity` dalam lukisan (juga untuk carta garis).
+- **Pepijat sebenar ditemui:** garis paksi sifar `LM.bars` dilukis sepanjang carta, jadi menembusi teks label bila ada nilai negatif (45 kes: Harga, Jeda eksport, Jurang bermusim dll.). Dibaiki: paksi dilukis sebagai segmen pendek pada baris bar sahaja.
+- **Dibuktikan boleh gagal** dengan suntikan pepijat pada salinan sementara `app.js` (dipulihkan): bar negatif 20% pendek (ditangkap, x68), kelas `neg` terbalik (x1276), lebar `NaN` (x124).
+- **Had:** semakan panjang bar bergantung pada nilai yang dipaparkan dalam jadual data, jadi pepijat yang konsisten dengan jadual tidak ditangkap; carta bar tidak disemak untuk label terpotong di kiri (label dipendekkan ikut lebar).
+
 ## 2026-12-21 — Halaman Penduduk dan tenaga buruh (`#/workforce`) dan pepijat paksi carta
 
 - **Halaman baharu (14 kini):** 4 KPI, 4 kad + jadual tahunan. Dari mana pertumbuhan tenaga buruh datang (lelaki/wanita x lebih ramai penduduk/penyertaan lebih tinggi), indeks tenaga buruh vs penduduk umur bekerja vs pekerjaan, orang ditanggung setiap seratus pekerja (kanak-kanak, 65+, umur bekerja tidak bekerja), anggaran penduduk vs tinjauan (tahunan/suku tahun/bulanan).

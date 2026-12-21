@@ -329,6 +329,32 @@ function layoutChecks(doc, win, tag) {
     ts.forEach(function (a) { if (a.r.left < sr.left - 1 || a.r.right > sr.right + 1) add("chart label clipped", tag + " '" + a.t.textContent.trim().slice(0, 20) + "'"); });
     var gl = [].slice.call(svg.querySelectorAll(".grid-l")).map(function (l) { return +l.getAttribute("y1"); });
     if (gl.length) { var gtop = Math.min.apply(null, gl), gbot = Math.max.apply(null, gl); svg.querySelectorAll("path.ln").forEach(function (p) { var bb = p.getBBox(); if (bb.y < gtop - 1 || bb.y + bb.height > gbot + 1) add("chart data outside the plot area", tag + " " + (svg.getAttribute("aria-label") || "").slice(0, 40)); }); }
+    if (/NaN|undefined|Infinity/.test(svg.outerHTML)) add("chart has an invalid number in its drawing", tag + " " + (svg.getAttribute("aria-label") || "").slice(0, 40));
+    var bzBars = [].slice.call(svg.querySelectorAll("rect.bar"));
+    if (bzBars.length) {
+      var bzVb = svg.viewBox.baseVal, bzName = (svg.getAttribute("aria-label") || "").slice(0, 40);
+      bzBars.forEach(function (b) { var bb = b.getBBox(); if (bb.x < -0.5 || bb.x + bb.width > bzVb.width + 0.5) add("bar outside the chart", tag + " " + bzName); });
+      var bzRows = [].slice.call(((svg.closest(".chart") || doc).querySelectorAll("details.alt tbody tr")));
+      var bzVals = bzRows.map(function (tr) { var c = tr.querySelector("td"); return c ? parseFloat(c.textContent.replace(/,/g, "").replace(/\u2212/g, "-")) : NaN; });
+      if (bzVals.length !== bzBars.length) add("bars and data table rows differ", tag + " " + bzName + " " + bzBars.length + "/" + bzVals.length);
+      else {
+        // Scale (px per unit) from the longest bar; every other bar must agree within the rounding of the value shown in the table.
+        var bzTop = 0; bzVals.forEach(function (v, i) { if (!isNaN(v) && Math.abs(v) > Math.abs(bzVals[bzTop])) bzTop = i; });
+        var bzK = Math.abs(bzVals[bzTop]) > 0 ? +bzBars[bzTop].getAttribute("width") / Math.abs(bzVals[bzTop]) : 0;
+        bzBars.forEach(function (b, i) {
+          var v = bzVals[i], w = +b.getAttribute("width");
+          if (isNaN(v)) { add("bar value is not a number in the data table", tag + " " + bzName); return; }
+          if (v !== 0 && (v < 0) !== b.classList.contains("neg")) add("bar sign differs from its value", tag + " " + bzName + " row " + (i + 1));
+          var dm = /\.(\d+)/.exec(bzRows[i].querySelector("td").textContent), half = 0.5 * Math.pow(10, -(dm ? dm[1].length : 0));
+          if (bzK > 0 && w > 1.5 && Math.abs(w / bzK - Math.abs(v)) > 2 * half + 0.03 * Math.abs(v)) add("bar length not proportional to its value", tag + " " + bzName + " row " + (i + 1));
+        });
+      }
+      svg.querySelectorAll("line.axis").forEach(function (ax) {
+        if (ax.getAttribute("x1") !== ax.getAttribute("x2")) return;
+        var ax1 = +ax.getAttribute("x1"), ay1 = Math.min(+ax.getAttribute("y1"), +ax.getAttribute("y2")), ay2 = Math.max(+ax.getAttribute("y1"), +ax.getAttribute("y2"));
+        svg.querySelectorAll("text.bar-l").forEach(function (t) { var tb = t.getBBox(); if (ax1 > tb.x + 1 && ax1 < tb.x + tb.width - 1 && tb.y < ay2 && tb.y + tb.height > ay1) add("bar axis line runs through a label", tag + " " + bzName); });
+      });
+    }
     for (var i = 0; i < ts.length; i++) for (var j = i + 1; j < ts.length; j++) { var a = ts[i].r, b = ts[j].r; var ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 2 && oy > 3) add("chart labels overlap", tag + " '" + ts[i].t.textContent.trim().slice(0, 14) + "' x '" + ts[j].t.textContent.trim().slice(0, 14) + "' " + (ts[i].t.getAttribute("class") || "") + " " + Math.round(ox) + "x" + Math.round(oy) + " in " + (svg.closest(".panel") && svg.closest(".panel").querySelector("h2") ? svg.closest(".panel").querySelector("h2").textContent.slice(0, 30) : "?")); }
   });
   doc.querySelectorAll("button, a[href], input, select, summary").forEach(function (e) { var br = e.getBoundingClientRect(); if (br.width && (br.height < 24 || br.width < 24) && !e.closest("p")) add("touch target under 24px", tag + " " + label(e) + " " + Math.round(br.width) + "x" + Math.round(br.height)); });
