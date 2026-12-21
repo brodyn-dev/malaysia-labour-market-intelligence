@@ -194,8 +194,11 @@
     const fmt = opts.fmt || ((v) => LM.n(v, 1));
     wrap.append(holder, altTable([{ label: opts.valueLabel || LM.t("Value", "Nilai"), pts: items.map((it, i) => [i, it.value]), cats: items.map((i) => i.label) }], { cat: true, fmt }));
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320), rowH = 44, H = items.length * rowH + 6, bx = 4, bw = W - 8 - 64;
-      const vals = items.map((i) => i.value), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals, opts.max ?? -Infinity);
+      const W = Math.max(240, holder.clientWidth || 320), rowH = 44, H = items.length * rowH + 6, bx = 4;
+      const vals = items.map((i) => i.value);
+      // Value labels use the mono face (about 8px a character on wide fallback fonts), so room is reserved by the longest one.
+      const room = Math.max(64, Math.max(...items.map((i) => (fmt(i.value) + (opts.unit || "")).length)) * 8.5 + 12), bw = W - 8 - room;
+      const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals, opts.max ?? -Infinity);
       const X = (v) => bx + ((v - lo) / (hi - lo || 1)) * bw, z = X(0);
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": (opts.title || "") + ". " + LM.t("The data table below has the values.", "Jadual data di bawah mengandungi nilai.") });
       items.forEach((it, i) => {
