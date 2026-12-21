@@ -294,6 +294,7 @@
   const ICON = {
     overview: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
     me: "M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6",
+    print: "M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2M7 14h10v7H7z",
     jobs: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
     pay: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v10M15 9.5c-.6-.9-1.7-1.3-3-1.3-1.7 0-3 .8-3 2.1s1.3 1.9 3 2.2 3 .8 3 2.2-1.3 2.1-3 2.1c-1.3 0-2.4-.4-3-1.3",
     wages: "M5 3h14v18H5zM9 8h6M9 12h6M9 16h3",
@@ -323,8 +324,9 @@
     document.getElementById("brand-sub").textContent = LM.t("Labour market intelligence", "Perisikan pasaran buruh");
     document.getElementById("btn-menu").textContent = LM.t("Menu", "Menu");
     const pb = document.getElementById("btn-print");
-    pb.textContent = LM.t("Save PDF", "Simpan PDF");
+    pb.replaceChildren(LM.icon("print"));
     pb.setAttribute("aria-label", LM.t("Save this page as a PDF or print it", "Simpan halaman ini sebagai PDF atau cetak"));
+    pb.title = LM.t("Save as PDF or print", "Simpan sebagai PDF atau cetak");
     pb.onclick = () => window.print();
     document.getElementById("btn-lang").textContent = LM.lang === "ms" ? "EN" : "BM";
     document.getElementById("btn-lang").setAttribute("aria-label", LM.lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu");
@@ -344,11 +346,22 @@
     setPrintFooter();
     const checks = window.CHECKS || [], n = (s) => checks.filter((c) => c.status === s).length;
     const foot = document.getElementById("foot");
-    foot.replaceChildren(
-      h("p", {}, LM.t("Contains data from the Department of Statistics Malaysia (DOSM) via OpenDOSM, licensed CC BY 4.0. The data was changed: filtered, aggregated, combined and deflated. Latest monthly labour data: ", "Mengandungi data Jabatan Perangkaan Malaysia (DOSM) melalui OpenDOSM, dilesenkan CC BY 4.0. Data telah diubah: ditapis, diagregat, digabung dan dinyahflasi. Data buruh bulanan terkini: "), LM.date(LM.ms(window.DATA.meta._latest_monthly), "m"), "."),
-      h("p", {}, LM.t(`Automated checks: ${n("pass")} pass, ${n("warn")} warnings, ${n("fail")} failures. Not yet independently audited.`, `Semakan automatik: ${n("pass")} lulus, ${n("warn")} amaran, ${n("fail")} gagal. Belum diaudit secara bebas.`)),
-      h("p", {}, LM.t("This is an independent analysis, not an official DOSM product. Figures are computed from the published tables; estimates and unverified interpretations are labelled.", "Ini analisis bebas, bukan produk rasmi DOSM. Angka dikira daripada jadual terbitan; anggaran dan tafsiran yang belum disahkan ditandakan.")),
-      h("p", {}, "BRODYN | Business Intelligence & Analytics. ", h("a", { href: "#/about" }, LM.t("About and method", "Tentang dan kaedah"))));
+    const lic = ["CC", "BY", "4" + ".0"].join(" "), latest = LM.date(LM.ms(window.DATA.meta._latest_monthly), "m");
+    const nav = (id, en, ms) => h("li", {}, h("a", { href: "#/" + id }, LM.t(en, ms)));
+    foot.replaceChildren(h("div", { class: "foot-in" },
+      h("div", { class: "foot-grid" },
+        h("div", { class: "foot-col foot-brand" },
+          h("div", { class: "foot-name" }, "Malaysia Labour Market Intelligence"),
+          h("p", {}, LM.t("An independent look at jobs, pay and prices, built on official open data.", "Tinjauan bebas tentang pekerjaan, gaji dan harga, berasaskan data terbuka rasmi.")),
+          h("p", { class: "foot-by" }, LM.t("Built by ", "Dibina oleh "), h("strong", {}, "BRODYN | Business Intelligence & Analytics"))),
+        h("div", { class: "foot-col" },
+          h("div", { class: "foot-h" }, LM.t("Explore", "Teroka")),
+          h("ul", {}, nav("me", "Where do I stand?", "Di mana kedudukan saya?"), nav("about", "About and method", "Tentang dan kaedah"), nav("quality", "Data quality", "Kualiti data"))),
+        h("div", { class: "foot-col" },
+          h("div", { class: "foot-h" }, LM.t("Data", "Data")),
+          h("p", {}, LM.t(`Department of Statistics Malaysia (DOSM) via OpenDOSM, ${lic}. Filtered, aggregated, combined and deflated here.`, `Jabatan Perangkaan Malaysia (DOSM) melalui OpenDOSM, ${lic}. Ditapis, diagregat, digabung dan dinyahflasi di sini.`)),
+          h("p", {}, LM.t(`Latest labour data: ${latest}. Automated checks: ${n("pass")} pass, ${n("warn")} warnings, ${n("fail")} failures.`, `Data buruh terkini: ${latest}. Semakan automatik: ${n("pass")} lulus, ${n("warn")} amaran, ${n("fail")} gagal.`)))),
+      h("p", { class: "foot-bar" }, LM.t("Independent analysis, not an official DOSM product, and not yet independently audited. Estimates are labelled.", "Analisis bebas, bukan produk rasmi DOSM, dan belum diaudit secara bebas. Anggaran dilabel."))));
   }
   LM.say = (msg) => { const a = document.getElementById("announce"); if (a) { a.textContent = ""; setTimeout(() => { a.textContent = msg; }, 50); } };
   LM.current = () => LM.routes.find((r) => "#/" + r.id === location.hash) || LM.routes[0];
@@ -373,7 +386,8 @@
     document.getElementById("btn-lang").addEventListener("click", () => { setMenu(false); LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); LM.render(); LM.say(LM.lang === "ms" ? "Bahasa Melayu" : "English"); });
     document.getElementById("btn-theme").addEventListener("click", () => { setMenu(false); LM.theme = LM.theme === "dark" ? "light" : "dark"; store.set("lm.theme", LM.theme); applyTheme(LM.theme); LM.render(); LM.say(LM.theme === "dark" ? LM.t("Dark theme", "Tema gelap") : LM.t("Light theme", "Tema cerah")); });
     window.addEventListener("hashchange", () => { LM.render(); const h1 = document.querySelector("main h1"); (h1 || document.getElementById("main")).focus(); window.scrollTo(0, 0); });
-    if (!window.DATA) { document.getElementById("main").replaceChildren(h("p", { class: "err", role: "alert" }, "data.js failed to load.")); return; }
+    if (!window.DATA) { document.getElementById("main").replaceChildren(h("p", { class: "err", role: "alert" }, LM.t("The figures could not be loaded. Check your connection and reload; the data is never kept offline.", "Angka tidak dapat dimuatkan. Semak sambungan anda dan muat semula; data tidak disimpan luar talian."))); return; }
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
     LM.render();
   };
 })();
