@@ -17,12 +17,20 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Tambah CPI negeri (cpi_2d_state) dan gaji sebenar ikut negeri
+
+- Sumber ke-47: `cpi_2d_state` (45k baris, 13 bahagian). Hanya siri `overall` masuk `site/data_geo.js` (`SITE_FILTER`); penuh kekal di `data/raw/`. Semakan D25 (CPI nasional dalam julat negeri), D26 (16 negeri lengkap tiap bulan), A07 (padanan negeri-tahun) lulus.
+- **Kaveat data:** setiap negeri 2010=100 sendiri, jadi paras indeks tak boleh dibanding antara negeri. Hanya pertumbuhan.
+- Jadual baru: `an_real_wage_state`, `an_state_real_growth` (CAGR gaji sebenar 2015-2025, ukuran teguh purata 3 tahun, gaji formal sebenar YoY), dan lajur baru dalam `an_state_latest`.
+- Penemuan: gaji median sebenar naik paling laju di Sarawak (+4.9%/thn; teguh +4.6%) dan paling perlahan di Johor (+0.1%; teguh +0.2%, nominal cuma +2.0%/thn berbanding nasional 4.2%). Kedudukan negeri stabil (A08, Spearman 0.88). Jun 2026: median formal jatuh dalam sebenar YoY di 3 daripada 16 negeri (Negeri Sembilan, Pahang, W.P. Labuan); satu bulan sahaja, boleh bising.
+- Median survei negeri dibundarkan dan melompat (Johor 2014 2,000 -> 2015 2,200), jadi CAGR sensitif pada tahun permulaan. Jangan petik kedudukan satu negeri tanpa ukuran teguh.
+
 ## 2026-12-21 — Tambah CPI (3 dataset) dan semak gaji sebenar
 
 - Sumber baru: `cpi_2d`, `cpi_2d_annual`, `cpi_2d_annual_inflation` dari `storage.dosm.gov.my/cpi/` (2010=100). Pipeline kini 46 sumber. Semakan baru D23/D24 (CPI konsisten dalaman) lulus.
 - `analyses.real_wages()`: gaji sebenar kiraan sendiri, jadual `an_real_wage_compare` dan `an_formal_real_yoy` (gaji formal bulanan dinyahflasi CPI YoY). Insight baru: kadar sebenar median/p10/p90 formal, CPI terkini.
 - Penemuan: siri gaji sebenar DOSM TIDAK sepadan CPI (A04); dakwaan awal jurang -15 mata terlalu besar (kini -2.6).
-- Belum: CPI ikut negeri/bahagian (cpi_2d_state, 13 bahagian COICOP) untuk gaji sebenar ikut negeri dan kos sara hidup.
+- Belum: analisis 13 bahagian COICOP (kos sara hidup ikut kategori); data sudah ada dalam `data/raw/cpi_2d*.csv`.
 
 ## 2026-12-21 — Rebuild v2 Fasa 3: analisis merentas dataset
 
