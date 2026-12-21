@@ -4,7 +4,7 @@ A02,analysis,info,pass,"Sum of 5 main sectors reproduces published overall outpu
 A03,analysis,info,pass,"State names join across LFS, wages, formal wages and productivity",16 states matched in all four tables.
 A04,analysis,warning,warn,Published real wages are consistent with CPI deflation,Over 2015..2025 the series DOSM publishes as real wages implies 0.82%/yr price growth vs CPI 1.78%/yr (gap -0.96pp/yr). The published series is therefore NOT plain CPI deflation (deflator not documented in the file). This project uses its own CPI-deflated wages for real-wage claims.
 A05,analysis,info,warn,Formal-sector and survey wages measure different populations,"2025: formal median is 2,920 vs survey 2,940 RM; formal covers about 67% of survey recipients."
-A06,analysis,info,pass,All insight values are finite numbers,489 insights.
+A06,analysis,info,pass,All insight values are finite numbers,494 insights.
 A07,analysis,info,pass,Every state wage observation has a matching state CPI year,256 state-year wage observations matched.
 A08,analysis,info,pass,State real-wage growth ranking is stable to the choice of endpoints,Spearman 0.88 between 2015->2025 endpoints and 3-year-average endpoints. 
 A09,analysis,info,pass,Every CPI division has an official COICOP name,13 divisions named from the DOSM dictionary.
@@ -28,6 +28,7 @@ A26,analysis,warning,warn,State seats (DUN) add up to their parliamentary seat,"
 A27,analysis,warning,warn,"Constituency rows with identical values (likely copied, not estimated)","3 or more rows of one state and year with the same labour force, employed, unemployed and outside-labour-force figures: lfs_parlimen: 28 rows in Kedah; lfs_dun: 48 rows in Kedah. These rows are shown but left out of trends and rankings. The cause is not established."
 A28,analysis,info,pass,Pay position lookup is consistent,Band counts and decile wages agree: the largest gap is 2.3 points (at RM2464); the cumulative share never decreases.
 A29,analysis,info,pass,Household income percentile lookup is complete and ordered,Every state and Malaysia has about a hundred percentile points and income never falls from one percentile to the next.
+A30,analysis,info,pass,Job-search duration groups add up to the active unemployed,In each of the latest 12 months the four duration groups equal the active unemployed within 0.0%.
 D01,lfs_month,info,pass,Labour force = employed + unemployed,"202 comparisons, max |diff| 0.10k (tolerance 0.15k)."
 D02,lfs_month,info,pass,Unemployment rate matches unemployed / labour force,"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."
 D03,lfs_month,info,pass,Participation rate matches labour force / (LF + outside LF),"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."

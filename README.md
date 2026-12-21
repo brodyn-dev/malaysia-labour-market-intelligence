@@ -12,7 +12,7 @@ survey with wages, consumer prices, household income, GDP, population and sector
 | Page | Topic |
 |---|---|
 | Overview | Headline rates, unemployment and participation history |
-| Where do I stand? | Type your monthly pay or household income and see where it falls among formal-sector employees or households, with optional comparisons by state, age group, certificate and industry (or state and district for households). Runs in your browser only: nothing typed is sent, saved or put in the address. A comparison with groups, not advice |
+| Where do I stand? | Four short comparisons: your monthly pay or your household income against DOSM distributions, how long you have been looking for work against other job seekers, or your certificate against pay and working below the qualification, each with optional state, age, district and industry comparisons. Runs in your browser only: nothing typed is sent, saved or put in the address. A comparison with groups, not advice |
 | Jobs | Youth, duration of unemployment, gender, underemployment, seasonality |
 | Pay | Nominal and real wages, productivity vs pay, education, labour share of GDP |
 | Pay detail | Pay by occupation, education, age and industry; formal-sector pay percentiles and bands; women's pay relative to men's |
