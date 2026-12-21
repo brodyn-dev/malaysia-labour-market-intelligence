@@ -1,0 +1,1701 @@
+state,percentile,income
+Johor,1,1682.0
+Johor,2,2084.0
+Johor,3,2343.0
+Johor,4,2574.0
+Johor,5,2762.0
+Johor,6,2912.0
+Johor,7,3052.0
+Johor,8,3192.0
+Johor,9,3324.0
+Johor,10,3444.0
+Johor,11,3571.0
+Johor,12,3668.0
+Johor,13,3768.0
+Johor,14,3857.0
+Johor,15,4024.0
+Johor,16,4110.0
+Johor,17,4169.0
+Johor,18,4293.0
+Johor,19,4400.0
+Johor,20,4505.0
+Johor,21,4619.0
+Johor,22,4711.0
+Johor,23,4810.0
+Johor,24,4893.0
+Johor,25,4996.0
+Johor,26,5110.0
+Johor,27,5206.0
+Johor,28,5310.0
+Johor,29,5396.0
+Johor,30,5490.0
+Johor,31,5590.0
+Johor,32,5660.0
+Johor,33,5763.0
+Johor,34,5858.0
+Johor,35,5986.0
+Johor,36,6109.0
+Johor,37,6204.0
+Johor,38,6313.0
+Johor,39,6426.0
+Johor,40,6510.0
+Johor,41,6612.0
+Johor,42,6713.0
+Johor,43,6826.0
+Johor,44,6920.0
+Johor,45,7016.0
+Johor,46,7119.0
+Johor,47,7255.0
+Johor,48,7350.0
+Johor,49,7497.0
+Johor,50,7627.0
+Johor,51,7772.0
+Johor,52,7920.0
+Johor,53,8022.0
+Johor,54,8108.0
+Johor,55,8204.0
+Johor,56,8345.0
+Johor,57,8469.0
+Johor,58,8653.0
+Johor,59,8776.0
+Johor,60,8920.0
+Johor,61,9053.0
+Johor,62,9218.0
+Johor,63,9360.0
+Johor,64,9517.0
+Johor,65,9655.0
+Johor,66,9840.0
+Johor,67,10047.0
+Johor,68,10192.0
+Johor,69,10367.0
+Johor,70,10520.0
+Johor,71,10731.0
+Johor,72,10909.0
+Johor,73,11072.0
+Johor,74,11314.0
+Johor,75,12106.0
+Johor,76,12734.0
+Johor,77,12918.0
+Johor,78,13113.0
+Johor,79,13274.0
+Johor,80,13460.0
+Johor,81,13630.0
+Johor,82,13826.0
+Johor,83,14015.0
+Johor,84,14225.0
+Johor,85,14463.0
+Johor,86,14717.0
+Johor,87,14999.0
+Johor,88,15510.0
+Johor,89,15986.0
+Johor,90,16517.0
+Johor,91,16938.0
+Johor,92,17541.0
+Johor,93,18323.0
+Johor,94,19332.0
+Johor,95,20561.0
+Johor,96,21823.0
+Johor,97,24219.0
+Johor,98,26869.0
+Johor,99,32066.0
+Johor,100,44174.0
+Kedah,1,1178.0
+Kedah,2,1414.0
+Kedah,3,1504.0
+Kedah,4,1595.0
+Kedah,5,1690.0
+Kedah,6,1776.0
+Kedah,7,1853.0
+Kedah,8,1934.0
+Kedah,9,2017.0
+Kedah,10,2164.0
+Kedah,11,2248.0
+Kedah,12,2354.0
+Kedah,13,2421.0
+Kedah,14,2481.0
+Kedah,15,2567.0
+Kedah,16,2625.0
+Kedah,17,2676.0
+Kedah,18,2738.0
+Kedah,19,2805.0
+Kedah,20,2871.0
+Kedah,21,2916.0
+Kedah,22,2982.0
+Kedah,23,3031.0
+Kedah,24,3077.0
+Kedah,25,3137.0
+Kedah,26,3180.0
+Kedah,27,3236.0
+Kedah,28,3273.0
+Kedah,29,3338.0
+Kedah,30,3390.0
+Kedah,31,3446.0
+Kedah,32,3485.0
+Kedah,33,3544.0
+Kedah,34,3586.0
+Kedah,35,3640.0
+Kedah,36,3681.0
+Kedah,37,3721.0
+Kedah,38,3775.0
+Kedah,39,3835.0
+Kedah,40,3894.0
+Kedah,41,4033.0
+Kedah,42,4207.0
+Kedah,43,4348.0
+Kedah,44,4430.0
+Kedah,45,4510.0
+Kedah,46,4588.0
+Kedah,47,4652.0
+Kedah,48,4711.0
+Kedah,49,4797.0
+Kedah,50,4866.0
+Kedah,51,4938.0
+Kedah,52,5014.0
+Kedah,53,5076.0
+Kedah,54,5155.0
+Kedah,55,5217.0
+Kedah,56,5294.0
+Kedah,57,5359.0
+Kedah,58,5434.0
+Kedah,59,5532.0
+Kedah,60,5630.0
+Kedah,61,5704.0
+Kedah,62,5797.0
+Kedah,63,5891.0
+Kedah,64,5941.0
+Kedah,65,6050.0
+Kedah,66,6144.0
+Kedah,67,6300.0
+Kedah,68,6438.0
+Kedah,69,6534.0
+Kedah,70,6638.0
+Kedah,71,6734.0
+Kedah,72,6828.0
+Kedah,73,6926.0
+Kedah,74,7004.0
+Kedah,75,7080.0
+Kedah,76,7190.0
+Kedah,77,7320.0
+Kedah,78,7439.0
+Kedah,79,7547.0
+Kedah,80,7720.0
+Kedah,81,7932.0
+Kedah,82,8329.0
+Kedah,83,8550.0
+Kedah,84,8795.0
+Kedah,85,9013.0
+Kedah,86,9254.0
+Kedah,87,9497.0
+Kedah,88,9717.0
+Kedah,89,10104.0
+Kedah,90,10471.0
+Kedah,91,10843.0
+Kedah,92,11222.0
+Kedah,93,11750.0
+Kedah,94,12300.0
+Kedah,95,12726.0
+Kedah,96,13531.0
+Kedah,97,14552.0
+Kedah,98,15960.0
+Kedah,99,17940.0
+Kedah,100,22658.0
+Kelantan,1,1266.0
+Kelantan,2,1388.0
+Kelantan,3,1491.0
+Kelantan,4,1548.0
+Kelantan,5,1605.0
+Kelantan,6,1654.0
+Kelantan,7,1735.0
+Kelantan,8,1805.0
+Kelantan,9,1878.0
+Kelantan,10,1963.0
+Kelantan,11,2051.0
+Kelantan,12,2101.0
+Kelantan,13,2168.0
+Kelantan,14,2223.0
+Kelantan,15,2281.0
+Kelantan,16,2338.0
+Kelantan,17,2378.0
+Kelantan,18,2418.0
+Kelantan,19,2481.0
+Kelantan,20,2524.0
+Kelantan,21,2559.0
+Kelantan,22,2615.0
+Kelantan,23,2661.0
+Kelantan,24,2698.0
+Kelantan,25,2746.0
+Kelantan,26,2796.0
+Kelantan,27,2840.0
+Kelantan,28,2892.0
+Kelantan,29,2941.0
+Kelantan,30,2995.0
+Kelantan,31,3032.0
+Kelantan,32,3080.0
+Kelantan,33,3125.0
+Kelantan,34,3186.0
+Kelantan,35,3242.0
+Kelantan,36,3305.0
+Kelantan,37,3359.0
+Kelantan,38,3390.0
+Kelantan,39,3444.0
+Kelantan,40,3497.0
+Kelantan,41,3541.0
+Kelantan,42,3608.0
+Kelantan,43,3648.0
+Kelantan,44,3689.0
+Kelantan,45,3745.0
+Kelantan,46,3792.0
+Kelantan,47,3857.0
+Kelantan,48,3933.0
+Kelantan,49,3985.0
+Kelantan,50,4043.0
+Kelantan,51,4113.0
+Kelantan,52,4162.0
+Kelantan,53,4229.0
+Kelantan,54,4292.0
+Kelantan,55,4368.0
+Kelantan,56,4445.0
+Kelantan,57,4513.0
+Kelantan,58,4588.0
+Kelantan,59,4663.0
+Kelantan,60,4730.0
+Kelantan,61,4809.0
+Kelantan,62,4888.0
+Kelantan,63,4972.0
+Kelantan,64,5058.0
+Kelantan,65,5137.0
+Kelantan,66,5243.0
+Kelantan,67,5347.0
+Kelantan,68,5416.0
+Kelantan,69,5507.0
+Kelantan,70,5561.0
+Kelantan,71,5657.0
+Kelantan,72,5746.0
+Kelantan,73,5837.0
+Kelantan,74,5968.0
+Kelantan,75,6175.0
+Kelantan,76,6329.0
+Kelantan,77,6438.0
+Kelantan,78,6582.0
+Kelantan,79,6751.0
+Kelantan,80,6918.0
+Kelantan,81,7113.0
+Kelantan,82,7336.0
+Kelantan,83,7646.0
+Kelantan,84,7868.0
+Kelantan,85,8146.0
+Kelantan,86,8423.0
+Kelantan,87,8731.0
+Kelantan,88,9077.0
+Kelantan,89,9425.0
+Kelantan,90,9760.0
+Kelantan,91,10079.0
+Kelantan,92,10661.0
+Kelantan,93,11271.0
+Kelantan,94,11763.0
+Kelantan,95,12557.0
+Kelantan,96,14022.0
+Kelantan,97,15265.0
+Kelantan,98,16698.0
+Kelantan,99,19237.0
+Kelantan,100,22834.0
+Malaysia,1,1373.0
+Malaysia,2,1680.0
+Malaysia,3,1906.0
+Malaysia,4,2085.0
+Malaysia,5,2229.0
+Malaysia,6,2370.0
+Malaysia,7,2498.0
+Malaysia,8,2609.0
+Malaysia,9,2725.0
+Malaysia,10,2835.0
+Malaysia,11,2934.0
+Malaysia,12,3033.0
+Malaysia,13,3120.0
+Malaysia,14,3209.0
+Malaysia,15,3308.0
+Malaysia,16,3399.0
+Malaysia,17,3491.0
+Malaysia,18,3584.0
+Malaysia,19,3675.0
+Malaysia,20,3768.0
+Malaysia,21,3862.0
+Malaysia,22,3967.0
+Malaysia,23,4078.0
+Malaysia,24,4171.0
+Malaysia,25,4272.0
+Malaysia,26,4376.0
+Malaysia,27,4478.0
+Malaysia,28,4575.0
+Malaysia,29,4685.0
+Malaysia,30,4791.0
+Malaysia,31,4891.0
+Malaysia,32,5001.0
+Malaysia,33,5097.0
+Malaysia,34,5197.0
+Malaysia,35,5299.0
+Malaysia,36,5398.0
+Malaysia,37,5506.0
+Malaysia,38,5607.0
+Malaysia,39,5707.0
+Malaysia,40,5810.0
+Malaysia,41,5906.0
+Malaysia,42,6039.0
+Malaysia,43,6191.0
+Malaysia,44,6336.0
+Malaysia,45,6449.0
+Malaysia,46,6559.0
+Malaysia,47,6670.0
+Malaysia,48,6775.0
+Malaysia,49,6872.0
+Malaysia,50,6970.0
+Malaysia,51,7090.0
+Malaysia,52,7283.0
+Malaysia,53,7455.0
+Malaysia,54,7614.0
+Malaysia,55,7757.0
+Malaysia,56,7883.0
+Malaysia,57,8015.0
+Malaysia,58,8204.0
+Malaysia,59,8401.0
+Malaysia,60,8529.0
+Malaysia,61,8673.0
+Malaysia,62,8812.0
+Malaysia,63,8956.0
+Malaysia,64,9110.0
+Malaysia,65,9264.0
+Malaysia,66,9428.0
+Malaysia,67,9588.0
+Malaysia,68,9772.0
+Malaysia,69,9986.0
+Malaysia,70,10192.0
+Malaysia,71,10368.0
+Malaysia,72,10539.0
+Malaysia,73,10721.0
+Malaysia,74,10886.0
+Malaysia,75,11072.0
+Malaysia,76,11278.0
+Malaysia,77,11479.0
+Malaysia,78,11860.0
+Malaysia,79,12235.0
+Malaysia,80,12567.0
+Malaysia,81,12783.0
+Malaysia,82,13059.0
+Malaysia,83,13354.0
+Malaysia,84,13639.0
+Malaysia,85,13938.0
+Malaysia,86,14280.0
+Malaysia,87,14681.0
+Malaysia,88,15182.0
+Malaysia,89,15654.0
+Malaysia,90,16202.0
+Malaysia,91,16839.0
+Malaysia,92,17540.0
+Malaysia,93,18369.0
+Malaysia,94,19406.0
+Malaysia,95,20738.0
+Malaysia,96,22302.0
+Malaysia,97,24778.0
+Malaysia,98,27681.0
+Malaysia,99,34566.0
+Malaysia,100,55034.0
+Melaka,1,2626.0
+Melaka,2,2807.0
+Melaka,3,2904.0
+Melaka,4,2943.0
+Melaka,5,3026.0
+Melaka,6,3082.0
+Melaka,7,3159.0
+Melaka,8,3244.0
+Melaka,9,3311.0
+Melaka,10,3397.0
+Melaka,11,3491.0
+Melaka,12,3562.0
+Melaka,13,3673.0
+Melaka,14,3794.0
+Melaka,15,3888.0
+Melaka,16,3966.0
+Melaka,17,4053.0
+Melaka,18,4111.0
+Melaka,19,4194.0
+Melaka,20,4247.0
+Melaka,21,4349.0
+Melaka,22,4432.0
+Melaka,23,4528.0
+Melaka,24,4594.0
+Melaka,25,4673.0
+Melaka,26,4761.0
+Melaka,27,4843.0
+Melaka,28,4919.0
+Melaka,29,5014.0
+Melaka,30,5085.0
+Melaka,31,5149.0
+Melaka,32,5296.0
+Melaka,33,5349.0
+Melaka,34,5473.0
+Melaka,35,5525.0
+Melaka,36,5603.0
+Melaka,37,5711.0
+Melaka,38,5797.0
+Melaka,39,5842.0
+Melaka,40,5897.0
+Melaka,41,5976.0
+Melaka,42,6040.0
+Melaka,43,6170.0
+Melaka,44,6269.0
+Melaka,45,6369.0
+Melaka,46,6455.0
+Melaka,47,6573.0
+Melaka,48,6713.0
+Melaka,49,6780.0
+Melaka,50,6849.0
+Melaka,51,6935.0
+Melaka,52,7100.0
+Melaka,53,7213.0
+Melaka,54,7330.0
+Melaka,55,7455.0
+Melaka,56,7580.0
+Melaka,57,7686.0
+Melaka,58,7809.0
+Melaka,59,7912.0
+Melaka,60,8038.0
+Melaka,61,8154.0
+Melaka,62,8296.0
+Melaka,63,8459.0
+Melaka,64,8594.0
+Melaka,65,8740.0
+Melaka,66,8860.0
+Melaka,67,9062.0
+Melaka,68,9170.0
+Melaka,69,9316.0
+Melaka,70,9445.0
+Melaka,71,9690.0
+Melaka,72,9869.0
+Melaka,73,10068.0
+Melaka,74,10229.0
+Melaka,75,10373.0
+Melaka,76,10568.0
+Melaka,77,10815.0
+Melaka,78,11021.0
+Melaka,79,11244.0
+Melaka,80,11472.0
+Melaka,81,11948.0
+Melaka,82,12292.0
+Melaka,83,12680.0
+Melaka,84,12782.0
+Melaka,85,13017.0
+Melaka,86,13381.0
+Melaka,87,13813.0
+Melaka,88,14273.0
+Melaka,89,14842.0
+Melaka,90,15181.0
+Melaka,91,15570.0
+Melaka,92,16147.0
+Melaka,93,17186.0
+Melaka,94,18057.0
+Melaka,95,18833.0
+Melaka,96,19645.0
+Melaka,97,22355.0
+Melaka,98,26200.0
+Melaka,99,29479.0
+Melaka,100,42443.0
+Negeri Sembilan,1,1297.0
+Negeri Sembilan,2,1604.0
+Negeri Sembilan,3,1882.0
+Negeri Sembilan,4,2002.0
+Negeri Sembilan,5,2143.0
+Negeri Sembilan,6,2230.0
+Negeri Sembilan,7,2354.0
+Negeri Sembilan,8,2446.0
+Negeri Sembilan,9,2541.0
+Negeri Sembilan,10,2622.0
+Negeri Sembilan,11,2704.0
+Negeri Sembilan,12,2790.0
+Negeri Sembilan,13,2872.0
+Negeri Sembilan,14,2913.0
+Negeri Sembilan,15,2978.0
+Negeri Sembilan,16,3040.0
+Negeri Sembilan,17,3087.0
+Negeri Sembilan,18,3155.0
+Negeri Sembilan,19,3226.0
+Negeri Sembilan,20,3296.0
+Negeri Sembilan,21,3343.0
+Negeri Sembilan,22,3417.0
+Negeri Sembilan,23,3468.0
+Negeri Sembilan,24,3543.0
+Negeri Sembilan,25,3599.0
+Negeri Sembilan,26,3680.0
+Negeri Sembilan,27,3764.0
+Negeri Sembilan,28,3815.0
+Negeri Sembilan,29,3888.0
+Negeri Sembilan,30,3994.0
+Negeri Sembilan,31,4057.0
+Negeri Sembilan,32,4116.0
+Negeri Sembilan,33,4169.0
+Negeri Sembilan,34,4247.0
+Negeri Sembilan,35,4335.0
+Negeri Sembilan,36,4392.0
+Negeri Sembilan,37,4477.0
+Negeri Sembilan,38,4532.0
+Negeri Sembilan,39,4598.0
+Negeri Sembilan,40,4662.0
+Negeri Sembilan,41,4746.0
+Negeri Sembilan,42,4851.0
+Negeri Sembilan,43,4948.0
+Negeri Sembilan,44,5043.0
+Negeri Sembilan,45,5129.0
+Negeri Sembilan,46,5204.0
+Negeri Sembilan,47,5256.0
+Negeri Sembilan,48,5357.0
+Negeri Sembilan,49,5463.0
+Negeri Sembilan,50,5543.0
+Negeri Sembilan,51,5656.0
+Negeri Sembilan,52,5736.0
+Negeri Sembilan,53,5819.0
+Negeri Sembilan,54,5956.0
+Negeri Sembilan,55,6081.0
+Negeri Sembilan,56,6183.0
+Negeri Sembilan,57,6300.0
+Negeri Sembilan,58,6390.0
+Negeri Sembilan,59,6464.0
+Negeri Sembilan,60,6559.0
+Negeri Sembilan,61,6700.0
+Negeri Sembilan,62,6793.0
+Negeri Sembilan,63,6928.0
+Negeri Sembilan,64,7056.0
+Negeri Sembilan,65,7200.0
+Negeri Sembilan,66,7336.0
+Negeri Sembilan,67,7474.0
+Negeri Sembilan,68,7581.0
+Negeri Sembilan,69,7755.0
+Negeri Sembilan,70,7906.0
+Negeri Sembilan,71,8050.0
+Negeri Sembilan,72,8185.0
+Negeri Sembilan,73,8286.0
+Negeri Sembilan,74,8425.0
+Negeri Sembilan,75,8613.0
+Negeri Sembilan,76,8808.0
+Negeri Sembilan,77,8986.0
+Negeri Sembilan,78,9172.0
+Negeri Sembilan,79,9369.0
+Negeri Sembilan,80,9739.0
+Negeri Sembilan,81,10136.0
+Negeri Sembilan,82,10484.0
+Negeri Sembilan,83,10770.0
+Negeri Sembilan,84,10913.0
+Negeri Sembilan,85,11149.0
+Negeri Sembilan,86,11649.0
+Negeri Sembilan,87,12566.0
+Negeri Sembilan,88,12852.0
+Negeri Sembilan,89,13159.0
+Negeri Sembilan,90,13563.0
+Negeri Sembilan,91,13854.0
+Negeri Sembilan,92,14297.0
+Negeri Sembilan,93,14937.0
+Negeri Sembilan,94,15848.0
+Negeri Sembilan,95,16932.0
+Negeri Sembilan,96,18029.0
+Negeri Sembilan,97,20393.0
+Negeri Sembilan,98,21992.0
+Negeri Sembilan,99,27004.0
+Negeri Sembilan,100,36833.0
+Pahang,1,1428.0
+Pahang,2,1855.0
+Pahang,3,2018.0
+Pahang,4,2167.0
+Pahang,5,2319.0
+Pahang,6,2419.0
+Pahang,7,2494.0
+Pahang,8,2555.0
+Pahang,9,2651.0
+Pahang,10,2716.0
+Pahang,11,2766.0
+Pahang,12,2816.0
+Pahang,13,2881.0
+Pahang,14,2928.0
+Pahang,15,2987.0
+Pahang,16,3048.0
+Pahang,17,3077.0
+Pahang,18,3114.0
+Pahang,19,3164.0
+Pahang,20,3233.0
+Pahang,21,3281.0
+Pahang,22,3336.0
+Pahang,23,3386.0
+Pahang,24,3437.0
+Pahang,25,3484.0
+Pahang,26,3535.0
+Pahang,27,3562.0
+Pahang,28,3629.0
+Pahang,29,3672.0
+Pahang,30,3745.0
+Pahang,31,3802.0
+Pahang,32,3851.0
+Pahang,33,3919.0
+Pahang,34,3964.0
+Pahang,35,4018.0
+Pahang,36,4076.0
+Pahang,37,4132.0
+Pahang,38,4199.0
+Pahang,39,4247.0
+Pahang,40,4306.0
+Pahang,41,4356.0
+Pahang,42,4410.0
+Pahang,43,4490.0
+Pahang,44,4570.0
+Pahang,45,4640.0
+Pahang,46,4711.0
+Pahang,47,4772.0
+Pahang,48,4824.0
+Pahang,49,4883.0
+Pahang,50,4947.0
+Pahang,51,5011.0
+Pahang,52,5067.0
+Pahang,53,5097.0
+Pahang,54,5163.0
+Pahang,55,5216.0
+Pahang,56,5273.0
+Pahang,57,5333.0
+Pahang,58,5380.0
+Pahang,59,5448.0
+Pahang,60,5516.0
+Pahang,61,5578.0
+Pahang,62,5645.0
+Pahang,63,5718.0
+Pahang,64,5779.0
+Pahang,65,5825.0
+Pahang,66,5903.0
+Pahang,67,5958.0
+Pahang,68,6164.0
+Pahang,69,6306.0
+Pahang,70,6365.0
+Pahang,71,6448.0
+Pahang,72,6508.0
+Pahang,73,6570.0
+Pahang,74,6621.0
+Pahang,75,6711.0
+Pahang,76,6824.0
+Pahang,77,6911.0
+Pahang,78,7016.0
+Pahang,79,7410.0
+Pahang,80,7925.0
+Pahang,81,8188.0
+Pahang,82,8365.0
+Pahang,83,8517.0
+Pahang,84,8779.0
+Pahang,85,9018.0
+Pahang,86,9305.0
+Pahang,87,9575.0
+Pahang,88,9851.0
+Pahang,89,10245.0
+Pahang,90,10668.0
+Pahang,91,11070.0
+Pahang,92,11656.0
+Pahang,93,12068.0
+Pahang,94,12795.0
+Pahang,95,13646.0
+Pahang,96,15145.0
+Pahang,97,16357.0
+Pahang,98,18020.0
+Pahang,99,20573.0
+Pahang,100,25952.0
+Perak,1,1181.0
+Perak,2,1585.0
+Perak,3,1781.0
+Perak,4,1913.0
+Perak,5,2051.0
+Perak,6,2086.0
+Perak,7,2119.0
+Perak,8,2171.0
+Perak,9,2218.0
+Perak,10,2268.0
+Perak,11,2309.0
+Perak,12,2373.0
+Perak,13,2448.0
+Perak,14,2500.0
+Perak,15,2552.0
+Perak,16,2604.0
+Perak,17,2659.0
+Perak,18,2728.0
+Perak,19,2798.0
+Perak,20,2861.0
+Perak,21,2914.0
+Perak,22,2972.0
+Perak,23,3048.0
+Perak,24,3082.0
+Perak,25,3120.0
+Perak,26,3171.0
+Perak,27,3206.0
+Perak,28,3253.0
+Perak,29,3306.0
+Perak,30,3364.0
+Perak,31,3416.0
+Perak,32,3466.0
+Perak,33,3513.0
+Perak,34,3582.0
+Perak,35,3638.0
+Perak,36,3693.0
+Perak,37,3748.0
+Perak,38,3809.0
+Perak,39,3868.0
+Perak,40,3933.0
+Perak,41,4001.0
+Perak,42,4070.0
+Perak,43,4142.0
+Perak,44,4230.0
+Perak,45,4298.0
+Perak,46,4353.0
+Perak,47,4422.0
+Perak,48,4489.0
+Perak,49,4554.0
+Perak,50,4645.0
+Perak,51,4721.0
+Perak,52,4823.0
+Perak,53,4905.0
+Perak,54,5035.0
+Perak,55,5109.0
+Perak,56,5208.0
+Perak,57,5301.0
+Perak,58,5372.0
+Perak,59,5459.0
+Perak,60,5546.0
+Perak,61,5653.0
+Perak,62,5754.0
+Perak,63,5836.0
+Perak,64,5924.0
+Perak,65,6006.0
+Perak,66,6110.0
+Perak,67,6273.0
+Perak,68,6372.0
+Perak,69,6474.0
+Perak,70,6573.0
+Perak,71,6665.0
+Perak,72,6787.0
+Perak,73,6874.0
+Perak,74,6972.0
+Perak,75,7170.0
+Perak,76,7376.0
+Perak,77,7542.0
+Perak,78,7712.0
+Perak,79,7860.0
+Perak,80,8046.0
+Perak,81,8447.0
+Perak,82,8718.0
+Perak,83,9000.0
+Perak,84,9177.0
+Perak,85,9448.0
+Perak,86,9738.0
+Perak,87,10025.0
+Perak,88,10406.0
+Perak,89,10719.0
+Perak,90,11131.0
+Perak,91,11848.0
+Perak,92,12370.0
+Perak,93,12819.0
+Perak,94,13718.0
+Perak,95,14743.0
+Perak,96,15877.0
+Perak,97,16906.0
+Perak,98,18833.0
+Perak,99,21286.0
+Perak,100,32051.0
+Perlis,1,1254.0
+Perlis,2,1336.0
+Perlis,3,1601.0
+Perlis,4,1658.0
+Perlis,5,1833.0
+Perlis,6,1997.0
+Perlis,7,2082.0
+Perlis,8,2148.0
+Perlis,9,2271.0
+Perlis,10,2348.0
+Perlis,11,2446.0
+Perlis,12,2513.0
+Perlis,13,2606.0
+Perlis,14,2676.0
+Perlis,15,2745.0
+Perlis,16,2784.0
+Perlis,17,2847.0
+Perlis,18,2920.0
+Perlis,19,2971.0
+Perlis,20,3005.0
+Perlis,21,3065.0
+Perlis,22,3109.0
+Perlis,23,3159.0
+Perlis,24,3189.0
+Perlis,25,3263.0
+Perlis,26,3329.0
+Perlis,27,3410.0
+Perlis,28,3477.0
+Perlis,29,3542.0
+Perlis,30,3593.0
+Perlis,31,3639.0
+Perlis,32,3694.0
+Perlis,33,3736.0
+Perlis,34,3793.0
+Perlis,35,3891.0
+Perlis,36,3945.0
+Perlis,37,4035.0
+Perlis,38,4131.0
+Perlis,39,4194.0
+Perlis,40,4247.0
+Perlis,41,4316.0
+Perlis,42,4374.0
+Perlis,43,4414.0
+Perlis,44,4496.0
+Perlis,45,4585.0
+Perlis,46,4675.0
+Perlis,47,4751.0
+Perlis,48,4806.0
+Perlis,49,4889.0
+Perlis,50,4923.0
+Perlis,51,4984.0
+Perlis,52,5093.0
+Perlis,53,5158.0
+Perlis,54,5199.0
+Perlis,55,5289.0
+Perlis,56,5335.0
+Perlis,57,5363.0
+Perlis,58,5440.0
+Perlis,59,5575.0
+Perlis,60,5649.0
+Perlis,61,5731.0
+Perlis,62,5823.0
+Perlis,63,5863.0
+Perlis,64,5890.0
+Perlis,65,5995.0
+Perlis,66,6134.0
+Perlis,67,6343.0
+Perlis,68,6443.0
+Perlis,69,6516.0
+Perlis,70,6646.0
+Perlis,71,6784.0
+Perlis,72,6894.0
+Perlis,73,6964.0
+Perlis,74,7041.0
+Perlis,75,7214.0
+Perlis,76,7322.0
+Perlis,77,7460.0
+Perlis,78,7665.0
+Perlis,79,7847.0
+Perlis,80,7980.0
+Perlis,81,8030.0
+Perlis,82,8273.0
+Perlis,83,8585.0
+Perlis,84,8823.0
+Perlis,85,9073.0
+Perlis,86,9161.0
+Perlis,87,9355.0
+Perlis,88,9731.0
+Perlis,89,9947.0
+Perlis,90,10274.0
+Perlis,91,10828.0
+Perlis,92,11438.0
+Perlis,93,12100.0
+Perlis,94,12565.0
+Perlis,95,13802.0
+Perlis,96,14797.0
+Perlis,97,15497.0
+Perlis,98,16894.0
+Perlis,99,19008.0
+Perlis,100,24180.0
+Pulau Pinang,1,1477.0
+Pulau Pinang,2,1810.0
+Pulau Pinang,3,1986.0
+Pulau Pinang,4,2192.0
+Pulau Pinang,5,2353.0
+Pulau Pinang,6,2527.0
+Pulau Pinang,7,2664.0
+Pulau Pinang,8,2846.0
+Pulau Pinang,9,3012.0
+Pulau Pinang,10,3123.0
+Pulau Pinang,11,3245.0
+Pulau Pinang,12,3370.0
+Pulau Pinang,13,3470.0
+Pulau Pinang,14,3568.0
+Pulau Pinang,15,3657.0
+Pulau Pinang,16,3760.0
+Pulau Pinang,17,3864.0
+Pulau Pinang,18,3980.0
+Pulau Pinang,19,4074.0
+Pulau Pinang,20,4182.0
+Pulau Pinang,21,4283.0
+Pulau Pinang,22,4364.0
+Pulau Pinang,23,4463.0
+Pulau Pinang,24,4547.0
+Pulau Pinang,25,4673.0
+Pulau Pinang,26,4768.0
+Pulau Pinang,27,4874.0
+Pulau Pinang,28,4948.0
+Pulau Pinang,29,5062.0
+Pulau Pinang,30,5155.0
+Pulau Pinang,31,5266.0
+Pulau Pinang,32,5390.0
+Pulau Pinang,33,5479.0
+Pulau Pinang,34,5579.0
+Pulau Pinang,35,5709.0
+Pulau Pinang,36,5840.0
+Pulau Pinang,37,5942.0
+Pulau Pinang,38,6087.0
+Pulau Pinang,39,6193.0
+Pulau Pinang,40,6294.0
+Pulau Pinang,41,6420.0
+Pulau Pinang,42,6519.0
+Pulau Pinang,43,6623.0
+Pulau Pinang,44,6717.0
+Pulau Pinang,45,6802.0
+Pulau Pinang,46,6909.0
+Pulau Pinang,47,6989.0
+Pulau Pinang,48,7077.0
+Pulau Pinang,49,7214.0
+Pulau Pinang,50,7327.0
+Pulau Pinang,51,7448.0
+Pulau Pinang,52,7581.0
+Pulau Pinang,53,7697.0
+Pulau Pinang,54,7808.0
+Pulau Pinang,55,7942.0
+Pulau Pinang,56,8065.0
+Pulau Pinang,57,8199.0
+Pulau Pinang,58,8342.0
+Pulau Pinang,59,8467.0
+Pulau Pinang,60,8591.0
+Pulau Pinang,61,8731.0
+Pulau Pinang,62,8893.0
+Pulau Pinang,63,9029.0
+Pulau Pinang,64,9208.0
+Pulau Pinang,65,9329.0
+Pulau Pinang,66,9528.0
+Pulau Pinang,67,9670.0
+Pulau Pinang,68,9817.0
+Pulau Pinang,69,9998.0
+Pulau Pinang,70,10214.0
+Pulau Pinang,71,10402.0
+Pulau Pinang,72,10584.0
+Pulau Pinang,73,10752.0
+Pulau Pinang,74,10916.0
+Pulau Pinang,75,11142.0
+Pulau Pinang,76,11335.0
+Pulau Pinang,77,11546.0
+Pulau Pinang,78,11872.0
+Pulau Pinang,79,12289.0
+Pulau Pinang,80,12584.0
+Pulau Pinang,81,12758.0
+Pulau Pinang,82,13047.0
+Pulau Pinang,83,13240.0
+Pulau Pinang,84,13588.0
+Pulau Pinang,85,13898.0
+Pulau Pinang,86,14141.0
+Pulau Pinang,87,14582.0
+Pulau Pinang,88,14972.0
+Pulau Pinang,89,15535.0
+Pulau Pinang,90,16186.0
+Pulau Pinang,91,16789.0
+Pulau Pinang,92,17577.0
+Pulau Pinang,93,18181.0
+Pulau Pinang,94,18965.0
+Pulau Pinang,95,19855.0
+Pulau Pinang,96,21268.0
+Pulau Pinang,97,22830.0
+Pulau Pinang,98,25662.0
+Pulau Pinang,99,30529.0
+Pulau Pinang,100,54141.0
+Sabah,1,1082.0
+Sabah,2,1334.0
+Sabah,3,1479.0
+Sabah,4,1592.0
+Sabah,5,1700.0
+Sabah,6,1831.0
+Sabah,7,1907.0
+Sabah,8,2009.0
+Sabah,9,2087.0
+Sabah,10,2145.0
+Sabah,11,2220.0
+Sabah,12,2288.0
+Sabah,13,2358.0
+Sabah,14,2414.0
+Sabah,15,2484.0
+Sabah,16,2534.0
+Sabah,17,2586.0
+Sabah,18,2647.0
+Sabah,19,2706.0
+Sabah,20,2757.0
+Sabah,21,2817.0
+Sabah,22,2868.0
+Sabah,23,2928.0
+Sabah,24,2982.0
+Sabah,25,3056.0
+Sabah,26,3121.0
+Sabah,27,3175.0
+Sabah,28,3245.0
+Sabah,29,3334.0
+Sabah,30,3384.0
+Sabah,31,3455.0
+Sabah,32,3509.0
+Sabah,33,3600.0
+Sabah,34,3686.0
+Sabah,35,3749.0
+Sabah,36,3815.0
+Sabah,37,3883.0
+Sabah,38,3948.0
+Sabah,39,4017.0
+Sabah,40,4093.0
+Sabah,41,4161.0
+Sabah,42,4215.0
+Sabah,43,4297.0
+Sabah,44,4363.0
+Sabah,45,4445.0
+Sabah,46,4510.0
+Sabah,47,4594.0
+Sabah,48,4684.0
+Sabah,49,4765.0
+Sabah,50,4852.0
+Sabah,51,4928.0
+Sabah,52,4996.0
+Sabah,53,5069.0
+Sabah,54,5151.0
+Sabah,55,5224.0
+Sabah,56,5303.0
+Sabah,57,5383.0
+Sabah,58,5475.0
+Sabah,59,5559.0
+Sabah,60,5650.0
+Sabah,61,5738.0
+Sabah,62,5832.0
+Sabah,63,5940.0
+Sabah,64,6118.0
+Sabah,65,6331.0
+Sabah,66,6438.0
+Sabah,67,6569.0
+Sabah,68,6677.0
+Sabah,69,6796.0
+Sabah,70,6892.0
+Sabah,71,7005.0
+Sabah,72,7169.0
+Sabah,73,7429.0
+Sabah,74,7608.0
+Sabah,75,7833.0
+Sabah,76,7977.0
+Sabah,77,8325.0
+Sabah,78,8584.0
+Sabah,79,8808.0
+Sabah,80,9021.0
+Sabah,81,9267.0
+Sabah,82,9534.0
+Sabah,83,9837.0
+Sabah,84,10138.0
+Sabah,85,10466.0
+Sabah,86,10853.0
+Sabah,87,11188.0
+Sabah,88,11627.0
+Sabah,89,12099.0
+Sabah,90,12526.0
+Sabah,91,12992.0
+Sabah,92,13558.0
+Sabah,93,14361.0
+Sabah,94,14962.0
+Sabah,95,15799.0
+Sabah,96,16626.0
+Sabah,97,18437.0
+Sabah,98,20192.0
+Sabah,99,24465.0
+Sabah,100,34663.0
+Sarawak,1,1318.0
+Sarawak,2,1625.0
+Sarawak,3,1762.0
+Sarawak,4,1851.0
+Sarawak,5,1956.0
+Sarawak,6,2057.0
+Sarawak,7,2152.0
+Sarawak,8,2235.0
+Sarawak,9,2314.0
+Sarawak,10,2388.0
+Sarawak,11,2469.0
+Sarawak,12,2543.0
+Sarawak,13,2611.0
+Sarawak,14,2679.0
+Sarawak,15,2765.0
+Sarawak,16,2840.0
+Sarawak,17,2924.0
+Sarawak,18,3001.0
+Sarawak,19,3071.0
+Sarawak,20,3131.0
+Sarawak,21,3196.0
+Sarawak,22,3264.0
+Sarawak,23,3329.0
+Sarawak,24,3405.0
+Sarawak,25,3477.0
+Sarawak,26,3555.0
+Sarawak,27,3636.0
+Sarawak,28,3705.0
+Sarawak,29,3789.0
+Sarawak,30,3859.0
+Sarawak,31,3938.0
+Sarawak,32,4010.0
+Sarawak,33,4099.0
+Sarawak,34,4174.0
+Sarawak,35,4239.0
+Sarawak,36,4318.0
+Sarawak,37,4381.0
+Sarawak,38,4470.0
+Sarawak,39,4548.0
+Sarawak,40,4618.0
+Sarawak,41,4713.0
+Sarawak,42,4816.0
+Sarawak,43,4898.0
+Sarawak,44,4983.0
+Sarawak,45,5062.0
+Sarawak,46,5139.0
+Sarawak,47,5206.0
+Sarawak,48,5296.0
+Sarawak,49,5371.0
+Sarawak,50,5454.0
+Sarawak,51,5552.0
+Sarawak,52,5631.0
+Sarawak,53,5724.0
+Sarawak,54,5816.0
+Sarawak,55,5917.0
+Sarawak,56,6006.0
+Sarawak,57,6113.0
+Sarawak,58,6241.0
+Sarawak,59,6350.0
+Sarawak,60,6466.0
+Sarawak,61,6591.0
+Sarawak,62,6692.0
+Sarawak,63,6814.0
+Sarawak,64,6924.0
+Sarawak,65,7012.0
+Sarawak,66,7149.0
+Sarawak,67,7289.0
+Sarawak,68,7420.0
+Sarawak,69,7591.0
+Sarawak,70,7708.0
+Sarawak,71,7876.0
+Sarawak,72,8052.0
+Sarawak,73,8215.0
+Sarawak,74,8394.0
+Sarawak,75,8570.0
+Sarawak,76,8734.0
+Sarawak,77,8946.0
+Sarawak,78,9134.0
+Sarawak,79,9356.0
+Sarawak,80,9594.0
+Sarawak,81,9848.0
+Sarawak,82,10094.0
+Sarawak,83,10318.0
+Sarawak,84,10643.0
+Sarawak,85,11009.0
+Sarawak,86,11307.0
+Sarawak,87,11679.0
+Sarawak,88,12073.0
+Sarawak,89,12572.0
+Sarawak,90,12920.0
+Sarawak,91,13323.0
+Sarawak,92,13855.0
+Sarawak,93,14446.0
+Sarawak,94,15158.0
+Sarawak,95,15956.0
+Sarawak,96,17096.0
+Sarawak,97,18579.0
+Sarawak,98,20584.0
+Sarawak,99,23447.0
+Sarawak,100,30911.0
+Selangor,1,2604.0
+Selangor,2,3304.0
+Selangor,3,3784.0
+Selangor,4,4148.0
+Selangor,5,4443.0
+Selangor,6,4723.0
+Selangor,7,4972.0
+Selangor,8,5159.0
+Selangor,9,5395.0
+Selangor,10,5583.0
+Selangor,11,5701.0
+Selangor,12,5856.0
+Selangor,13,6039.0
+Selangor,14,6323.0
+Selangor,15,6487.0
+Selangor,16,6634.0
+Selangor,17,6756.0
+Selangor,18,6845.0
+Selangor,19,6954.0
+Selangor,20,7184.0
+Selangor,21,7492.0
+Selangor,22,7647.0
+Selangor,23,7777.0
+Selangor,24,7882.0
+Selangor,25,7998.0
+Selangor,26,8164.0
+Selangor,27,8374.0
+Selangor,28,8464.0
+Selangor,29,8520.0
+Selangor,30,8592.0
+Selangor,31,8673.0
+Selangor,32,8759.0
+Selangor,33,8821.0
+Selangor,34,8896.0
+Selangor,35,9002.0
+Selangor,36,9130.0
+Selangor,37,9220.0
+Selangor,38,9322.0
+Selangor,39,9431.0
+Selangor,40,9515.0
+Selangor,41,9617.0
+Selangor,42,9727.0
+Selangor,43,9875.0
+Selangor,44,10096.0
+Selangor,45,10210.0
+Selangor,46,10313.0
+Selangor,47,10399.0
+Selangor,48,10498.0
+Selangor,49,10583.0
+Selangor,50,10676.0
+Selangor,51,10768.0
+Selangor,52,10842.0
+Selangor,53,10945.0
+Selangor,54,11039.0
+Selangor,55,11123.0
+Selangor,56,11223.0
+Selangor,57,11314.0
+Selangor,58,11415.0
+Selangor,59,11509.0
+Selangor,60,11744.0
+Selangor,61,12037.0
+Selangor,62,12264.0
+Selangor,63,12442.0
+Selangor,64,12620.0
+Selangor,65,12735.0
+Selangor,66,12863.0
+Selangor,67,13013.0
+Selangor,68,13191.0
+Selangor,69,13326.0
+Selangor,70,13517.0
+Selangor,71,13663.0
+Selangor,72,13796.0
+Selangor,73,13949.0
+Selangor,74,14151.0
+Selangor,75,14330.0
+Selangor,76,14580.0
+Selangor,77,15100.0
+Selangor,78,15363.0
+Selangor,79,15637.0
+Selangor,80,15899.0
+Selangor,81,16234.0
+Selangor,82,16670.0
+Selangor,83,17052.0
+Selangor,84,17411.0
+Selangor,85,17912.0
+Selangor,86,18383.0
+Selangor,87,18909.0
+Selangor,88,19546.0
+Selangor,89,20324.0
+Selangor,90,21131.0
+Selangor,91,22129.0
+Selangor,92,23105.0
+Selangor,93,24599.0
+Selangor,94,25869.0
+Selangor,95,27586.0
+Selangor,96,30345.0
+Selangor,97,34486.0
+Selangor,98,39612.0
+Selangor,99,50572.0
+Selangor,100,84126.0
+Terengganu,1,1795.0
+Terengganu,2,2308.0
+Terengganu,3,2619.0
+Terengganu,4,2766.0
+Terengganu,5,2910.0
+Terengganu,6,2997.0
+Terengganu,7,3087.0
+Terengganu,8,3166.0
+Terengganu,9,3245.0
+Terengganu,10,3309.0
+Terengganu,11,3390.0
+Terengganu,12,3459.0
+Terengganu,13,3552.0
+Terengganu,14,3612.0
+Terengganu,15,3673.0
+Terengganu,16,3757.0
+Terengganu,17,3842.0
+Terengganu,18,3922.0
+Terengganu,19,4009.0
+Terengganu,20,4088.0
+Terengganu,21,4174.0
+Terengganu,22,4252.0
+Terengganu,23,4342.0
+Terengganu,24,4403.0
+Terengganu,25,4490.0
+Terengganu,26,4545.0
+Terengganu,27,4624.0
+Terengganu,28,4739.0
+Terengganu,29,4838.0
+Terengganu,30,4926.0
+Terengganu,31,4996.0
+Terengganu,32,5084.0
+Terengganu,33,5159.0
+Terengganu,34,5230.0
+Terengganu,35,5317.0
+Terengganu,36,5396.0
+Terengganu,37,5497.0
+Terengganu,38,5639.0
+Terengganu,39,5753.0
+Terengganu,40,5847.0
+Terengganu,41,5928.0
+Terengganu,42,6032.0
+Terengganu,43,6123.0
+Terengganu,44,6192.0
+Terengganu,45,6268.0
+Terengganu,46,6331.0
+Terengganu,47,6381.0
+Terengganu,48,6450.0
+Terengganu,49,6524.0
+Terengganu,50,6592.0
+Terengganu,51,6684.0
+Terengganu,52,6754.0
+Terengganu,53,6829.0
+Terengganu,54,6896.0
+Terengganu,55,6976.0
+Terengganu,56,7051.0
+Terengganu,57,7127.0
+Terengganu,58,7187.0
+Terengganu,59,7261.0
+Terengganu,60,7315.0
+Terengganu,61,7403.0
+Terengganu,62,7469.0
+Terengganu,63,7580.0
+Terengganu,64,7686.0
+Terengganu,65,7755.0
+Terengganu,66,7851.0
+Terengganu,67,7934.0
+Terengganu,68,8029.0
+Terengganu,69,8171.0
+Terengganu,70,8282.0
+Terengganu,71,8379.0
+Terengganu,72,8505.0
+Terengganu,73,8686.0
+Terengganu,74,8819.0
+Terengganu,75,8954.0
+Terengganu,76,9068.0
+Terengganu,77,9190.0
+Terengganu,78,9366.0
+Terengganu,79,9550.0
+Terengganu,80,9704.0
+Terengganu,81,9866.0
+Terengganu,82,10040.0
+Terengganu,83,10323.0
+Terengganu,84,10542.0
+Terengganu,85,10786.0
+Terengganu,86,11156.0
+Terengganu,87,11566.0
+Terengganu,88,12079.0
+Terengganu,89,12727.0
+Terengganu,90,13211.0
+Terengganu,91,13528.0
+Terengganu,92,13947.0
+Terengganu,93,14697.0
+Terengganu,94,15549.0
+Terengganu,95,16516.0
+Terengganu,96,17686.0
+Terengganu,97,18772.0
+Terengganu,98,20797.0
+Terengganu,99,23297.0
+Terengganu,100,27043.0
+W.P. Kuala Lumpur,1,2124.0
+W.P. Kuala Lumpur,2,3012.0
+W.P. Kuala Lumpur,3,3409.0
+W.P. Kuala Lumpur,4,3672.0
+W.P. Kuala Lumpur,5,3864.0
+W.P. Kuala Lumpur,6,4063.0
+W.P. Kuala Lumpur,7,4223.0
+W.P. Kuala Lumpur,8,4517.0
+W.P. Kuala Lumpur,9,4744.0
+W.P. Kuala Lumpur,10,4970.0
+W.P. Kuala Lumpur,11,5190.0
+W.P. Kuala Lumpur,12,5380.0
+W.P. Kuala Lumpur,13,5553.0
+W.P. Kuala Lumpur,14,5682.0
+W.P. Kuala Lumpur,15,5810.0
+W.P. Kuala Lumpur,16,5919.0
+W.P. Kuala Lumpur,17,6347.0
+W.P. Kuala Lumpur,18,6498.0
+W.P. Kuala Lumpur,19,6630.0
+W.P. Kuala Lumpur,20,6708.0
+W.P. Kuala Lumpur,21,6778.0
+W.P. Kuala Lumpur,22,6858.0
+W.P. Kuala Lumpur,23,6947.0
+W.P. Kuala Lumpur,24,7006.0
+W.P. Kuala Lumpur,25,7458.0
+W.P. Kuala Lumpur,26,7580.0
+W.P. Kuala Lumpur,27,7678.0
+W.P. Kuala Lumpur,28,7752.0
+W.P. Kuala Lumpur,29,7826.0
+W.P. Kuala Lumpur,30,7909.0
+W.P. Kuala Lumpur,31,8001.0
+W.P. Kuala Lumpur,32,8488.0
+W.P. Kuala Lumpur,33,8642.0
+W.P. Kuala Lumpur,34,8781.0
+W.P. Kuala Lumpur,35,8896.0
+W.P. Kuala Lumpur,36,9042.0
+W.P. Kuala Lumpur,37,9174.0
+W.P. Kuala Lumpur,38,9280.0
+W.P. Kuala Lumpur,39,9396.0
+W.P. Kuala Lumpur,40,9540.0
+W.P. Kuala Lumpur,41,9689.0
+W.P. Kuala Lumpur,42,9807.0
+W.P. Kuala Lumpur,43,9948.0
+W.P. Kuala Lumpur,44,10076.0
+W.P. Kuala Lumpur,45,10188.0
+W.P. Kuala Lumpur,46,10281.0
+W.P. Kuala Lumpur,47,10419.0
+W.P. Kuala Lumpur,48,10517.0
+W.P. Kuala Lumpur,49,10634.0
+W.P. Kuala Lumpur,50,10742.0
+W.P. Kuala Lumpur,51,10861.0
+W.P. Kuala Lumpur,52,10993.0
+W.P. Kuala Lumpur,53,11127.0
+W.P. Kuala Lumpur,54,11305.0
+W.P. Kuala Lumpur,55,11467.0
+W.P. Kuala Lumpur,56,11623.0
+W.P. Kuala Lumpur,57,11838.0
+W.P. Kuala Lumpur,58,11953.0
+W.P. Kuala Lumpur,59,12112.0
+W.P. Kuala Lumpur,60,12215.0
+W.P. Kuala Lumpur,61,12347.0
+W.P. Kuala Lumpur,62,12477.0
+W.P. Kuala Lumpur,63,12601.0
+W.P. Kuala Lumpur,64,12720.0
+W.P. Kuala Lumpur,65,12841.0
+W.P. Kuala Lumpur,66,13333.0
+W.P. Kuala Lumpur,67,13617.0
+W.P. Kuala Lumpur,68,13876.0
+W.P. Kuala Lumpur,69,14112.0
+W.P. Kuala Lumpur,70,14365.0
+W.P. Kuala Lumpur,71,14630.0
+W.P. Kuala Lumpur,72,14795.0
+W.P. Kuala Lumpur,73,15004.0
+W.P. Kuala Lumpur,74,15192.0
+W.P. Kuala Lumpur,75,15430.0
+W.P. Kuala Lumpur,76,15621.0
+W.P. Kuala Lumpur,77,15872.0
+W.P. Kuala Lumpur,78,16166.0
+W.P. Kuala Lumpur,79,16476.0
+W.P. Kuala Lumpur,80,16754.0
+W.P. Kuala Lumpur,81,17163.0
+W.P. Kuala Lumpur,82,17544.0
+W.P. Kuala Lumpur,83,17985.0
+W.P. Kuala Lumpur,84,18554.0
+W.P. Kuala Lumpur,85,19192.0
+W.P. Kuala Lumpur,86,19710.0
+W.P. Kuala Lumpur,87,20591.0
+W.P. Kuala Lumpur,88,21409.0
+W.P. Kuala Lumpur,89,22358.0
+W.P. Kuala Lumpur,90,23661.0
+W.P. Kuala Lumpur,91,24959.0
+W.P. Kuala Lumpur,92,25936.0
+W.P. Kuala Lumpur,93,27125.0
+W.P. Kuala Lumpur,94,28908.0
+W.P. Kuala Lumpur,95,30994.0
+W.P. Kuala Lumpur,96,33535.0
+W.P. Kuala Lumpur,97,36363.0
+W.P. Kuala Lumpur,98,42519.0
+W.P. Kuala Lumpur,99,55695.0
+W.P. Kuala Lumpur,100,101814.0
+W.P. Labuan,1,1470.0
+W.P. Labuan,2,1825.0
+W.P. Labuan,3,2015.0
+W.P. Labuan,4,2232.0
+W.P. Labuan,5,2459.0
+W.P. Labuan,6,2533.0
+W.P. Labuan,7,2657.0
+W.P. Labuan,8,2767.0
+W.P. Labuan,9,2981.0
+W.P. Labuan,10,3170.0
+W.P. Labuan,11,3350.0
+W.P. Labuan,12,3580.0
+W.P. Labuan,13,3634.0
+W.P. Labuan,14,3678.0
+W.P. Labuan,15,3857.0
+W.P. Labuan,16,3905.0
+W.P. Labuan,17,3939.0
+W.P. Labuan,18,4053.0
+W.P. Labuan,19,4220.0
+W.P. Labuan,20,4397.0
+W.P. Labuan,21,4432.0
+W.P. Labuan,22,4552.0
+W.P. Labuan,23,4646.0
+W.P. Labuan,24,4763.0
+W.P. Labuan,25,4834.0
+W.P. Labuan,26,4871.0
+W.P. Labuan,27,4971.0
+W.P. Labuan,28,5046.0
+W.P. Labuan,29,5119.0
+W.P. Labuan,30,5224.0
+W.P. Labuan,31,5344.0
+W.P. Labuan,32,5412.0
+W.P. Labuan,33,5518.0
+W.P. Labuan,34,5587.0
+W.P. Labuan,35,5702.0
+W.P. Labuan,36,5811.0
+W.P. Labuan,37,5984.0
+W.P. Labuan,38,6102.0
+W.P. Labuan,39,6171.0
+W.P. Labuan,40,6295.0
+W.P. Labuan,41,6358.0
+W.P. Labuan,42,6503.0
+W.P. Labuan,43,6551.0
+W.P. Labuan,44,6728.0
+W.P. Labuan,45,6782.0
+W.P. Labuan,46,7005.0
+W.P. Labuan,47,7218.0
+W.P. Labuan,48,7276.0
+W.P. Labuan,49,7318.0
+W.P. Labuan,50,7339.0
+W.P. Labuan,51,7413.0
+W.P. Labuan,52,7514.0
+W.P. Labuan,53,7565.0
+W.P. Labuan,54,7656.0
+W.P. Labuan,55,7683.0
+W.P. Labuan,56,7795.0
+W.P. Labuan,57,7856.0
+W.P. Labuan,58,7901.0
+W.P. Labuan,59,7943.0
+W.P. Labuan,60,8012.0
+W.P. Labuan,61,8136.0
+W.P. Labuan,62,8493.0
+W.P. Labuan,63,8790.0
+W.P. Labuan,64,8898.0
+W.P. Labuan,65,9065.0
+W.P. Labuan,66,9236.0
+W.P. Labuan,67,9472.0
+W.P. Labuan,68,9552.0
+W.P. Labuan,69,9578.0
+W.P. Labuan,70,9747.0
+W.P. Labuan,71,9916.0
+W.P. Labuan,72,10115.0
+W.P. Labuan,73,10374.0
+W.P. Labuan,74,10642.0
+W.P. Labuan,75,10720.0
+W.P. Labuan,76,10857.0
+W.P. Labuan,77,10990.0
+W.P. Labuan,78,11280.0
+W.P. Labuan,79,11436.0
+W.P. Labuan,80,11595.0
+W.P. Labuan,81,11860.0
+W.P. Labuan,82,11912.0
+W.P. Labuan,83,12049.0
+W.P. Labuan,84,12375.0
+W.P. Labuan,85,13133.0
+W.P. Labuan,86,13396.0
+W.P. Labuan,87,13577.0
+W.P. Labuan,88,13995.0
+W.P. Labuan,89,14372.0
+W.P. Labuan,90,14603.0
+W.P. Labuan,91,15028.0
+W.P. Labuan,92,15774.0
+W.P. Labuan,93,16460.0
+W.P. Labuan,94,17115.0
+W.P. Labuan,95,17815.0
+W.P. Labuan,96,18371.0
+W.P. Labuan,97,19232.0
+W.P. Labuan,98,21612.0
+W.P. Labuan,99,27960.0
+W.P. Labuan,100,39338.0
+W.P. Putrajaya,1,3654.0
+W.P. Putrajaya,2,4119.0
+W.P. Putrajaya,3,4304.0
+W.P. Putrajaya,4,4482.0
+W.P. Putrajaya,5,4609.0
+W.P. Putrajaya,6,4828.0
+W.P. Putrajaya,7,4880.0
+W.P. Putrajaya,8,5019.0
+W.P. Putrajaya,9,5144.0
+W.P. Putrajaya,10,5218.0
+W.P. Putrajaya,11,5300.0
+W.P. Putrajaya,12,5526.0
+W.P. Putrajaya,13,5798.0
+W.P. Putrajaya,14,5838.0
+W.P. Putrajaya,15,5934.0
+W.P. Putrajaya,16,6092.0
+W.P. Putrajaya,17,6426.0
+W.P. Putrajaya,18,6546.0
+W.P. Putrajaya,19,6704.0
+W.P. Putrajaya,20,6776.0
+W.P. Putrajaya,21,6900.0
+W.P. Putrajaya,22,7019.0
+W.P. Putrajaya,23,7249.0
+W.P. Putrajaya,24,7428.0
+W.P. Putrajaya,25,7579.0
+W.P. Putrajaya,26,7759.0
+W.P. Putrajaya,27,7948.0
+W.P. Putrajaya,28,8052.0
+W.P. Putrajaya,29,8282.0
+W.P. Putrajaya,30,8421.0
+W.P. Putrajaya,31,8679.0
+W.P. Putrajaya,32,8802.0
+W.P. Putrajaya,33,8877.0
+W.P. Putrajaya,34,8967.0
+W.P. Putrajaya,35,9033.0
+W.P. Putrajaya,36,9120.0
+W.P. Putrajaya,37,9244.0
+W.P. Putrajaya,38,9365.0
+W.P. Putrajaya,39,9461.0
+W.P. Putrajaya,40,9548.0
+W.P. Putrajaya,41,9685.0
+W.P. Putrajaya,42,9819.0
+W.P. Putrajaya,43,10006.0
+W.P. Putrajaya,44,10167.0
+W.P. Putrajaya,45,10345.0
+W.P. Putrajaya,46,10490.0
+W.P. Putrajaya,47,10575.0
+W.P. Putrajaya,48,10628.0
+W.P. Putrajaya,49,10659.0
+W.P. Putrajaya,50,10754.0
+W.P. Putrajaya,51,10866.0
+W.P. Putrajaya,52,10993.0
+W.P. Putrajaya,53,11463.0
+W.P. Putrajaya,54,11661.0
+W.P. Putrajaya,55,11723.0
+W.P. Putrajaya,56,11942.0
+W.P. Putrajaya,57,12079.0
+W.P. Putrajaya,58,12828.0
+W.P. Putrajaya,59,13587.0
+W.P. Putrajaya,60,13767.0
+W.P. Putrajaya,61,13936.0
+W.P. Putrajaya,62,14382.0
+W.P. Putrajaya,63,14933.0
+W.P. Putrajaya,64,15116.0
+W.P. Putrajaya,65,15291.0
+W.P. Putrajaya,66,15533.0
+W.P. Putrajaya,67,15791.0
+W.P. Putrajaya,68,16175.0
+W.P. Putrajaya,69,16527.0
+W.P. Putrajaya,70,16987.0
+W.P. Putrajaya,71,17324.0
+W.P. Putrajaya,72,17819.0
+W.P. Putrajaya,73,18190.0
+W.P. Putrajaya,74,18300.0
+W.P. Putrajaya,75,18350.0
+W.P. Putrajaya,76,18430.0
+W.P. Putrajaya,77,18491.0
+W.P. Putrajaya,78,18566.0
+W.P. Putrajaya,79,18673.0
+W.P. Putrajaya,80,18974.0
+W.P. Putrajaya,81,19179.0
+W.P. Putrajaya,82,20042.0
+W.P. Putrajaya,83,20510.0
+W.P. Putrajaya,84,20902.0
+W.P. Putrajaya,85,21243.0
+W.P. Putrajaya,86,21853.0
+W.P. Putrajaya,87,22837.0
+W.P. Putrajaya,88,23273.0
+W.P. Putrajaya,89,24138.0
+W.P. Putrajaya,90,24489.0
+W.P. Putrajaya,91,25230.0
+W.P. Putrajaya,92,26067.0
+W.P. Putrajaya,93,26897.0
+W.P. Putrajaya,94,27532.0
+W.P. Putrajaya,95,29290.0
+W.P. Putrajaya,96,31438.0
+W.P. Putrajaya,97,33936.0
+W.P. Putrajaya,98,37897.0
+W.P. Putrajaya,99,43725.0
+W.P. Putrajaya,100,50568.0

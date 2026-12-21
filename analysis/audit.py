@@ -394,6 +394,39 @@ function contrastChecks(doc, win, tag) {
     if (cr < need) add("low contrast", tag + " " + label(e) + " " + cr.toFixed(1) + " '" + e.textContent.trim().slice(0, 18) + "'");
   });
 }
+// The personal page ("Where do I stand?") is empty until someone types, so drive it: fill pay and household, check the answer
+// grows, bad input is refused, nothing typed reaches the address or storage, then run the layout and contrast checks on the answered state.
+function fire(win, el, type) { el.dispatchEvent(new win.Event(type, {bubbles: true})); }
+function setField(doc, win, id, val, type) { var el = doc.getElementById(id); if (!el) { add("personal page: field missing", id); return null; } el.value = val; fire(win, el, type || "change"); return el; }
+function firstOption(doc, id) { var el = doc.getElementById(id); return el && el.options.length > 1 ? el.options[1].value : ""; }
+async function meScenario(doc, win, lang, w) {
+  var tag = lang + "/" + w, hash0 = win.location.hash;
+  var pay = doc.querySelector('input[name="me-mode"][value="pay"]'), house = doc.querySelector('input[name="me-mode"][value="house"]');
+  if (!pay || !house) { add("personal page: mode choice missing", tag); return; }
+  pay.click();
+  setField(doc, win, "me-pay", "3000", "input"); await wait(500);
+  ["me-state", "me-age", "me-cert", "me-industry"].forEach(function (id) { setField(doc, win, id, firstOption(doc, id)); }); await wait(300);
+  var cards = doc.querySelectorAll(".me-out section.card").length;
+  if (cards < 5) add("personal page: pay answer has too few cards", tag + " " + cards);
+  if (!doc.querySelector(".me-out svg .marker")) add("personal page: no position marker", tag);
+  layoutChecks(doc, win, "me-pay-filled/" + tag);
+  if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-pay-filled/" + lang + "/light");
+  setField(doc, win, "me-pay", "abc", "input"); await wait(500);
+  if (!doc.querySelector(".me-out .err")) add("personal page: unreadable input shows no message", tag);
+  house.click();
+  setField(doc, win, "me-hh", "8000", "input"); await wait(500);
+  setField(doc, win, "me-hh-state", firstOption(doc, "me-hh-state")); await wait(150);
+  setField(doc, win, "me-hh-district", firstOption(doc, "me-hh-district")); await wait(300);
+  cards = doc.querySelectorAll(".me-out section.card").length;
+  if (cards < 3) add("personal page: household answer has too few cards", tag + " " + cards);
+  layoutChecks(doc, win, "me-house-filled/" + tag);
+  if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-house-filled/" + lang + "/light");
+  var stored = ""; try { stored = JSON.stringify(win.localStorage); } catch (e) { /* storage blocked */ }
+  if (win.location.hash !== hash0 || /3000|8000/.test(win.location.hash + win.location.search + stored)) add("personal page: input reached the address or storage", tag);
+  setField(doc, win, "me-hh", "", "input"); setField(doc, win, "me-hh-state", "");
+  pay.click(); setField(doc, win, "me-pay", "", "input");
+  ["me-state", "me-age", "me-cert", "me-industry"].forEach(function (id) { setField(doc, win, id, ""); }); await wait(400);
+}
 async function run() {
   for (var wi = 0; wi < CFG.widths.length; wi++) {
     var w = CFG.widths[wi]; await load(w); await wait(500);
@@ -405,6 +438,7 @@ async function run() {
         win.location.hash = "#/" + VIEWS[vi]; await wait(CFG.settle); res.n++;
         layoutChecks(doc, win, VIEWS[vi] + "/" + lang + "/" + w);
         if (w === CFG.contrastWidth) { contrastChecks(doc, win, VIEWS[vi] + "/" + lang + "/light"); }
+        if (VIEWS[vi] === "me") await meScenario(doc, win, lang, w);
       }
     }
     if (w === CFG.contrastWidth) {

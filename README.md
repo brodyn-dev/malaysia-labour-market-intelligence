@@ -12,6 +12,7 @@ survey with wages, consumer prices, household income, GDP, population and sector
 | Page | Topic |
 |---|---|
 | Overview | Headline rates, unemployment and participation history |
+| Where do I stand? | Type your monthly pay or household income and see where it falls among formal-sector employees or households, with optional comparisons by state, age group, certificate and industry (or state and district for households). Runs in your browser only: nothing typed is sent, saved or put in the address. A comparison with groups, not advice |
 | Jobs | Youth, duration of unemployment, gender, underemployment, seasonality |
 | Pay | Nominal and real wages, productivity vs pay, education, labour share of GDP |
 | Pay detail | Pay by occupation, education, age and industry; formal-sector pay percentiles and bands; women's pay relative to men's |

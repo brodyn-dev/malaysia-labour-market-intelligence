@@ -49,14 +49,14 @@ With TalkBack or VoiceOver:
 ## C2. Page menu (phone, tablet, computer)
 
 1. The header is one short bar with a "Menu" button, "BM"/"EN" and the theme button; it should not fill the screen.
-2. Tap "Menu": a panel lists all 16 pages in two columns on a phone (more on wider screens), with the current page highlighted.
+2. Tap "Menu": a panel lists all 17 pages in two columns on a phone (more on wider screens), with the current page highlighted.
 3. Tap a page: the panel closes and the new page opens. Tap outside the panel, or press `Escape` on a keyboard: it closes.
 4. With a screen reader: the button is announced as "Menu" with "collapsed" or "expanded"; after you choose a page you hear the page heading.
 5. With the keyboard only: `Tab` to "Menu", `Enter` opens it, `Tab` moves through the page links, `Escape` closes it and puts focus back on "Menu".
 
 ## D. Print
 
-The print layout is checked automatically (see `analysis/audit.py`, "print to PDF": 16 pages x 2 languages through Edge,
+The print layout is checked automatically (see `analysis/audit.py`, "print to PDF": 17 pages x 2 languages through Edge,
 A4, footer and page number on every page, nothing outside the margins, the 162-row district table repeats its heading).
 That runs in Edge only. Please also print one long page (Districts or Pay detail) from Chrome, Firefox and Safari to PDF
 and from a real printer if you have one: check the footer line, that table headings repeat, and that charts are not cut.
@@ -68,3 +68,16 @@ Print always uses the light theme, even if the screen is in dark mode.
   The hover and tap readout is visual only.
 - Lines in a chart differ by colour and by dash pattern.
 - The report is not independently audited.
+
+## E. "Where do I stand?" (personal comparison)
+
+The audit drives this page (types a pay and a household income, checks the answer, layout and contrast, and that nothing typed
+reaches the address or storage). It cannot tell whether real people understand it. Do this with five people who are not analysts:
+
+1. Give each person a phone and say only: "Find out where you stand." Do not explain the page. Note where they hesitate or stop.
+2. Ask them afterwards, in their own words: what did the first sentence mean, and what would they do with it? A person who says
+   "so I am average, I should be fine" or "so I am underpaid" has read more into it than the data supports: change the wording.
+3. Check that nobody expected advice, and that the "What this cannot tell you" box was noticed.
+4. With a screen reader: the position sentence is announced when it appears; every field has a label and a reason line;
+   "My pay" and "My household" are announced as a choice of two.
+5. In a browser's network tool: typing and choosing options makes no network request.

@@ -127,6 +127,11 @@ geo.stability.dun.small_steps,constituencies,722,,steps,2021..2023,lfs_dun,
 geo.stability.dun.large_change,constituencies,0.74,,pp,2021..2023,lfs_dun,"Mean absolute year-to-year change in the unemployment rate, copied rows excluded; size = the smaller labour force of the two years."
 geo.stability.dun.large_r,constituencies,0.97,,r,2021..2023,lfs_dun,
 geo.stability.dun.large_steps,constituencies,29,,steps,2021..2023,lfs_dun,
+me.wage.employees,personal,7196639.0,,employees,2026-06,"formal_wages_band,formal_wages_percentile",
+me.wage.median,personal,3000.0,,RM,2026-06,"formal_wages_band,formal_wages_percentile",
+me.wage.knot_error,personal,2.3139,,pp,2026-06,"formal_wages_band,formal_wages_percentile","Largest gap between the share below a decile wage and the share found from the RM1,000 bands alone; used as the uncertainty of the estimated position."
+me.hh.year,personal,2024,,year,2024,"hies_state_percentile,hies_malaysia_percentile",
+me.hh.median,personal,6970.0,,RM,2024,hies_malaysia_percentile,
 sector.agriculture.latest,sectors,8.9,,%,2025,employment_sector,
 sector.agriculture.change,sectors,-6.2,,pp,2001..2025,employment_sector,
 sector.industry.latest,sectors,26.1,,%,2025,employment_sector,

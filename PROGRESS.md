@@ -2,8 +2,8 @@
 
 ## Status semasa (kemas kini 2026-12-21)
 
-- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 16 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Gaji min lawan median, Harga, Negeri, Daerah, Parlimen dan DUN, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Penduduk dan tenaga buruh, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
-- Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 86 semakan data (0 gagal, 23 amaran).
+- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 17 halaman: Ringkasan, Di mana kedudukan saya?, Pekerjaan, Gaji, Gaji terperinci, Gaji min lawan median, Harga, Negeri, Daerah, Parlimen dan DUN, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Penduduk dan tenaga buruh, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
+- Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 88 semakan data (0 gagal, 23 amaran).
 - Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
 - **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: tiada halaman penting ketinggalan; `data_geo.js` kekal tidak dimuat oleh laman, jadual parlimen/DUN kini ada dalam `data.js` sebagai `an_con_*`) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
 - **Belum diuji:** pembaca skrin, telefon sebenar, cetak/PDF (skrip: `docs/manual-test.md`); laluan commit bot dengan data DOSM baharu.
@@ -18,6 +18,16 @@
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
+
+## 2026-12-21 — Arah baharu: halaman "Di mana kedudukan saya?" (`#/me`)
+
+- **Keputusan arah (user):** projek tidak patut mengulang dashboard DOSM sendiri (OpenDOSM ada dashboard pasaran buruh, MyLabourHub ada jadual interaktif, peta, platform analitik dan pembantu AI; dilancarkan Mei 2025). Kelebihan kita: silang data, semakan jujur, jejak sumber, dan kini **perbandingan peribadi**: pelawat taip sedikit maklumat dan lihat kedudukannya berbanding data DOSM. Pelawat sasaran masih belum ditetapkan (portfolio lawan rujukan awam); hasil carian: pengguna DOSM ialah penyelidik, ahli ekonomi, penggubal dasar, wartawan; tiada data lawatan sebenar.
+- **Prinsip reka bentuk (dipersetujui):** tanya hanya apa yang DOSM boleh dibandingkan (jadi TIADA soalan status perkahwinan atau ibu tunggal, TIADA saiz isi rumah: tiada data untuk banding); jawapan dahulu selepas SATU nombor, soalan tambahan pilihan dan setiap satu menambah satu kad (perbandingan DOSM berasingan, tiada jadual gabungan negeri x umur x pendidikan); skrin pendek pada telefon; cermin bukan penilai (tiada nasihat "patut tukar kerja"); kad "apa yang tidak dapat dinyatakan" sentiasa ada.
+- **Dibina (peringkat 1):** situasi **Gaji** dan **Isi rumah**. Gaji: kedudukan nasional (jalur `formal_wages_band` + dekil `formal_wages_percentile`, interpolasi linear, anggaran ditanda dengan ralat dari data: 2.3 mata) + pilihan negeri (median formal), umur (median formal ikut umur), sijil, industri (median Tinjauan Gaji dan Upah 2025). Isi rumah: persentil nasional (`hies_malaysia_percentile`), negeri (`hies_state_percentile`) + statistik negeri, daerah (`an_household_district`). Jadual baharu: `an_me_wage_knots`, `an_me_state_wage`, `an_me_hh_percentile`; insight `me.*`; semakan **A28** (jalur dan dekil sepadan dalam 2.5 mata, kumulatif tidak menurun) dan **A29** (persentil isi rumah lengkap dan tertib).
+- **Privasi:** semua kiraan dalam pelayar; jawapan hanya dalam memori (kekal bila tukar bahasa, hilang bila tinggalkan halaman); TIDAK dalam URL atau localStorage (hanya bahasa dan tema). Audit kini MEMANDU halaman ini (gaji, input tak sah, isi rumah, dua bahasa, empat lebar, kontras terang) dan gagal jika input bocor ke alamat atau storan.
+- **Pepijat dijumpai semasa bina:** senarai daerah rosak (`replaceChildren` tidak meratakan array); label carta bar "RM 3,000" menggagalkan audit jadual data (nilai mesti nombor); `hint` 14px menggagalkan audit saiz teks (guna kelas `note`).
+- **Had dan belum diuji:** BELUM diuji dengan orang sebenar (cadangan: 5 orang bukan penganalisis); pekerja formal sahaja, gaji kasar; gaji formal (Jun 2026), tinjauan gaji (2025) dan HIES (2024) berbeza tarikh (dinyatakan pada setiap kad); umur hanya wakil pengalaman; "negeri" bagi gaji formal ialah negeri pendaftaran majikan; kumpulan kecil tidak ditapis lagi (semua kumpulan industri/sijil besar); pencapaian carian (SEO) TIDAK diselesaikan (hash router, belum ada URL sebenar); halaman ini belum jadi halaman depan.
+- **Seterusnya (belum diminta):** peringkat 2 (mencari kerja: `lfs_month_duration`, `lfs_month_youth`; graduan: `wages_certificate`, `lfs_qtr_sru_age`), peringkat 3 (kerja sendiri, luar tenaga buruh: data lemah), URL sebenar untuk SEO, memutuskan halaman depan.
 
 ## 2026-12-21 — Uji konflik rebase dalam workflow bot (dan tambah pengawal)
 

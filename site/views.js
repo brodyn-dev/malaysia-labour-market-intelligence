@@ -308,6 +308,191 @@
       cav("A25"), cav("A26"), cav("A27"));
   }
 
+  // ------------------------------------------------------------------ where do I stand: a personal comparison.
+  // It runs only in the browser: what the visitor types is never sent, saved or put in the address. The state below lives in memory only,
+  // so switching language keeps the answers but leaving the page forgets them.
+  const me = { mode: "pay", pay: "", state: "", age: "", cert: "", industry: "", hh: "", hhState: "", hhDistrict: "" };
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const svgEl = (tag, attrs, ...kids) => {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const [k, val] of Object.entries(attrs || {})) e.setAttribute(k, val);
+    kids.flat().forEach((c) => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+    return e;
+  };
+  // Whole ringgit; a comma or a dot used as a thousands separator is accepted.
+  const meNum = (s) => {
+    const str = String(s).trim();
+    const x = parseFloat(/^\d{1,3}(\.\d{3})+$/.test(str) ? str.replace(/\./g, "") : str.replace(/[^0-9.]/g, ""));
+    return Number.isFinite(x) ? x : null;
+  };
+  // knots: [{x, c}] ascending in x, c = share (0 to 100) at or below x. Linear between published points.
+  function meRank(knots, x) {
+    if (x < knots[0].x) return { kind: "under", c: knots[0].c };
+    const last = knots[knots.length - 1];
+    if (x > last.x) return { kind: "over", c: last.c };
+    for (let i = 1; i < knots.length; i++) {
+      if (x <= knots[i].x) { const a = knots[i - 1], b = knots[i]; return { kind: "est", c: b.x > a.x ? a.c + ((b.c - a.c) * (x - a.x)) / (b.x - a.x) : b.c }; }
+    }
+    return { kind: "over", c: last.c };
+  }
+  const meGap = (you, ref) => {
+    const d = (you / ref - 1) * 100;
+    return Math.abs(d) < 2 ? t("about the same as", "hampir sama dengan") : t(`${n(Math.abs(d), 0)}% ${d > 0 ? "above" : "below"}`, `${n(Math.abs(d), 0)}% ${d > 0 ? "melebihi" : "di bawah"}`);
+  };
+  const rm = (x) => `RM ${n(x, 0)}`;
+  // A strip from the lowest to the highest share, with published points as ticks and a marker where the visitor falls.
+  function meStrip(ticks, rank, aria) {
+    const wrap = h("div", { class: "chart" }), holder = h("div", {});
+    const pos = rank.kind === "under" ? 0 : rank.kind === "over" ? 100 : rank.c;
+    const draw = () => {
+      const W = Math.max(240, holder.clientWidth || 320), bx = 16, bw = W - 32, X = (c) => bx + (c / 100) * bw, H = 90;
+      const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": aria });
+      svg.append(svgEl("rect", { class: "track", x: bx, y: 40, width: bw, height: 14, rx: 7 }));
+      ticks.forEach((tk, i) => {
+        const x = X(tk.c);
+        svg.append(svgEl("line", { class: "axis", x1: x, x2: x, y1: 38, y2: 58 }));
+        if (i === 0 || i === ticks.length - 1 || i === Math.floor(ticks.length / 2)) svg.append(svgEl("text", { x, y: 76, "text-anchor": i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle" }, rm(tk.v)));
+      });
+      const mx = X(pos);
+      svg.append(svgEl("path", { class: "marker", d: `M${mx} 38 l-8 -12 h16 z` }),
+        svgEl("text", { class: "bar-l", x: mx, y: 14, "text-anchor": mx < 40 ? "start" : mx > W - 40 ? "end" : "middle" }, t("You", "Anda")));
+      holder.replaceChildren(svg);
+    };
+    LM.afterMount(wrap, draw);
+    const table = h("details", { class: "alt" }, h("summary", {}, t("Data table", "Jadual data")),
+      h("div", { class: "tablewrap", tabindex: "0", role: "region", "aria-label": t("Data table", "Jadual data") },
+        h("table", {}, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, t("Share below", "Kadar di bawah")), h("th", { scope: "col" }, t("Amount, RM", "Jumlah, RM")))),
+          h("tbody", {}, ticks.map((tk) => h("tr", {}, h("th", { scope: "row" }, `${n(tk.c, 0)}%`), h("td", {}, n(tk.v, 0))))))));
+    wrap.append(holder, table);
+    return wrap;
+  }
+  const meCompare = (title, desc, you, ref, refLabel, note) =>
+    card(title, desc, LM.bars([{ label: `${t("You", "Anda")} (RM)`, value: you }, { label: `${refLabel} (RM)`, value: ref }], { fmt: (x) => n(x, 0), title }), note);
+
+  function mePayResults(x, q) {
+    const knots = LM.rows("an_me_wage_knots").map((r) => ({ x: r.wage, c: r.cum_pct, kind: r.kind }));
+    const rk = meRank(knots, x), when = LM.pd("me.wage.median", "m"), err = v("me.wage.knot_error", 1), med = LM.val("me.wage.median");
+    const who = t("formal-sector employees", "pekerja sektor formal");
+    const lead = rk.kind === "est" ? t(`About ${n(rk.c, 0)}% of ${who} earn less than you, and about ${n(100 - rk.c, 0)}% earn more.`, `Kira-kira ${n(rk.c, 0)}% ${who} berpendapatan kurang daripada anda, dan kira-kira ${n(100 - rk.c, 0)}% berpendapatan lebih.`)
+      : rk.kind === "under" ? t(`Fewer than ${n(rk.c, 0)}% of ${who} earn less than you.`, `Kurang daripada ${n(rk.c, 0)}% ${who} berpendapatan kurang daripada anda.`)
+      : t(`More than ${n(rk.c, 0)}% of ${who} earn less than you.`, `Lebih daripada ${n(rk.c, 0)}% ${who} berpendapatan kurang daripada anda.`);
+    const ticks = knots.filter((k) => k.kind === "percentile").map((k) => ({ c: k.c, v: k.x }));
+    const out = [card(t("Where your pay sits", "Kedudukan gaji anda"), "",
+      h("div", {}, h("p", { role: "status" }, h("strong", {}, lead)), meStrip(ticks, rk, t("Where your pay falls among formal-sector employees. The data table has the values.", "Kedudukan gaji anda dalam kalangan pekerja sektor formal. Jadual data mengandungi nilai."))),
+      t(`An estimate for gross monthly pay of formal-sector employees, ${when}. The position can be off by about ${err} points. The median is ${rm(med)}.`, `Anggaran bagi gaji kasar bulanan pekerja sektor formal, ${when}. Kedudukan boleh tersasar kira-kira ${err} mata. Mediannya ${rm(med)}.`))];
+    if (q.age) {
+      const r0 = q.fAge.find((r) => r.category === q.age);
+      if (r0) out.push(meCompare(t("Compared with your age group", "Berbanding kumpulan umur anda"),
+        t(`Age ${lab(q.age)} (${n(r0.employees, 0)} formal-sector employees): median pay ${rm(r0.median)}. Your pay is ${meGap(x, r0.median)} this median.`, `Umur ${lab(q.age)} (${n(r0.employees, 0)} pekerja sektor formal): gaji median ${rm(r0.median)}. Gaji anda ${meGap(x, r0.median)} median ini.`),
+        x, r0.median, t("Age group median", "Median kumpulan umur"),
+        t(`Formal-sector employees, ${LM.dstr(r0.date, "m")}. Age is only a rough stand-in for experience, which DOSM does not publish.`, `Pekerja sektor formal, ${LM.dstr(r0.date, "m")}. Umur hanya wakil kasar bagi pengalaman, yang tidak diterbitkan DOSM.`)));
+    }
+    if (q.state) {
+      const r0 = q.stW.find((r) => r.state === q.state);
+      if (r0) out.push(meCompare(t("Compared with your state", "Berbanding negeri anda"),
+        t(`${r0.state} (${n(r0.employees, 0)} formal-sector employees): median pay ${rm(r0.median)}. Your pay is ${meGap(x, r0.median)} this median.`, `${r0.state} (${n(r0.employees, 0)} pekerja sektor formal): gaji median ${rm(r0.median)}. Gaji anda ${meGap(x, r0.median)} median ini.`),
+        x, r0.median, t("State median", "Median negeri"),
+        t(`Formal-sector employees, ${LM.dstr(r0.date, "m")}, by the state of the employer's registration, which can differ from where people live.`, `Pekerja sektor formal, ${LM.dstr(r0.date, "m")}, mengikut negeri pendaftaran majikan, yang mungkin berbeza daripada tempat tinggal.`)));
+    }
+    for (const [key, dim, title] of [["cert", "certificate", t("Compared with your education", "Berbanding pendidikan anda")], ["industry", "industry", t("Compared with your industry", "Berbanding industri anda")]]) {
+      if (!q[key]) continue;
+      const r0 = q.dims.find((r) => r.dimension === dim && r.category === q[key]);
+      if (r0) out.push(meCompare(title,
+        t(`${lab(q[key])} (${n(r0.recipients_k, 0)} thousand employees): median pay ${rm(r0.median)}. Your pay is ${meGap(x, r0.median)} this median.`, `${lab(q[key])} (${n(r0.recipients_k, 0)} ribu pekerja): gaji median ${rm(r0.median)}. Gaji anda ${meGap(x, r0.median)} median ini.`),
+        x, r0.median, t("Group median", "Median kumpulan"),
+        t(`DOSM Salaries and Wages Survey, ${String(r0.date).slice(0, 4)}. A different source and year from the position above, so the two are not exactly comparable.`, `Tinjauan Gaji dan Upah DOSM, ${String(r0.date).slice(0, 4)}. Sumber dan tahun berbeza daripada kedudukan di atas, jadi kedua-duanya tidak setara sepenuhnya.`)));
+    }
+    return out;
+  }
+
+  function meHouseResults(x, q) {
+    const P = LM.rows("an_me_hh_percentile"), year = String(LM.val("me.hh.year"));
+    const knotsFor = (s) => P.filter((r) => r.state === s).map((r) => ({ x: r.income, c: r.percentile }));
+    const sentence = (rk, where) => rk.kind === "est" ? t(`Your household income is higher than that of about ${n(rk.c, 0)}% of households ${where}.`, `Pendapatan isi rumah anda lebih tinggi daripada kira-kira ${n(rk.c, 0)}% isi rumah ${where}.`)
+      : rk.kind === "under" ? t(`Your household income is in the lowest percentile group of households ${where}.`, `Pendapatan isi rumah anda dalam kumpulan persentil terendah isi rumah ${where}.`)
+      : t(`Your household income is in the highest percentile group of households ${where}.`, `Pendapatan isi rumah anda dalam kumpulan persentil tertinggi isi rumah ${where}.`);
+    const stripOf = (s, rk, aria) => meStrip(knotsFor(s).filter((k) => [10, 25, 50, 75, 90].includes(k.c)).map((k) => ({ c: k.c, v: k.x })), rk, aria);
+    const noteBase = t(`Total monthly household income as DOSM's Household Income Survey measures it, ${year}: the whole household, not per person. The position is an estimate between published percentile points.`, `Jumlah pendapatan isi rumah bulanan seperti diukur Tinjauan Pendapatan Isi Rumah DOSM, ${year}: seluruh isi rumah, bukan per orang. Kedudukan ialah anggaran antara titik persentil yang diterbitkan.`);
+    const rkMy = meRank(knotsFor("Malaysia"), x);
+    const out = [card(t("Your household in Malaysia", "Isi rumah anda di Malaysia"), "",
+      h("div", {}, h("p", { role: "status" }, h("strong", {}, sentence(rkMy, t("in Malaysia", "di Malaysia")))), stripOf("Malaysia", rkMy, t("Where your household income falls among Malaysian households. The data table has the values.", "Kedudukan pendapatan isi rumah anda dalam kalangan isi rumah Malaysia. Jadual data mengandungi nilai."))),
+      t(`${noteBase} The median household is ${rm(LM.val("me.hh.median"))}.`, `${noteBase} Isi rumah median ${rm(LM.val("me.hh.median"))}.`))];
+    if (q.hhState) {
+      const rk = meRank(knotsFor(q.hhState), x), s0 = q.hhS.find((r) => r.state === q.hhState);
+      out.push(card(t(`Your household in ${q.hhState}`, `Isi rumah anda di ${q.hhState}`), "",
+        h("div", {}, h("p", {}, h("strong", {}, sentence(rk, t(`in ${q.hhState}`, `di ${q.hhState}`)))), stripOf(q.hhState, rk, t("Where your household income falls among households in your state. The data table has the values.", "Kedudukan pendapatan isi rumah anda dalam kalangan isi rumah di negeri anda. Jadual data mengandungi nilai.")),
+          s0 ? h("p", {}, t(`In ${s0.state}: median household income ${rm(s0.income_median)}, mean ${rm(s0.income_mean)}, average household spending ${rm(s0.expenditure_mean)}, and the absolute poverty rate was ${n(s0.poverty_pct, 1)}%.`, `Di ${s0.state}: pendapatan isi rumah median ${rm(s0.income_median)}, min ${rm(s0.income_mean)}, perbelanjaan purata isi rumah ${rm(s0.expenditure_mean)}, dan kadar kemiskinan mutlak ${n(s0.poverty_pct, 1)}%.`)) : ""),
+        t(`${noteBase} Spending is what households report spending on average, not a price level.`, `${noteBase} Perbelanjaan ialah purata yang dilaporkan isi rumah, bukan paras harga.`)));
+    }
+    if (q.hhState && q.hhDistrict) {
+      const d0 = q.hhD.find((r) => r.state === q.hhState && r.district === q.hhDistrict);
+      if (d0) out.push(meCompare(t(`Compared with ${d0.district}`, `Berbanding ${d0.district}`),
+        t(`${d0.district}, ${d0.state}: median household income ${rm(d0.income_median)}, mean ${rm(d0.income_mean)}, average spending ${rm(d0.expenditure_mean)}, absolute poverty rate ${n(d0.poverty_pct, 1)}%. Your household income is ${meGap(x, d0.income_median)} the district median.`,
+          `${d0.district}, ${d0.state}: pendapatan isi rumah median ${rm(d0.income_median)}, min ${rm(d0.income_mean)}, perbelanjaan purata ${rm(d0.expenditure_mean)}, kadar kemiskinan mutlak ${n(d0.poverty_pct, 1)}%. Pendapatan isi rumah anda ${meGap(x, d0.income_median)} median daerah.`),
+        x, d0.income_median, t("District median", "Median daerah"), t(`Household Income Survey, ${d0.year}. District figures rest on fewer households, so read them as a rough guide.`, `Tinjauan Pendapatan Isi Rumah, ${d0.year}. Angka daerah berasaskan lebih sedikit isi rumah, jadi baca sebagai panduan kasar.`)));
+    }
+    return out;
+  }
+
+  function meView() {
+    const stW = LM.rows("an_me_state_wage").filter((r) => r.state !== "Malaysia"), fAge = LM.rows("an_formal_demographics").filter((r) => r.dimension === "age");
+    const dims = LM.rows("an_wage_dimensions_latest"), hhS = LM.rows("an_household_state"), hhD = LM.rows("an_household_district");
+    const certs = ["none", "spm", "stpm", "diploma", "degree"].filter((c) => dims.some((r) => r.dimension === "certificate" && r.category === c));
+    const inds = dims.filter((r) => r.dimension === "industry").map((r) => r.category);
+    const q = { stW, fAge, dims, hhS, hhD };
+    const out = h("div", { class: "me-out" });
+    let timer;
+    const limits = h("details", { class: "card limits" }, h("summary", {}, t("What this cannot tell you", "Apa yang tidak dapat dinyatakan")),
+      h("ul", {},
+        h("li", {}, t("It compares you with groups. A gap is not a verdict: experience, job title, hours, employer and skills are not in these tables.", "Ia membandingkan anda dengan kumpulan. Jurang bukan penilaian: pengalaman, jawatan, jam kerja, majikan dan kemahiran tiada dalam jadual ini.")),
+        h("li", {}, t("Pay figures cover formal-sector employees and gross monthly pay. Self-employed, informal and unpaid family workers are not in them, and take-home pay is lower.", "Angka gaji merangkumi pekerja sektor formal dan gaji kasar bulanan. Pekerja sendiri, tidak formal dan pekerja keluarga tanpa gaji tiada di dalamnya, dan gaji bersih lebih rendah.")),
+        h("li", {}, t("Household income is for the whole household, not per person. DOSM's open tables do not give household size or type, so they cannot show how many people share it.", "Pendapatan isi rumah untuk seluruh isi rumah, bukan per orang. Jadual terbuka DOSM tidak memberi saiz atau jenis isi rumah, jadi tidak dapat menunjukkan berapa ramai berkongsinya.")),
+        h("li", {}, t("The groups come from different sources and dates; each box says which one.", "Kumpulan datang daripada sumber dan tarikh berbeza; setiap kotak menyatakan yang mana.")),
+        h("li", {}, t("Living costs cannot be compared between states: DOSM's price index starts from a different base in each state.", "Kos sara hidup tidak boleh dibandingkan antara negeri: indeks harga DOSM bermula daripada asas berbeza bagi setiap negeri.")),
+        h("li", {}, t("Nothing you type is sent, saved or put in the address bar.", "Apa yang anda taip tidak dihantar, disimpan atau diletakkan dalam bar alamat."))));
+    const refresh = () => {
+      LM.clearPending();
+      const x = meNum(me.mode === "pay" ? me.pay : me.hh), raw = me.mode === "pay" ? me.pay : me.hh;
+      let cards;
+      if (!String(raw).trim()) cards = [card(t("Start with one number", "Mulakan dengan satu nombor"), me.mode === "pay" ? t("Enter your monthly gross pay on the left. Your position appears at once; the optional boxes add more comparisons.", "Masukkan gaji kasar bulanan anda. Kedudukan anda muncul serta-merta; kotak pilihan menambah perbandingan.") : t("Enter your total monthly household income. Your position appears at once; the optional boxes add more comparisons.", "Masukkan jumlah pendapatan bulanan isi rumah anda. Kedudukan anda muncul serta-merta; kotak pilihan menambah perbandingan."))];
+      else if (x == null || x <= 0 || x > 1e6) cards = [h("p", { class: "err", role: "status" }, t("Enter a monthly amount in ringgit, above zero and not unreasonably large.", "Masukkan jumlah bulanan dalam ringgit, melebihi sifar dan tidak terlalu besar."))];
+      else cards = me.mode === "pay" ? mePayResults(x, { ...q, ...me, age: me.age, state: me.state }) : meHouseResults(x, { ...q, hhState: me.hhState, hhDistrict: me.hhDistrict });
+      out.replaceChildren(...cards, limits);
+      LM.flushMount();
+    };
+    const later = () => { clearTimeout(timer); timer = setTimeout(refresh, 250); };
+    const field = (id, label, why, control) => h("div", { class: "field" }, h("label", { for: id }, label), control, why ? h("p", { class: "note hint" }, why) : "");
+    const sel = (id, value, opts, set) => h("select", { id, onchange: (e) => { set(e.target.value); refresh(); } },
+      h("option", { value: "" }, t("Not specified", "Tidak dinyatakan")), opts.map(([val, text]) => h("option", { value: val, selected: val === value ? true : null }, text)));
+    const money = (id, key) => h("input", { id, type: "text", inputmode: "numeric", autocomplete: "off", value: me[key], oninput: (e) => { me[key] = e.target.value; later(); } });
+    const more = (open, ...kids) => h("details", { class: "more", open: open ? true : null }, h("summary", {}, t("Compare with more (optional)", "Banding dengan lebih banyak (pilihan)")), ...kids);
+    const distSel = h("select", { id: "me-hh-district", onchange: (e) => { me.hhDistrict = e.target.value; refresh(); } });
+    const fillDistricts = () => distSel.replaceChildren(h("option", { value: "" }, t("Not specified", "Tidak dinyatakan")),
+      ...hhD.filter((r) => r.state === me.hhState).map((r) => h("option", { value: r.district, selected: r.district === me.hhDistrict ? true : null }, r.district)));
+    fillDistricts();
+    const payFields = h("div", { hidden: me.mode !== "pay" ? true : null },
+      field("me-pay", t("Monthly gross pay, before tax (RM)", "Gaji kasar bulanan, sebelum cukai (RM)"), "", money("me-pay", "pay")),
+      more(me.state || me.age || me.cert || me.industry,
+        field("me-state", t("State", "Negeri"), t("DOSM publishes median pay by state.", "DOSM menerbitkan gaji median mengikut negeri."), sel("me-state", me.state, stW.map((r) => [r.state, r.state]), (val) => { me.state = val; })),
+        field("me-age", t("Age group", "Kumpulan umur"), t("DOSM publishes median pay by age group. Age is a rough stand-in for experience.", "DOSM menerbitkan gaji median mengikut kumpulan umur. Umur wakil kasar bagi pengalaman."), sel("me-age", me.age, fAge.map((r) => [r.category, lab(r.category)]), (val) => { me.age = val; })),
+        field("me-cert", t("Highest certificate", "Sijil tertinggi"), t("DOSM publishes median pay by certificate.", "DOSM menerbitkan gaji median mengikut sijil."), sel("me-cert", me.cert, certs.map((c) => [c, lab(c)]), (val) => { me.cert = val; })),
+        field("me-industry", t("Industry", "Industri"), t("DOSM publishes median pay by industry.", "DOSM menerbitkan gaji median mengikut industri."), sel("me-industry", me.industry, inds.map((c) => [c, lab(c)]), (val) => { me.industry = val; }))));
+    const hhFields = h("div", { hidden: me.mode !== "house" ? true : null },
+      field("me-hh", t("Total monthly household income (RM)", "Jumlah pendapatan bulanan isi rumah (RM)"), t("Everyone together, not per person.", "Semua orang bersama, bukan per orang."), money("me-hh", "hh")),
+      more(me.hhState,
+        field("me-hh-state", t("State", "Negeri"), t("DOSM publishes household income percentiles by state.", "DOSM menerbitkan persentil pendapatan isi rumah mengikut negeri."), sel("me-hh-state", me.hhState, hhS.map((r) => [r.state, r.state]), (val) => { me.hhState = val; me.hhDistrict = ""; fillDistricts(); })),
+        field("me-hh-district", t("District", "Daerah"), t("Choose a state first. DOSM publishes household income by district.", "Pilih negeri dahulu. DOSM menerbitkan pendapatan isi rumah mengikut daerah."), distSel)));
+    const setMode = (m) => { me.mode = m; payFields.hidden = m !== "pay"; hhFields.hidden = m !== "house"; refresh(); };
+    const chip = (val, text) => h("label", { class: "chip" }, h("input", { type: "radio", name: "me-mode", value: val, checked: me.mode === val ? true : null, onchange: () => setMode(val) }), h("span", {}, text));
+    const form = h("section", { class: "card me-form" },
+      h("fieldset", { class: "seg" }, h("legend", {}, t("What do you want to compare?", "Apa yang anda mahu bandingkan?")), chip("pay", t("My pay", "Gaji saya")), chip("house", t("My household", "Isi rumah saya"))),
+      payFields, hhFields, h("p", { class: "note hint" }, t("Nothing you type is sent, saved or put in the address bar.", "Apa yang anda taip tidak dihantar, disimpan atau diletakkan dalam bar alamat.")));
+    refresh();
+    return page(t("Where do I stand?", "Di mana kedudukan saya?"),
+      t("Type your pay or your household income and see where it falls among Malaysians, using official DOSM figures. It is a comparison with groups, not advice.", "Taip gaji atau pendapatan isi rumah anda dan lihat kedudukannya dalam kalangan rakyat Malaysia, menggunakan angka rasmi DOSM. Ia perbandingan dengan kumpulan, bukan nasihat."),
+      h("div", { class: "me" }, form, out));
+  }
+
   // ------------------------------------------------------------------ prices
   function prices() {
     const div = LM.rows("an_coicop_inflation").filter((r) => r.division !== "overall");
@@ -684,6 +869,7 @@
 
   LM.routes.push(
     { id: "overview", en: "Overview", ms: "Ringkasan", render: overview },
+    { id: "me", en: "Where do I stand?", ms: "Di mana kedudukan saya?", render: meView },
     { id: "jobs", en: "Jobs", ms: "Pekerjaan", render: jobs },
     { id: "pay", en: "Pay", ms: "Gaji", render: pay },
     { id: "wages", en: "Pay detail", ms: "Gaji terperinci", render: wages },
