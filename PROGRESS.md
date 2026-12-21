@@ -19,6 +19,11 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Draf soalan untuk DOSM
+
+- Fail baharu `docs/dosm-questions.md`: draf mesej dan 11 soalan berbukti, disusun ikut keutamaan. **Tinggi:** (1) paras LFS bulanan/suku tahun/tahunan tidak sepadan (D07-D09, A16), (2) bulan 2025-11 (pekerja 17,092.5k antara 16,717.0k dan 16,764.3k; juga 2024-01), (3) siri gaji sebenar bukan penyahflasi CPI biasa (A04). **Sederhana:** (4) baris `overall` jadual etnik berbeza daripada nasional (A24), (5) siri kemiskinan mutlak 2016 ke 2019, (6) asas banci, (7) unit `trade_headline` dan lesen/definisi `productivity_annual_p14`. **Rendah:** (8) jumlah negeri 1984-1990 (`lfs_state_sex`), (9) ketakpadanan kecil bulan terkini, (10) KDNK negeri (Putrajaya, 2022), (11) min di bawah median pada sebahagian kumpulan.
+- Angka dibaca daripada `data/checks.csv` dan fail mentah (dipadankan semula untuk 2025-11, A24, kemiskinan dan nama jadual); hipotesis ditanda sebagai hipotesis. **TIDAK dihantar** kepada sesiapa; blok hubungan ialah pemegang tempat, saluran dan pengirim ditentukan user. Angka dalam fail ini ditaip tangan (dokumen, bukan laporan web) jadi perlu disemak semula sebelum hantar jika data dikemas kini.
+
 ## 2026-12-21 — Halaman Gaji min lawan median
 
 - Halaman baharu `#/meanmedian` (15 halaman kini): 4 KPI, 7 kad (min dan median, nisbah min/median, jurang RM semasa dan harga tahun asas, mengikut pekerjaan, pendidikan, negeri, jantina) dan 2 jadual (63 kumpulan, angka tahunan). Analisis `mean_median` dalam `analyses.py` (jadual `an_mean_median_trend/_groups/_state/_sex`, insight `mm.*`, semakan A23 dan A24). Tinjauan isi rumah (`wages_*`) sahaja; data formal tiada min.
