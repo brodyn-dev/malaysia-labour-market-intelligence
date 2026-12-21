@@ -19,6 +19,13 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Audit penuh dalam update-data.yml
+
+- **Sebab:** komit bot yang ditolak dengan `GITHUB_TOKEN` tidak mencetus workflow `Audit` (peraturan GitHub, daripada dokumentasi), jadi data baharu tidak pernah melalui audit pelayar (layout, kontras, carta, cetak).
+- **Perubahan (`update-data.yml`):** langkah "Static audit" diganti dengan "Detect changes" (output `changed`), "Full audit" (`python -I analysis/audit.py`, hanya jika ada perubahan; termasuk semua semakan statik) dan "Commit changes" (hanya jika ada perubahan). Audit gagal = tiada komit. Sebelum push: `git pull --rebase origin main` supaya `main` yang bergerak semasa kerja tidak lagi menggagalkan push.
+- **Diuji (simulasi tempatan):** blok `run:` diekstrak terus daripada fail workflow sebenar (bukan ditaip semula) dan dijalankan dengan `bash -e`: bulan baharu, audit penuh (Edge tempatan, 112 render, 28 PDF) lalu komit dan push OK; `main` bergerak dengan komit tidak berkaitan, rebase berjaya, push OK; tiada fail terubah di luar `data/` dan `site/` selepas audit.
+- **Had / belum diuji:** belum dijalankan di GitHub Actions sebenar (Chrome Linux; audit.yml sudah lulus di sana tetapi bukan dalam workflow ini); kes konflik rebase sebenar tidak dihasilkan (suntingan palsu digabung bersih, jadi data yang digabung tidak diaudit semula selepas rebase); PyMuPDF tiada dalam CI jadi semakan PDF dilangkau dengan nota; audit menambah beberapa minit setiap hari ada data baharu sahaja (hari tanpa perubahan dilangkau). Amaran `D*` baharu masih tidak menyekat komit; semakan lonjakan jadual lain belum ada.
+
 ## 2026-12-21 — Semakan lonjakan bulanan R08 (dan D42)
 
 - **R08 (gagal, menyekat komit):** bulan terkini `lfs_month` dan `lfs_month_sa` dibanding bulan sebelumnya. Gagal jika pekerja atau tenaga buruh berubah >1.0% atau kadar pengangguran >0.5 mata. Ambang di `build_data.py` (`SPIKE_LEVEL_PCT`, `SPIKE_RATE_PP`), mesej gagal menyebut jadual, bulan dan sebab.
