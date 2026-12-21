@@ -8,9 +8,9 @@
   --dur-micro: 120ms; --dur-short: 220ms;
   --container: 100rem; --measure: 66ch; --gutter: 24px; --gap-columns: 24px; --sidebar: 17rem; --topbar: 3.5rem;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-tooltip: 600;
-  --color-paper: #f1f2f4; --color-paper-2: #fefefe; --color-paper-3: #e8eaed;
+  --color-paper: #e4e7ec; --color-paper-2: #fefefe; --color-paper-3: #d5dae1;
   --color-ink: #16202d; --color-ink-2: #30496e; --color-muted: #556070; --color-dim: #7d858e;
-  --color-rule: #dfe2e6; --color-rule-2: #c5cad0;
+  --color-rule: #d3d8de; --color-rule-2: #b4bbc4; --color-edge: #c3c9d1;
   --color-accent: #30496e; --color-accent-2: #16202d; --color-accent-ink: #fefefe; --color-focus: #30496e; --color-tint: #e6ebf2;
   --color-fill: #30496e; --color-on-fill: #fefefe;
   --color-sheet: #fefefe; --color-deep: #16202d; --color-on-deep: #f1f2f4; --color-on-deep-dim: #9fa5ab;
@@ -19,7 +19,7 @@
   --font-display: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-body: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-outlier: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --color-scrim: rgba(0, 0, 0, 0.45); --radius-card: 20px; --radius-lg: 24px; --radius-pill: 999px; --radius-full: 999px; --rule-hair: 1px; --rule-bar: 2px; --shadow-card: none;
+  --color-scrim: rgba(0, 0, 0, 0.45); --radius-card: 20px; --radius-lg: 24px; --radius-pill: 999px; --radius-full: 999px; --rule-hair: 1px; --rule-bar: 2px; --shadow-card: 0 1px 3px rgba(22, 32, 45, 0.10);
   --tracking-display: -0.03em; --display-weight: 600;
 }
 :root[data-theme="dark"] {
@@ -27,7 +27,7 @@
   /* Dark palette after the FORMA case study (Behance), toned down: charcoal not pure black and soft white type (less halation), and a desaturated rose accent (saturated colours vibrate on dark; Material dark-theme guidance). Extra series hues are added for chart legibility. */
   --color-paper: #0f1115; --color-paper-2: #14171d; --color-paper-3: #1f232b;
   --color-ink: #ececf0; --color-ink-2: #d5d8df; --color-muted: #a3a9b5; --color-dim: #7c8391;
-  --color-rule: #252a33; --color-rule-2: #4a515f;
+  --color-rule: #252a33; --color-rule-2: #4a515f; --color-edge: #2a2f39; --shadow-card: none;
   --color-accent: #e8808c; --color-accent-2: #f2a0a9; --color-accent-ink: #0f1115; --color-focus: #f2a0a9; --color-tint: #2e1a20;
   --color-fill: #b23a4e; --color-on-fill: #ffffff;
   --color-sheet: #171a21; --color-deep: #4d1a26; --color-on-deep: #f4f1f2; --color-on-deep-dim: #e6d6d9;
@@ -38,7 +38,7 @@
 @media print {
   :root, :root[data-theme="dark"] {
     --color-paper: #fcfcfc; --color-paper-2: #fcfcfc; --color-paper-3: #eeeeee; --color-sheet: #fcfcfc;
-    --color-ink: #0c0c0c; --color-ink-2: #111111; --color-muted: #444444; --color-dim: #555555; --color-rule: #bbbbbb; --color-rule-2: #333333;
+    --color-ink: #0c0c0c; --color-ink-2: #111111; --color-muted: #444444; --color-dim: #555555; --color-rule: #bbbbbb; --color-rule-2: #333333; --color-edge: #bbbbbb; --shadow-card: none;
     --color-accent: #30496e; --color-accent-2: #16202d; --color-accent-ink: #fcfcfc; --color-focus: #30496e; --color-tint: #e6ebf2;
     --color-fill: #30496e; --color-on-fill: #fcfcfc;
     --color-deep: #fcfcfc; --color-on-deep: #0c0c0c; --color-on-deep-dim: #444444;

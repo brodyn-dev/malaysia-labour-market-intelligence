@@ -337,7 +337,10 @@
     if (skip) skip.textContent = LM.t("Skip to content", "Langkau ke kandungan");
     const cur = LM.current();
     const link = (r) => h("a", { href: "#/" + r.id, class: r.id === "me" ? "feat" : null, "aria-current": r.id === cur.id ? "page" : null }, LM.t(r.en, r.ms));
-    document.getElementById("nav").replaceChildren(...LM.routes.map(link));
+    // The phone sheet groups pages under the same headings as the wide-screen sidebar.
+    const navKids = [];
+    LM.groups.forEach((g) => { const rs = LM.routes.filter((r) => r.g === g.id); if (rs.length) navKids.push(h("div", { class: "nav-h" }, LM.t(g.en, g.ms)), ...rs.map(link)); });
+    document.getElementById("nav").replaceChildren(...navKids);
     // Phone tab bar: the four pages most visitors want, then the rest behind "More" (a labelled button, not a bare icon).
     const tab = (id, en, ms) => h("a", { href: "#/" + id, "aria-current": id === cur.id ? "page" : null }, LM.icon(id), h("span", {}, LM.t(en, ms)));
     document.getElementById("tabs").replaceChildren(tab("overview", "Overview", "Gambaran"), tab("me", "Compare", "Banding"), tab("jobs", "Jobs", "Kerja"), tab("pay", "Pay", "Gaji"));
