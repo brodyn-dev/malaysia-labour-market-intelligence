@@ -17,6 +17,11 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Fail Power BI v1 dipindah ke archive/
+
+- Atas permintaan user: semua 13 fail legacy (`.pbix` x2, `.pdf`, `.pptx`, PNG/JPG, `ilovepdf_pages-to-jpg/`, zip, `Malaysia_Labour_Market_Intelligence_v1.0/Slide*.PNG`) dipindah dengan `git mv` ke `archive/powerbi-v1/`. Tiada fail dipadam atau ditukar kandungan; sejarah git dikekalkan (rename).
+- Pautan lama ke path root (contohnya dalam post LinkedIn atau portfolio) tidak lagi sah; GitHub akan menunjuk ke `archive/powerbi-v1/...`.
+
 ## 2026-12-21 — README, lesen, konfigurasi hosting
 
 - Ditambah: `README.md`, `NOTICE.md`, `LICENSE` (MIT, kod), `LICENSE-CONTENT.md` (CC BY 4.0, laporan dan jadual terbitan; teks undang-undang penuh hanya dipautkan, tidak disalin), `vercel.json` (folder output `site`, header keselamatan, data tidak di-cache lama). Pemegang hak cipta ditulis "BRODYN | Business Intelligence & Analytics" (jenama sedia ada; user boleh tukar).

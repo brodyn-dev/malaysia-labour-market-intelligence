@@ -76,7 +76,7 @@ data/       raw/ (source snapshots), derived/ (analysis tables), checks.csv, sou
 site/       the static report (index.html, style.css, app.js, views.js, generated data files)
 ```
 
-The Power BI files in the repository root are the earlier version (v1) of this project, kept for reference.
+The earlier Power BI version (v1) of this project is kept for reference in `archive/powerbi-v1/` (`.pbix`, `.pdf`, `.pptx` and screenshots). It is not used by the report.
 
 ## Licence and attribution
 
