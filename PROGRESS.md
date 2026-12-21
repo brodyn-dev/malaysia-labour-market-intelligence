@@ -17,6 +17,13 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Fasa 4: laporan web (rangka pertama)
+
+- `site/`: `index.html` (CSP ketat, tiada inline style/innerHTML/CDN), `style.css` (tema cerah/gelap, cetak), `app.js` (BM/EN, router hash, carta SVG tulis sendiri dengan pelukis semula ikut lebar, jadual alternatif, jadual boleh isih), `views.js` (8 halaman: Ringkasan, Pekerjaan, Gaji, Harga, Negeri, Ekonomi, Penduduk, Kualiti data). `site/checks.js` dijana oleh pipeline (data semakan untuk halaman kualiti).
+- Semua angka dalam teks dari `insights`/jadual; `LM.missing` merekod kunci hilang (kini kosong). Diuji dalam pane pelayar: 8 halaman x BM/EN tiada ralat, 390px tiada limpahan mendatar.
+- Lalai yang aku pilih (boleh ubah): dwibahasa BM/EN, jenama "BRODYN | Business Intelligence & Analytics" dalam pengaki seperti v1, semua halaman bertanda "belum diaudit".
+- BELUM: audit.py (Fasa 6), uji pembaca skrin/telefon sebenar/cetak, README, LICENSE (user pilih), NOTICE, service worker, GitHub Actions (Fasa 5), halaman geografi (data_geo.js belum digunakan), fail legacy Power BI belum dipindah ke archive/.
+
 ## 2026-12-21 — Tambah aktiviti sektor, perdagangan, harga pengeluar, kesuburan, jangka hayat
 
 - 10 sumber baru (kini 80): `ipi`, `ipi_1d`, `services_volume_headline`, `services_volume_subsector`, `services_headline`, `iowrt`, `trade_headline`, `ppi`, `fertility`, `life_expectancy`. Sengaja ditinggalkan (berat atau jauh dari labour): `ipi_2d`, `ipi_export/domestic`, `tradeidx`, `bci_*`, `fertility_state`, `ppi_1d`, `sppi`, `population_state`.
