@@ -17,7 +17,7 @@
   const printSheet = new CSSStyleSheet();
   const setPrintFooter = () => {
     const q = (x) => '"' + x.replace(/["\\]/g, "") + '"';
-    const id = LM.t("Malaysia Labour Market Intelligence. Independent analysis, not an official DOSM product. Automated checks only, not yet audited. Contains DOSM data via OpenDOSM, CC BY 4.0, changed by this project.", "Perisikan Pasaran Buruh Malaysia. Analisis bebas, bukan produk rasmi DOSM. Semakan automatik sahaja, belum diaudit. Mengandungi data DOSM melalui OpenDOSM, CC BY 4.0, diubah oleh projek ini.");
+    const id = LM.t("Malaysia Labour Market Intelligence. Independent analysis, not an official DOSM product. Automated checks only, not yet audited. Contains DOSM data via OpenDOSM, CC BY 4.0, changed by this project.", "Analisis Pasaran Buruh Malaysia. Analisis bebas, bukan produk rasmi DOSM. Semakan automatik sahaja, belum diaudit. Mengandungi data DOSM melalui OpenDOSM, CC BY 4.0, diubah oleh projek ini.");
     const when = new Date().toLocaleDateString(locale(), { year: "numeric", month: "short", day: "numeric" });
     printSheet.replaceSync("@page { @bottom-left { content: " + q(id) + "; font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; width: 80%; } @bottom-right { content: " + q(when + " | " + LM.t("Page ", "Halaman ")) + " counter(page) " + q(" / ") + " counter(pages); font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; } }");
     if (!document.adoptedStyleSheets.includes(printSheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, printSheet];
@@ -321,7 +321,7 @@
     document.documentElement.lang = LM.lang === "ms" ? "ms" : "en";
     const sb = document.getElementById("btn-search");
     if (sb) { sb.querySelector(".lbl").textContent = LM.t("Search", "Cari"); sb.setAttribute("aria-label", LM.t("Search pages and settings", "Cari halaman dan tetapan")); }
-    document.getElementById("brand-sub").textContent = LM.t("Labour market intelligence", "Perisikan pasaran buruh");
+    document.getElementById("brand-sub").textContent = LM.t("Labour market intelligence", "Analisis pasaran buruh");
     const mb = document.getElementById("btn-menu");
     mb.replaceChildren(LM.icon("more"), h("span", {}, LM.t("More", "Lagi")));
     mb.setAttribute("aria-label", LM.t("More pages", "Lagi halaman"));
@@ -360,14 +360,14 @@
       h("div", { class: "foot-grid" },
         h("div", { class: "foot-col foot-brand" },
           h("div", { class: "foot-name" }, "Malaysia Labour Market Intelligence"),
-          h("p", {}, LM.t("An independent look at jobs, pay and prices, built on official open data.", "Tinjauan bebas tentang pekerjaan, gaji dan harga, berasaskan data terbuka rasmi.")),
-          h("p", { class: "foot-by" }, LM.t("Built by ", "Dibina oleh "), h("strong", {}, "BRODYN | Business Intelligence & Analytics"))),
+          h("p", {}, LM.t("An independent look at jobs, pay and prices, built on official open data.", "Analisis bebas tentang pekerjaan, gaji dan harga, berasaskan data terbuka rasmi.")),
+          h("p", { class: "foot-by" }, LM.t("Built by ", "Dibangunkan oleh "), h("strong", {}, "BRODYN | Business Intelligence & Analytics"))),
         h("div", { class: "foot-col" },
-          h("div", { class: "foot-h" }, LM.t("Explore", "Teroka")),
+          h("div", { class: "foot-h" }, LM.t("Explore", "Terokai")),
           h("ul", {}, nav("me", "Where do I stand?", "Di mana kedudukan saya?"), nav("about", "About and method", "Tentang dan kaedah"), nav("quality", "Data quality", "Kualiti data"), nav("about", "Install as an app", "Pasang sebagai aplikasi"))),
         h("div", { class: "foot-col" },
           h("div", { class: "foot-h" }, LM.t("Data", "Data")),
-          h("p", {}, LM.t(`Department of Statistics Malaysia (DOSM) via OpenDOSM, ${lic}. Filtered, aggregated, combined and deflated here.`, `Jabatan Perangkaan Malaysia (DOSM) melalui OpenDOSM, ${lic}. Ditapis, diagregat, digabung dan dinyahflasi di sini.`)),
+          h("p", {}, LM.t(`Department of Statistics Malaysia (DOSM) via OpenDOSM, ${lic}. Filtered, aggregated, combined and deflated here.`, `Jabatan Perangkaan Malaysia (DOSM) melalui OpenDOSM, ${lic}. Ditapis, diagregat, digabung dan dilaraskan mengikut harga di sini.`)),
           h("p", {}, LM.t(`Latest labour data: ${latest}. Automated checks: ${n("pass")} pass, ${n("warn")} warnings, ${n("fail")} failures.`, `Data buruh terkini: ${latest}. Semakan automatik: ${n("pass")} lulus, ${n("warn")} amaran, ${n("fail")} gagal.`)))),
       h("p", { class: "foot-bar" }, LM.t("Independent analysis, not an official DOSM product, and not yet independently audited. Estimates are labelled.", "Analisis bebas, bukan produk rasmi DOSM, dan belum diaudit secara bebas. Anggaran dilabel."))));
   }
@@ -380,7 +380,7 @@
     LM.clearPending();
     shell();
     const r = LM.current(), main = document.getElementById("main");
-    document.title = `${LM.t(r.en, r.ms)} · ${LM.t("Malaysia Labour Market Intelligence", "Perisikan Pasaran Buruh Malaysia")}`;
+    document.title = `${LM.t(r.en, r.ms)} · ${LM.t("Malaysia Labour Market Intelligence", "Analisis Pasaran Buruh Malaysia")}`;
     try { main.replaceChildren(r.render()); } catch (e) { console.error(e); main.replaceChildren(h("p", { class: "err", role: "alert" }, LM.t("This section failed to render: ", "Bahagian ini gagal dipaparkan: ") + e.message)); }
     const h1 = main.querySelector("h1");
     if (h1) h1.setAttribute("tabindex", "-1");

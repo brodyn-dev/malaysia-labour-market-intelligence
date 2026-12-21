@@ -19,6 +19,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 16) — Audit terjemahan Bahasa Melayu
+
+- Sebab: user tegur BM macam Google Translate ("Perisikan" = intelligence, "Tempat orang bekerja"). Semak 1014 pasangan EN/BM dan banding dengan wording rasmi DOSM (Laporan Tenaga Buruh Apr 2025, Sorotan Pasaran Buruh ST1 2026, halaman OpenDOSM kemiskinan/ketaksamaan).
+- Ditukar (ikut DOSM): Tinjauan -> Survei, establisymen -> pertubuhan, TRU/SRU -> guna tenaga tidak penuh berkaitan masa/kemahiran, "Pekerja sendiri" -> Bekerja sendiri, Hardcore -> Tegar, Ketaksamaan -> Ketidaksamarataan, output setiap pekerja -> produktiviti setiap pekerja, kilang -> pembuatan, Pampasan pekerja, Imbangan perdagangan.
+- Pilihan penulis (tiada sumber disemak): Perisikan -> Analisis (tajuk), nyahflasi -> dilaraskan mengikut harga, sepersepuluh -> desil, "Tempat orang bekerja" -> Pekerjaan mengikut sektor. Dicatat dalam `docs/glossary-ms.md`.
+- Dikekalkan: "Median" (DOSM laporan buruh guna), "Kaveat" (DOSM guna), nama langkah "Install app / Add to Home screen" (nama UI pelayar).
+- Audit penuh CLEAN; semua halaman BM disemak teks tiada istilah lama. EN tidak berubah. Belum disemak oleh penutur asli / pegawai DOSM; sebahagian istilah (desil, imbangan) bergantung pada pengetahuan am, bukan carian.
+
 ## 2026-12-22 (sambungan 15) — Nota pasang PWA, menu More jelas, slaid telefon padat
 
 - Nota pasang: kad "Install it on your phone" di halaman About (langkah Android, iPhone, komputer) dan butang "Install now" bila pelayar Chromium menawarkan `beforeinstallprompt`; pautan "Install as an app" di footer. Sebelum ini tiada nota langsung.
