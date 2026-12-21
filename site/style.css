@@ -48,7 +48,7 @@ nav a[aria-current="page"] { background: var(--color-sheet); font-weight: 500; t
 
 .shell { display: block; }
 .sidebar { display: none; }
-main { max-width: var(--container); margin: 0 auto; padding: var(--space-lg) var(--space-md) var(--space-2xl); min-width: 0; }
+main { max-width: var(--container); margin: 0 auto; width: 100%; padding: var(--space-lg) var(--space-md) var(--space-2xl); min-width: 0; }
 main:focus { outline: none; }
 @media (min-width: 60rem) {
   .shell { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); align-items: start; }

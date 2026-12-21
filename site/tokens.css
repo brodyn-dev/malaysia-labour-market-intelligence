@@ -6,7 +6,7 @@
   --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-micro: 120ms; --dur-short: 220ms;
-  --container: 1440px; --gutter: 32px; --gap-columns: 24px; --sidebar: 15.5rem; --topbar: 3.5rem;
+  --container: 100rem; --gutter: 32px; --gap-columns: 24px; --sidebar: 15.5rem; --topbar: 3.5rem;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-tooltip: 600;
   --color-paper: #c4cbd2; --color-paper-2: #bbc2c8; --color-paper-3: #aeb5bb;
   --color-ink: #060e15; --color-ink-2: #182027; --color-muted: #3b434b;
