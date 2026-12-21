@@ -19,6 +19,11 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Audit CI gagal pada 4740141, dibaiki
+
+- Audit GitHub gagal (lulus di Windows): label paksi "10,000" terpotong pada lebar 320px di halaman Gaji terperinci. Punca: margin kiri carta tetap 46px, fon Linux CI lebih lebar daripada Windows. Pembaikan: margin kiri carta kini mengikut label paksi terpanjang. Audit tempatan CLEAN; pengesahan sebenar menunggu CI selepas push.
+- Pengajaran: audit tempatan (fon Windows) boleh lulus walaupun CI (fon Linux) gagal; sentiasa semak keputusan CI selepas push. Laman live (Vercel) sempat menunjukkan label terpotong pada telefon sempit untuk halaman itu.
+
 ## 2026-12-21 — Halaman Gaji terperinci
 
 - Halaman baharu `#/wages` (Gaji terperinci), 12 kad: persentil gaji formal (P10/P50/P90) dan pertumbuhan sebenar mengikut persentil (bulanan), bahagian pekerja ikut jalur gaji, gaji median ikut pekerjaan/umur/kelayakan/industri (tinjauan isi rumah), nisbah gaji wanita/lelaki ikut umur, gaji formal ikut industri, jadual formal (jantina/umur/etnik), jadual semua 63 kumpulan tinjauan (digabung dengan nisbah wanita/lelaki), dan perbandingan dua sumber.

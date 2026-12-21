@@ -95,13 +95,17 @@
     const xs = [...new Set(series.flatMap((s) => s.pts.map((p) => p[0])))].sort((a, b) => a - b);
     const draw = () => {
       const W = Math.max(240, holder.clientWidth || wrap.clientWidth || 320), H = opts.height || (W < 480 ? 240 : 300);
-      const m = { l: 46, r: 18, t: 10, b: 26 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+      const m = { l: 46, r: 18, t: 10, b: 26 }, ph = H - m.t - m.b;
+      let pw = W - m.l - m.r;
       const ys = series.flatMap((s) => s.pts.map((p) => p[1]));
       let lo = Math.min(...ys), hi = Math.max(...ys);
       if (opts.zero) lo = Math.min(0, lo);
       if (opts.ref != null) { lo = Math.min(lo, opts.ref); hi = Math.max(hi, opts.ref); }
       const ticks = niceTicks(lo, hi, W < 480 ? 4 : 5);
       lo = ticks[0]; hi = ticks[ticks.length - 1];
+      // Margin follows the longest axis label (about 8px a character) so wide fonts never clip it.
+      m.l = Math.max(46, Math.max(...ticks.map((tk) => fmt(tk).length)) * 8 + 14);
+      pw = W - m.l - m.r;
       const x0 = xs[0], x1 = xs[xs.length - 1];
       const X = (x) => m.l + (x1 === x0 ? pw / 2 : ((x - x0) / (x1 - x0)) * pw), Y = (y) => m.t + ph - ((y - lo) / (hi - lo)) * ph;
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": (opts.title || series.map((s) => s.label).join(", ")) + ". " + LM.t("The data table below has the values.", "Jadual data di bawah mengandungi nilai.") });
