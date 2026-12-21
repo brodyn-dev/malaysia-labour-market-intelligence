@@ -245,6 +245,7 @@ def main():
     # Re-write checks after output verification added its rows.
     checks.sort(key=lambda c: c["id"])
     write_csv(ROOT / "data" / "checks.csv", checks, ["id", "area", "severity", "status", "title", "detail"])
+    write_text(SITE / "checks.js", "window.CHECKS=" + js([{k: c[k] for k in ("id", "area", "severity", "status", "title", "detail")} for c in checks]) + ";\n")
     n_fail = sum(1 for c in checks if c["status"] == "fail")
     n_warn = sum(1 for c in checks if c["status"] == "warn")
     latest = max(t["date"] for t in [tables["lfs_month"][-1]])
