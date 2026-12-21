@@ -38,6 +38,23 @@ BASE_URL = "https://storage.dosm.gov.my/{}/{}.csv"
 SPIKE_LEVEL_PCT = 1.0
 SPIKE_RATE_PP = 0.5
 COVID_MONTHS = ("2020-02-01", "2021-12-01")
+# R08 also guards the newest period of other headline series. Each limit is a judgement set well above the history outside COVID
+# (measured on the raw data, see PROGRESS 2026-12-21): CPI month on month at most 0.63% since 2022 (1.27% in the 2015-2018 tax and fuel era),
+# formal median wage year on year at most 9.4%, formal employees year on year at most 3.9%, annual median and mean wage at most 8.7% (2020: -15%),
+# seasonally adjusted real GDP quarter on quarter at most 3.6% (the 2022 rebound; ordinary quarters about 1.4%).
+# "since" = start of the history the limit was calibrated on and D43 re-checks (default 2015; CPI 2022, because the 2015-2018 tax and fuel changes moved prices up to 1.27% in a month).
+# kind "step" = change from the previous period, "yoy12" = change from 12 periods earlier (used where one month of the year is seasonal).
+SPIKE_SERIES = [
+    {"id": "cpi_2d", "since": "2022-01-01", "table": "cpi_2d", "where": {"division": "overall"}, "col": "index", "kind": "step", "limit": 1.0, "label": "CPI all items, month on month"},
+    {"id": "cpi_2d_core", "since": "2022-01-01", "table": "cpi_2d_core", "where": {"division": "overall"}, "col": "index", "kind": "step", "limit": 1.0, "label": "core CPI, month on month"},
+    {"id": "cpi_2d_lowincome", "since": "2022-01-01", "table": "cpi_2d_lowincome", "where": {"division": "overall"}, "col": "index", "kind": "step", "limit": 1.0, "label": "low-income CPI, month on month"},
+    {"id": "formal_wages.median", "table": "formal_wages", "where": {"sex": "both", "ethnicity": "overall", "age": "overall"}, "col": "wages_median", "kind": "yoy12", "limit": 15.0, "label": "formal median wage, year on year"},
+    {"id": "formal_wages.employees", "table": "formal_wages", "where": {"sex": "both", "ethnicity": "overall", "age": "overall"}, "col": "employees", "kind": "yoy12", "limit": 8.0, "label": "formal employees, year on year"},
+    {"id": "wages_state.median", "table": "wages_state", "where": {"state": "Malaysia", "sex": "both"}, "col": "wages_median", "kind": "step", "limit": 20.0, "label": "annual median wage, year on year"},
+    {"id": "wages_state.mean", "table": "wages_state", "where": {"state": "Malaysia", "sex": "both"}, "col": "wages_mean", "kind": "step", "limit": 20.0, "label": "annual mean wage, year on year"},
+    {"id": "gdp_qtr_real_sa", "table": "gdp_qtr_real_sa", "where": {"series": "abs"}, "col": "value", "kind": "step", "limit": 4.0, "label": "real GDP (seasonally adjusted), quarter on quarter"},
+]
+SPIKE_COVID = ("2020-01-01", "2021-12-01")  # window excluded when counting past breaches (annual series are dated January)
 
 SOURCES = """
 employment_sector formal_wages formal_wages_band formal_wages_msic formal_wages_msic_age
@@ -141,6 +158,17 @@ def monthly_moves(rows):
         out.append({"date": b["date"], "employed_pct": chg("lf_employed"), "lf_pct": chg("lf"),
                     "u_rate_pp": (b["u_rate"] - a["u_rate"]) if a.get("u_rate") is not None and b.get("u_rate") is not None else None})
     return out
+
+
+def series_moves(rows, spec):
+    """[(date, % change)] for one SPIKE_SERIES entry, oldest first; blanks and zero bases are skipped."""
+    pts = {}
+    for r in rows:
+        if all(r.get(k) == v for k, v in spec["where"].items()) and r.get(spec["col"]) is not None:
+            pts[r["date"]] = r[spec["col"]]
+    ds = sorted(pts)
+    lag = 12 if spec["kind"] == "yoy12" else 1
+    return [(b, 100 * (pts[b] / pts[a] - 1)) for a, b in zip(ds, ds[lag:]) if pts[a]]
 
 
 def spike_reasons(mv):
@@ -318,6 +346,7 @@ def main():
     derived = build_derived(tables)
     run_dosm_checks(tables)
     check_monthly_spikes(tables)
+    check_series_limits(tables)
     run_warnings(tables)
     an_tables, insights = analyses.run(tables, add)
     derived.update(an_tables)
@@ -429,12 +458,24 @@ def run_pipeline_checks(tables, cols_of, prev):
             stopped.append(f"{tname} {mv['date'][:7]}: " + ", ".join(why))
         elif why:
             seen[-1] += f" (accepted: {accepted[(tname, mv['date'])]})"
+    for spec in SPIKE_SERIES:
+        mv = series_moves(tables[spec["table"]], spec)
+        if not mv:
+            stopped.append(f"{spec['id']}: no usable rows for {spec['label']}")
+            continue
+        date, chg = mv[-1]
+        seen.append(f"{spec['id']} {date[:7]}: {chg:+.2f}% ({spec['label']})")
+        if abs(chg) > spec["limit"]:
+            if (spec["id"], date) in accepted:
+                seen[-1] += f" (accepted: {accepted[(spec['id'], date)]})"
+            else:
+                stopped.append(f"{spec['id']} {date[:7]}: {spec['label']} {chg:+.1f}% (limit {spec['limit']:g}%)")
     if stopped:
-        add("R08", "pipeline", "error", "fail", "Newest month jumps from the previous month",
-            "; ".join(stopped) + f" (limits {SPIKE_LEVEL_PCT}% and {SPIKE_RATE_PP} pp). Check the DOSM release; if it is genuine, add the table, date and a reason to data/accepted_spikes.csv.")
+        add("R08", "pipeline", "error", "fail", "Newest period jumps from its comparison period",
+            "; ".join(stopped) + f" (labour force limits {SPIKE_LEVEL_PCT}% and {SPIKE_RATE_PP} pp; other limits as named). Check the DOSM release; if it is genuine, add the series id (the table name for the labour force series), date and a reason to data/accepted_spikes.csv.")
     else:
-        add("R08", "pipeline", "info", "pass", "Newest month stays within the month-on-month limits",
-            "; ".join(seen) + f" (limits {SPIKE_LEVEL_PCT}% and {SPIKE_RATE_PP} pp).")
+        add("R08", "pipeline", "info", "pass", "Newest period of each guarded series stays within its limit",
+            "; ".join(seen) + f" (labour force limits {SPIKE_LEVEL_PCT}% and {SPIKE_RATE_PP} pp; other limits are in SPIKE_SERIES).")
 
 
 # --------------------------------------------------------------------------- derived tables
@@ -732,6 +773,21 @@ def check_monthly_spikes(t):
     extra = (f" The year-ago month used for the latest year-on-year comparison ({base[:7]}) is one of them, so that comparison is distorted." if hit else "")
     add("D42", "lfs_month", "warning", "warn", "Some months in the monthly survey jump from their neighbours",
         f"{len(spikes)} month(s) since 2015 outside COVID exceed {SPIKE_LEVEL_PCT}% or {SPIKE_RATE_PP} pp month on month: {listing}. Ordinary months stay below 0.8%. A year-on-year change measured against such a month is distorted.{extra}")
+
+
+def check_series_limits(t):
+    """D43: past periods (since each series' calibration start) outside COVID that breach the R08 limit of a guarded series. A breach means a genuine break or a limit set too tight."""
+    hits, accepted = [], accepted_spikes()  # a period already reviewed and accepted for R08 is not counted again
+    for spec in SPIKE_SERIES:
+        for d, v in series_moves(t[spec["table"]], spec):
+            if d >= spec.get("since", "2015-01-01") and abs(v) > spec["limit"] and not SPIKE_COVID[0] <= d <= SPIKE_COVID[1] and (spec["id"], d) not in accepted:
+                hits.append(f"{spec['id']} {d[:7]} ({v:+.1f}%)")
+    if hits:
+        add("D43", "pipeline", "warning", "warn", "Past periods breach the limits used to guard new data",
+            f"{len(hits)} period(s) outside COVID: " + ", ".join(hits[:8]) + ". A genuine break in the series, or a limit that is too tight: review SPIKE_SERIES.")
+    else:
+        add("D43", "pipeline", "info", "pass", "No past period outside COVID breaches the limits used to guard new data",
+            f"{len(SPIKE_SERIES)} series checked from the start of their calibration window.")
 
 
 def run_warnings(t):
