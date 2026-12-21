@@ -25,6 +25,7 @@
 - **Halaman depan:** tajuk tindakan dikira dari data, satu carta utama (3px, ditanda puncak COVID, nilai terkini di hujung), tiga nombor besar tanpa kotak, blok "Di mana kedudukan anda?" ke `#/me`, dua carta sekunder, kaveat dilipat. Label status "belum diaudit" dialih ke hujung setiap halaman (masih ada, tidak lagi pil di atas).
 - **Enjin carta (`LM.line`, semua halaman):** label terus di hujung garisan bila ruang cukup (legenda disembunyikan, label ditolak supaya tak bertindih), pilihan `notes` (titik beranotasi) dan `endValue`, grid lebih halus, tooltip dalam `<title>` ganti ayat arahan.
 - Audit penuh CLEAN (jumpa dan baiki dua kegagalan saiz teks: lede dan nota di luar kad).
+- CI Linux gagal selepas push 5680f72: label terus "Women" terpotong pada 320px (fon Linux lebih lebar daripada anggaran 7px/aksara). Anggaran dinaikkan kepada 8.5px/aksara + 26; label yang tak muat jatuh balik ke legenda. Pengajaran berulang: lulus audit di Windows tidak jamin lulus di Linux.
 - **Belum:** 16 halaman lain masih reka bentuk kad lama (perlu tajuk tindakan, satu carta utama, anotasi); palet warna tidak disemak semula; tiada ujian dengan pelawat sebenar; rujukan Statistics Canada dipetik daripada hasil carian, belum dibaca penuh.
 
 ## 2026-12-21 — Peringkat 3 halaman `#/me`: Bekerja sendiri
