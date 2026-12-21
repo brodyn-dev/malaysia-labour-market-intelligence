@@ -22,6 +22,13 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 17) — "Di mana kedudukan saya?": buang auto-scroll pada fon
+
+- Aduan user: baru isi gaji, halaman dah scroll ke bawah; nak isi kotak pilihan kena scroll naik semula.
+- Ditukar: tiada lagi scroll automatik. Butang "Show my result / Tunjukkan keputusan saya" di hujung borang (fon sahaja, muncul bila dah ada keputusan); pengguna tekan bila selesai isi. Versi aplikasi 1 -> 2.
+- Diuji: emulasi fon 375px dalam pelayar. Belum diuji: telefon sebenar.
+- `audit.py --quick`: semakan statik lulus, tapi audit pelayar dan cetak PDF gagal pada mesin ni ("page did not finish"), sama juga tanpa perubahan ini. Punca belum disiasat.
+
 ## 2026-12-22 (sambungan 16) — Audit terjemahan Bahasa Melayu
 
 - Sebab: user tegur BM macam Google Translate ("Perisikan" = intelligence, "Tempat orang bekerja"). Semak 1014 pasangan EN/BM dan banding dengan wording rasmi DOSM (Laporan Tenaga Buruh Apr 2025, Sorotan Pasaran Buruh ST1 2026, halaman OpenDOSM kemiskinan/ketaksamaan).
