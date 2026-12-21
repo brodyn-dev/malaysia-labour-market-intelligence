@@ -19,6 +19,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 14) — Menu More berkumpulan, KPI atas carta, donut tengah, kontras kad
+
+- Lembaran "More" (telefon) kini berkumpulan seperti sidebar (Start, Work and pay, Cost of living, Places, Economy and people, Data).
+- Tile angka kini sentiasa di atas carta hero pada semua lebar (sebelum ini hanya >=80rem), dua sebaris pada telefon; nilai tile dikecilkan pada <60rem supaya tidak melimpah.
+- Donut dan legendanya ditengahkan.
+- Kontras kad mod cerah: latar halaman `#f1f2f4` ke `#e4e7ec`, kad ada garis 1px (`--color-edge`) dan bayang lembut (`--shadow-card`); mod gelap dan cetak tanpa bayang. Rujukan: WCAG 1.4.11 (sempadan komponen bukan interaktif tidak diwajibkan 3:1, dan sempadan yang bukan satu-satunya petunjuk tidak diukur); nisbah 3:1 antara kad putih dan latar tidak dicapai dan tidak diwajibkan, jadi ini penilaian reka bentuk. Audit penuh CLEAN.
+- Dilihat pada 390 dan 1920 px (cerah). Mod gelap dengan kad baharu belum dilihat.
+
 ## 2026-12-22 (sambungan 13) — Default EN + cerah, skrin pertama baharu, header besar, tab bar telefon
 
 - Default: bahasa Inggeris dan tema cerah sehingga pelawat pilih (disimpan seperti dulu). Auto-pilih BM/gelap ikut peranti dibuang.
