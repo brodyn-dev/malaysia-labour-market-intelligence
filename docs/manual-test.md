@@ -46,6 +46,14 @@ With TalkBack or VoiceOver:
 2. Each chart is read with its title, and the data table can be opened and swiped through.
 3. The language and theme buttons announce their new state.
 
+## C2. Page menu (phone, tablet, computer)
+
+1. The header is one short bar with a "Menu" button, "BM"/"EN" and the theme button; it should not fill the screen.
+2. Tap "Menu": a panel lists all 12 pages in two columns on a phone (more on wider screens), with the current page highlighted.
+3. Tap a page: the panel closes and the new page opens. Tap outside the panel, or press `Escape` on a keyboard: it closes.
+4. With a screen reader: the button is announced as "Menu" with "collapsed" or "expanded"; after you choose a page you hear the page heading.
+5. With the keyboard only: `Tab` to "Menu", `Enter` opens it, `Tab` moves through the page links, `Escape` closes it and puts focus back on "Menu".
+
 ## D. Print
 
 Print the Overview page to PDF (A4). Check there are no blank pages, text is not cut off at the edges, and the navigation
