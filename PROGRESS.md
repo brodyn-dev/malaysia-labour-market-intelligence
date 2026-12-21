@@ -19,6 +19,12 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 7) — "Where do I stand?" gaya wrapped + ringkasan PDF
+
+- Keputusan #/me kini kad cerita: satu keputusan setiap slaid (ayat utama besar), butang Back/Next, bar kemajuan, anak panah kiri/kanan, dan slaid terakhir "Your snapshot" (latar gelap, ayat utama, jawapan anda, ringkasan setiap kad, butang Save as PDF). Dikira dalam pelayar; tiada apa dihantar (jawapan tidak masuk URL/storan).
+- PDF #/me: halaman 1 = ringkasan, halaman seterusnya = semua slaid (carta, jadual data, nota) sebagai lampiran. Diuji dengan CDP (Edge headless, isi borang kemudian printToPDF): 4 halaman.
+- Audit penuh CLEAN, sloplint 0 FAIL. Diuji visual mod cerah mod Pay sahaja; mod household/seek/grad/self hanya audit. Telefon belum dilihat. Ringkasan belum ada carta, hanya teks (cadangan: tambah penanda kedudukan).
+
 ## 2026-12-22 (sambungan 6) — Butang "Save PDF" pada semua halaman + reka letak cetak
 
 - Permintaan user: gaya "wrapped" (Spotify/Strava) untuk #/me + PDF simpan sendiri; PDF/cetak untuk semua halaman macam D Azi. Dipilih user: kad cerita langkah demi langkah; PDF #/me = ringkasan 1 halaman + lampiran sumber; **PDF semua halaman dahulu**.

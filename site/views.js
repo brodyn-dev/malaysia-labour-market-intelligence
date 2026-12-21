@@ -445,6 +445,53 @@
   const meCompare = (title, desc, you, ref, refLabel, note) =>
     card(title, desc, LM.bars([{ label: `${t("You", "Anda")} (RM)`, value: you }, { label: `${refLabel} (RM)`, value: ref }], { fmt: (x) => n(x, 0), title }), note);
 
+  // Results as a short story: one result per slide with the key sentence set large, then a snapshot slide to save as a PDF.
+  // Everything is drawn from the visitor's own answers in the browser; nothing is sent anywhere.
+  function meStory(cards, answers) {
+    const slides = cards.map((c) => {
+      c.classList.add("slide");
+      const lead = c.querySelector("p.note.lead");
+      if (lead) { const d = h("div", { class: "slide-lead" }, lead.textContent); lead.replaceWith(d); }
+      return c;
+    });
+    const lines = slides.map((c) => ({ title: (c.querySelector("h2") || {}).textContent || "", text: ((c.querySelector('[role="status"] strong') || c.querySelector(".slide-lead")) || {}).textContent || "" })).filter((l) => l.text);
+    const when = new Date().toLocaleDateString(LM.lang === "ms" ? "ms-MY" : "en-GB", { year: "numeric", month: "long", day: "numeric" });
+    const summary = h("section", { class: "slide summary" },
+      h("div", { class: "sum-k" }, t(`Your snapshot, ${when}`, `Ringkasan anda, ${when}`)),
+      h("div", { class: "sum-t", role: "heading", "aria-level": "2" }, lines.length ? lines[0].text : t("Your snapshot", "Ringkasan anda")),
+      answers.length ? h("p", { class: "sum-d" }, t("You entered: ", "Anda masukkan: ") + answers.join("; ") + ".") : "",
+      lines.length > 1 ? h("ul", { class: "sum-l" }, lines.slice(1).map((l) => h("li", {}, h("strong", {}, l.title + ": "), l.text))) : "",
+      h("p", { class: "sum-d" }, t("Estimates from published DOSM data, for orientation only; not advice. Computed in your browser; nothing you typed was sent anywhere.", "Anggaran daripada data DOSM yang diterbitkan, untuk panduan sahaja; bukan nasihat. Dikira dalam pelayar anda; tiada yang anda taip dihantar ke mana-mana.")),
+      h("button", { type: "button", class: "cta-go sum-go", onclick: () => window.print() }, t("Save as PDF", "Simpan sebagai PDF")));
+    const all = [...slides, summary];
+    let i = 0;
+    const status = h("span", { class: "story-n", role: "status" });
+    const bar = h("div", { class: "story-bar", "aria-hidden": "true" }, all.map(() => h("span", {})));
+    const back = h("button", { type: "button", class: "tool", onclick: () => go(i - 1) }, t("Back", "Kembali"));
+    const next = h("button", { type: "button", class: "tool story-next", onclick: () => go(i + 1) }, t("Next", "Seterusnya"));
+    function go(k) {
+      i = Math.max(0, Math.min(all.length - 1, k));
+      all.forEach((s, j) => { s.hidden = j !== i; });
+      [...bar.children].forEach((b, j) => b.classList.toggle("on", j <= i));
+      status.textContent = t(`${i + 1} of ${all.length}`, `${i + 1} daripada ${all.length}`);
+      back.disabled = i === 0; next.disabled = i === all.length - 1;
+      LM.flushMount();
+    }
+    const el = h("div", { class: "story", onkeydown: (e) => { if (!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { if (e.key === "ArrowRight") go(i + 1); else if (e.key === "ArrowLeft") go(i - 1); } } },
+      bar, ...all, h("div", { class: "story-nav" }, back, status, next));
+    go(0);
+    return el;
+  }
+  const meAnswers = () => {
+    const m = me, a = [], add = (label, val) => { if (val) a.push(`${label} ${val}`); };
+    if (m.mode === "pay") { add(t("monthly pay", "gaji bulanan"), m.pay && rm(meNum(m.pay) || 0)); add(t("state", "negeri"), m.state); add(t("age", "umur"), m.age); add(t("certificate", "sijil"), m.cert && lab(m.cert)); add(t("industry", "industri"), m.industry && lab(m.industry)); }
+    else if (m.mode === "house") { add(t("household income", "pendapatan isi rumah"), m.hh && rm(meNum(m.hh) || 0)); add(t("state", "negeri"), m.hhState); add(t("district", "daerah"), m.hhDistrict); }
+    else if (m.mode === "seek") { add(t("job search", "mencari kerja"), m.skTime && seekLabel(m.skTime)); add(t("age", "umur"), m.skAge); add(t("state", "negeri"), m.skState); add(t("district", "daerah"), m.skDistrict); }
+    else if (m.mode === "grad") { add(t("certificate", "sijil"), m.grCert && lab(m.grCert)); add(t("age", "umur"), m.grAge); add(t("state", "negeri"), m.grState); }
+    else if (m.mode === "self") add(t("work type", "jenis kerja"), m.sfGroup && lab(m.sfGroup));
+    return a;
+  };
+
   function mePayResults(x, q) {
     const knots = LM.rows("an_me_wage_knots").map((r) => ({ x: r.wage, c: r.cum_pct, kind: r.kind }));
     const rk = meRank(knots, x), when = LM.pd("me.wage.median", "m"), err = v("me.wage.knot_error", 1), med = LM.val("me.wage.median");
@@ -655,15 +702,15 @@
       const mode = me.mode, qq = { ...q, ...me };
       const money = mode === "pay" || mode === "house", raw = mode === "pay" ? me.pay : me.hh, x = money ? meNum(raw) : null;
       const chosen = mode === "seek" ? me.skTime : mode === "grad" ? me.grCert : mode === "self" ? me.sfGroup : String(raw).trim();
-      let cards;
+      let cards, isResult = false;
       const noIncome = h("p", {}, t("No pay or income right now? ", "Tiada gaji atau pendapatan sekarang? "),
         h("button", { type: "button", class: "linkish", onclick: () => document.querySelector('input[name="me-mode"][value="seek"]').click() }, t("Compare your job search instead", "Bandingkan carian kerja anda sebaliknya")));
       if (!chosen) cards = [card(t("Start with one answer", "Mulakan dengan satu jawapan"), prompts[mode][0]), ...(money ? [noIncome] : [])];
       else if (money && x === 0) cards = [card(t("No income to compare", "Tiada pendapatan untuk dibandingkan"),
         t("The pay and income tables only describe people and households who have some. If you are between jobs, the job-search comparison is the one that fits.", "Jadual gaji dan pendapatan hanya menggambarkan mereka yang ada pendapatan. Jika anda sedang di antara kerja, perbandingan carian kerja yang sesuai."), noIncome)];
       else if (money && (x == null || x < 0 || x > 1e6)) cards = [h("p", { class: "err", role: "status" }, t("Enter a monthly amount in ringgit, above zero and not unreasonably large.", "Masukkan jumlah bulanan dalam ringgit, melebihi sifar dan tidak terlalu besar."))];
-      else cards = mode === "pay" ? mePayResults(x, qq) : mode === "house" ? meHouseResults(x, qq) : mode === "seek" ? meSeekResults(qq) : mode === "self" ? meSelfResults(qq) : meGradResults(qq);
-      out.replaceChildren(...cards, meLimits(mode));
+      else { cards = mode === "pay" ? mePayResults(x, qq) : mode === "house" ? meHouseResults(x, qq) : mode === "seek" ? meSeekResults(qq) : mode === "self" ? meSelfResults(qq) : meGradResults(qq); isResult = true; }
+      out.replaceChildren(...(isResult ? [meStory(cards, meAnswers())] : cards), meLimits(mode));
       LM.flushMount();
     };
     const later = () => { clearTimeout(timer); timer = setTimeout(refresh, 250); };
