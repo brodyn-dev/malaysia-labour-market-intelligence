@@ -1,0 +1,3 @@
+# Used only by analysis/audit.py (print-to-PDF checks). The build script needs nothing beyond the standard library.
+# Pinned so a CI run cannot change behaviour because a new release appeared; raise it deliberately.
+pymupdf==1.28.2

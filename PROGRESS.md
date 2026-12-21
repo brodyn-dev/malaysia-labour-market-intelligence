@@ -19,6 +19,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — PyMuPDF dalam CI
+
+- **Sebab:** semakan "print to PDF" (28 hingga 30 PDF) hanya berjalan di komputer user; di CI ia dilangkau dengan nota kerana PyMuPDF tiada.
+- **Perubahan:** `analysis/requirements-audit.txt` (`pymupdf==1.28.2`, dipin), langkah "Install audit dependency" dalam `audit.yml` (setiap push dan PR) dan `update-data.yml` (hanya bila ada data baharu, sebelum audit penuh). Binaan data kekal stdlib sahaja. README: arahan pasang pilihan.
+- **Diuji sebelum diubah (sekali pakai, di luar repo):** roda untuk Linux x86_64 dan Python 3.12 wujud (`cp310-abi3`, 26 MB, tiada kebergantungan lain); venv bersih memasang dan `python -I -c "import pymupdf"` berjaya; audit penuh dijalankan dengan Python venv itu sahaja: CLEAN, print to PDF 30 PDF.
+- **Lesen:** metadata PyMuPDF menyatakan dwi-lesen GNU AGPL 3.0 atau lesen komersial Artifex. Ia hanya alat audit (tidak disajikan, tidak dibundel, tidak dalam binaan data); dicatat dalam `NOTICE.md` dan bukan nasihat undang-undang. Jika user mahu mengelak AGPL, pilihan: buang semakan PDF daripada CI atau tukar kepada alat lain.
+- **Belum diuji:** audit cetak di Linux (fon dan penghasilan PDF Chrome Linux berbeza daripada Edge Windows; ini kali pertama semakan itu berjalan di sana, jadi kegagalan baharu mungkin muncul dan akan kelihatan pada larian audit pertama selepas push).
+
 ## 2026-12-21 — Draf soalan untuk DOSM
 
 - Fail baharu `docs/dosm-questions.md`: draf mesej dan 11 soalan berbukti, disusun ikut keutamaan. **Tinggi:** (1) paras LFS bulanan/suku tahun/tahunan tidak sepadan (D07-D09, A16), (2) bulan 2025-11 (pekerja 17,092.5k antara 16,717.0k dan 16,764.3k; juga 2024-01), (3) siri gaji sebenar bukan penyahflasi CPI biasa (A04). **Sederhana:** (4) baris `overall` jadual etnik berbeza daripada nasional (A24), (5) siri kemiskinan mutlak 2016 ke 2019, (6) asas banci, (7) unit `trade_headline` dan lesen/definisi `productivity_annual_p14`. **Rendah:** (8) jumlah negeri 1984-1990 (`lfs_state_sex`), (9) ketakpadanan kecil bulan terkini, (10) KDNK negeri (Putrajaya, 2022), (11) min di bawah median pada sebahagian kumpulan.
