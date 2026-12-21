@@ -2,10 +2,10 @@
 
 ## Status semasa (kemas kini 2026-12-21)
 
-- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 9 halaman: Ringkasan, Pekerjaan, Gaji, Harga, Negeri, Daerah, Ekonomi, Penduduk, Kualiti data. Repo GitHub kekal PRIVATE.
+- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 10 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Harga, Negeri, Daerah, Ekonomi, Penduduk, Kualiti data. Repo GitHub kekal PRIVATE.
 - Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 73 semakan data (0 gagal, 18 amaran).
 - Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
-- **Jurang utama:** 21 daripada 58 jadual analisis dipaparkan; baki (gaji formal terperinci, shift-share produktiviti, CPI berpendapatan rendah/bandar-luar bandar, persentil, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
+- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: shift-share produktiviti, CPI berpendapatan rendah/bandar-luar bandar, persentil, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
 - **Belum diuji:** pembaca skrin, telefon sebenar, cetak/PDF (skrip: `docs/manual-test.md`); laluan commit bot dengan data DOSM baharu.
 
 ## Isu terbuka
@@ -18,6 +18,14 @@
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
+
+## 2026-12-21 — Halaman Gaji terperinci
+
+- Halaman baharu `#/wages` (Gaji terperinci), 12 kad: persentil gaji formal (P10/P50/P90) dan pertumbuhan sebenar mengikut persentil (bulanan), bahagian pekerja ikut jalur gaji, gaji median ikut pekerjaan/umur/kelayakan/industri (tinjauan isi rumah), nisbah gaji wanita/lelaki ikut umur, gaji formal ikut industri, jadual formal (jantina/umur/etnik), jadual semua 63 kumpulan tinjauan (digabung dengan nisbah wanita/lelaki), dan perbandingan dua sumber.
+- Dua sumber (tinjauan isi rumah dan rekod formal) sentiasa diasingkan dan dilabel; liputan formal dikira dari insight (`formal.vs_survey.coverage`), bukan ditaip. Label jalur gaji dijana daripada nama lajur supaya tiada jumlah RM ditaip.
+- Teks yang saya tulis dan kemudian buang kerana tidak disokong data: dakwaan "caruman gaji" untuk sumber formal (tidak disahkan; diganti kaveat A05) dan "dua pertiga". Kaitan kenaikan P10 dengan gaji minimum ditulis sebagai hipotesis yang tidak diuji.
+- Nama industri tinjauan ialah nama rasmi bahasa Inggeris (tidak diterjemah). Audit 80 render, CLEAN.
+- Belum dipaparkan: persentil pendapatan isi rumah (`an_income_percentiles`), trend gaji min vs median penuh (`an_wage_trend`).
 
 ## 2026-12-21 — Halaman Daerah
 

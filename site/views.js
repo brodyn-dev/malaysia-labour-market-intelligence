@@ -89,6 +89,82 @@
           t("Self-employed income sits in operating surplus, so the employee share is understated (not verified in DOSM notes).", "Pendapatan bekerja sendiri berada dalam lebihan operasi, maka bahagian pekerja dianggar rendah (tidak disahkan dalam nota DOSM)."))));
   }
 
+
+  // ------------------------------------------------------------------ wages (detail)
+  const LABELS = {
+    managers: ["Managers", "Pengurus"], professionals: ["Professionals", "Profesional"], technicians: ["Technicians", "Juruteknik"], clerical: ["Clerical support", "Sokongan perkeranian"],
+    service_sales: ["Service and sales", "Perkhidmatan dan jualan"], agriculture: ["Skilled agriculture", "Pertanian mahir"], craft: ["Craft and trades", "Pertukangan"], operators: ["Plant and machine operators", "Operator loji dan mesin"], elementary: ["Elementary", "Asas"],
+    none: ["No formal schooling", "Tiada persekolahan formal"], primary: ["Primary", "Rendah"], secondary: ["Secondary", "Menengah"], tertiary: ["Tertiary", "Tertiari"],
+    degree: ["Degree", "Ijazah"], diploma: ["Diploma", "Diploma"], spm: ["SPM", "SPM"], stpm: ["STPM", "STPM"],
+    low_skilled: ["Low-skilled", "Berkemahiran rendah"], semi_skilled: ["Semi-skilled", "Separa mahir"], skilled: ["Skilled", "Mahir"],
+    urban: ["Urban", "Bandar"], rural: ["Rural", "Luar bandar"], bumi: ["Bumiputera", "Bumiputera"], chinese: ["Chinese", "Cina"], indian: ["Indian", "India"], other: ["Other", "Lain-lain"], citizen: ["Citizens", "Warganegara"], noncitizen: ["Non-citizens", "Bukan warganegara"],
+    male: ["Men", "Lelaki"], female: ["Women", "Wanita"], below_20: ["Under 20", "Bawah 20"], "65_above": ["65 and over", "65 dan ke atas"],
+    manufacturing: ["Manufacturing", "Pembuatan"], services: ["Services", "Perkhidmatan"], mining: ["Mining", "Perlombongan"], construction: ["Construction", "Pembinaan"], agriculture_sector: ["Agriculture", "Pertanian"],
+    beverages_tobacco: ["Beverages and tobacco", "Minuman dan tembakau"], electrical_electronic: ["Electrical and electronics", "Elektrik dan elektronik"], food: ["Food", "Makanan"], minerals_metals: ["Minerals and metals", "Mineral dan logam"],
+    petroleum_chemical: ["Petroleum and chemicals", "Petroleum dan kimia"], textiles_apparel: ["Textiles and apparel", "Tekstil dan pakaian"], transport_other: ["Transport equipment and other", "Peralatan pengangkutan dan lain-lain"], wood_paper: ["Wood and paper", "Kayu dan kertas"],
+    finance_insurance: ["Finance and insurance", "Kewangan dan insurans"], food_accommodation: ["Food and accommodation", "Makanan dan penginapan"], info_comm: ["Information and communication", "Maklumat dan komunikasi"],
+    realestate_business: ["Real estate and business", "Hartanah dan perniagaan"], transport_storage: ["Transport and storage", "Pengangkutan dan penyimpanan"], utilities: ["Utilities", "Utiliti"], wholesale_retail: ["Wholesale and retail", "Borong dan runcit"],
+  };
+  const lab = (k) => (LABELS[k] ? t(LABELS[k][0], LABELS[k][1]) : String(k).replace(/_/g, " "));
+  const DIMS = { age: ["Age", "Umur"], education: ["Education", "Pendidikan"], certificate: ["Certificate", "Sijil"], occupation: ["Occupation", "Pekerjaan"], industry: ["Industry", "Industri"], sector: ["Sector", "Sektor"], skill: ["Skill level", "Tahap kemahiran"], strata: ["Urban / rural", "Bandar / luar bandar"], ethnicity: ["Ethnicity and citizenship", "Etnik dan kewarganegaraan"] };
+  // "share_below_<x>", "share_<a>_<b>", "share_<a>_plus": turn the column name into a readable pay band without typing any amount.
+  const band = (col) => {
+    const p = col.replace(/^share_/, "").split("_"), rm = (x) => `RM ${n(Number(x), 0)}`;
+    return p[0] === "below" ? t(`Below ${rm(p[1])}`, `Bawah ${rm(p[1])}`) : p[1] === "plus" ? t(`${rm(p[0])} and over`, `${rm(p[0])} ke atas`) : t(`${rm(p[0])} to ${rm(p[1])}`, `${rm(p[0])} hingga ${rm(p[1])}`);
+  };
+
+  function wages() {
+    const f = (d) => (x) => (x == null ? "—" : n(x, d));
+    const rm0 = (x) => n(x, 0);
+    const dim = LM.rows("an_wage_dimensions_latest"), gen = LM.rows("an_gender_pay_latest"), dist = LM.rows("an_formal_distribution");
+    const of = (d) => dim.filter((r) => r.dimension === d);
+    const medBars = (d, title, order) => LM.bars(of(d).map((r) => ({ label: lab(r.category), value: r.median })).sort(order ? () => 0 : (a, b) => b.value - a.value), { fmt: rm0, title });
+    const bandCols = LM.table("an_formal_distribution").cols.filter((c) => c.startsWith("share_"));
+    const joined = dim.map((r) => { const g = gen.find((x) => x.dimension === r.dimension && x.category === r.category); return { ...r, dim_label: t(...DIMS[r.dimension]), cat_label: lab(r.category), ratio: g ? g.ratio_f_over_m : null }; });
+    const ageGap = gen.filter((r) => r.dimension === "age").map((r) => ({ label: lab(r.category), value: r.ratio_f_over_m }));
+    const ind = LM.rows("an_formal_industry").map((r) => ({ label: lab(r.industry), value: r.median })).sort((a, b) => b.value - a.value);
+    const demo = LM.rows("an_formal_demographics").map((r) => ({ ...r, cat_label: lab(r.category), dim_label: t(...({ sex: ["Sex", "Jantina"], age: ["Age", "Umur"], ethnicity: ["Ethnicity", "Etnik"] }[r.dimension])) }));
+    const cmp = LM.rows("an_wage_sources_compare");
+    return page(t("Pay in detail", "Gaji terperinci"),
+      t(`Two sources, kept apart: the household survey (${LM.per("wage.median.latest")}, everyone who is paid, by occupation, education, age and more) and the monthly record of formal-sector employees (${LM.pd("formal.median.latest")}, covering ${v("formal.vs_survey.coverage", 0)}% as many people as the survey). Medians are used because a few very high earners pull the mean up.`,
+        `Dua sumber, diasingkan: tinjauan isi rumah (${LM.per("wage.median.latest")}, semua yang bergaji, mengikut pekerjaan, pendidikan, umur dan lain-lain) dan rekod bulanan pekerja sektor formal (${LM.pd("formal.median.latest")}, meliputi ${v("formal.vs_survey.coverage", 0)}% daripada bilangan orang dalam tinjauan). Median digunakan kerana segelintir berpendapatan sangat tinggi menaikkan min.`),
+      h("div", { class: "kpis" },
+        kpi(t("Formal median pay", "Gaji median formal"), `RM ${n(LM.val("formal.median.latest"), 0)}`, t(`${sgn(LM.val("formal.median.yoy_pct"))}% vs a year earlier`, `${sgn(LM.val("formal.median.yoy_pct"))}% berbanding setahun lalu`)),
+        kpi(t("Top / bottom tenth", "Sepersepuluh atas / bawah"), `${v("formal.p90_over_p10.latest", 1)}x`, t(`${v("formal.p90_over_p10.first", 1)}x at the start of the series`, `${v("formal.p90_over_p10.first", 1)}x pada awal siri`)),
+        kpi(t("Lowest pay band", "Jalur gaji terendah"), `${v("formal.share_below_2000.latest")}%`, t(`of employees, from ${v("formal.share_below_2000.first")}% at the start`, `pekerja, daripada ${v("formal.share_below_2000.first")}% pada awal`)),
+        kpi(t("Real pay, bottom tenth", "Gaji sebenar, sepersepuluh bawah"), `${sgn(LM.val("formal.real_p10_yoy.latest"))}%`, t(`vs a year earlier, after prices (${LM.pd("formal.real_p10_yoy.latest")})`, `berbanding setahun lalu, selepas harga (${LM.pd("formal.real_p10_yoy.latest")})`))),
+      h("div", { class: "grid" },
+        card(t("Formal pay: bottom, middle and top", "Gaji formal: bawah, tengah dan atas"), t("Monthly pay at the 10th, 50th (median) and 90th percentile of formal-sector employees.", "Gaji bulanan pada persentil ke-10, ke-50 (median) dan ke-90 pekerja sektor formal."),
+          LM.line([ser("an_formal_distribution", "date", "p10", t("Bottom tenth (P10)", "Sepersepuluh bawah (P10)"), 0), ser("an_formal_distribution", "date", "p50", t("Median", "Median"), 1), ser("an_formal_distribution", "date", "p90", t("Top tenth (P90)", "Sepersepuluh atas (P90)"), 2)], { fmt: rm0, title: t("Formal monthly pay by percentile (RM)", "Gaji bulanan formal mengikut persentil (RM)") }),
+          t("Monthly series; individual months can jump because the median sits on round pay figures.", "Siri bulanan; bulan tertentu boleh melonjak kerana median jatuh pada angka gaji bulat.")),
+        card(t("Real pay growth by pay level", "Pertumbuhan gaji sebenar mengikut tahap gaji"), t("Year-on-year change after the consumer price index, for the bottom, middle and top of formal pay.", "Perubahan tahun ke tahun selepas indeks harga pengguna, bagi bawah, tengah dan atas gaji formal."),
+          LM.line([ser("an_formal_real_yoy", "date", "p10_real_yoy_pct", t("Bottom tenth", "Sepersepuluh bawah"), 0), ser("an_formal_real_yoy", "date", "p50_real_yoy_pct", t("Median", "Median"), 1), ser("an_formal_real_yoy", "date", "p90_real_yoy_pct", t("Top tenth", "Sepersepuluh atas"), 2)], { unit: "%", ref: 0, title: t("Real pay growth by percentile (%)", "Pertumbuhan gaji sebenar mengikut persentil (%)") }),
+          t("If the bottom tenth gains more than the rest, a minimum-wage change is one possible reason; this is a hypothesis and is not tested here.", "Jika sepersepuluh bawah naik lebih daripada yang lain, perubahan gaji minimum ialah satu sebab yang mungkin; ini hipotesis dan tidak diuji di sini.")),
+        card(t("Share of employees by pay band", "Bahagian pekerja mengikut jalur gaji"), t("Share of formal-sector employees in each monthly pay band.", "Bahagian pekerja sektor formal dalam setiap jalur gaji bulanan."),
+          LM.line(bandCols.map((c, i) => ser("an_formal_distribution", "date", c, band(c), i)), { unit: "%", zero: true, title: t("Employees by pay band (%)", "Pekerja mengikut jalur gaji (%)") })),
+        card(t("Median pay by occupation", "Gaji median mengikut pekerjaan"), t(`Household survey, ${LM.per("wage.occupation.highest")}.`, `Tinjauan isi rumah, ${LM.per("wage.occupation.highest")}.`), medBars("occupation", t("Median pay by occupation (RM)", "Gaji median mengikut pekerjaan (RM)"))),
+        card(t("Median pay by age", "Gaji median mengikut umur"), t("Household survey, by age group.", "Tinjauan isi rumah, mengikut kumpulan umur."), medBars("age", t("Median pay by age (RM)", "Gaji median mengikut umur (RM)"), true)),
+        card(t("Median pay by qualification", "Gaji median mengikut kelayakan"), t("Highest certificate held.", "Sijil tertinggi dipegang."), medBars("certificate", t("Median pay by certificate (RM)", "Gaji median mengikut sijil (RM)"))),
+        card(t("Median pay by industry", "Gaji median mengikut industri"), t("Official industry names (English); household survey.", "Nama industri rasmi (Inggeris); tinjauan isi rumah."), medBars("industry", t("Median pay by industry (RM)", "Gaji median mengikut industri (RM)"))),
+        card(t("Women's pay relative to men's, by age", "Gaji wanita berbanding lelaki, mengikut umur"), t(`Ratio of women's to men's median pay; 1 means equal. Women earn less in ${v("gender.pay.share_cells_female_lower", 0)}% of the ${LM.rows("an_gender_pay_latest").length} groups compared.`, `Nisbah gaji median wanita kepada lelaki; 1 bermaksud sama. Wanita memperoleh kurang dalam ${v("gender.pay.share_cells_female_lower", 0)}% daripada ${LM.rows("an_gender_pay_latest").length} kumpulan dibandingkan.`),
+          LM.bars(ageGap, { fmt: (x) => n(x, 2), title: t("Women's median pay as a share of men's, by age", "Gaji median wanita sebagai nisbah gaji lelaki, mengikut umur") }),
+          t("Groups are not adjusted for hours, experience or job type, so a ratio below 1 is a gap, not proof of unequal pay for equal work.", "Kumpulan tidak dilaraskan untuk jam, pengalaman atau jenis kerja, maka nisbah di bawah 1 ialah jurang, bukan bukti gaji tidak sama untuk kerja sama.")),
+        card(t("Formal pay by industry", "Gaji formal mengikut industri"), t(`Median monthly pay of formal-sector employees, ${LM.pd("formal.industry.highest")}; manufacturing and services industries only.`, `Gaji bulanan median pekerja sektor formal, ${LM.pd("formal.industry.highest")}; hanya industri pembuatan dan perkhidmatan.`), LM.bars(ind, { fmt: rm0, title: t("Formal median pay by industry (RM)", "Gaji median formal mengikut industri (RM)") })),
+        card(t("Formal pay by sex, age and ethnicity", "Gaji formal mengikut jantina, umur dan etnik"), "", LM.sortTable([
+          { key: "dim_label", label: t("Group", "Kumpulan") }, { key: "cat_label", label: t("Category", "Kategori") }, { key: "employees", label: t("Employees", "Pekerja"), fmt: f(0) },
+          { key: "median", label: t("Median RM", "Median RM"), fmt: f(0) }, { key: "median_yoy_pct", label: t("Change vs year ago %", "Perubahan setahun %"), fmt: f(1) }], demo, { label: t("Formal pay by group", "Gaji formal mengikut kumpulan") }),
+          t("Formal-sector records and the survey measure different groups of workers; see the caveat at the bottom of the page.", "Rekod sektor formal dan tinjauan mengukur kumpulan pekerja berbeza; lihat kaveat di bahagian bawah halaman."), true),
+        card(t("All pay groups, household survey", "Semua kumpulan gaji, tinjauan isi rumah"), t(`${joined.length} groups in ${LM.per("wage.median.latest")}, with women's pay as a share of men's where published.`, `${joined.length} kumpulan pada ${LM.per("wage.median.latest")}, dengan gaji wanita sebagai nisbah gaji lelaki jika diterbitkan.`), LM.sortTable([
+          { key: "dim_label", label: t("Group", "Kumpulan") }, { key: "cat_label", label: t("Category", "Kategori") }, { key: "recipients_k", label: t("Recipients, thousands", "Penerima, ribu"), fmt: f(1) },
+          { key: "median", label: t("Median RM", "Median RM"), fmt: f(0) }, { key: "mean", label: t("Mean RM", "Min RM"), fmt: f(0) }, { key: "median_cagr_pct", label: t("Median growth %/yr", "Pertumbuhan median %/thn"), fmt: f(1) }, { key: "ratio", label: t("Women / men", "Wanita / lelaki"), fmt: f(2) }], joined, { label: t("All pay groups", "Semua kumpulan gaji"), sort: "median", dir: -1 }),
+          t("Click a column heading to sort. Categories within a group can overlap with other groups (for example, citizens and ethnic groups), so do not add them up.", "Klik tajuk lajur untuk isih. Kategori dalam satu kumpulan boleh bertindih dengan kumpulan lain (contohnya warganegara dan kumpulan etnik), maka jangan jumlahkan."), true),
+        card(t("Do the two sources agree?", "Adakah kedua-dua sumber selari?"), t(`The formal records cover about ${v("formal.vs_survey.coverage", 0)}% as many people as the survey, and the medians are close (ratio ${v("formal.vs_survey.median_ratio", 2)}).`, `Rekod formal meliputi kira-kira ${v("formal.vs_survey.coverage", 0)}% daripada bilangan orang dalam tinjauan, dan median hampir sama (nisbah ${v("formal.vs_survey.median_ratio", 2)}).`), LM.sortTable([
+          { key: "year", label: t("Year", "Tahun") }, { key: "survey_median", label: t("Survey median RM", "Median tinjauan RM"), fmt: f(0) }, { key: "formal_avg_of_monthly_medians", label: t("Formal, average of monthly medians RM", "Formal, purata median bulanan RM"), fmt: f(0) },
+          { key: "survey_recipients_k", label: t("Survey recipients, thousands", "Penerima tinjauan, ribu"), fmt: f(0) }, { key: "formal_avg_employees_k", label: t("Formal employees, thousands", "Pekerja formal, ribu"), fmt: f(0) }], cmp, { label: t("Source comparison", "Perbandingan sumber") }),
+          t("The formal figure is an average of monthly medians, not a yearly median, so a small gap is expected.", "Angka formal ialah purata median bulanan, bukan median tahunan, maka sedikit beza dijangka."), true)),
+      cav("A05"), cav("A04"));
+  }
+
   // ------------------------------------------------------------------ prices
   function prices() {
     const div = LM.rows("an_coicop_inflation").filter((r) => r.division !== "overall");
@@ -230,6 +306,7 @@
     { id: "overview", en: "Overview", ms: "Ringkasan", render: overview },
     { id: "jobs", en: "Jobs", ms: "Pekerjaan", render: jobs },
     { id: "pay", en: "Pay", ms: "Gaji", render: pay },
+    { id: "wages", en: "Pay detail", ms: "Gaji terperinci", render: wages },
     { id: "prices", en: "Prices", ms: "Harga", render: prices },
     { id: "states", en: "States", ms: "Negeri", render: states },
     { id: "districts", en: "Districts", ms: "Daerah", render: districts },
