@@ -348,11 +348,16 @@
       const W = Math.max(240, holder.clientWidth || 320), bx = 16, bw = W - 32, X = (c) => bx + (c / 100) * bw, H = 90;
       const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": aria });
       svg.append(svgEl("rect", { class: "track", x: bx, y: 40, width: bw, height: 14, rx: 7 }));
-      ticks.forEach((tk, i) => {
-        const x = X(tk.c);
-        svg.append(svgEl("line", { class: "axis", x1: x, x2: x, y1: 38, y2: 58 }));
-        if (i === 0 || i === ticks.length - 1 || i === Math.floor(ticks.length / 2)) svg.append(svgEl("text", { x, y: 76, "text-anchor": i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle" }, rm(tk.v)));
-      });
+      const placed = [];  // label extents already drawn; a label that would touch one is left out (the data table has every value)
+      const labelAt = (i) => {
+        const x = X(ticks[i].c), txt = rm(ticks[i].v), wpx = txt.length * 8, anchor = i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle";
+        const lo = anchor === "start" ? x : anchor === "end" ? x - wpx : x - wpx / 2, hi = lo + wpx;
+        if (placed.some((p) => lo < p.hi + 10 && hi > p.lo - 10)) return;
+        placed.push({ lo, hi });
+        svg.append(svgEl("text", { x, y: 76, "text-anchor": anchor }, txt));
+      };
+      ticks.forEach((tk) => { const x = X(tk.c); svg.append(svgEl("line", { class: "axis", x1: x, x2: x, y1: 38, y2: 58 })); });
+      [0, ticks.length - 1, Math.floor(ticks.length / 2)].forEach(labelAt);
       const mx = X(pos);
       svg.append(svgEl("path", { class: "marker", d: `M${mx} 38 l-8 -12 h16 z` }),
         svgEl("text", { class: "bar-l", x: mx, y: 14, "text-anchor": mx < 40 ? "start" : mx > W - 40 ? "end" : "middle" }, t("You", "Anda")));
