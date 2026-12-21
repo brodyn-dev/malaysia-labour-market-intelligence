@@ -60,6 +60,15 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data site
           git commit -m "Update data from OpenDOSM"
-          # main may have moved while the job ran: replay this commit on top of it, then push (a conflict fails the job)
+          # main may have moved while the job ran. The data was built and audited against the code that was checked out,
+          # so if anything under analysis/, data/ or site/ changed meanwhile, stop instead of pushing data that may not
+          # match the new code. Other changes (docs, workflows) are replayed under; a rebase conflict also fails the job.
+          git fetch origin main
+          moved=$(git diff --name-only HEAD~1 origin/main -- analysis data site)
+          if [ -n "$moved" ]; then
+            echo "::error::main changed under analysis/, data/ or site/ while this job ran; nothing was pushed. Re-run the workflow."
+            echo "$moved"
+            exit 1
+          fi
           git pull --rebase origin main
           git push
