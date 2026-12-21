@@ -21,7 +21,7 @@
 
 - Atas permintaan user: seluruh sejarah `main` (18 commit) ditulis semula kepada emel noreply; pokok fail sebelum/selepas SAMA (disahkan), emel tiada dalam kandungan fail. Force push dengan `--force-with-lease` terikat pada SHA remote; audit CI lulus pada kepala baharu.
 - Semua SHA berubah. Klon lain perlu klon semula. Nama penulis (bukan emel) masih dalam commit.
-- Had: SHA commit lama mungkin masih boleh dicapai di GitHub sehingga pengumpulan sampah (boleh minta Sokongan GitHub purge). Salinan sandaran LOKAL masih memegang emel lama: branch `backup/pre-noreply-rewrite`, `backup/pre-history-rewrite`, ref `refs/original/*` dan fail `.bundle` dalam scratchpad sesi; padam selepas user puas hati.
+- Had: SHA commit lama mungkin masih boleh dicapai di GitHub sehingga pengumpulan sampah (boleh minta Sokongan GitHub purge). Sandaran LOKAL (branch `backup/pre-noreply-rewrite`, `backup/pre-history-rewrite`, ref `refs/original/*`, fail `.bundle`) sudah DIPADAM atas arahan user, termasuk reflog dan objek tak dirujuk (`gc --prune=now`); tiada commit dengan emel peribadi tinggal di komputer ini. Tiada jalan kembali ke sejarah lama kecuali SHA lama di GitHub (belum di-purge).
 
 ## 2026-12-21 — Fail Power BI v1 dipindah ke archive/
 
