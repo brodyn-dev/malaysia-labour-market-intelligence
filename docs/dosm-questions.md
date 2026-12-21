@@ -12,7 +12,7 @@ Dataset names are the file names under `https://storage.dosm.gov.my/` (folders `
 
 ## Draft message
 
-Subject: Questions on OpenDOSM labour and wage datasets (levels, real wages, one outlier month, constituency tables)
+Subject: Questions on OpenDOSM labour and wage datasets (levels, real wages, one outlier month, constituency and district tables)
 
 Dear DOSM Data Team,
 
@@ -140,6 +140,25 @@ We suspect a region missing from the early state tables (not confirmed).
 31 of 3,312 group-year rows have a mean below the median (for example `wages_age`, both sexes, age 15 to 19, 2014:
 median 900, mean 898). We understand this can occur in skewed or rounded data; please confirm the median is rounded or
 interpolated in a way that explains it.
+
+---
+
+### 13. How are district and constituency estimates produced? (`lfs_district`, `lfs_parlimen`, `lfs_dun`)
+
+- **Observation:** the three tables give labour force, employed, unemployed, outside the labour force and three rates per area and
+  year (districts 2018 to 2024, parliamentary seats and state seats 2021 to 2023). They have no standard error, confidence
+  interval, sample size or flag for modelled values, and we found no description of the method in the files.
+- **What we measured (our own calculation, not a DOSM statement):** the unemployment rate of a seat is a very strong guide to its
+  rate two years earlier (correlation 0.92 across 195 parliamentary seats), and the year-to-year change is only slightly larger for
+  the smallest areas than for the largest (districts: 0.61 against 0.51 points on average; the gap is not consistent across
+  districts, parliamentary seats and state seats). A direct survey estimate for a seat with a small labour force would normally
+  be expected to move more, so this may mean the figures are modelled or smoothed. This is a hypothesis; we cannot tell from the data.
+- **Questions:** (a) Are these direct survey estimates, or small-area model estimates (and if so, which method and inputs)?
+  (b) Is there a published measure of precision, or a minimum labour force below which figures should not be compared?
+  (c) Are 2021 to 2023 seat figures comparable with each other given the boundary and weight changes (see question 4)?
+- **Why it matters:** our report shows these as the most local figures. Without the method we cannot say how much weight a single
+  seat's rate or its change over time can bear, so the report treats seats under 20 thousand in the labour force as unranked
+  (our own precaution, not a DOSM rule) and says that the method is undocumented.
 
 ---
 
