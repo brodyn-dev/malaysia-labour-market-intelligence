@@ -342,3 +342,28 @@ mei.leading_yoy.latest,macro,2.2046,,%,2026-08,mei,
 mei.leading_diffusion.latest,macro,85.7,,index,2026-08,mei,"Diffusion index: share of leading components rising; above 50 means most are rising (common convention, not verified in DOSM notes)."
 mei.coincident_diffusion.latest,macro,66.7,,index,2026-08,mei,
 mei.leading_yoy.avg_last6,macro,1.4545,,%,2026-03..2026-08,mei,
+ipi.mfg.corr_with_gdp,activity,0.9982,,r,excl. 2020-21,"ipi_1d,productivity_qtr","Year-on-year manufacturing production index vs real manufacturing value added, n=34. A near-perfect match suggests quarterly value added is derived from the IPI (hypothesis, not confirmed by DOSM), so this is a consistency check, not independent evidence."
+ipi.mfg.corr_with_jobs,activity,0.1134,,r,excl. 2020-21,"ipi_1d,productivity_qtr",Same IPI growth vs manufacturing employment growth. Descriptive.
+ipi.mfg.corr_with_jobs_all,activity,0.363,,r,2016..2026,"ipi_1d,productivity_qtr",
+ipi.latest_yoy,activity,6.183,,%,2026-10,ipi,
+services.establishment_employees.latest,activity,4695.647,,k,2026-07,"services_headline,productivity_qtr","Employees reported by services-sector establishments (establishment survey, scope not verified)."
+services.establishment_coverage.latest,activity,44.4,,% of LFS services jobs,2026-07,"services_headline,productivity_qtr",Establishment-survey employees / LFS services employment. Below 100% means the survey covers only part of services (scope not verified).
+services.wage_per_employee.latest,activity,2564.3333,,RM/month,2026-07,services_headline,Quarterly wages bill / employees / 3. Average over all establishment employees; includes allowances (definition not verified); not comparable to the household-survey median wage.
+services.employees_vs_lfs.corr,activity,0.7095,,r,2020..2026,"services_headline,productivity_qtr","Establishment survey vs LFS services employment growth, n=27. Two independent sources."
+services.wage_per_employee.yoy_latest,activity,2.39,,%,2026-07,services_headline,
+services.volume_vs_gdp.corr,activity,0.9284,,r,excl. 2020-21,"services_volume_headline,gdp_qtr_real","Year-on-year services volume index vs year-on-year real GDP, n=34."
+wrt.volume.latest_yoy,activity,4.493,,%,2026-10,iowrt,"Wholesale and retail trade volume index, year-on-year."
+trade.exports_vs_mfg_output.corr,activity,0.8558,,r,excl. 2020-21,"trade_headline,productivity_qtr","Nominal exports growth vs real manufacturing value added growth, n=34 (nominal vs real, so prices add noise)."
+trade.exports_vs_mfg_jobs.corr,activity,0.0136,,r,excl. 2020-21,"trade_headline,productivity_qtr",
+trade.balance.latest,activity,41973039091.0,,RM,2026-11,trade_headline,Monthly trade balance (value unit as published; not verified).
+ppi.vs_cpi.best_corr,prices,0.446,,r,"2015..latest, PPI leading by 0 months","ppi,cpi_2d","Year-on-year producer prices vs consumer prices 0 months later, n=142; best of lags 0/3/6. Descriptive."
+ppi.yoy.latest,prices,13.966,,%,2026-10,ppi,
+fertility.tfr.latest,demography,1.5,,births per woman,2025,fertility,
+fertility.tfr.first,demography,6.28,,births per woman,1958,fertility,
+fertility.below_replacement_since,demography,2013,,year,,fertility,"First year from which the TFR stays below 2.1, a common replacement-level convention (not a DOSM figure)."
+fertility.peak_age_group.latest,demography,99.3,30-34,"births per 1,000 women",2025,fertility,
+pop.children_0_14.share_latest,demography,21.2,,%,2026,population_malaysia,Children share; with the TFR this signals slower future labour supply growth.
+pop.children_0_14.share_2010,demography,27.36,,%,2010,population_malaysia,
+life_expectancy.both.latest,demography,75.5,,years,2026,life_expectancy,Life expectancy at birth.
+life_expectancy.female_minus_male.latest,demography,4.9,,years,2026,life_expectancy,
+life_expectancy.gain_since_2010,demography,1.4,,years,2010..2026,life_expectancy,

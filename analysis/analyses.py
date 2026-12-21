@@ -116,6 +116,7 @@ def run(t, add):
     cost_of_living(t, tables, I, add)
     households(t, tables, I, add)
     macro_links(t, tables, I, add)
+    activity_links(t, tables, I, add)
 
     bad = [i["key"] for i in ins if isinstance(i["value"], float) and not math.isfinite(i["value"])]
     add("A06", "analysis", "error" if bad else "info", "fail" if bad else "pass",
@@ -1634,3 +1635,172 @@ def macro_links(t, tables, I, add):
     I("mei.coincident_diffusion.latest", "macro", mei[lm]["coincident_diffusion"], "index", ym(lm), "mei")
     ly = [lead_yoy[d] for d in mdates[-6:] if d in lead_yoy]
     I("mei.leading_yoy.avg_last6", "macro", mean(ly), "%", f"{ym(mdates[-6])}..{ym(lm)}", "mei")
+
+
+# ----------------------------------------------------------------------------- 15. activity indicators, trade, prices, fertility, longevity
+def qavg(rows, key, value):
+    """Quarter-start date -> average of 3 monthly values (only complete quarters)."""
+    g = {}
+    for x in rows:
+        if x.get(value) is None:
+            continue
+        d = x["date"]
+        q = f"{d[:4]}-{3 * ((int(d[5:7]) - 1) // 3) + 1:02d}-01"
+        g.setdefault(q, []).append(x[value])
+    return {q: mean(v) for q, v in g.items() if len(v) == 3}
+
+
+def activity_links(t, tables, I, add):
+    # ---------- A. Manufacturing output (IPI) vs manufacturing jobs
+    ipi = [x for x in t["ipi_1d"] if x["series"] == "abs" and x["section"] == "C"]
+    ipq = qavg(ipi, "date", "index")
+    pq = {(x["sector"], x["date"]): x for x in t["productivity_qtr"] if x["series"] == "abs"}
+    rows = []
+    for q in sorted(ipq):
+        q0 = add_year(q, -1)
+        if q0 in ipq and ("p3", q) in pq and ("p3", q0) in pq:
+            rows.append({"date": q, "ipi_mfg_yoy_pct": r(pct(ipq[q0], ipq[q]), 2),
+                         "mfg_employment_yoy_pct": r(pct(pq[("p3", q0)]["employment"], pq[("p3", q)]["employment"]), 2),
+                         "mfg_output_yoy_pct": r(pct(pq[("p3", q0)]["gdp"], pq[("p3", q)]["gdp"]), 2)})
+    tables["an_ipi_vs_mfg_jobs"] = rows
+    ex = [x for x in rows if not "2020-01-01" <= x["date"] <= "2022-01-01"]
+    S = "ipi_1d,productivity_qtr"
+    c_out = pearson([x["ipi_mfg_yoy_pct"] for x in ex], [x["mfg_output_yoy_pct"] for x in ex])
+    c_job = pearson([x["ipi_mfg_yoy_pct"] for x in ex], [x["mfg_employment_yoy_pct"] for x in ex])
+    I("ipi.mfg.corr_with_gdp", "activity", c_out, "r", "excl. 2020-21", S,
+      note=f"Year-on-year manufacturing production index vs real manufacturing value added, n={len(ex)}. A near-perfect match suggests quarterly value added is derived from the IPI (hypothesis, not confirmed by DOSM), so this is a consistency check, not independent evidence.")
+    I("ipi.mfg.corr_with_jobs", "activity", c_job, "r", "excl. 2020-21", S, note="Same IPI growth vs manufacturing employment growth. Descriptive.")
+    cm = pearson([x["ipi_mfg_yoy_pct"] for x in rows], [x["mfg_employment_yoy_pct"] for x in rows])
+    I("ipi.mfg.corr_with_jobs_all", "activity", cm, "r", f"{rows[0]['date'][:4]}..{rows[-1]['date'][:4]}", S)
+    if c_out > 0.99:
+        add("A20", "analysis", "info", "pass", "Manufacturing IPI and manufacturing value added are almost identical",
+            f"Correlation {c_out:.3f}: the two are probably not independent sources (hypothesis).")
+    add("A17", "analysis", "info" if c_out > 0.7 else "warning", "pass" if c_out > 0.7 else "warn",
+        "Manufacturing production index tracks manufacturing value added",
+        f"Correlation of year-on-year growth {c_out:.2f} (n={len(ex)}, excl. 2020-21). Threshold 0.7.")
+    ipm = {x["date"]: x["index"] for x in t["ipi"] if x["series"] == "abs"}
+    ld = max(ipm)
+    I("ipi.latest_yoy", "activity", next(x["index"] for x in t["ipi"] if x["series"] == "growth_yoy" and x["date"] == ld), "%", ym(ld), "ipi")
+
+    # ---------- B. Services establishments: employees, wages per employee vs LFS
+    sh = {x["date"]: x for x in t["services_headline"]}
+    sd = sorted(sh)
+    lq = {x["date"]: x for x in t["lfs_qtr"]}
+    srows = []
+    for d in sd:
+        row = {"date": d, "establishment_employees": sh[d]["employees"], "wages_rm": sh[d]["wages"], "revenue_rm": sh[d]["revenue"],
+               "wage_per_employee_rm_qtr": r(sh[d]["wages"] / sh[d]["employees"], 0), "revenue_per_employee_rm_qtr": r(sh[d]["revenue"] / sh[d]["employees"], 0)}
+        if ("p5", d) in pq:
+            row["lfs_services_employment_k"] = pq[("p5", d)]["employment"]
+            row["coverage_pct"] = r(100 * sh[d]["employees"] / 1000 / pq[("p5", d)]["employment"], 1)
+        d0 = add_year(d, -1)
+        if d0 in sh:
+            row["employees_yoy_pct"] = r(pct(sh[d0]["employees"], sh[d]["employees"]), 2)
+            row["wage_per_employee_yoy_pct"] = r(pct(sh[d0]["wages"] / sh[d0]["employees"], sh[d]["wages"] / sh[d]["employees"]), 2)
+            if ("p5", d) in pq and ("p5", d0) in pq:
+                row["lfs_services_employment_yoy_pct"] = r(pct(pq[("p5", d0)]["employment"], pq[("p5", d)]["employment"]), 2)
+        srows.append(row)
+    tables["an_services_establishments"] = srows
+    la = srows[-1]
+    S = "services_headline,productivity_qtr"
+    I("services.establishment_employees.latest", "activity", la["establishment_employees"] / 1000, "k", ym(la["date"]), S,
+      note="Employees reported by services-sector establishments (establishment survey, scope not verified).")
+    if "coverage_pct" in la:
+        I("services.establishment_coverage.latest", "activity", la["coverage_pct"], "% of LFS services jobs", ym(la["date"]), S,
+          note="Establishment-survey employees / LFS services employment. Below 100% means the survey covers only part of services (scope not verified).")
+    I("services.wage_per_employee.latest", "activity", la["wage_per_employee_rm_qtr"] / 3, "RM/month", ym(la["date"]), "services_headline",
+      note="Quarterly wages bill / employees / 3. Average over all establishment employees; includes allowances (definition not verified); not comparable to the household-survey median wage.")
+    ys = [x for x in srows if "employees_yoy_pct" in x and "lfs_services_employment_yoy_pct" in x]
+    if len(ys) >= 8:
+        I("services.employees_vs_lfs.corr", "activity", pearson([x["employees_yoy_pct"] for x in ys], [x["lfs_services_employment_yoy_pct"] for x in ys]), "r",
+          f"{ys[0]['date'][:4]}..{ys[-1]['date'][:4]}", S, note=f"Establishment survey vs LFS services employment growth, n={len(ys)}. Two independent sources.")
+    I("services.wage_per_employee.yoy_latest", "activity", la.get("wage_per_employee_yoy_pct"), "%", ym(la["date"]), "services_headline")
+    add("A18", "analysis", "info", "pass", "Services establishment survey joins with LFS services employment",
+        f"{len(ys)} quarters with year-on-year comparison; coverage {min(x['coverage_pct'] for x in srows if 'coverage_pct' in x)}-{max(x['coverage_pct'] for x in srows if 'coverage_pct' in x)}% of LFS services jobs.")
+
+    # services activity volume vs GDP services
+    sv = {x["date"]: x["volume"] for x in t["services_volume_headline"]}
+    gs = {x["date"]: x["value"] for x in t["gdp_qtr_real"] if x["series"] == "abs"}
+    qd = sorted(d for d in sv if d in gs and add_year(d, -1) in sv and add_year(d, -1) in gs and not "2020-01-01" <= d <= "2022-01-01")
+    if len(qd) > 8:
+        a = [pct(sv[add_year(d, -1)], sv[d]) for d in qd]
+        b = [pct(gs[add_year(d, -1)], gs[d]) for d in qd]
+        I("services.volume_vs_gdp.corr", "activity", pearson(a, b), "r", "excl. 2020-21", "services_volume_headline,gdp_qtr_real",
+          note=f"Year-on-year services volume index vs year-on-year real GDP, n={len(qd)}.")
+
+    # ---------- C. Wholesale/retail and trade
+    io = [x for x in t["iowrt"] if x["series"] == "abs"]
+    iq = qavg(io, "date", "volume")
+    I("wrt.volume.latest_yoy", "activity", next(x["volume"] for x in t["iowrt"] if x["series"] == "growth_yoy" and x["date"] == max(y["date"] for y in t["iowrt"])), "%",
+      ym(max(y["date"] for y in t["iowrt"])), "iowrt", note="Wholesale and retail trade volume index, year-on-year.")
+    tr = [x for x in t["trade_headline"] if x["series"] == "abs"]
+    tq = {}
+    for x in tr:
+        d = x["date"]
+        q = f"{d[:4]}-{3 * ((int(d[5:7]) - 1) // 3) + 1:02d}-01"
+        tq.setdefault(q, []).append(x)
+    tqs = {q: {"exports": sum(z["exports"] for z in v), "imports": sum(z["imports"] for z in v)} for q, v in tq.items() if len(v) == 3}
+    trows = []
+    for q in sorted(tqs):
+        q0 = add_year(q, -1)
+        if q0 in tqs and ("p3", q) in pq and ("p3", q0) in pq and q >= "2015-01-01":
+            trows.append({"date": q, "exports_yoy_pct": r(pct(tqs[q0]["exports"], tqs[q]["exports"]), 2),
+                          "mfg_employment_yoy_pct": r(pct(pq[("p3", q0)]["employment"], pq[("p3", q)]["employment"]), 2),
+                          "mfg_output_yoy_pct": r(pct(pq[("p3", q0)]["gdp"], pq[("p3", q)]["gdp"]), 2)})
+    tables["an_exports_vs_mfg"] = trows
+    tex = [x for x in trows if not "2020-01-01" <= x["date"] <= "2022-01-01"]
+    I("trade.exports_vs_mfg_output.corr", "activity", pearson([x["exports_yoy_pct"] for x in tex], [x["mfg_output_yoy_pct"] for x in tex]), "r", "excl. 2020-21",
+      "trade_headline,productivity_qtr", note=f"Nominal exports growth vs real manufacturing value added growth, n={len(tex)} (nominal vs real, so prices add noise).")
+    I("trade.exports_vs_mfg_jobs.corr", "activity", pearson([x["exports_yoy_pct"] for x in tex], [x["mfg_employment_yoy_pct"] for x in tex]), "r", "excl. 2020-21",
+      "trade_headline,productivity_qtr")
+    ltd = max(x["date"] for x in tr)
+    I("trade.balance.latest", "activity", next(x["balance"] for x in tr if x["date"] == ltd), "RM", ym(ltd), "trade_headline", note="Monthly trade balance (value unit as published; not verified).")
+
+    # ---------- D. Producer prices vs consumer prices (cost pressure)
+    ppiy = {x["date"]: x["index"] for x in t["ppi"] if x["series"] == "growth_yoy"}
+    cp = {x["date"]: x["index"] for x in t["cpi_2d"] if x["division"] == "overall"}
+    cpy = {d: 100 * (cp[d] / cp[add_months(d, -12)] - 1) for d in cp if add_months(d, -12) in cp}
+    both = sorted(d for d in ppiy if d in cpy and d >= "2015-01-01")
+    if len(both) > 24:
+        best = []
+        for L in (0, 3, 6):
+            pr = [(ppiy[d], cpy[add_months(d, L)]) for d in both if add_months(d, L) in cpy]
+            best.append((pearson([p[0] for p in pr], [p[1] for p in pr]), L, len(pr)))
+        c, L, n = max(best, key=lambda z: z[0])
+        I("ppi.vs_cpi.best_corr", "prices", c, "r", f"2015..latest, PPI leading by {L} months", "ppi,cpi_2d",
+          note=f"Year-on-year producer prices vs consumer prices {L} months later, n={n}; best of lags 0/3/6. Descriptive.")
+    I("ppi.yoy.latest", "prices", ppiy[max(ppiy)], "%", ym(max(ppiy)), "ppi")
+
+    # ---------- E. Fertility and longevity
+    fr = {(x["date"][:4], x["age_group"]): x["fertility_rate"] for x in t["fertility"]}
+    fy = sorted({k[0] for k in fr if k[1] == "tfr"})
+    frows = [{"year": int(y), "tfr": fr[(y, "tfr")]} for y in fy]
+    tables["an_fertility"] = frows
+    S = "fertility"
+    lf_, f1 = frows[-1], frows[0]
+    I("fertility.tfr.latest", "demography", lf_["tfr"], "births per woman", str(lf_["year"]), S)
+    I("fertility.tfr.first", "demography", f1["tfr"], "births per woman", str(f1["year"]), S)
+    below = next((x for x in frows if x["tfr"] < 2.1 and all(z["tfr"] < 2.1 for z in frows if z["year"] >= x["year"])), None)
+    if below:
+        I("fertility.below_replacement_since", "demography", below["year"], "year", "", S,
+          note="First year from which the TFR stays below 2.1, a common replacement-level convention (not a DOSM figure).")
+    peak_age = max((a for (y, a) in fr if y == str(lf_["year"]) and a != "tfr"), key=lambda a: fr[(str(lf_["year"]), a)])
+    I("fertility.peak_age_group.latest", "demography", fr[(str(lf_["year"]), peak_age)], "births per 1,000 women", str(lf_["year"]), S, label=peak_age)
+    # simple cohort lens: births-implied entrants. TFR 15 years ago vs now says little; use age 0-14 vs 15-64 from population
+    ps = {x["year"]: x for x in tables["an_population_structure"]}
+    I("pop.children_0_14.share_latest", "demography", ps[max(ps)]["share_0_14_pct"], "%", str(max(ps)), "population_malaysia",
+      note="Children share; with the TFR this signals slower future labour supply growth.")
+    I("pop.children_0_14.share_2010", "demography", ps[2010]["share_0_14_pct"], "%", "2010", "population_malaysia")
+
+    le = {(x["date"][:4], x["sex"]): x["life_expectancy"] for x in t["life_expectancy"] if x["ethnicity"] == "overall"}
+    ly = sorted({k[0] for k in le})
+    lrows = [{"year": int(y), "both": le.get((y, "both")), "male": le.get((y, "male")), "female": le.get((y, "female"))} for y in ly]
+    tables["an_life_expectancy"] = lrows
+    l0 = lrows[-1]
+    S = "life_expectancy"
+    I("life_expectancy.both.latest", "demography", l0["both"], "years", str(l0["year"]), S, note="Life expectancy at birth.")
+    I("life_expectancy.female_minus_male.latest", "demography", r(l0["female"] - l0["male"], 1), "years", str(l0["year"]), S)
+    y10 = next(x for x in lrows if x["year"] == 2010)
+    I("life_expectancy.gain_since_2010", "demography", r(l0["both"] - y10["both"], 1), "years", f"2010..{l0['year']}", S)
+    add("A19", "analysis", "info", "pass", "Fertility and life expectancy cover the labour-market years",
+        f"TFR {frows[0]['year']}..{frows[-1]['year']}, life expectancy {lrows[0]['year']}..{lrows[-1]['year']}.")

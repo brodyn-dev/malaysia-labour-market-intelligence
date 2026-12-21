@@ -48,6 +48,8 @@ hh_income hh_income_state hh_inequality hh_inequality_state hh_poverty hh_povert
 hies_state hies_district hies_malaysia_percentile hies_state_percentile
 population_malaysia gdp_qtr_real gdp_qtr_real_sa gdp_annual_real_supply gdp_annual_nominal_income
 gdp_state_real_supply gdp_lookup mei
+ipi ipi_1d services_volume_headline services_volume_subsector services_headline iowrt trade_headline ppi
+fertility life_expectancy
 """.split()
 
 # Large geographic tables go to a separate data_geo.js so the core page loads fast.
@@ -72,7 +74,7 @@ DICTIONARIES = {"msic", "mcoicop"}
 CATEGORICAL = {
     "date", "state", "sex", "ethnicity", "age", "sector", "industry", "band", "variable",
     "series", "subsector", "district", "parlimen", "dun", "education", "certificate",
-    "section", "occupation", "skill", "strata", "code", "desc_en", "desc_bm", "division", "percentile", "component", "method",
+    "section", "occupation", "skill", "strata", "code", "desc_en", "desc_bm", "division", "percentile", "component", "method", "age_group",
 }
 
 checks = []
@@ -95,6 +97,16 @@ def folder(name):
         return "gdp"
     if name == "mei":
         return "mei"
+    if name in ("fertility", "life_expectancy"):
+        return "demography"
+    if name.startswith("ipi"):
+        return "ipi"
+    if name.startswith("services_"):
+        return "services"
+    if name.startswith("trade_"):
+        return "trade"
+    if name in ("iowrt", "ppi"):
+        return name
     return "cpi" if name.startswith("cpi_") else "labour"
 
 
