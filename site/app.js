@@ -89,7 +89,8 @@
     const raw = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(raw));
     const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw);
     const a = Math.floor(lo / step) * step, out = [];
-    for (let v = a; v <= hi + step * 0.5; v += step) out.push(Math.round(v / step) * step);
+    // Run on to the first tick at or above the maximum, so the plot always contains all the data.
+    for (let v = a; out.length < 60; v += step) { out.push(Math.round(v / step) * step); if (v >= hi - step * 1e-9) break; }
     return out;
   };
 

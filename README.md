@@ -17,6 +17,7 @@ survey with wages, consumer prices, household income, GDP, population and sector
 | Prices | Cost of living by category against wages |
 | States | State comparison of unemployment, wages and growth |
 | Economy | GDP vs jobs, factory output, services activity, leading indicators |
+| Population and labour force | Where labour force growth came from (men, women, population, participation), people supported per worker, population estimate vs survey |
 | Exports and jobs | Exports vs factory output and factory jobs, delay test, domestic vs re-exports |
 | People | Age structure, fertility, life expectancy, household income, poverty |
 | Data quality | Every automated check with its result, and the list of source tables |
