@@ -1,0 +1,8 @@
+# Upload only the static site (site/) and vercel.json.
+archive/
+analysis/
+data/
+.github/
+.claude/
+*.md
+LICENSE

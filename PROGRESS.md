@@ -17,6 +17,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Hos di Vercel (LIVE, awam)
+
+- URL: https://malaysia-labour-market.vercel.app (projek `brodyn-dev/malaysia-labour-market`). Dilog masuk oleh user melalui CLI (peranti); tiada token disimpan dalam repo (`.env.local` dan `.vercel` diabaikan git).
+- `vercel link` menyambung projek terus ke repo GitHub: setiap push ke `main` (termasuk commit data oleh bot harian) akan redeploy sendiri. `.vercelignore` memastikan hanya `site/` + `vercel.json` dimuat naik (bukan `archive/`, `data/`, kod).
+- Disahkan: semua fail 200 tanpa log masuk, header keselamatan ada, `archive/...pbix` dan `README.md` 404, 8 halaman render tanpa ralat konsol.
+- Lesen data DOSM masih BELUM disahkan, namun laporan kini awam. Repo kekal PRIVATE (tidak diubah).
+- Belum disemak: deploy automatik daripada commit bot (akan terbukti pada keluaran data seterusnya); domain tersuai tiada.
+
 ## 2026-12-21 — Sejarah ditulis semula (emel peribadi dibuang)
 
 - Atas permintaan user: seluruh sejarah `main` (18 commit) ditulis semula kepada emel noreply; pokok fail sebelum/selepas SAMA (disahkan), emel tiada dalam kandungan fail. Force push dengan `--force-with-lease` terikat pada SHA remote; audit CI lulus pada kepala baharu.

@@ -20,6 +20,8 @@ survey with wages, consumer prices, household income, GDP, population and sector
 | People | Age structure, fertility, life expectancy, household income, poverty |
 | Data quality | Every automated check with its result, and the list of source tables |
 
+Live: https://malaysia-labour-market.vercel.app
+
 Every chart has a data table beneath it. Every number in the text is computed from the data, never typed by hand
 (the audit enforces this).
 
