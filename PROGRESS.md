@@ -19,6 +19,12 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Ujian pengguna pertama `#/me`: tiada jalan untuk orang tanpa pendapatan
+
+- User cuba dengan data sendiri: gaji dibiar kosong tidak keluar apa-apa berguna, dan tanya "kalau orang tu jobless?". Betul: kosong cuma paparan arahan, `0` keluar ralat. Kini kosong atau `0` (mod Gaji dan Isi rumah) menunjukkan pautan "Compare your job search instead" yang menukar ke situasi Mencari kerja; `0` juga dapat kad "No income to compare". Audit menyemak kedua-dua keadaan (pay kosong, pay 0).
+- Pengajaran: ujian pengguna sebenar jumpa jalan buntu yang audit tidak fikir. Situasi "tiada kerja dan tak mencari" (luar tenaga buruh) masih tiada jalan sendiri (peringkat 3, data lemah).
+- Belum diuji dengan orang lain selain user.
+
 ## 2026-12-21 — Statistik graduan: tiada dalam data terbuka, soalan 14 ditambah
 
 - Diminta menambah statistik graduan DOSM ke halaman `#/me`. Semak katalog OpenDOSM (247 set data) dan folder `labour/`: TIADA jadual graduan; ia hanya terbit dalam laporan tahunan Graduates Statistics (PDF). Tiada kod diubah; angka dari akhbar tidak dimasukkan (peraturan: semua angka dikira dari data).

@@ -554,8 +554,12 @@
       const money = mode === "pay" || mode === "house", raw = mode === "pay" ? me.pay : me.hh, x = money ? meNum(raw) : null;
       const chosen = mode === "seek" ? me.skTime : mode === "grad" ? me.grCert : String(raw).trim();
       let cards;
-      if (!chosen) cards = [card(t("Start with one answer", "Mulakan dengan satu jawapan"), prompts[mode][0])];
-      else if (money && (x == null || x <= 0 || x > 1e6)) cards = [h("p", { class: "err", role: "status" }, t("Enter a monthly amount in ringgit, above zero and not unreasonably large.", "Masukkan jumlah bulanan dalam ringgit, melebihi sifar dan tidak terlalu besar."))];
+      const noIncome = h("p", {}, t("No pay or income right now? ", "Tiada gaji atau pendapatan sekarang? "),
+        h("button", { type: "button", class: "linkish", onclick: () => document.querySelector('input[name="me-mode"][value="seek"]').click() }, t("Compare your job search instead", "Bandingkan carian kerja anda sebaliknya")));
+      if (!chosen) cards = [card(t("Start with one answer", "Mulakan dengan satu jawapan"), prompts[mode][0]), ...(money ? [noIncome] : [])];
+      else if (money && x === 0) cards = [card(t("No income to compare", "Tiada pendapatan untuk dibandingkan"),
+        t("The pay and income tables only describe people and households who have some. If you are between jobs, the job-search comparison is the one that fits.", "Jadual gaji dan pendapatan hanya menggambarkan mereka yang ada pendapatan. Jika anda sedang di antara kerja, perbandingan carian kerja yang sesuai."), noIncome)];
+      else if (money && (x == null || x < 0 || x > 1e6)) cards = [h("p", { class: "err", role: "status" }, t("Enter a monthly amount in ringgit, above zero and not unreasonably large.", "Masukkan jumlah bulanan dalam ringgit, melebihi sifar dan tidak terlalu besar."))];
       else cards = mode === "pay" ? mePayResults(x, qq) : mode === "house" ? meHouseResults(x, qq) : mode === "seek" ? meSeekResults(qq) : meGradResults(qq);
       out.replaceChildren(...cards, meLimits(mode));
       LM.flushMount();

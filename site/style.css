@@ -152,6 +152,7 @@ td.t, th.t { text-align: left; white-space: normal; }
 .me { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 900px) { .me { grid-template-columns: 380px minmax(0, 1fr); } .me-form { position: sticky; top: 76px; } }
 .me [hidden] { display: none !important; }
+.linkish { background: none; border: 0; padding: 4px 0; min-height: 24px; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .me-out { display: grid; gap: 16px; }
 .seg { border: 0; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .seg legend { padding: 0; margin: 0 0 6px; font-size: 0.875rem; color: var(--muted); }

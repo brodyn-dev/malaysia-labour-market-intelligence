@@ -421,6 +421,11 @@ async function meScenario(doc, win, lang, w) {
   if (cards < 3) add("personal page: household answer has too few cards", tag + " " + cards);
   layoutChecks(doc, win, "me-house-filled/" + tag);
   if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-house-filled/" + lang + "/light");
+  pay.click();
+  setField(doc, win, "me-pay", "0", "input"); await wait(350);
+  if (!doc.querySelector(".me-out .linkish")) add("personal page: zero pay has no way to the job-search comparison", tag);
+  setField(doc, win, "me-pay", "", "input"); await wait(350);
+  if (!doc.querySelector(".me-out .linkish")) add("personal page: empty pay has no way to the job-search comparison", tag);
   var seek = doc.querySelector('input[name="me-mode"][value="seek"]'), grad = doc.querySelector('input[name="me-mode"][value="grad"]');
   if (!seek || !grad) { add("personal page: mode choice missing", tag); return; }
   seek.click();
