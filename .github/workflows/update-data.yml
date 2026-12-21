@@ -1,0 +1,47 @@
+# Rebuilds the report data from OpenDOSM on a schedule and commits it only when something changed.
+# The build script is deterministic, so an unchanged source produces no diff and no commit.
+name: Update data
+
+on:
+  schedule:
+    - cron: "17 2 * * *"   # daily, 02:17 UTC (10:17 Malaysia time); DOSM publishes labour data monthly
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Exit code 1 when an integrity check (R*) fails: the job stops and nothing is committed.
+      - name: Build data from OpenDOSM
+        run: python -I analysis/build_data.py
+
+      # Same static audit as the pre-push audit (no browser part here; the audit workflow runs that).
+      - name: Static audit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -I analysis/audit.py --static
+
+      - name: Commit changes
+        run: |
+          if [ -z "$(git status --porcelain data site)" ]; then
+            echo "No new data."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data site
+          git commit -m "Update data from OpenDOSM"
+          git push
