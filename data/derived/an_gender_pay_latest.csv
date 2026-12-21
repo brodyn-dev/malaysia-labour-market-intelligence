@@ -21,20 +21,20 @@ certificate,stpm,2025-01-01,3308.0,2641.0,0.798,217.8,438.9
 industry,"Agriculture, forestry and fishing",2025-01-01,1853.0,1596.0,0.861,59.4,211.0
 industry,Mining and quarrying,2025-01-01,4885.0,4604.0,0.942,21.7,59.0
 industry,Manufacturing,2025-01-01,3061.0,2151.0,0.703,762.3,1202.9
-industry,"Electricity, gas, steam and air-conditioning",2025-01-01,3814.0,3248.0,0.852,11.9,86.8
-industry,"Water supply, sewerage and waste",2025-01-01,2466.0,3322.0,1.347,12.5,65.3
+industry,"Electricity, gas, steam and air conditioning supply",2025-01-01,3814.0,3248.0,0.852,11.9,86.8
+industry,"Water supply; sewerage, waste management and remediation activities",2025-01-01,2466.0,3322.0,1.347,12.5,65.3
 industry,Construction,2025-01-01,2173.0,2707.0,1.246,115.0,527.9
-industry,Wholesale and retail trade,2025-01-01,2255.0,2003.0,0.888,780.2,980.8
+industry,Wholesale and retail trade; repair of motor vehicles and motorcycles,2025-01-01,2255.0,2003.0,0.888,780.2,980.8
 industry,Transportation and storage,2025-01-01,2664.0,2661.0,0.999,124.8,417.7
-industry,Accommodation and food service,2025-01-01,2255.0,1776.0,0.788,407.1,396.9
+industry,Accommodation and food service activities,2025-01-01,2255.0,1776.0,0.788,407.1,396.9
 industry,Information and communication,2025-01-01,4813.0,3506.0,0.728,89.3,152.5
-industry,Financial and insurance,2025-01-01,4347.0,3774.0,0.868,232.9,186.6
-industry,Real estate,2025-01-01,3785.0,3777.0,0.998,38.6,45.1
-industry,"Professional, scientific and technical",2025-01-01,4705.0,3086.0,0.656,193.6,162.8
-industry,Administrative and support service,2025-01-01,2255.0,2124.0,0.942,229.4,330.4
-industry,Public administration and defence,2025-01-01,4708.0,4439.0,0.943,216.9,587.3
+industry,Financial and insurance/takaful activities,2025-01-01,4347.0,3774.0,0.868,232.9,186.6
+industry,Real estate activities,2025-01-01,3785.0,3777.0,0.998,38.6,45.1
+industry,"Professional, scientific and technical activities",2025-01-01,4705.0,3086.0,0.656,193.6,162.8
+industry,Administrative and support service activities,2025-01-01,2255.0,2124.0,0.942,229.4,330.4
+industry,Public administration and defence; compulsory social security,2025-01-01,4708.0,4439.0,0.943,216.9,587.3
 industry,Education,2025-01-01,6926.0,5396.0,0.779,582.5,369.8
-industry,Human health and social work,2025-01-01,5147.0,4832.0,0.939,324.0,176.1
+industry,Human health and social work activities,2025-01-01,5147.0,4832.0,0.939,324.0,176.1
 industry,"Arts, entertainment and recreation",2025-01-01,2688.0,2606.0,0.969,20.9,22.5
 industry,Other service activities,2025-01-01,2163.0,1776.0,0.821,73.4,102.5
 occupation,agriculture,2025-01-01,1992.0,1663.0,0.835,10.3,77.4

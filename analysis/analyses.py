@@ -15,16 +15,8 @@ BASE_YEAR = "2015-01-01"  # base for productivity/wage indices (first productivi
 PRECOVID_END = "2020-02-01"
 COVID_END = "2021-12-01"
 
-MSIC = {  # MSIC 2008 section letters (assumed; not stated in the DOSM file itself)
-    "A": "Agriculture, forestry and fishing", "B": "Mining and quarrying", "C": "Manufacturing",
-    "D": "Electricity, gas, steam and air-conditioning", "E": "Water supply, sewerage and waste",
-    "F": "Construction", "G": "Wholesale and retail trade", "H": "Transportation and storage",
-    "I": "Accommodation and food service", "J": "Information and communication",
-    "K": "Financial and insurance", "L": "Real estate", "M": "Professional, scientific and technical",
-    "N": "Administrative and support service", "O": "Public administration and defence",
-    "P": "Education", "Q": "Human health and social work", "R": "Arts, entertainment and recreation",
-    "S": "Other service activities",
-}
+MSIC = {}  # section letter -> name, loaded from the official DOSM dictionary at the start of run()
+DIVISION = {}  # CPI division code -> name, from the official COICOP dictionary
 
 
 # ----------------------------------------------------------------------------- small maths
@@ -93,6 +85,10 @@ def add_months(date, n):
 def run(t, add):
     tables, ins = {}, []
     seen = set()
+    MSIC.clear()
+    MSIC.update({x["section"]: x["desc_en"] for x in t["msic"] if x["digits"] == "1" and x["canonical"] == "True"})
+    DIVISION.clear()
+    DIVISION.update({x["division"]: x["desc_en"] for x in t["mcoicop"] if x["digits"] in ("1", "2")})
 
     def I(key, theme, value=None, unit="", period="", source="", label="", note=""):
         assert key not in seen, f"duplicate insight key {key}"
@@ -113,6 +109,7 @@ def run(t, add):
     real_wages(t, tables, I, add)
     formal_wages(t, tables, I, add)
     productivity_vs_wages(t, tables, I, add)
+    cost_of_living(t, tables, I, add)
 
     bad = [i["key"] for i in ins if isinstance(i["value"], float) and not math.isfinite(i["value"])]
     add("A06", "analysis", "error" if bad else "info", "fail" if bad else "pass",
@@ -943,3 +940,217 @@ def productivity_vs_wages(t, tables, I, add):
       note="Output-per-worker index minus CPI-deflated median wage index (base year = 100). Negative means real wages outgrew productivity. "
            "Caveat: productivity is deflated with GDP prices and wages with CPI, so the two are not strictly like-for-like.")
     I("pvw.employment.cagr", "pvw", cagr(100, e["employment_idx"], n), "%/yr", period, S)
+
+
+# ----------------------------------------------------------------------------- 12. cost of living (COICOP divisions)
+# CPI weights are not published in these files, so everything here is about PRICE CHANGE of each division,
+# never "contribution to inflation" (that would need expenditure weights).
+def cost_of_living(t, tables, I, add):
+    def series(rows, key=None):
+        out = {}
+        for x in rows:
+            if x["index"] is not None:
+                out.setdefault(key(x) if key else x["division"], {})[x["date"]] = x["index"]
+        return out
+
+    nat = series(t["cpi_2d"])
+    low = series(t["cpi_2d_lowincome"])
+    core = series(t["cpi_2d_core"])
+    urb = series([x for x in t["cpi_2d_strata"] if x["strata"] == "urban"])
+    rur = series([x for x in t["cpi_2d_strata"] if x["strata"] == "rural"])
+    sts = series(t["cpi_2d_state"], key=lambda x: (x["state"], x["division"]))
+    divs = sorted(k for k in nat if k != "overall")
+
+    miss = [d for d in divs if d not in DIVISION]
+    add("A09", "analysis", "error" if miss else "info", "fail" if miss else "pass",
+        "Every CPI division has an official COICOP name", f"Missing: {miss}" if miss else f"{len(divs)} divisions named from the DOSM dictionary.")
+    odd = [n for n, sr in (("lowincome", low), ("strata urban", urb), ("strata rural", rur)) if set(sr) != set(nat)]
+    add("A10", "analysis", "warning" if odd else "info", "warn" if odd else "pass",
+        "Low-income, urban and rural CPI cover the same divisions as national CPI", f"Different: {odd}" if odd else "Same 14 series each.")
+
+    def avg_year(sr, y):
+        xs = [sr.get(f"{y}-{m:02d}-01") for m in range(1, 13)]
+        return mean(xs) if all(v is not None for v in xs) else None
+
+    def yoy(sr, d):
+        d0 = add_months(d, -12)
+        return 100 * (sr[d] / sr[d0] - 1) if d in sr and d0 in sr else None
+
+    latest = max(nat["overall"])
+    y0, y1 = yr(BASE_YEAR), 2025
+    last_full = max(y for y in range(2010, 2030) if avg_year(nat["overall"], y) is not None)
+    y1 = last_full
+    n = y1 - y0
+    per = f"{y0}..{y1}"
+    lp = ym(latest)
+    pub = {}
+    for x in t["cpi_2d_annual_inflation"]:
+        pub[(x["division"], x["date"][:4])] = x["inflation"]
+
+    # --- A. by division: levels of price change, relative price, volatility, published annual inflation
+    rows = []
+    ov_cum = avg_year(nat["overall"], y1) / avg_year(nat["overall"], y0)
+    for dv in ["overall"] + divs:
+        sr = nat[dv]
+        a0, a1 = avg_year(sr, y0), avg_year(sr, y1)
+        yoys = [v for v in (yoy(sr, d) for d in sorted(sr) if "2011-01-01" <= d) if v is not None]
+        rows.append({"division": dv, "name": DIVISION[dv], "latest_month": latest, "index_latest": sr[latest],
+                     "yoy_latest_pct": r(yoy(sr, latest), 2),
+                     "avg_yoy_last12_pct": r(mean(yoy(sr, add_months(latest, -i)) for i in range(12)), 2),
+                     "cum_change_pct": r(100 * (a1 / a0 - 1), 1) if a0 and a1 else None,
+                     "cagr_pct": r(cagr(a0, a1, n), 2) if a0 and a1 else None,
+                     "relative_price_vs_overall": r((a1 / a0) / ov_cum, 3) if a0 and a1 else None,
+                     "volatility_sd_yoy_pp": r(sd(yoys), 2) if len(yoys) > 12 else None,
+                     "published_inflation_2020_pct": pub.get((dv, "2020")),
+                     "published_inflation_2022_pct": pub.get((dv, "2022")),
+                     "published_inflation_last_year_pct": pub.get((dv, str(y1)))})
+    tables["an_coicop_inflation"] = rows
+    divrows = [x for x in rows if x["division"] != "overall" and x["cagr_pct"] is not None]
+    S = "cpi_2d,cpi_2d_annual_inflation,mcoicop"
+    ov = rows[0]
+    I("cpi.overall.yoy_latest", "cost_of_living", ov["yoy_latest_pct"], "%", lp, "cpi_2d")
+    I("cpi.overall.cagr_2015", "cost_of_living", ov["cagr_pct"], "%/yr", per, "cpi_2d")
+    I("cpi.overall.cum_change_2015", "cost_of_living", ov["cum_change_pct"], "%", per, "cpi_2d")
+    for kind, fn in (("highest", max), ("lowest", min)):
+        x = fn(divrows, key=lambda z: z["cagr_pct"])
+        I(f"coicop.cagr.{kind}", "cost_of_living", x["cagr_pct"], "%/yr", per, S, label=x["name"])
+        x = fn([z for z in rows if z["division"] != "overall" and z["yoy_latest_pct"] is not None], key=lambda z: z["yoy_latest_pct"])
+        I(f"coicop.yoy_latest.{kind}", "cost_of_living", x["yoy_latest_pct"], "%", lp, S, label=x["name"])
+        x = fn(divrows, key=lambda z: z["relative_price_vs_overall"])
+        I(f"coicop.relative_price.{kind}", "cost_of_living", x["relative_price_vs_overall"], "x overall", per, S, label=x["name"],
+          note="Division price change divided by overall price change over the period. Above 1 = became relatively dearer.")
+    x = max([z for z in rows if z["division"] != "overall" and z["volatility_sd_yoy_pp"] is not None], key=lambda z: z["volatility_sd_yoy_pp"])
+    I("coicop.volatility.highest", "cost_of_living", x["volatility_sd_yoy_pp"], "pp", "2011..latest", "cpi_2d", label=x["name"],
+      note="Standard deviation of monthly year-on-year inflation.")
+    x = min([z for z in rows if z["division"] != "overall" and z["published_inflation_2020_pct"] is not None], key=lambda z: z["published_inflation_2020_pct"])
+    I("coicop.deflation_2020.deepest", "cost_of_living", x["published_inflation_2020_pct"], "%", "2020", "cpi_2d_annual_inflation", label=x["name"])
+    x = max([z for z in rows if z["division"] != "overall" and z["published_inflation_2022_pct"] is not None], key=lambda z: z["published_inflation_2022_pct"])
+    I("coicop.inflation_2022.highest", "cost_of_living", x["published_inflation_2022_pct"], "%", "2022", "cpi_2d_annual_inflation", label=x["name"])
+    I("coicop.count_dearer_than_overall", "cost_of_living", sum(1 for z in divrows if z["relative_price_vs_overall"] > 1), f"of {len(divrows)} divisions",
+      per, S, note="Divisions whose prices rose faster than the overall index.")
+
+    # --- B. relative price path (annual, 2015 = 100)
+    path = []
+    for y in range(y0, y1 + 1):
+        base = {dv: avg_year(nat[dv], y0) for dv in nat}
+        row = {"year": y}
+        for dv in ["overall"] + divs:
+            v = avg_year(nat[dv], y)
+            row[f"idx_{dv}"] = r(100 * v / base[dv], 2) if v and base[dv] else None
+        path.append(row)
+    tables["an_coicop_index_path"] = path
+
+    # --- C. wages vs the cost of necessities (survey median wage, nominal; index 2015 = 100)
+    ws = {x["date"][:4]: x["wages_median"] for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
+    nec = (("01", "food"), ("04", "housing"), ("06", "health"), ("07", "transport"), ("10", "education"))
+    wv = []
+    for y in range(y0, min(y1, max(int(k) for k in ws)) + 1):
+        row = {"year": y, "wage_median_idx": r(100 * ws[str(y)] / ws[str(y0)], 2), "cpi_overall_idx": path[y - y0]["idx_overall"]}
+        for code, nm in nec:
+            row[f"cpi_{nm}_idx"] = path[y - y0][f"idx_{code}"]
+            row[f"wage_vs_{nm}"] = r(100 * row["wage_median_idx"] / row[f"cpi_{nm}_idx"], 2)
+        wv.append(row)
+    tables["an_wage_vs_necessities"] = wv
+    e = wv[-1]
+    pw = f"{y0}..{e['year']}"
+    I("necessities.wage.cum_change", "cost_of_living", e["wage_median_idx"] - 100, "%", pw, "wages_state")
+    for code, nm in nec:
+        I(f"necessities.{nm}.cum_change", "cost_of_living", e[f"cpi_{nm}_idx"] - 100, "%", pw, "cpi_2d")
+        I(f"necessities.wage_vs_{nm}", "cost_of_living", e[f"wage_vs_{nm}"], "index (2015=100)", pw, "wages_state,cpi_2d",
+          note="Nominal median wage index divided by the division price index. Above 100 = wages outpaced these prices.")
+    worst = min(nec, key=lambda c: e[f"wage_vs_{c[1]}"])
+    I("necessities.hardest_to_keep_up", "cost_of_living", e[f"wage_vs_{worst[1]}"], "index (2015=100)", pw, "wages_state,cpi_2d", label=DIVISION[worst[0]])
+
+    # --- D. low-income households (national)
+    li = []
+    for dv in ["overall"] + divs:
+        a0, a1 = avg_year(low[dv], y0), avg_year(low[dv], y1)
+        b0, b1 = avg_year(nat[dv], y0), avg_year(nat[dv], y1)
+        yl, yn = yoy(low[dv], latest), yoy(nat[dv], latest)
+        li.append({"division": dv, "name": DIVISION[dv],
+                   "lowincome_cagr_pct": r(cagr(a0, a1, n), 2) if a0 and a1 else None, "all_cagr_pct": r(cagr(b0, b1, n), 2) if b0 and b1 else None,
+                   "cagr_gap_pp": r(cagr(a0, a1, n) - cagr(b0, b1, n), 2) if a0 and a1 and b0 and b1 else None,
+                   "lowincome_yoy_latest_pct": r(yl, 2), "all_yoy_latest_pct": r(yn, 2),
+                   "yoy_gap_pp": r(yl - yn, 2) if yl is not None and yn is not None else None})
+    tables["an_cpi_lowincome_gap"] = li
+    o = li[0]
+    I("lowincome.cagr", "cost_of_living", o["lowincome_cagr_pct"], "%/yr", per, "cpi_2d_lowincome")
+    I("lowincome.cagr_gap_vs_all", "cost_of_living", o["cagr_gap_pp"], "pp/yr", per, "cpi_2d_lowincome,cpi_2d",
+      note="Low-income household price growth minus all-household price growth (overall CPI).")
+    I("lowincome.yoy_latest", "cost_of_living", o["lowincome_yoy_latest_pct"], "%", lp, "cpi_2d_lowincome")
+    I("lowincome.yoy_gap_latest", "cost_of_living", o["yoy_gap_pp"], "pp", lp, "cpi_2d_lowincome,cpi_2d")
+    x = max([z for z in li if z["division"] != "overall" and z["cagr_gap_pp"] is not None], key=lambda z: z["cagr_gap_pp"])
+    I("lowincome.biggest_gap_division", "cost_of_living", x["cagr_gap_pp"], "pp/yr", per, "cpi_2d_lowincome,cpi_2d", label=x["name"],
+      note="Division where low-income households faced the most extra price growth versus all households.")
+
+    # --- E. urban vs rural
+    ur = []
+    for dv in ["overall"] + divs:
+        a0, a1, b0, b1 = avg_year(urb[dv], y0), avg_year(urb[dv], y1), avg_year(rur[dv], y0), avg_year(rur[dv], y1)
+        yu, yr_ = yoy(urb[dv], latest), yoy(rur[dv], latest)
+        ur.append({"division": dv, "name": DIVISION[dv], "urban_cagr_pct": r(cagr(a0, a1, n), 2), "rural_cagr_pct": r(cagr(b0, b1, n), 2),
+                   "rural_minus_urban_cagr_pp": r(cagr(b0, b1, n) - cagr(a0, a1, n), 2),
+                   "urban_yoy_latest_pct": r(yu, 2), "rural_yoy_latest_pct": r(yr_, 2)})
+    tables["an_cpi_urban_rural"] = ur
+    o = ur[0]
+    I("strata.urban.cagr", "cost_of_living", o["urban_cagr_pct"], "%/yr", per, "cpi_2d_strata")
+    I("strata.rural.cagr", "cost_of_living", o["rural_cagr_pct"], "%/yr", per, "cpi_2d_strata")
+    I("strata.rural.yoy_latest", "cost_of_living", o["rural_yoy_latest_pct"], "%", lp, "cpi_2d_strata")
+    I("strata.urban.yoy_latest", "cost_of_living", o["urban_yoy_latest_pct"], "%", lp, "cpi_2d_strata")
+
+    # --- F. headline vs core
+    cm = []
+    for d in sorted(core["overall"]):
+        h, c = yoy(nat["overall"], d), yoy(core["overall"], d)
+        if h is not None and c is not None:
+            cm.append({"date": d, "headline_yoy_pct": r(h, 2), "core_yoy_pct": r(c, 2), "gap_pp": r(h - c, 2)})
+    tables["an_cpi_core_monthly"] = cm
+    l = cm[-1]
+    I("core.yoy_latest", "cost_of_living", l["core_yoy_pct"], "%", ym(l["date"]), "cpi_2d_core",
+      note="DOSM core CPI; exact exclusions not verified here (it contains no Alcoholic Beverages & Tobacco division at all).")
+    I("core.headline_minus_core_latest", "cost_of_living", l["gap_pp"], "pp", ym(l["date"]), "cpi_2d_core,cpi_2d")
+    mx = max(cm, key=lambda z: z["gap_pp"])
+    I("core.headline_minus_core_max", "cost_of_living", mx["gap_pp"], "pp", ym(mx["date"]), "cpi_2d_core,cpi_2d")
+
+    # --- G. low-end formal wages against low-income food prices (monthly)
+    fd = {x["date"]: x for x in t["formal_wages_percentile"]}
+    pv = []
+    for d in sorted(fd):
+        d0 = add_months(d, -12)
+        fo, lo_ = yoy(low["01"], d), yoy(low["overall"], d)
+        if d0 in fd and fo is not None and lo_ is not None:
+            g10, g50 = 100 * (fd[d]["p10"] / fd[d0]["p10"] - 1), 100 * (fd[d]["p50"] / fd[d0]["p50"] - 1)
+            pv.append({"date": d, "p10_yoy_pct": r(g10, 2), "p50_yoy_pct": r(g50, 2), "lowincome_food_yoy_pct": r(fo, 2),
+                       "lowincome_cpi_yoy_pct": r(lo_, 2),
+                       "p10_real_vs_lowincome_cpi_pct": r(100 * ((1 + g10 / 100) / (1 + lo_ / 100) - 1), 2),
+                       "p10_real_vs_lowincome_food_pct": r(100 * ((1 + g10 / 100) / (1 + fo / 100) - 1), 2)})
+    tables["an_formal_p10_vs_lowincome_prices"] = pv
+    l, l12 = pv[-1], pv[-12:]
+    pp = ym(l["date"])
+    I("p10.real_vs_lowincome_cpi.latest", "cost_of_living", l["p10_real_vs_lowincome_cpi_pct"], "%", pp, "formal_wages_percentile,cpi_2d_lowincome",
+      note="Formal 10th-percentile wage growth deflated by the low-income CPI, year-on-year.")
+    I("p10.real_vs_lowincome_food.latest", "cost_of_living", l["p10_real_vs_lowincome_food_pct"], "%", pp, "formal_wages_percentile,cpi_2d_lowincome")
+    I("p10.negative_months_vs_lowincome_cpi", "cost_of_living", sum(1 for z in l12 if z["p10_real_vs_lowincome_cpi_pct"] < 0), "of 12 months",
+      f"{ym(l12[0]['date'])}..{pp}", "formal_wages_percentile,cpi_2d_lowincome", note="Months in the latest 12 where bottom-decile formal wages lost ground to low-income prices.")
+
+    # --- H. state x division price growth
+    sd_rows, spread = [], {}
+    states = sorted({k[0] for k in sts})
+    for dv in ["overall"] + divs:
+        vals = []
+        for st in states:
+            sr = sts.get((st, dv))
+            a0, a1 = avg_year(sr, y0) if sr else None, avg_year(sr, y1) if sr else None
+            if a0 and a1:
+                g = cagr(a0, a1, n)
+                vals.append((g, st))
+                sd_rows.append({"state": st, "division": dv, "name": DIVISION[dv], "cagr_pct": r(g, 2)})
+        if vals:
+            spread[dv] = (max(vals), min(vals))
+    tables["an_state_division_cagr"] = sd_rows
+    for dv, nm in (("overall", "overall"), ("01", "food"), ("04", "housing"), ("07", "transport")):
+        (hg, hs), (lg, ls) = spread[dv]
+        I(f"state.cpi.{nm}.highest", "cost_of_living", hg, "%/yr", per, "cpi_2d_state", label=hs)
+        I(f"state.cpi.{nm}.lowest", "cost_of_living", lg, "%/yr", per, "cpi_2d_state", label=ls)
+        I(f"state.cpi.{nm}.spread_pp", "cost_of_living", hg - lg, "pp/yr", per, "cpi_2d_state",
+          note="Highest minus lowest state price growth. State indices are each 2010=100: growth is comparable, levels are not.")

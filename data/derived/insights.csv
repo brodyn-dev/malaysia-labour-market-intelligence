@@ -59,7 +59,7 @@ gender.wage_ratio.latest,gender,0.925,,ratio,2025-01,wages_state,Female median m
 gender.wage_ratio.first,gender,0.999,,ratio,2010-01,wages_state,
 gender.pay.share_cells_female_lower,gender,93.6508,,%,latest year,wages_*,"59 of 63 category cells (age, education, industry, occupation, ...) have female median below male."
 gender.pay.min_ratio,gender,0.622,age: 60-64,ratio,2025,wages_*,
-gender.pay.max_ratio,gender,1.347,"industry: Water supply, sewerage and waste",ratio,2025,wages_*,
+gender.pay.max_ratio,gender,1.347,"industry: Water supply; sewerage, waste management and remediation activities",ratio,2025,wages_*,
 state.u_rate.highest,geography,5.8,Sabah,%,2026-07,lfs_qtr_state,
 state.u_rate.lowest,geography,1.3,W.P. Putrajaya,%,2026-07,lfs_qtr_state,
 state.u_rate.range_pp,geography,4.5,,pp,2026-07,lfs_qtr_state,
@@ -181,3 +181,55 @@ pvw.gap_pts_dosm,pvw,-15.19,,index pts,2025,wages_real_state,Same gap using the 
 pvw.nominal_median_wage.cagr,pvw,4.2341,,%/yr,2015..2025,"productivity_annual,wages_state,cpi_2d_annual",
 pvw.gap_pts,pvw,-2.57,,index pts,2025,"productivity_annual,wages_state,cpi_2d_annual","Output-per-worker index minus CPI-deflated median wage index (base year = 100). Negative means real wages outgrew productivity. Caveat: productivity is deflated with GDP prices and wages with CPI, so the two are not strictly like-for-like."
 pvw.employment.cagr,pvw,1.7316,,%/yr,2015..2025,"productivity_annual,wages_state,cpi_2d_annual",
+cpi.overall.yoy_latest,cost_of_living,1.85,,%,2026-11,cpi_2d,
+cpi.overall.cagr_2015,cost_of_living,1.78,,%/yr,2015..2025,cpi_2d,
+cpi.overall.cum_change_2015,cost_of_living,19.3,,%,2015..2025,cpi_2d,
+coicop.cagr.highest,cost_of_living,2.86,Food & Beverages,%/yr,2015..2025,"cpi_2d,cpi_2d_annual_inflation,mcoicop",
+coicop.yoy_latest.highest,cost_of_living,3.15,Information & Communication,%,2026-11,"cpi_2d,cpi_2d_annual_inflation,mcoicop",
+coicop.relative_price.highest,cost_of_living,1.111,Food & Beverages,x overall,2015..2025,"cpi_2d,cpi_2d_annual_inflation,mcoicop",Division price change divided by overall price change over the period. Above 1 = became relatively dearer.
+coicop.cagr.lowest,cost_of_living,-1.1,Information & Communication,%/yr,2015..2025,"cpi_2d,cpi_2d_annual_inflation,mcoicop",
+coicop.yoy_latest.lowest,cost_of_living,0.22,Clothing & Footwear,%,2026-11,"cpi_2d,cpi_2d_annual_inflation,mcoicop",
+coicop.relative_price.lowest,cost_of_living,0.75,Information & Communication,x overall,2015..2025,"cpi_2d,cpi_2d_annual_inflation,mcoicop",Division price change divided by overall price change over the period. Above 1 = became relatively dearer.
+coicop.volatility.highest,cost_of_living,6.63,Transport,pp,2011..latest,cpi_2d,Standard deviation of monthly year-on-year inflation.
+coicop.deflation_2020.deepest,cost_of_living,-10.0,Transport,%,2020,cpi_2d_annual_inflation,
+coicop.inflation_2022.highest,cost_of_living,5.8,Food & Beverages,%,2022,cpi_2d_annual_inflation,
+coicop.count_dearer_than_overall,cost_of_living,3,,of 13 divisions,2015..2025,"cpi_2d,cpi_2d_annual_inflation,mcoicop",Divisions whose prices rose faster than the overall index.
+necessities.wage.cum_change,cost_of_living,51.39,,%,2015..2025,wages_state,
+necessities.food.cum_change,cost_of_living,32.54,,%,2015..2025,cpi_2d,
+necessities.wage_vs_food,cost_of_living,114.22,,index (2015=100),2015..2025,"wages_state,cpi_2d",Nominal median wage index divided by the division price index. Above 100 = wages outpaced these prices.
+necessities.housing.cum_change,cost_of_living,17.62,,%,2015..2025,cpi_2d,
+necessities.wage_vs_housing,cost_of_living,128.71,,index (2015=100),2015..2025,"wages_state,cpi_2d",Nominal median wage index divided by the division price index. Above 100 = wages outpaced these prices.
+necessities.health.cum_change,cost_of_living,15.08,,%,2015..2025,cpi_2d,
+necessities.wage_vs_health,cost_of_living,131.55,,index (2015=100),2015..2025,"wages_state,cpi_2d",Nominal median wage index divided by the division price index. Above 100 = wages outpaced these prices.
+necessities.transport.cum_change,cost_of_living,13.9,,%,2015..2025,cpi_2d,
+necessities.wage_vs_transport,cost_of_living,132.91,,index (2015=100),2015..2025,"wages_state,cpi_2d",Nominal median wage index divided by the division price index. Above 100 = wages outpaced these prices.
+necessities.education.cum_change,cost_of_living,15.18,,%,2015..2025,cpi_2d,
+necessities.wage_vs_education,cost_of_living,131.44,,index (2015=100),2015..2025,"wages_state,cpi_2d",Nominal median wage index divided by the division price index. Above 100 = wages outpaced these prices.
+necessities.hardest_to_keep_up,cost_of_living,114.22,Food & Beverages,index (2015=100),2015..2025,"wages_state,cpi_2d",
+lowincome.cagr,cost_of_living,1.74,,%/yr,2015..2025,cpi_2d_lowincome,
+lowincome.cagr_gap_vs_all,cost_of_living,-0.05,,pp/yr,2015..2025,"cpi_2d_lowincome,cpi_2d",Low-income household price growth minus all-household price growth (overall CPI).
+lowincome.yoy_latest,cost_of_living,1.7,,%,2026-11,cpi_2d_lowincome,
+lowincome.yoy_gap_latest,cost_of_living,-0.15,,pp,2026-11,"cpi_2d_lowincome,cpi_2d",
+lowincome.biggest_gap_division,cost_of_living,0.41,Information & Communication,pp/yr,2015..2025,"cpi_2d_lowincome,cpi_2d",Division where low-income households faced the most extra price growth versus all households.
+strata.urban.cagr,cost_of_living,1.82,,%/yr,2015..2025,cpi_2d_strata,
+strata.rural.cagr,cost_of_living,1.49,,%/yr,2015..2025,cpi_2d_strata,
+strata.rural.yoy_latest,cost_of_living,1.54,,%,2026-11,cpi_2d_strata,
+strata.urban.yoy_latest,cost_of_living,1.91,,%,2026-11,cpi_2d_strata,
+core.yoy_latest,cost_of_living,1.63,,%,2026-11,cpi_2d_core,DOSM core CPI; exact exclusions not verified here (it contains no Alcoholic Beverages & Tobacco division at all).
+core.headline_minus_core_latest,cost_of_living,0.22,,pp,2026-11,"cpi_2d_core,cpi_2d",
+core.headline_minus_core_max,cost_of_living,4.01,,pp,2021-04,"cpi_2d_core,cpi_2d",
+p10.real_vs_lowincome_cpi.latest,cost_of_living,0.89,,%,2026-06,"formal_wages_percentile,cpi_2d_lowincome","Formal 10th-percentile wage growth deflated by the low-income CPI, year-on-year."
+p10.real_vs_lowincome_food.latest,cost_of_living,1.11,,%,2026-06,"formal_wages_percentile,cpi_2d_lowincome",
+p10.negative_months_vs_lowincome_cpi,cost_of_living,2,,of 12 months,2025-07..2026-06,"formal_wages_percentile,cpi_2d_lowincome",Months in the latest 12 where bottom-decile formal wages lost ground to low-income prices.
+state.cpi.overall.highest,cost_of_living,2.2769,W.P. Putrajaya,%/yr,2015..2025,cpi_2d_state,
+state.cpi.overall.lowest,cost_of_living,0.7949,W.P. Labuan,%/yr,2015..2025,cpi_2d_state,
+state.cpi.overall.spread_pp,cost_of_living,1.482,,pp/yr,2015..2025,cpi_2d_state,"Highest minus lowest state price growth. State indices are each 2010=100: growth is comparable, levels are not."
+state.cpi.food.highest,cost_of_living,3.8304,W.P. Putrajaya,%/yr,2015..2025,cpi_2d_state,
+state.cpi.food.lowest,cost_of_living,1.8757,W.P. Labuan,%/yr,2015..2025,cpi_2d_state,
+state.cpi.food.spread_pp,cost_of_living,1.9547,,pp/yr,2015..2025,cpi_2d_state,"Highest minus lowest state price growth. State indices are each 2010=100: growth is comparable, levels are not."
+state.cpi.housing.highest,cost_of_living,2.1916,W.P. Putrajaya,%/yr,2015..2025,cpi_2d_state,
+state.cpi.housing.lowest,cost_of_living,0.0372,W.P. Labuan,%/yr,2015..2025,cpi_2d_state,
+state.cpi.housing.spread_pp,cost_of_living,2.1545,,pp/yr,2015..2025,cpi_2d_state,"Highest minus lowest state price growth. State indices are each 2010=100: growth is comparable, levels are not."
+state.cpi.transport.highest,cost_of_living,2.2317,W.P. Putrajaya,%/yr,2015..2025,cpi_2d_state,
+state.cpi.transport.lowest,cost_of_living,0.6535,Perlis,%/yr,2015..2025,cpi_2d_state,
+state.cpi.transport.spread_pp,cost_of_living,1.5783,,pp/yr,2015..2025,cpi_2d_state,"Highest minus lowest state price growth. State indices are each 2010=100: growth is comparable, levels are not."
