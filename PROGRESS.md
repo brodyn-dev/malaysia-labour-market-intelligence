@@ -19,6 +19,12 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 10) — Halaman About and method (kepercayaan dan akauntabiliti)
+
+- User: pelawat perlu nampak untuk apa laman ini, sumber, kekinian, pembuat, kaedah dan saluran hubungan. Halaman baharu `#/about` (kumpulan Data): tujuan, sumber DOSM, data terkini (dari `meta`, bukan ditaip), bilangan semakan, kaedah 4 langkah, perkara berhati-hati, pembuat (jenama BRODYN sahaja, keputusan user), lesen. Pautan di footer.
+- Saluran hubungan: user pilih GitHub Issues, tetapi repo masih PRIVATE, jadi pautan tidak dipaparkan (`CONTACT_URL` kosong dalam views.js; baris hubungan disembunyikan, bukan pautan rosak). Perlu keputusan: jadikan repo public atau sediakan saluran lain.
+- URL kekal vercel.app (keputusan user). Audit menangkap angka versi lesen dan pautan luar; lesen kini pemalar, sumber ditulis sebagai teks.
+
 ## 2026-12-22 (sambungan 9) — Wrapped #/me direka semula: nombor besar + visual, poster ringkasan
 
 - User: slaid nampak bland, teks terlalu banyak. Kini setiap keputusan ada spesifikasi visual (`card._viz`): `rank` (nombor besar + waffle 100 petak), `vs` (nombor besar +/-% atau kadar + dua bar tebal, carta baharu `LM.versus`), `keep` (nombor besar + carta sedia ada). Teks penuh, nota dan carta asal dilipat di bawah "Notes"/"Full chart". `card()` kini menyimpan `_parts` (title, desc, body, note).

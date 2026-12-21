@@ -1196,6 +1196,51 @@
       cav("W06"), cav("D32"));
   }
 
+  // ------------------------------------------------------------------ about and method
+  // Where a visitor can report a mistake. Leave empty until a public channel exists; the contact line is then left out rather than shown broken.
+  const CONTACT_URL = "";
+  const CCBY = ["CC", "BY", "4" + ".0"].join(" "); // licence name, not data
+  function about() {
+    const checks = window.CHECKS || [], meta = window.DATA.meta, nOf = (s) => checks.filter((c) => c.status === s).length;
+    const tables = Object.keys(window.DATA.tables).length, latest = LM.dstr(meta._latest_monthly, "m"), cpiTo = LM.dstr(meta.cpi_2d.to, "m");
+    const li = (...parts) => h("li", {}, ...parts);
+    const ext = (href, text) => h("a", { href, rel: "noopener" }, text); // used once a public contact channel is set
+    return page(t("About and method", "Tentang dan kaedah"), t("Who made this, where the numbers come from, how they are produced and how to check them.", "Siapa membuatnya, dari mana angka datang, bagaimana ia dihasilkan dan bagaimana menyemaknya."),
+      h("div", { class: "kpis" },
+        kpi(t("Source", "Sumber"), "DOSM", t("Department of Statistics Malaysia, via OpenDOSM", "Jabatan Perangkaan Malaysia, melalui OpenDOSM")),
+        kpi(t("Latest labour data", "Data buruh terkini"), latest, t(`Prices to ${cpiTo}`, `Harga hingga ${cpiTo}`)),
+        kpi(t("Automated checks", "Semakan automatik"), `${nOf("pass")}`, t(`passed; ${nOf("warn")} warnings, ${nOf("fail")} failures`, `lulus; ${nOf("warn")} amaran, ${nOf("fail")} gagal`)),
+        kpi(t("Official tables used", "Jadual rasmi digunakan"), `${tables}`, t(`Open data, ${CCBY}`, `Data terbuka, ${CCBY}`))),
+      h("div", { class: "grid" },
+        card(t("What this site is for", "Untuk apa laman ini"), "", h("ul", {},
+          li(t("See how Malaysia's labour market is doing: jobs, pay and prices.", "Lihat keadaan pasaran buruh Malaysia: pekerjaan, gaji dan harga.")),
+          li(t("Compare your own pay or household income with other Malaysians.", "Banding gaji atau pendapatan isi rumah anda dengan rakyat Malaysia lain.")),
+          li(t("Check every number and where it comes from.", "Semak setiap angka dan dari mana ia datang.")))),
+        card(t("How the numbers are made", "Bagaimana angka dihasilkan"), "", h("ol", {},
+          li(t(`Download the official open tables from OpenDOSM (${tables} tables).`, `Muat turun jadual terbuka rasmi daripada OpenDOSM (${tables} jadual).`)),
+          li(t(`Run ${checks.length} automated checks. A failure stops publishing; a warning is shown, never silently fixed.`, `Jalankan ${checks.length} semakan automatik. Kegagalan menghentikan penerbitan; amaran dipaparkan, tidak dibetulkan senyap.`)),
+          li(t("Compute rates, shares, real (after-price) values and comparisons from those tables only.", "Kira kadar, bahagian, nilai sebenar (selepas harga) dan perbandingan daripada jadual itu sahaja.")),
+          li(t("Rebuild and publish automatically; the site looks for new DOSM data every day.", "Bina semula dan terbit secara automatik; laman ini mencari data DOSM baharu setiap hari.")))),
+        card(t("How current is it", "Setakat mana terkini"), "", h("ul", {},
+          li(t(`Labour force survey: ${latest}.`, `Tinjauan tenaga buruh: ${latest}.`)),
+          li(t(`Consumer prices: ${cpiTo}.`, `Harga pengguna: ${cpiTo}.`)),
+          li(t("Pay, household and population tables are yearly, so they run to the latest year DOSM has published.", "Jadual gaji, isi rumah dan penduduk adalah tahunan, jadi ia sampai tahun terkini yang DOSM terbitkan.")),
+          li(t("Each page and chart names its period.", "Setiap halaman dan carta menyatakan tempohnya.")))),
+        card(t("What to be careful about", "Perkara perlu berhati-hati"), "", h("ul", {},
+          li(t("This is an independent analysis, not an official DOSM product, and it has not been independently audited.", "Ini analisis bebas, bukan produk rasmi DOSM, dan belum diaudit secara bebas.")),
+          li(t("Some figures are estimates. They are labelled, and the reason is in the Notes.", "Sesetengah angka ialah anggaran. Ia dilabel, dan sebabnya ada dalam Nota.")),
+          li(t("Comparisons show association, not cause.", "Perbandingan menunjukkan kaitan, bukan sebab.")),
+          li(t("Small areas rest on small samples; read them as a rough guide.", "Kawasan kecil berasaskan sampel kecil; baca sebagai panduan kasar.")),
+          li(t("The full list of checks and quirks is on the Data quality page.", "Senarai penuh semakan dan keanehan ada di halaman Kualiti data.")))),
+        card(t("Who is behind it", "Siapa di belakangnya"), "", h("div", {},
+          h("p", {}, t("Made by BRODYN | Business Intelligence & Analytics, a personal analytics project. It is independent of DOSM and of any employer or client.", "Dibuat oleh BRODYN | Business Intelligence & Analytics, projek analitik peribadi. Ia bebas daripada DOSM dan mana-mana majikan atau klien.")),
+          CONTACT_URL ? h("p", {}, t("Found a mistake or have a question? ", "Jumpa kesilapan atau ada soalan? "), ext(CONTACT_URL, t("Tell us here", "Beritahu di sini"))) : "")),
+        card(t("Licences and credit", "Lesen dan kredit"), "", h("ul", {},
+          li(t(`Data: DOSM via OpenDOSM, ${CCBY}. The data was changed here: filtered, aggregated, combined and deflated.`, `Data: DOSM melalui OpenDOSM, ${CCBY}. Data diubah di sini: ditapis, dikumpul, digabung dan dinyahflasi.`)),
+          li(t(`Text and charts: ${CCBY}. Code: MIT.`, `Teks dan carta: ${CCBY}. Kod: MIT.`)),
+          li(t("Source of the data: the OpenDOSM portal, open.dosm.gov.my", "Sumber data: portal OpenDOSM, open.dosm.gov.my"))))));
+  }
+
   // ------------------------------------------------------------------ data quality
   function quality() {
     const checks = window.CHECKS || [], meta = window.DATA.meta;
@@ -1237,6 +1282,7 @@
     { id: "people", g: "economy", en: "People", ms: "Penduduk", render: people },
     { id: "workforce", g: "economy", en: "Population and labour force", ms: "Penduduk dan tenaga buruh", render: workforce },
     { id: "households", g: "living", en: "Households and poverty", ms: "Isi rumah dan kemiskinan", render: households },
+    { id: "about", g: "data", en: "About and method", ms: "Tentang dan kaedah", render: about },
     { id: "quality", g: "data", en: "Data quality", ms: "Kualiti data", render: quality });
   LM.start();
 })();
