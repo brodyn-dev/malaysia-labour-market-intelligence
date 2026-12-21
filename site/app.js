@@ -364,13 +364,16 @@
           h("p", { class: "foot-by" }, LM.t("Built by ", "Dibina oleh "), h("strong", {}, "BRODYN | Business Intelligence & Analytics"))),
         h("div", { class: "foot-col" },
           h("div", { class: "foot-h" }, LM.t("Explore", "Teroka")),
-          h("ul", {}, nav("me", "Where do I stand?", "Di mana kedudukan saya?"), nav("about", "About and method", "Tentang dan kaedah"), nav("quality", "Data quality", "Kualiti data"))),
+          h("ul", {}, nav("me", "Where do I stand?", "Di mana kedudukan saya?"), nav("about", "About and method", "Tentang dan kaedah"), nav("quality", "Data quality", "Kualiti data"), nav("about", "Install as an app", "Pasang sebagai aplikasi"))),
         h("div", { class: "foot-col" },
           h("div", { class: "foot-h" }, LM.t("Data", "Data")),
           h("p", {}, LM.t(`Department of Statistics Malaysia (DOSM) via OpenDOSM, ${lic}. Filtered, aggregated, combined and deflated here.`, `Jabatan Perangkaan Malaysia (DOSM) melalui OpenDOSM, ${lic}. Ditapis, diagregat, digabung dan dinyahflasi di sini.`)),
           h("p", {}, LM.t(`Latest labour data: ${latest}. Automated checks: ${n("pass")} pass, ${n("warn")} warnings, ${n("fail")} failures.`, `Data buruh terkini: ${latest}. Semakan automatik: ${n("pass")} lulus, ${n("warn")} amaran, ${n("fail")} gagal.`)))),
       h("p", { class: "foot-bar" }, LM.t("Independent analysis, not an official DOSM product, and not yet independently audited. Estimates are labelled.", "Analisis bebas, bukan produk rasmi DOSM, dan belum diaudit secara bebas. Anggaran dilabel."))));
   }
+  // Keep the browser's install prompt so the About page can offer it (Chromium browsers only; others get written steps).
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); LM.installEvent = e; });
+  window.addEventListener("appinstalled", () => { LM.installEvent = null; });
   LM.say = (msg) => { const a = document.getElementById("announce"); if (a) { a.textContent = ""; setTimeout(() => { a.textContent = msg; }, 50); } };
   LM.current = () => LM.routes.find((r) => "#/" + r.id === location.hash) || LM.routes[0];
   LM.render = function () {
