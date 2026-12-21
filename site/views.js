@@ -73,7 +73,7 @@
       t(`Median monthly pay from the household survey. Real pay here is deflated with the consumer price index (base 2010), not DOSM's own real series (they differ; see the note).`, `Gaji bulanan median daripada tinjauan isi rumah. Gaji sebenar di sini dinyahflasi dengan indeks harga pengguna (asas 2010), bukan siri sebenar DOSM sendiri (ia berbeza; lihat nota).`),
       h("div", { class: "kpis" },
         kpi(t("Median monthly wage", "Gaji bulanan median"), `RM ${n(LM.val("wage.median.latest"), 0)}`, LM.per("wage.median.latest")),
-        kpi(t("Real growth, 2015-2025", "Pertumbuhan sebenar, 2015-2025"), `${v("wage.real_median.cagr_cpi_2015")}%/yr`, t("CPI-deflated median", "Median dinyahflasi IHP")),
+        kpi(t("Real growth, 2015-2025", "Pertumbuhan sebenar, 2015-2025"), `${v("wage.real_median.cagr_cpi_2015")}${t("%/yr", "%/thn")}`, t("CPI-deflated median", "Median dinyahflasi IHP")),
         kpi(t("Mean / median", "Min / median"), `${v("wage.mean_over_median.latest", 2)}x`, t("Higher = more skewed to top earners", "Lebih tinggi = condong kepada berpendapatan tinggi")),
         kpi(t("Women / men median pay", "Gaji median wanita / lelaki"), `${v("gender.wage_ratio.latest", 3)}`, LM.per("gender.wage_ratio.latest"))),
       h("div", { class: "grid" },
@@ -116,7 +116,7 @@
       h("div", { class: "grid" },
         card(t("Unemployment rate", "Kadar pengangguran"), "", LM.bars([...rows].sort((a, b) => b.u_rate - a.u_rate).map((r) => ({ label: r.state, value: r.u_rate })), { unit: "%", title: t("Unemployment rate by state", "Kadar pengangguran mengikut negeri") })),
         card(t("Real wage growth, 2015-2025 (3-year-average ends)", "Pertumbuhan gaji sebenar, 2015-2025 (hujung purata 3 tahun)"), t("Annual growth in the CPI-deflated median wage. State medians are rounded survey figures, so ends are averaged over three years.", "Pertumbuhan tahunan gaji median dinyahflasi IHP. Median negeri ialah angka tinjauan dibundarkan, maka hujung dipuratakan tiga tahun."),
-          LM.bars([...rows].filter((r) => r.state_real_median_cagr_robust_pct != null).sort((a, b) => b.state_real_median_cagr_robust_pct - a.state_real_median_cagr_robust_pct).map((r) => ({ label: r.state, value: r.state_real_median_cagr_robust_pct })), { unit: "%/yr", title: t("Real wage growth by state", "Pertumbuhan gaji sebenar mengikut negeri") })),
+          LM.bars([...rows].filter((r) => r.state_real_median_cagr_robust_pct != null).sort((a, b) => b.state_real_median_cagr_robust_pct - a.state_real_median_cagr_robust_pct).map((r) => ({ label: r.state, value: r.state_real_median_cagr_robust_pct })), { unit: t("%/yr", "%/thn"), title: t("Real wage growth by state", "Pertumbuhan gaji sebenar mengikut negeri") })),
         card(t("State table", "Jadual negeri"), "", LM.sortTable([
           { key: "state", label: t("State", "Negeri") }, { key: "u_rate", label: t("Unemployment %", "Pengangguran %"), fmt: f(1) }, { key: "p_rate", label: t("Participation %", "Penyertaan %"), fmt: f(1) },
           { key: "survey_wage_median", label: t("Median wage RM", "Gaji median RM"), fmt: f(0) }, { key: "output_per_worker_rm", label: t("Output / worker RM", "Output / pekerja RM"), fmt: f(0) },

@@ -25,7 +25,10 @@
   function applyTheme(th) {
     document.documentElement.setAttribute("data-theme", th);
     const b = document.getElementById("btn-theme");
-    if (b) b.textContent = th === "dark" ? LM.t("Light", "Cerah") : LM.t("Dark", "Gelap");
+    if (b) {
+      b.textContent = th === "dark" ? LM.t("Light", "Cerah") : LM.t("Dark", "Gelap");
+      b.setAttribute("aria-label", th === "dark" ? LM.t("Switch to light theme", "Tukar ke tema cerah") : LM.t("Switch to dark theme", "Tukar ke tema gelap"));
+    }
   }
   LM.theme = store.get("lm.theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
@@ -85,8 +88,8 @@
     series = series.map((s) => ({ ...s, pts: s.pts.filter((p) => p[1] != null && !Number.isNaN(p[1])) })).filter((s) => s.pts.length);
     const wrap = h("div", { class: "chart" });
     const fmt = opts.fmt || ((y) => LM.n(y, 1));
-    const readout = h("div", { class: "readout", "aria-live": "off" });
-    const legend = h("ul", { class: "legend" }, series.map((s, i) => h("li", {}, h("span", { class: "sw s" + (s.cls ?? i) }), s.label)));
+    const readout = h("div", { class: "readout", "aria-hidden": "true" });
+    const legend = h("ul", { class: "legend" }, series.map((s, i) => h("li", {}, h("span", { class: `sw s${s.cls ?? i} d${i % 4}`, "aria-hidden": "true" }), s.label)));
     const holder = h("div", {});
     wrap.append(series.length > 1 || opts.legend ? legend : "", readout, holder, altTable(series, opts));
     const xs = [...new Set(series.flatMap((s) => s.pts.map((p) => p[0])))].sort((a, b) => a - b);
@@ -101,7 +104,7 @@
       lo = ticks[0]; hi = ticks[ticks.length - 1];
       const x0 = xs[0], x1 = xs[xs.length - 1];
       const X = (x) => m.l + (x1 === x0 ? pw / 2 : ((x - x0) / (x1 - x0)) * pw), Y = (y) => m.t + ph - ((y - lo) / (hi - lo)) * ph;
-      const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": opts.title || series.map((s) => s.label).join(", ") });
+      const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": (opts.title || series.map((s) => s.label).join(", ")) + ". " + LM.t("The data table below has the values.", "Jadual data di bawah mengandungi nilai.") });
       ticks.forEach((t) => svg.append(sv("line", { class: "grid-l", x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t) }), sv("text", { x: m.l - 6, y: Y(t) + 4, "text-anchor": "end" }, fmt(t))));
       const yrs0 = new Date(x0).getUTCFullYear(), yrs1 = new Date(x1).getUTCFullYear();
       const maxLab = Math.max(2, Math.floor(pw / 64)), step = [1, 2, 5, 10, 20].find((s) => (yrs1 - yrs0) / s <= maxLab) || 20;
@@ -115,7 +118,7 @@
       if (opts.ref != null) svg.append(sv("line", { class: "ref", x1: m.l, x2: W - m.r, y1: Y(opts.ref), y2: Y(opts.ref) }));
       series.forEach((s, i) => {
         const d = s.pts.map((p, j) => (j ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
-        svg.append(sv("path", { class: `ln s${s.cls ?? i}${s.dash ? " dash" : ""}`, d }));
+        svg.append(sv("path", { class: `ln s${s.cls ?? i} d${series.length > 1 ? i % 4 : 0}${s.dash ? " dash" : ""}`, d }));
       });
       const cross = sv("line", { class: "cross", y1: m.t, y2: m.t + ph, visibility: "hidden" });
       const dots = series.map((s, i) => sv("circle", { class: `dot s${s.cls ?? i}`, r: 4, visibility: "hidden" }));
@@ -153,7 +156,7 @@
       const W = Math.max(240, holder.clientWidth || 320), rowH = 44, H = items.length * rowH + 6, bx = 4, bw = W - 8 - 64;
       const vals = items.map((i) => i.value), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals, opts.max ?? -Infinity);
       const X = (v) => bx + ((v - lo) / (hi - lo || 1)) * bw, z = X(0);
-      const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": opts.title || "" });
+      const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": (opts.title || "") + ". " + LM.t("The data table below has the values.", "Jadual data di bawah mengandungi nilai.") });
       items.forEach((it, i) => {
         const y = i * rowH + 3, x = Math.min(z, X(it.value)), w = Math.abs(X(it.value) - z);
         const lab = it.label.length > Math.floor(W / 7) ? it.label.slice(0, Math.floor(W / 7) - 1) + "…" : it.label;
@@ -207,9 +210,10 @@
     document.documentElement.lang = LM.lang === "ms" ? "ms" : "en";
     document.getElementById("brand-sub").textContent = LM.t("Labour market intelligence", "Perisikan pasaran buruh");
     document.getElementById("btn-lang").textContent = LM.lang === "ms" ? "EN" : "BM";
-    document.getElementById("btn-lang").setAttribute("aria-label", LM.t("Bahasa Melayu", "English"));
-    document.getElementById("btn-theme").setAttribute("aria-label", LM.t("Switch theme", "Tukar tema"));
+    document.getElementById("btn-lang").setAttribute("aria-label", LM.lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu");
     applyTheme(LM.theme);
+    const skip = document.querySelector(".skip");
+    if (skip) skip.textContent = LM.t("Skip to content", "Langkau ke kandungan");
     const cur = LM.current();
     document.getElementById("nav").replaceChildren(...LM.routes.map((r) => h("a", { href: "#/" + r.id, "aria-current": r.id === cur.id ? "page" : null }, LM.t(r.en, r.ms))));
     const checks = window.CHECKS || [], n = (s) => checks.filter((c) => c.status === s).length;
@@ -220,6 +224,7 @@
       h("p", {}, LM.t("This is an independent analysis, not an official DOSM product. Figures are computed from the published tables; estimates and unverified interpretations are labelled.", "Ini analisis bebas, bukan produk rasmi DOSM. Angka dikira daripada jadual terbitan; anggaran dan tafsiran yang belum disahkan ditandakan.")),
       h("p", {}, "BRODYN | Business Intelligence & Analytics"));
   }
+  LM.say = (msg) => { const a = document.getElementById("announce"); if (a) { a.textContent = ""; setTimeout(() => { a.textContent = msg; }, 50); } };
   LM.current = () => LM.routes.find((r) => "#/" + r.id === location.hash) || LM.routes[0];
   LM.render = function () {
     LM.clearPending();
@@ -227,12 +232,14 @@
     const r = LM.current(), main = document.getElementById("main");
     document.title = `${LM.t(r.en, r.ms)} · ${LM.t("Malaysia Labour Market Intelligence", "Perisikan Pasaran Buruh Malaysia")}`;
     try { main.replaceChildren(r.render()); } catch (e) { console.error(e); main.replaceChildren(h("p", { class: "err", role: "alert" }, LM.t("This section failed to render: ", "Bahagian ini gagal dipaparkan: ") + e.message)); }
+    const h1 = main.querySelector("h1");
+    if (h1) h1.setAttribute("tabindex", "-1");
     LM.flushMount();
   };
   LM.start = function () {
-    document.getElementById("btn-lang").addEventListener("click", () => { LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); LM.render(); });
-    document.getElementById("btn-theme").addEventListener("click", () => { LM.theme = LM.theme === "dark" ? "light" : "dark"; store.set("lm.theme", LM.theme); applyTheme(LM.theme); LM.render(); });
-    window.addEventListener("hashchange", () => { LM.render(); document.getElementById("main").focus(); window.scrollTo(0, 0); });
+    document.getElementById("btn-lang").addEventListener("click", () => { LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); LM.render(); LM.say(LM.lang === "ms" ? "Bahasa Melayu" : "English"); });
+    document.getElementById("btn-theme").addEventListener("click", () => { LM.theme = LM.theme === "dark" ? "light" : "dark"; store.set("lm.theme", LM.theme); applyTheme(LM.theme); LM.render(); LM.say(LM.theme === "dark" ? LM.t("Dark theme", "Tema gelap") : LM.t("Light theme", "Tema cerah")); });
+    window.addEventListener("hashchange", () => { LM.render(); const h1 = document.querySelector("main h1"); (h1 || document.getElementById("main")).focus(); window.scrollTo(0, 0); });
     if (!window.DATA) { document.getElementById("main").replaceChildren(h("p", { class: "err", role: "alert" }, "data.js failed to load.")); return; }
     LM.render();
   };

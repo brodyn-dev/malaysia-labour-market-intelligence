@@ -17,6 +17,13 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Aksesibiliti: semakan automatik/emulasi, BUKAN pembaca skrin atau telefon sebenar
+
+- DIUJI oleh Claude (pelayar pane, bukan pembaca skrin): pokok aksesibiliti (8 halaman: 1 h1, tiada loncat tajuk, header/nav/main/footer, setiap SVG berlabel, setiap jadual ada pengepala), tab order (skip link dahulu, 18 perhentian), Enter pada butang, fokus selepas tukar halaman, pengumuman, emulasi telefon sentuh 375px (ketik carta papar nilai, tiada limpahan mendatar, tiada sasaran <24px).
+- BELUM DIUJI (hanya user boleh): NVDA/Narrator, VoiceOver/TalkBack, telefon sebenar, cetak/PDF. Skrip: `docs/manual-test.md`.
+- Dibaiki hasil semakan: fokus pindah ke tajuk halaman (bukan `main`), butang tema menyatakan tindakan, pengumuman bahasa/tema (`role=status`), petunjuk "hover" disembunyi dari pembaca skrin, label carta menunjuk ke jadual data, garisan dibezakan juga oleh corak sempang (bukan warna sahaja), unit "%/yr" dan pautan langkau diterjemah ke BM, pengepala tidak melekit pada telefon (menutup ~40% skrin), sasaran sentuh 44px untuk "Jadual data" dan jenama.
+- Had diketahui: nilai carta hanya boleh dicapai melalui jadual data (readout hover/ketik visual sahaja); chart tiada kawalan papan kekunci.
+
 ## 2026-12-21 — Lesen data DOSM disemak (CC BY 4.0)
 
 - Dibaca terus dari halaman katalog OpenDOSM: "made open under CC BY 4.0", pautan lesen creativecommons.org/licenses/by/4.0. Dari 80 jadual, **79 disahkan satu persatu** (halaman katalog dibuka dan teks lesen ditemui; jadual `cpi_*` ialah id katalog `cpi_headline`/`cpi_core`/`cpi_state`/..., `mei` ialah `economic_indicators`).
