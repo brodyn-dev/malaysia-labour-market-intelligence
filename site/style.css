@@ -235,7 +235,15 @@ details.alt summary { font-size: var(--text-sm); }
   h2 { break-after: avoid; }
   .kpis { grid-template-columns: repeat(4, 1fr); gap: var(--space-xs); margin-bottom: var(--space-sm); }
   .kpi .v { font-size: 1.4rem; }
-  .grid { grid-template-columns: 1fr 1fr; gap: var(--space-sm); }
+  /* One column on paper: a chart or table gets the full width and stays readable. */
+  .grid, .grid.wide-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+  .grid.wide-grid > * { grid-column: 1 / -1; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+  .hero .stats { order: -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); }
+  .hero .stat { min-height: 5.5rem; padding: var(--space-sm); }
+  .stat-v { font-size: 1.5rem; }
+  html { background: var(--color-paper); }
+  .tablewrap table, details.alt table { width: 100%; table-layout: auto; }
   .card.wide { grid-column: 1 / -1; }
   .card, .kpi, .cav { break-inside: avoid; }
   .card.wide { break-inside: auto; }
@@ -246,7 +254,9 @@ details.alt summary { font-size: var(--text-sm); }
   td, th { font-size: 9pt; padding: var(--space-2xs) var(--space-xs); }
   /* A real <button> inside <th> stops Edge repeating the heading row on later pages; display: contents avoids that. */
   th button { display: contents; font: inherit; color: inherit; }
-  details.alt { display: none; }
+  details.alt > summary, details.more > summary { font-weight: 500; }
+  details.alt:not([open]) { display: none; }
+  details.alt table { font-size: 8.5pt; }
   .readout, .legend + .readout { display: none; }
   .foot { break-inside: avoid; border-radius: 0; margin: var(--space-md) 0 0; padding: var(--space-sm) 0; }
 }
