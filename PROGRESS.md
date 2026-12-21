@@ -19,6 +19,26 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — R08 diperluas: CPI, gaji dan KDNK
+
+- **Siri yang dijaga (bulan/tempoh terkini sahaja), `SPIKE_SERIES` dalam `build_data.py`:**
+
+| Siri | Ukuran | Had | Sejarah diukur (di luar COVID) |
+|---|---|---|---|
+| CPI semua barang, teras, berpendapatan rendah | perubahan bulan ke bulan | 1.0% | maksimum 0.63% sejak 2022 (1.27% pada 2015-2018, era cukai dan bahan api) |
+| Gaji median sektor formal | tahun ke tahun | 15% | maksimum 9.4% |
+| Pekerja sektor formal | tahun ke tahun | 8% | maksimum 3.9% |
+| Gaji median dan min tahunan (Malaysia, kedua-dua jantina) | tahun ke tahun | 20% | maksimum 8.7% (2020: -15%) |
+| KDNK benar disesuaikan musim | suku ke suku | 4.0% | maksimum 3.6% (2022), biasa sekitar 1.4% |
+
+- **Kenapa tahun-ke-tahun untuk gaji formal:** median melonjak kira-kira 10% setiap Disember (corak bermusim), jadi bulan-ke-bulan akan menyekat setiap Disember.
+- **Had lebih longgar daripada LFS** (ambang lebih tinggi berbanding sejarah) kerana siri ini kurang dikenali dan lebih bising; maksudnya ia menangkap kesilapan besar, bukan perubahan sederhana. Semua had ialah pertimbangan, bukan nilai rasmi.
+- **D43 (amaran):** mengira tempoh lalu (sejak tempoh penentukuran setiap siri, di luar COVID) yang melepasi had yang sama; sekarang lulus (0 pelanggaran). Tempoh yang sudah diterima dalam `accepted_spikes.csv` tidak dikira semula, supaya penerimaan cukup sekali (versi pertama memerlukan penerimaan R08 dan kemudian R09/D43; dibetulkan selepas ujian).
+- **Penerimaan:** `data/accepted_spikes.csv`, lajur `table` kini ialah id siri (nama jadual untuk LFS dan CPI; `formal_wages.median`, `formal_wages.employees`, `wages_state.median`, `wages_state.mean`, `gdp_qtr_real_sa`).
+- **Diuji (binaan terhadap DOSM palsu):** CPI, KDNK dan gaji formal: nilai biasa lulus, lonjakan (CPI +2%, KDNK +6%, gaji +35%) dihentikan dengan siri dan nilai dalam mesej; lonjakan CPI diterima dengan sebab lulus.
+- **Dapatan sampingan (belum dibaiki):** jika DOSM menerbitkan bulan baharu CPI untuk `cpi_2d` sahaja (keluaran separa), `cost_of_living` dalam `analyses.py` runtuh dengan `ValueError: max() iterable argument is empty`. Tidak berbahaya (kerja gagal, tiada komit) tetapi mesejnya traceback mentah, bukan diagnosis.
+- **Had / belum diuji:** hanya satu siri utama bagi setiap kumpulan dijaga (CPI mengikut bahagian dan negeri, gaji mengikut sektor dan negeri, KDNK mengikut sektor, perdagangan, IPI dan HIES tidak); gaji tahunan dikemas kini setahun sekali jadi had 20% longgar; nilai KDNK "abs" disahkan sebagai tahap benar (bukan semula) hanya melalui nama; belum di GitHub Actions dengan data baharu.
+
 ## 2026-12-21 — Semakan R09: amaran data baharu menyekat komit
 
 - **Masalah:** hanya `R*` menyekat komit; amaran `D*` baharu (contoh: jadual status tidak padan jadual bulanan selepas keluaran separa DOSM) diterbit senyap.
