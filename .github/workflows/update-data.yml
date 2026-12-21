@@ -28,20 +28,33 @@ jobs:
       - name: Build data from OpenDOSM
         run: python -I analysis/build_data.py
 
-      # Same static audit as the pre-push audit (no browser part here; the audit workflow runs that).
-      - name: Static audit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -I analysis/audit.py --static
-
-      - name: Commit changes
+      - name: Detect changes
+        id: changes
         run: |
           if [ -z "$(git status --porcelain data site)" ]; then
             echo "No new data."
-            exit 0
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git status --short data site
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      # A push made with GITHUB_TOKEN does not start the Audit workflow, so the full audit
+      # (static checks plus headless browser layout, contrast, chart and print checks) runs here,
+      # on the new data and before anything is committed. A failure stops the job.
+      - name: Full audit
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -I analysis/audit.py
+
+      - name: Commit changes
+        if: steps.changes.outputs.changed == 'true'
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data site
           git commit -m "Update data from OpenDOSM"
+          # main may have moved while the job ran: replay this commit on top of it, then push (a conflict fails the job)
+          git pull --rebase origin main
           git push
