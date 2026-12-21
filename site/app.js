@@ -177,9 +177,10 @@
         const lab = it.label.length > Math.floor(W / 7) ? it.label.slice(0, Math.floor(W / 7) - 1) + "…" : it.label;
         svg.append(sv("text", { class: "bar-l", x: bx, y: y + 14 }, lab),
           sv("rect", { class: "bar" + (it.value < 0 ? " neg" : ""), x, y: y + 20, width: Math.max(w, 1), height: 14, rx: 3 }),
-          sv("text", { class: "bar-v", x: Math.max(X(it.value), z) + 6, y: y + 32 }, fmt(it.value) + (opts.unit || "")));
+          sv("text", { class: "bar-v", x: Math.max(X(it.value), z) + 6, y: y + 32 }, fmt(it.value) + (opts.unit || "")),
+          // The zero line is drawn only beside each bar, so it never strikes through a label.
+          sv("line", { class: "axis", x1: z, x2: z, y1: y + 19, y2: y + 35 }));
       });
-      svg.append(sv("line", { class: "axis", x1: z, x2: z, y1: 0, y2: H }));
       holder.replaceChildren(svg);
     };
     LM.afterMount(wrap, draw);
