@@ -30,7 +30,7 @@ Dibuat bawah brand **BRODYN | Business Intelligence & Analytics** (branding user
 dashboard footer). Tujuan: portfolio piece untuk tunjuk kerja BI/analytics, bukan
 production system untuk client.
 
-## Struktur fail
+## Struktur fail (legacy v1, kini dalam `archive/powerbi-v1/`)
 
 - `Malaysia_Labour_Market_Intelligence_v1.0.pbix` — fail Power BI utama (versi release/clean)
 - `Malaysia_Labour_Market_Intelligence_WORKING.pbix` — fail kerja/draft (tempat edit sebelum promote ke v1.0)
