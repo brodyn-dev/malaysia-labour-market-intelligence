@@ -1,0 +1,17 @@
+code,subsector,employment_k,output_per_worker,output_per_worker_cagr_pct
+p3.1,Vegetable and animal oils & fats and food processing,532.0,74693.0,1.31
+p3.2,Beverages and tobacco products,20.0,559249.0,2.68
+p3.3,"Textiles, wearing apparel and leather products",263.0,24473.0,1.04
+p3.4,"Wood products, furniture, paper products and printing",327.0,76019.0,2.96
+p3.5,"Petroleum, chemical, rubber and plastic products",441.0,239512.0,1.43
+p3.6,"Non-metallic mineral products, basic metal and fabricated metal products",396.0,108779.0,1.2
+p3.7,"Electrical, electronic and optical products",646.0,206894.0,4.61
+p3.8,"Transport equipment, other manufacturing and repair",212.0,164532.0,2.31
+p5.1,Utilities,115.0,377135.0,1.62
+p5.2,Wholesale and retail trade,2921.0,105555.0,2.03
+p5.3,Food & beverages and accommodation,1940.0,28012.0,0.14
+p5.4,Transportation and storage,631.0,119971.0,3.43
+p5.5,Information and communication,281.0,406875.0,2.97
+p5.6,Finance and insurance,392.0,278332.0,2.14
+p5.7,Real estate and business services,1229.0,69184.0,2.82
+p5.8,Other services,2892.0,84221.0,3.24

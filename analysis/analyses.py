@@ -1,0 +1,783 @@
+"""Cross-dataset analyses (phase 3). Pure functions over the parsed tables.
+
+run(t, add) -> (tables, insights)
+  tables   : {name: [row dict, ...]}  written to data/derived/ and site/data.js
+  insights : [{key, theme, value, label, unit, period, source, note}]  headline facts the
+             report quotes. The report must read numbers from here, never type them.
+
+Every number is computed here. Analytical choices (cut-offs, base years) are named
+constants below so they are visible and can be challenged.
+"""
+import math
+
+MIN_LF_K = 20.0          # ignore districts/constituencies with fewer than 20k in labour force (unstable rates)
+BASE_YEAR = "2015-01-01"  # base for productivity/wage indices (first productivity year)
+PRECOVID_END = "2020-02-01"
+COVID_END = "2021-12-01"
+
+MSIC = {  # MSIC 2008 section letters (assumed; not stated in the DOSM file itself)
+    "A": "Agriculture, forestry and fishing", "B": "Mining and quarrying", "C": "Manufacturing",
+    "D": "Electricity, gas, steam and air-conditioning", "E": "Water supply, sewerage and waste",
+    "F": "Construction", "G": "Wholesale and retail trade", "H": "Transportation and storage",
+    "I": "Accommodation and food service", "J": "Information and communication",
+    "K": "Financial and insurance", "L": "Real estate", "M": "Professional, scientific and technical",
+    "N": "Administrative and support service", "O": "Public administration and defence",
+    "P": "Education", "Q": "Human health and social work", "R": "Arts, entertainment and recreation",
+    "S": "Other service activities",
+}
+
+
+# ----------------------------------------------------------------------------- small maths
+def mean(xs):
+    xs = list(xs)
+    return sum(xs) / len(xs)
+
+
+def sd(xs):
+    xs = list(xs)
+    m = mean(xs)
+    return math.sqrt(sum((x - m) ** 2 for x in xs) / (len(xs) - 1))
+
+
+def pearson(a, b):
+    ma, mb = mean(a), mean(b)
+    num = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+    den = math.sqrt(sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b))
+    return num / den if den else float("nan")
+
+
+def ranks(xs):
+    order = sorted(range(len(xs)), key=lambda i: xs[i])
+    r = [0.0] * len(xs)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and xs[order[j + 1]] == xs[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            r[order[k]] = (i + j) / 2 + 1
+        i = j + 1
+    return r
+
+
+def spearman(a, b):
+    return pearson(ranks(a), ranks(b))
+
+
+def cagr(a, b, years):
+    return 100 * ((b / a) ** (1 / years) - 1) if a and b and years else None
+
+
+def pct(a, b):
+    return 100 * (b / a - 1) if a else None
+
+
+def r(x, n=2):
+    return None if x is None else round(x, n)
+
+
+def yr(d):
+    return int(d[:4])
+
+
+def ym(d):
+    return d[:7]
+
+
+def add_months(date, n):
+    t = int(date[:4]) * 12 + int(date[5:7]) - 1 + n
+    return f"{t // 12:04d}-{t % 12 + 1:02d}-01"
+
+
+# ----------------------------------------------------------------------------- main entry
+def run(t, add):
+    tables, ins = {}, []
+    seen = set()
+
+    def I(key, theme, value=None, unit="", period="", source="", label="", note=""):
+        assert key not in seen, f"duplicate insight key {key}"
+        seen.add(key)
+        if value is not None and (isinstance(value, float) and (math.isnan(value) or math.isinf(value))):
+            raise ValueError(f"non-finite insight {key}")
+        ins.append({"key": key, "theme": theme, "value": value if value is None else round(value, 4),
+                    "label": label, "unit": unit, "period": period, "source": source, "note": note})
+
+    headline(t, tables, I)
+    employment_status(t, tables, I)
+    unemployment_detail(t, tables, I)
+    underemployment(t, tables, I)
+    gender(t, tables, I, add)
+    geography(t, tables, I, add)
+    sectors_and_productivity(t, tables, I, add)
+    wages(t, tables, I, add)
+    formal_wages(t, tables, I, add)
+    productivity_vs_wages(t, tables, I, add)
+
+    bad = [i["key"] for i in ins if isinstance(i["value"], float) and not math.isfinite(i["value"])]
+    add("A06", "analysis", "error" if bad else "info", "fail" if bad else "pass",
+        "All insight values are finite numbers", ", ".join(bad) if bad else f"{len(ins)} insights.")
+    return tables, ins
+
+
+# ----------------------------------------------------------------------------- 1. headline + COVID + seasonality
+def headline(t, tables, I):
+    m, S = t["lfs_month"], "lfs_month"
+    last, prev_y = m[-1], m[-13]
+    p = ym(last["date"])
+    for k, unit in (("lf", "k"), ("lf_employed", "k"), ("lf_unemployed", "k"), ("lf_outside", "k"),
+                    ("u_rate", "%"), ("p_rate", "%"), ("ep_ratio", "%")):
+        I(f"headline.{k}.latest", "headline", last[k], unit, p, S)
+    I("headline.employed.yoy_abs", "headline", last["lf_employed"] - prev_y["lf_employed"], "k", p, S)
+    I("headline.employed.yoy_pct", "headline", pct(prev_y["lf_employed"], last["lf_employed"]), "%", p, S)
+    I("headline.unemployed.yoy_abs", "headline", last["lf_unemployed"] - prev_y["lf_unemployed"], "k", p, S)
+    I("headline.u_rate.yoy_pp", "headline", last["u_rate"] - prev_y["u_rate"], "pp", p, S)
+    I("headline.wap.latest", "headline", last["lf"] + last["lf_outside"], "k", p, S,
+      note="Working-age population = labour force + outside labour force.")
+
+    lo = min(x["u_rate"] for x in m)
+    lo_m = [x["date"] for x in m if x["u_rate"] == lo]
+    I("headline.u_rate.min", "headline", lo, "%", ym(lo_m[-1]), S, note=f"Reached in {len(lo_m)} month(s); period = latest.")
+    hi = max(x["u_rate"] for x in m)
+    hi_m = [x["date"] for x in m if x["u_rate"] == hi][0]
+    I("headline.u_rate.max", "headline", hi, "%", ym(hi_m), S)
+
+    # COVID shock and recovery (within-series comparisons only, see check D07)
+    pre = [x for x in m if x["date"].startswith("2019")]
+    pre_u = mean(x["u_rate"] for x in pre)
+    I("covid.u_rate.avg_2019", "covid", pre_u, "%", "2019", S)
+    after_peak = [x for x in m if x["date"] > hi_m and x["u_rate"] <= pre_u]
+    if after_peak:
+        gap = (int(after_peak[0]["date"][:4]) - int(hi_m[:4])) * 12 + int(after_peak[0]["date"][5:7]) - int(hi_m[5:7])
+        I("covid.u_rate.months_to_pre_covid", "covid", gap, "months", ym(after_peak[0]["date"]), S,
+          label=ym(hi_m), note="Months from the peak month (label) until the rate first returned to the 2019 average.")
+    pre_rows = [x for x in m if x["date"] <= PRECOVID_END]
+    peak_emp = max(pre_rows, key=lambda x: x["lf_employed"])
+    trough = min([x for x in m if PRECOVID_END < x["date"] <= COVID_END], key=lambda x: x["lf_employed"])
+    I("covid.employed.drop_k", "covid", peak_emp["lf_employed"] - trough["lf_employed"], "k", ym(trough["date"]), S,
+      label=ym(peak_emp["date"]), note="Pre-COVID employed peak (label) to the trough (period).")
+    rec = [x for x in m if x["date"] > trough["date"] and x["lf_employed"] >= peak_emp["lf_employed"]]
+    if rec:
+        I("covid.employed.recovered", "covid", 1, "", ym(rec[0]["date"]), S, note="First month employed regained the pre-COVID peak.")
+
+    sa = {x["date"]: x for x in t["lfs_month_sa"]}
+    by_month = {}
+    for x in m:
+        if x["date"] in sa:
+            by_month.setdefault(int(x["date"][5:7]), []).append(x["u_rate"] - sa[x["date"]]["u_rate"])
+    seas = [{"month": k, "avg_nsa_minus_sa_pp": r(mean(v), 3), "n": len(v)} for k, v in sorted(by_month.items())]
+    tables["an_seasonality"] = seas
+    top = max(seas, key=lambda x: x["avg_nsa_minus_sa_pp"])
+    I("seasonality.u_rate.max_gap", "headline", top["avg_nsa_minus_sa_pp"], "pp", f"month {top['month']}", "lfs_month,lfs_month_sa",
+      note="Average raw-minus-seasonally-adjusted unemployment rate in the calendar month with the largest gap.")
+
+
+# ----------------------------------------------------------------------------- 2. employment status
+def employment_status(t, tables, I):
+    S = "lfs_month_status"
+    sh = [x for x in t[S] if x["variable"] == "share"]
+    pe = {x["date"]: x for x in t[S] if x["variable"] == "persons"}
+    rows = []
+    for x in sh:
+        rows.append({"date": x["date"], "employer": x["employed_employer"], "employee": x["employed_employee"],
+                     "own_account": x["employed_own_account"], "unpaid_family": x["employed_unpaid_family"],
+                     "own_account_persons": pe[x["date"]]["employed_own_account"]})
+    for i, x in enumerate(rows):
+        j = i - 12
+        x["own_account_yoy_pct"] = r(pct(rows[j]["own_account_persons"], x["own_account_persons"]), 2) if j >= 0 else None
+    tables["an_status_shares"] = rows
+    a, b = rows[0], rows[-1]
+    for k in ("employer", "employee", "own_account", "unpaid_family"):
+        I(f"status.{k}.latest", "status", b[k], "%", ym(b["date"]), S)
+        I(f"status.{k}.change_since_start", "status", b[k] - a[k], "pp", f"{ym(a['date'])}..{ym(b['date'])}", S)
+    hi = max(rows, key=lambda x: x["own_account"])
+    I("status.own_account.max", "status", hi["own_account"], "%", ym(hi["date"]), S)
+    I("status.own_account.persons_latest", "status", b["own_account_persons"], "k", ym(b["date"]), S,
+      note="Own-account workers are a rough proxy for gig/informal work, not a measure of it.")
+
+
+# ----------------------------------------------------------------------------- 3+4. duration and youth
+def unemployment_detail(t, tables, I):
+    S = "lfs_month_duration"
+    du = t[S]
+    rows = []
+    for x in du:
+        act = x["unemployed_active"]
+        rows.append({"date": x["date"],
+                     "short_3mo": r(100 * x["unemployed_active_3mo"] / act, 2),
+                     "mid_4_6mo": r(100 * x["unemployed_active_6mo"] / act, 2),
+                     "mid_7_12mo": r(100 * x["unemployed_active_12mo"] / act, 2),
+                     "long_term": r(100 * x["unemployed_active_long"] / act, 2),
+                     "inactive_share_of_unemployed": r(100 * x["unemployed_inactive"] / x["unemployed"], 2),
+                     "long_term_persons": x["unemployed_active_long"]})
+    tables["an_duration_mix"] = rows
+    b = rows[-1]
+    I("duration.long_term.latest", "duration", b["long_term"], "%", ym(b["date"]), S,
+      note="Share of ACTIVE unemployed looking for work for more than 12 months (bucket boundaries as labelled by DOSM; to be confirmed).")
+    I("duration.long_term.persons_latest", "duration", b["long_term_persons"], "k", ym(b["date"]), S)
+    I("duration.inactive.latest", "duration", b["inactive_share_of_unemployed"], "%", ym(b["date"]), S)
+    # Monthly survey samples are small (one month can spike, e.g. 2019-11), so the peak uses a 3-month average.
+    ma = [(rows[i]["date"], mean(x["long_term_persons"] for x in rows[i - 2:i + 1])) for i in range(2, len(rows))]
+    pk = max(ma, key=lambda x: x[1])
+    I("duration.long_term.persons_peak_3mo_avg", "duration", pk[1], "k", ym(pk[0]), S,
+      note="Peak of the trailing 3-month average of long-term active unemployed persons.")
+    pre = [x["long_term"] for x in rows if x["date"].startswith("2019")]
+    I("duration.long_term.avg_2019", "duration", mean(pre), "%", "2019", S)
+
+    S = "lfs_month_youth"
+    yo, md = t[S], {x["date"]: x for x in t["lfs_month"]}
+    rows = []
+    for x in yo:
+        tot = md[x["date"]]
+        rows.append({"date": x["date"], "u_rate_15_24": x["u_rate_15_24"], "u_rate_15_30": x["u_rate_15_30"],
+                     "u_rate_total": tot["u_rate"], "ratio_15_24": r(x["u_rate_15_24"] / tot["u_rate"], 2),
+                     "share_of_unemployed_15_24": r(100 * x["unemployed_15_24"] / tot["lf_unemployed"], 2)})
+    tables["an_youth"] = rows
+    b = rows[-1]
+    I("youth.u_rate_15_24.latest", "youth", b["u_rate_15_24"], "%", ym(b["date"]), S)
+    I("youth.ratio.latest", "youth", b["ratio_15_24"], "x", ym(b["date"]), S, note="Youth 15-24 rate divided by the overall rate.")
+    I("youth.share_of_unemployed.latest", "youth", b["share_of_unemployed_15_24"], "%", ym(b["date"]), S)
+    pre = [x["ratio_15_24"] for x in rows if "2016" <= x["date"][:4] <= "2019"]
+    I("youth.ratio.avg_2016_2019", "youth", mean(pre), "x", "2016-2019", S)
+    hi = max(rows, key=lambda x: x["u_rate_15_24"])
+    I("youth.u_rate_15_24.max", "youth", hi["u_rate_15_24"], "%", ym(hi["date"]), S)
+
+
+# ----------------------------------------------------------------------------- 5. hidden slack (SRU / TRU)
+def underemployment(t, tables, I):
+    qd = {x["date"]: x for x in t["lfs_qtr"]}
+    piv = {}
+    for name, col, tag in (("lfs_qtr_sru_sex", "sru", "sru"), ("lfs_qtr_tru_sex", "tru", "tru")):
+        for x in t[name]:
+            piv.setdefault(x["date"], {})[f"{tag}_{x['variable']}_{x['sex']}"] = x[col]
+    rows = []
+    for d in sorted(piv):
+        row = {"date": d}
+        row.update({k: piv[d].get(k) for k in sorted(piv[d])})
+        q = qd.get(d)
+        if q and row.get("tru_persons_overall") is not None:
+            row["tru_persons_pct_of_lf"] = r(100 * row["tru_persons_overall"] / q["lf"], 2)
+            row["slack_proxy_u_plus_tru_pct_of_lf"] = r(100 * (q["lf_unemployed"] + row["tru_persons_overall"]) / q["lf"], 2)
+            row["u_rate"] = q["u_rate"]
+        rows.append(row)
+    tables["an_underemployment_qtr"] = rows
+    b = rows[-1]
+    p = ym(b["date"])
+    S = "lfs_qtr_sru_sex,lfs_qtr_tru_sex"
+    I("underemp.sru.rate_latest", "underemployment", b["sru_rate_overall"], "%", p, S,
+      note="Skill-related underemployment rate as published by DOSM (definition and denominator not yet verified in DOSM metadata).")
+    I("underemp.sru.persons_latest", "underemployment", b["sru_persons_overall"], "k", p, S)
+    I("underemp.sru.rate_male", "underemployment", b["sru_rate_male"], "%", p, S)
+    I("underemp.sru.rate_female", "underemployment", b["sru_rate_female"], "%", p, S)
+    I("underemp.tru.rate_latest", "underemployment", b["tru_rate_overall"], "%", p, S,
+      note="Time-related underemployment rate as published by DOSM (definition not yet verified).")
+    I("underemp.tru.persons_latest", "underemployment", b["tru_persons_overall"], "k", p, S)
+    I("underemp.slack_proxy.latest", "underemployment", b["slack_proxy_u_plus_tru_pct_of_lf"], "%", p, S,
+      note="Own proxy, NOT an official measure: (unemployed + time-related underemployed persons) / labour force.")
+    first = rows[0]
+    I("underemp.sru.rate_first", "underemployment", first["sru_rate_overall"], "%", ym(first["date"]), S)
+    hi = max(rows, key=lambda x: x["sru_rate_overall"])
+    I("underemp.sru.rate_max", "underemployment", hi["sru_rate_overall"], "%", ym(hi["date"]), S)
+
+    age = []
+    for tag, name in (("sru", "lfs_qtr_sru_age"), ("tru", "lfs_qtr_tru_age")):
+        d = max(x["date"] for x in t[name])
+        for x in t[name]:
+            if x["date"] == d and x["variable"] == "rate":
+                age.append({"age": x["age"], "metric": tag, "rate": x[tag], "date": d})
+    tables["an_underemployment_age_latest"] = age
+    sru_age = {a["age"]: a["rate"] for a in age if a["metric"] == "sru" and a["age"] != "overall"}
+    hi_age = max(sru_age, key=sru_age.get)
+    I("underemp.sru.highest_age_group", "underemployment", sru_age[hi_age], "%", p, "lfs_qtr_sru_age", label=hi_age)
+
+
+# ----------------------------------------------------------------------------- 6. gender
+def gender(t, tables, I, add):
+    g = {}
+    for x in t["lfs_year_sex"]:
+        g.setdefault(x["date"], {})[x["sex"]] = x
+    wage = {}
+    for x in t["wages_state"]:
+        if x["state"] == "Malaysia" and x["sex"] in ("male", "female"):
+            wage.setdefault(x["date"], {})[x["sex"]] = x
+    rows = []
+    for d in sorted(g):
+        s = g[d]
+        row = {"date": d, "p_rate_male": s["male"]["p_rate"], "p_rate_female": s["female"]["p_rate"],
+               "p_rate_gap": r(s["male"]["p_rate"] - s["female"]["p_rate"], 2),
+               "u_rate_male": s["male"]["u_rate"], "u_rate_female": s["female"]["u_rate"],
+               "u_rate_gap_f_minus_m": r(s["female"]["u_rate"] - s["male"]["u_rate"], 2),
+               "female_share_of_employed": r(100 * s["female"]["lf_employed"] / s["both"]["lf_employed"], 2)}
+        w = wage.get(d)
+        row["wage_median_ratio_f_over_m"] = r(w["female"]["wages_median"] / w["male"]["wages_median"], 3) if w else None
+        row["wage_mean_ratio_f_over_m"] = r(w["female"]["wages_mean"] / w["male"]["wages_mean"], 3) if w else None
+        rows.append(row)
+    tables["an_gender_year"] = rows
+    a, b = rows[0], rows[-1]
+    S, p = "lfs_year_sex", ym(b["date"])
+    I("gender.p_gap.first", "gender", a["p_rate_gap"], "pp", ym(a["date"]), S)
+    I("gender.p_gap.latest", "gender", b["p_rate_gap"], "pp", p, S)
+    I("gender.p_rate_female.latest", "gender", b["p_rate_female"], "%", p, S)
+    I("gender.p_rate_female.first", "gender", a["p_rate_female"], "%", ym(a["date"]), S)
+    mn = min(rows, key=lambda x: x["p_rate_gap"])
+    I("gender.p_gap.min", "gender", mn["p_rate_gap"], "pp", ym(mn["date"]), S)
+    I("gender.u_gap.latest", "gender", b["u_rate_gap_f_minus_m"], "pp", p, S, note="Female minus male unemployment rate.")
+    I("gender.female_share_employed.latest", "gender", b["female_share_of_employed"], "%", p, S)
+    wr = [x for x in rows if x["wage_median_ratio_f_over_m"] is not None]
+    I("gender.wage_ratio.latest", "gender", wr[-1]["wage_median_ratio_f_over_m"], "ratio", ym(wr[-1]["date"]), "wages_state",
+      note="Female median monthly wage divided by male median (overall Malaysia).")
+    I("gender.wage_ratio.first", "gender", wr[0]["wage_median_ratio_f_over_m"], "ratio", ym(wr[0]["date"]), "wages_state")
+
+    dims = (("age", "wages_age"), ("education", "wages_education"), ("certificate", "wages_certificate"),
+            ("industry", "wages_industry"), ("occupation", "wages_occupation"), ("sector", "wages_sector"),
+            ("skill", "wages_skill"), ("strata", "wages_strata"), ("ethnicity", "wages_ethnicity"))
+    pay = []
+    for dim, name in dims:
+        col = {"industry": "section"}.get(dim, dim)
+        d = max(x["date"] for x in t[name])
+        cell = {}
+        for x in t[name]:
+            if x["date"] == d and x[col] != "overall" and x["sex"] in ("male", "female"):
+                cell.setdefault(x[col], {})[x["sex"]] = x
+        for cat in sorted(cell):
+            c = cell[cat]
+            if "male" in c and "female" in c and c["male"]["wages_median"] and c["female"]["wages_median"]:
+                pay.append({"dimension": dim, "category": MSIC.get(cat, cat) if dim == "industry" else cat, "date": d,
+                            "male_median": c["male"]["wages_median"], "female_median": c["female"]["wages_median"],
+                            "ratio_f_over_m": r(c["female"]["wages_median"] / c["male"]["wages_median"], 3),
+                            "female_recipients_k": c["female"]["recipients"], "male_recipients_k": c["male"]["recipients"]})
+    tables["an_gender_pay_latest"] = pay
+    below = [x for x in pay if x["ratio_f_over_m"] < 1]
+    I("gender.pay.share_cells_female_lower", "gender", 100 * len(below) / len(pay), "%", "latest year", "wages_*",
+      note=f"{len(below)} of {len(pay)} category cells (age, education, industry, occupation, ...) have female median below male.")
+    lo = min(pay, key=lambda x: x["ratio_f_over_m"])
+    I("gender.pay.min_ratio", "gender", lo["ratio_f_over_m"], "ratio", lo["date"][:4], "wages_*", label=f"{lo['dimension']}: {lo['category']}")
+    hi = max(pay, key=lambda x: x["ratio_f_over_m"])
+    I("gender.pay.max_ratio", "gender", hi["ratio_f_over_m"], "ratio", hi["date"][:4], "wages_*", label=f"{hi['dimension']}: {hi['category']}")
+
+
+# ----------------------------------------------------------------------------- 7. geography
+def geography(t, tables, I, add):
+    qs = t["lfs_qtr_state"]
+    last = max(x["date"] for x in qs)
+    y19 = [x for x in qs if x["date"].startswith("2019")]
+    states = sorted({x["state"] for x in qs if x["date"] == last})
+    wl = max(x["date"] for x in t["wages_state"])
+    fl = max(x["date"] for x in t["formal_wages_state"])
+    fprev = add_months(fl, -12)
+    pl = max(x["date"] for x in t["productivity_state"])
+    ws = {x["state"]: x for x in t["wages_state"] if x["date"] == wl and x["sex"] == "both"}
+    fw = {x["state"]: x for x in t["formal_wages_state"] if x["date"] == fl}
+    fwp = {x["state"]: x for x in t["formal_wages_state"] if x["date"] == fprev}
+    pr = {x["state"]: x for x in t["productivity_state"] if x["date"] == pl and x["sector"] == "p0" and x["series"] == "abs"}
+    miss = [s for s in states if s not in ws or s not in fw or s not in pr]
+    add("A03", "analysis", "error" if miss else "info", "fail" if miss else "pass",
+        "State names join across LFS, wages, formal wages and productivity",
+        f"Missing in some table: {miss}" if miss else f"{len(states)} states matched in all four tables.")
+    rows = []
+    for s in states:
+        cur = next(x for x in qs if x["date"] == last and x["state"] == s)
+        old = [x for x in y19 if x["state"] == s]
+        row = {"state": s, "date": last, "lf_k": cur["lf"], "u_rate": cur["u_rate"], "p_rate": cur["p_rate"],
+               "u_rate_2019": r(mean(x["u_rate"] for x in old), 2) if old else None,
+               "p_rate_2019": r(mean(x["p_rate"] for x in old), 2) if old else None}
+        row["u_rate_change_vs_2019_pp"] = r(row["u_rate"] - row["u_rate_2019"], 2) if old else None
+        row["p_rate_change_vs_2019_pp"] = r(row["p_rate"] - row["p_rate_2019"], 2) if old else None
+        row["survey_wage_median"] = ws[s]["wages_median"] if s in ws else None
+        row["formal_wage_median"] = fw[s]["wages_median"] if s in fw else None
+        row["formal_wage_yoy_pct"] = r(pct(fwp[s]["wages_median"], fw[s]["wages_median"]), 2) if s in fw and s in fwp else None
+        row["formal_employees"] = fw[s]["employees"] if s in fw else None
+        row["output_per_worker_rm"] = pr[s]["output_employment"] if s in pr else None
+        rows.append(row)
+    tables["an_state_latest"] = rows
+    p = ym(last)
+    S = "lfs_qtr_state"
+    hi = max(rows, key=lambda x: x["u_rate"])
+    lo = min(rows, key=lambda x: x["u_rate"])
+    I("state.u_rate.highest", "geography", hi["u_rate"], "%", p, S, label=hi["state"])
+    I("state.u_rate.lowest", "geography", lo["u_rate"], "%", p, S, label=lo["state"])
+    I("state.u_rate.range_pp", "geography", hi["u_rate"] - lo["u_rate"], "pp", p, S)
+    I("state.u_rate.sd", "geography", sd(x["u_rate"] for x in rows), "pp", p, S)
+    old = [x for x in rows if x["u_rate_2019"] is not None]
+    I("state.u_rate.sd_2019", "geography", sd(x["u_rate_2019"] for x in old), "pp", "2019", S)
+    wh = max(rows, key=lambda x: x["formal_wage_median"])
+    wl_ = min(rows, key=lambda x: x["formal_wage_median"])
+    I("state.formal_wage.highest", "geography", wh["formal_wage_median"], "RM", ym(fl), "formal_wages_state", label=wh["state"])
+    I("state.formal_wage.lowest", "geography", wl_["formal_wage_median"], "RM", ym(fl), "formal_wages_state", label=wl_["state"])
+    ph = max(rows, key=lambda x: x["output_per_worker_rm"])
+    pl_ = min(rows, key=lambda x: x["output_per_worker_rm"])
+    I("state.productivity.highest", "geography", ph["output_per_worker_rm"], "RM", pl[:4], "productivity_state", label=ph["state"])
+    I("state.productivity.lowest", "geography", pl_["output_per_worker_rm"], "RM", pl[:4], "productivity_state", label=pl_["state"])
+    worst = max([x for x in rows if x["u_rate_change_vs_2019_pp"] is not None], key=lambda x: x["u_rate_change_vs_2019_pp"])
+    I("state.u_rate.biggest_rise_vs_2019", "geography", worst["u_rate_change_vs_2019_pp"], "pp", p, S, label=worst["state"])
+
+    vars_ = (("u_rate", "Unemployment rate"), ("p_rate", "Participation rate"), ("survey_wage_median", "Survey median wage"),
+             ("formal_wage_median", "Formal median wage"), ("output_per_worker_rm", "Output per worker"))
+    cor = []
+    for i, (a, an) in enumerate(vars_):
+        for b, bn in vars_[i + 1:]:
+            xs = [x[a] for x in rows]
+            ys = [x[b] for x in rows]
+            cor.append({"var_a": a, "var_b": b, "n": len(rows), "pearson": r(pearson(xs, ys), 3), "spearman": r(spearman(xs, ys), 3)})
+    tables["an_state_correlations"] = cor
+    c = next(x for x in cor if x["var_a"] == "formal_wage_median" and x["var_b"] == "output_per_worker_rm")
+    I("state.corr.wage_vs_productivity", "geography", c["spearman"], "rho", p, "state tables",
+      note=f"Spearman rank correlation across {c['n']} states (Pearson {c['pearson']}). Small sample, correlation is not causation; WP Kuala Lumpur and Labuan can dominate.")
+    c = next(x for x in cor if x["var_a"] == "u_rate" and x["var_b"] == "formal_wage_median")
+    I("state.corr.u_rate_vs_wage", "geography", c["spearman"], "rho", p, "state tables",
+      note=f"Spearman across {c['n']} states (Pearson {c['pearson']}). Small sample.")
+
+    ext = []
+    for level, name, area_col in (("district", "lfs_district", "district"), ("parliament", "lfs_parlimen", "parlimen")):
+        d = max(x["date"] for x in t[name])
+        pool = [x for x in t[name] if x["date"] == d and x["u_rate"] is not None and x["lf"] is not None]
+        ok = [x for x in pool if x["lf"] >= MIN_LF_K]
+        ok.sort(key=lambda x: (x["u_rate"], x[area_col]))
+        n_total = sum(1 for x in t[name] if x["date"] == d)
+        for kind, sel in (("lowest", ok[:10]), ("highest", ok[::-1][:10])):
+            for i, x in enumerate(sel, 1):
+                ext.append({"level": level, "kind": kind, "rank": i, "state": x["state"], "area": x[area_col],
+                            "u_rate": x["u_rate"], "lf_k": x["lf"], "date": d})
+        I(f"geo.{level}.count_used", "geography", len(ok), "areas", d[:4], name,
+          note=f"{n_total} areas published, {n_total - len(pool)} with suppressed values, {len(pool) - len(ok)} below the {MIN_LF_K:.0f}k labour-force cut-off (analyst choice).")
+        I(f"geo.{level}.u_rate_highest", "geography", ok[-1]["u_rate"], "%", d[:4], name, label=f"{ok[-1][area_col]} ({ok[-1]['state']})")
+        I(f"geo.{level}.u_rate_lowest", "geography", ok[0]["u_rate"], "%", d[:4], name, label=f"{ok[0][area_col]} ({ok[0]['state']})")
+    tables["an_geo_extremes"] = ext
+
+
+# ----------------------------------------------------------------------------- 8. sectors, shift-share, productivity
+def sectors_and_productivity(t, tables, I, add):
+    es = [x for x in t["employment_sector"] if x["sex"] == "both"]
+    piv = {}
+    for x in es:
+        piv.setdefault(x["date"], {})[x["sector"]] = x["proportion"]
+    rows = [{"date": d, "agriculture": v["agriculture"], "industry": v["industry"], "services": v["services"]} for d, v in sorted(piv.items())]
+    tables["an_sector_share"] = rows
+    a, b = rows[0], rows[-1]
+    for k in ("agriculture", "industry", "services"):
+        I(f"sector.{k}.latest", "sectors", b[k], "%", b["date"][:4], "employment_sector")
+        I(f"sector.{k}.change", "sectors", b[k] - a[k], "pp", f"{a['date'][:4]}..{b['date'][:4]}", "employment_sector")
+    fem = [x for x in t["employment_sector"] if x["sex"] == "female" and x["date"] == b["date"]]
+    mal = [x for x in t["employment_sector"] if x["sex"] == "male" and x["date"] == b["date"]]
+    I("sector.female.services_share", "sectors", next(x["proportion"] for x in fem if x["sector"] == "services"), "%", b["date"][:4], "employment_sector")
+    I("sector.male.services_share", "sectors", next(x["proportion"] for x in mal if x["sector"] == "services"), "%", b["date"][:4], "employment_sector")
+
+    pa = [x for x in t["productivity_annual"] if x["series"] == "abs"]
+    names = {x["code"]: x["desc_en"] for x in t["productivity_lookup"]}
+    d0 = BASE_YEAR
+    d1 = max(x["date"] for x in pa)
+    n_years = yr(d1) - yr(d0)
+    cell = {(x["sector"], x["date"]): x for x in pa}
+    main = ["p1", "p2", "p3", "p4", "p5"]
+    emp0 = sum(cell[(c, d0)]["employment"] for c in main)
+    emp1 = sum(cell[(c, d1)]["employment"] for c in main)
+    P0 = sum(cell[(c, d0)]["gdp"] for c in main) / emp0 * 1000
+    P1 = sum(cell[(c, d1)]["gdp"] for c in main) / emp1 * 1000
+    within = between = 0.0
+    ss = []
+    for c in main:
+        a0, a1 = cell[(c, d0)], cell[(c, d1)]
+        s0, s1 = a0["employment"] / emp0, a1["employment"] / emp1
+        p0_, p1_ = a0["gdp"] / a0["employment"] * 1000, a1["gdp"] / a1["employment"] * 1000
+        w = (s0 + s1) / 2 * (p1_ - p0_)
+        bt = (p0_ + p1_) / 2 * (s1 - s0)
+        within += w
+        between += bt
+        ss.append({"code": c, "sector": names[c], "employment_k_start": a0["employment"], "employment_k_end": a1["employment"],
+                   "employment_share_start": r(100 * s0, 2), "employment_share_end": r(100 * s1, 2),
+                   "output_per_worker_start": r(p0_, 0), "output_per_worker_end": r(p1_, 0),
+                   "output_per_worker_cagr_pct": r(cagr(p0_, p1_, n_years), 2),
+                   "within_contrib_rm": r(w, 0), "between_contrib_rm": r(bt, 0)})
+    tables["an_productivity_shiftshare"] = ss
+    resid = (P1 - P0) - (within + between)
+    p0row = cell[("p0", d1)]
+    gap = abs(P1 - p0row["output_employment"]) / p0row["output_employment"] * 100
+    add("A01", "analysis", "error" if abs(resid) > 1 else "info", "fail" if abs(resid) > 1 else "pass",
+        "Productivity shift-share adds up exactly (within + between = total change)",
+        f"Residual {resid:.4f} RM per worker over {yr(d0)}-{yr(d1)}.")
+    add("A02", "analysis", "info" if gap < 3 else "warning", "pass" if gap < 3 else "warn",
+        "Sum of 5 main sectors reproduces published overall output per worker",
+        f"Computed {P1:,.0f} vs published {p0row['output_employment']:,.0f} RM ({gap:.2f}% apart). "
+        "Overall GDP also includes taxes less subsidies on products, which are not in any sector.")
+    period = f"{yr(d0)}..{yr(d1)}"
+    S = "productivity_annual"
+    I("prod.output_per_worker.end", "productivity", p0row["output_employment"], "RM", d1[:4], S)
+    I("prod.output_per_worker.cagr", "productivity", cagr(cell[("p0", d0)]["output_employment"], p0row["output_employment"], n_years), "%/yr", period, S)
+    I("prod.output_per_hour.cagr", "productivity", cagr(cell[("p0", d0)]["output_hour"], p0row["output_hour"], n_years), "%/yr", period, S)
+    I("prod.hours_per_worker.change_pct", "productivity",
+      pct(cell[("p0", d0)]["hours"] / cell[("p0", d0)]["employment"], p0row["hours"] / p0row["employment"]), "%", period, S,
+      note="Total hours divided by employment; hours unit as published.")
+    I("prod.shiftshare.within_pct", "productivity", 100 * within / (within + between), "%", period, S,
+      note="Share of the gain in output per worker that came from productivity gains inside sectors (rest = workers moving between sectors).")
+    I("prod.shiftshare.between_pct", "productivity", 100 * between / (within + between), "%", period, S)
+    top = max(ss, key=lambda x: x["output_per_worker_end"])
+    I("prod.sector.highest_level", "productivity", top["output_per_worker_end"], "RM", d1[:4], S, label=top["sector"])
+    low = min(ss, key=lambda x: x["output_per_worker_end"])
+    I("prod.sector.lowest_level", "productivity", low["output_per_worker_end"], "RM", d1[:4], S, label=low["sector"])
+    fast = max(ss, key=lambda x: x["output_per_worker_cagr_pct"])
+    I("prod.sector.fastest_cagr", "productivity", fast["output_per_worker_cagr_pct"], "%/yr", period, S, label=fast["sector"])
+    big = max(ss, key=lambda x: x["employment_share_end"])
+    I("prod.sector.largest_employment_share", "productivity", big["employment_share_end"], "%", d1[:4], S, label=big["sector"])
+
+    sub = []
+    for c in sorted(names):
+        if (c.startswith("p3.") or c.startswith("p5.")) and (c, d1) in cell and (c, d0) in cell:
+            a0, a1 = cell[(c, d0)], cell[(c, d1)]
+            sub.append({"code": c, "subsector": names[c], "employment_k": a1["employment"],
+                        "output_per_worker": a1["output_employment"],
+                        "output_per_worker_cagr_pct": r(cagr(a0["output_employment"], a1["output_employment"], n_years), 2)})
+    tables["an_subsector_productivity"] = sub
+    hi = max(sub, key=lambda x: x["output_per_worker"])
+    I("prod.subsector.highest_level", "productivity", hi["output_per_worker"], "RM", d1[:4], S, label=hi["subsector"])
+    big = max(sub, key=lambda x: x["employment_k"])
+    I("prod.subsector.largest_employment", "productivity", big["employment_k"], "k", d1[:4], S, label=big["subsector"])
+
+    p14 = [x for x in t["productivity_annual_p14"] if x["series"] == "abs" and x["output_employment"] is not None]
+    pd1 = max(x["date"] for x in p14)
+    pri = []
+    for c in sorted({x["subsector"] for x in p14}):
+        cur = next((x for x in p14 if x["subsector"] == c and x["date"] == pd1), None)
+        old = next((x for x in p14 if x["subsector"] == c and x["date"] == d0), None)
+        if cur:
+            pri.append({"code": c, "sector": names.get(c, c), "date": pd1, "output_per_worker": cur["output_employment"],
+                        "output_per_worker_cagr_pct": r(cagr(old["output_employment"], cur["output_employment"], yr(pd1) - yr(d0)), 2) if old else None})
+    tables["an_priority_sectors"] = pri
+
+    q = [x for x in t["productivity_qtr"] if x["sector"] == "p0" and x["series"] == "growth_yoy"]
+    ql = q[-1]
+    I("prod.qtr.output_per_worker_yoy", "productivity", ql["output_employment"], "%", ym(ql["date"]), "productivity_qtr")
+    I("prod.qtr.output_per_hour_yoy", "productivity", ql["output_hour"], "%", ym(ql["date"]), "productivity_qtr")
+    I("prod.qtr.gdp_yoy", "productivity", ql["gdp"], "%", ym(ql["date"]), "productivity_qtr")
+    I("prod.qtr.employment_yoy", "productivity", ql["employment"], "%", ym(ql["date"]), "productivity_qtr")
+
+
+# ----------------------------------------------------------------------------- 9. survey wages
+def wages(t, tables, I, add):
+    ws = {x["date"]: x for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
+    rl = {x["date"]: x for x in t["wages_real_state"] if x["state"] == "Malaysia"}
+    dates = sorted(ws)
+    rows = []
+    for d in dates:
+        w = ws[d]
+        row = {"date": d, "median_nominal": w["wages_median"], "mean_nominal": w["wages_mean"],
+               "mean_over_median": r(w["wages_mean"] / w["wages_median"], 3),
+               "median_real": rl[d]["wages_median_real"] if d in rl else None,
+               "mean_real": rl[d]["wages_mean_real"] if d in rl else None}
+        row["implied_deflator_median"] = r(w["wages_median"] / row["median_real"], 3) if row["median_real"] else None
+        rows.append(row)
+    tables["an_wage_trend"] = rows
+    a, b = rows[0], rows[-1]
+    n = yr(b["date"]) - yr(a["date"])
+    S, pr = "wages_state,wages_real_state", f"{yr(a['date'])}..{yr(b['date'])}"
+    I("wage.median.latest", "wages", b["median_nominal"], "RM", b["date"][:4], S)
+    I("wage.mean.latest", "wages", b["mean_nominal"], "RM", b["date"][:4], S)
+    I("wage.median.cagr_nominal", "wages", cagr(a["median_nominal"], b["median_nominal"], n), "%/yr", pr, S)
+    I("wage.median.cagr_real", "wages", cagr(a["median_real"], b["median_real"], n), "%/yr", pr, S,
+      note="Real series as published; base year/deflator not verified (see check A04).")
+    I("wage.mean_over_median.latest", "wages", b["mean_over_median"], "x", b["date"][:4], S, note="Higher means more right-skewed pay (a few high earners lift the mean).")
+    I("wage.mean_over_median.first", "wages", a["mean_over_median"], "x", a["date"][:4], S)
+    d0 = rows[0]["implied_deflator_median"]
+    dl = rows[-1]["implied_deflator_median"]
+    infl = cagr(d0, dl, n)
+    infl_15 = cagr(next(x for x in rows if x["date"] == BASE_YEAR)["implied_deflator_median"], dl, yr(b["date"]) - yr(BASE_YEAR))
+    I("wage.implied_deflator.cagr", "wages", infl, "%/yr", pr, S,
+      note="Price growth implied by nominal median / real median. Looks low; must be checked against the OpenDOSM CPI before any real-wage claim.")
+    add("A04", "analysis", "warning", "warn", "Published real wages cannot yet be verified against CPI",
+        f"Implied deflator (nominal / real median) is {d0} in {a['date'][:4]} (a 2010-based series would be 1.0) and implies only "
+        f"{infl_15:.2f}%/yr price growth over {yr(BASE_YEAR)}-{yr(b['date'])}, which looks low. Real-wage and wage-vs-productivity "
+        "findings are quoted as published but are UNVERIFIED until compared with the OpenDOSM CPI (not yet loaded).")
+    # growth by year for the pandemic dip
+    yoy = [(rows[i]["date"], pct(rows[i - 1]["median_nominal"], rows[i]["median_nominal"])) for i in range(1, len(rows))]
+    lo = min(yoy, key=lambda x: x[1])
+    I("wage.median.weakest_yoy", "wages", lo[1], "%", lo[0][:4], "wages_state", note="Weakest year-on-year change in the nominal median.")
+
+    edu = {}
+    for x in t["wages_education"]:
+        if x["sex"] == "both" and x["education"] != "overall":
+            edu.setdefault(x["date"], {})[x["education"]] = x
+    prem = []
+    for d in sorted(edu):
+        e = edu[d]
+        prem.append({"date": d, "none": e["none"]["wages_median"], "primary": e["primary"]["wages_median"],
+                     "secondary": e["secondary"]["wages_median"], "tertiary": e["tertiary"]["wages_median"],
+                     "tertiary_over_secondary": r(e["tertiary"]["wages_median"] / e["secondary"]["wages_median"], 3),
+                     "tertiary_over_none": r(e["tertiary"]["wages_median"] / e["none"]["wages_median"], 3)})
+    tables["an_education_premium"] = prem
+    a, b = prem[0], prem[-1]
+    I("wage.premium.tertiary_secondary.latest", "wages", b["tertiary_over_secondary"], "x", b["date"][:4], "wages_education")
+    I("wage.premium.tertiary_secondary.first", "wages", a["tertiary_over_secondary"], "x", a["date"][:4], "wages_education")
+    I("wage.premium.tertiary_none.latest", "wages", b["tertiary_over_none"], "x", b["date"][:4], "wages_education")
+    I("wage.tertiary.median_latest", "wages", b["tertiary"], "RM", b["date"][:4], "wages_education")
+    I("wage.secondary.median_latest", "wages", b["secondary"], "RM", b["date"][:4], "wages_education")
+
+    dims = (("age", "wages_age", "age"), ("education", "wages_education", "education"), ("certificate", "wages_certificate", "certificate"),
+            ("ethnicity", "wages_ethnicity", "ethnicity"), ("industry", "wages_industry", "section"),
+            ("occupation", "wages_occupation", "occupation"), ("sector", "wages_sector", "sector"),
+            ("skill", "wages_skill", "skill"), ("strata", "wages_strata", "strata"))
+    out = []
+    for dim, name, col in dims:
+        d1 = max(x["date"] for x in t[name])
+        d0 = min(x["date"] for x in t[name])
+        cur = {x[col]: x for x in t[name] if x["date"] == d1 and x["sex"] == "both"}
+        old = {x[col]: x for x in t[name] if x["date"] == d0 and x["sex"] == "both"}
+        for cat in sorted(cur):
+            if cat == "overall":
+                continue
+            c = cur[cat]
+            o = old.get(cat)
+            out.append({"dimension": dim, "category": MSIC.get(cat, cat) if dim == "industry" else cat, "date": d1,
+                        "recipients_k": c["recipients"], "median": c["wages_median"], "mean": c["wages_mean"],
+                        "median_cagr_pct": r(cagr(o["wages_median"], c["wages_median"], yr(d1) - yr(d0)), 2) if o and o["wages_median"] else None})
+    tables["an_wage_dimensions_latest"] = out
+    for dim in ("industry", "occupation"):
+        sel = [x for x in out if x["dimension"] == dim]
+        hi, lo = max(sel, key=lambda x: x["median"]), min(sel, key=lambda x: x["median"])
+        I(f"wage.{dim}.highest", "wages", hi["median"], "RM", hi["date"][:4], f"wages_{dim}", label=hi["category"])
+        I(f"wage.{dim}.lowest", "wages", lo["median"], "RM", lo["date"][:4], f"wages_{dim}", label=lo["category"])
+    sk = {x["category"]: x for x in out if x["dimension"] == "skill"}
+    I("wage.skill.skilled_over_low", "wages", sk["skilled"]["median"] / sk["low_skilled"]["median"], "x", sk["skilled"]["date"][:4], "wages_skill")
+    st = {x["category"]: x for x in out if x["dimension"] == "strata"}
+    I("wage.strata.urban_over_rural", "wages", st["urban"]["median"] / st["rural"]["median"], "x", st["urban"]["date"][:4], "wages_strata")
+    nc = [x for x in t["wages_noncitizen"] if x["sex"] == "both" and x["strata"] == "overall"]
+    ncl = nc[-1]
+    I("wage.noncitizen.median_latest", "wages", ncl["wages_median"], "RM", ncl["date"][:4], "wages_noncitizen")
+    I("wage.noncitizen.over_overall", "wages", ncl["wages_median"] / ws[ncl["date"]]["wages_median"], "x", ncl["date"][:4], "wages_noncitizen,wages_state",
+      note="Non-citizen median divided by the all-worker median.")
+
+
+# ----------------------------------------------------------------------------- 10. formal wages (monthly)
+def formal_wages(t, tables, I, add):
+    pc = t["formal_wages_percentile"]
+    bands = {}
+    for x in t["formal_wages_band"]:
+        bands.setdefault(x["date"], {})[x["band"]] = x["employees"]
+    groups = (("below_2000", ["below_2000"]), ("2000_3999", ["2000-2999", "3000-3999"]),
+              ("4000_5999", ["4000-4999", "5000-5999"]), ("6000_9999", ["6000-6999", "7000-7999", "8000-8999", "9000-9999"]),
+              ("10000_plus", ["10000-10999", "11000-11999", "12000-12999", "13000-13999", "14000-14999", "15000_above"]))
+    rows = []
+    for x in pc:
+        b = bands[x["date"]]
+        tot = sum(b.values())
+        row = {"date": x["date"], "p10": x["p10"], "p50": x["p50"], "p90": x["p90"],
+               "p90_over_p10": r(x["p90"] / x["p10"], 2), "p90_over_p50": r(x["p90"] / x["p50"], 2),
+               "p50_over_p10": r(x["p50"] / x["p10"], 2), "employees": tot}
+        for g, members in groups:
+            row[f"share_{g}"] = r(100 * sum(b[m] for m in members) / tot, 2)
+        rows.append(row)
+    for i, row in enumerate(rows):
+        row["p50_yoy_pct"] = r(pct(rows[i - 12]["p50"], row["p50"]), 2) if i >= 12 else None
+        row["p10_yoy_pct"] = r(pct(rows[i - 12]["p10"], row["p10"]), 2) if i >= 12 else None
+        row["p90_yoy_pct"] = r(pct(rows[i - 12]["p90"], row["p90"]), 2) if i >= 12 else None
+        row["employees_yoy_pct"] = r(pct(rows[i - 12]["employees"], row["employees"]), 2) if i >= 12 else None
+    tables["an_formal_distribution"] = rows
+    b, a = rows[-1], rows[0]
+    p, S = ym(b["date"]), "formal_wages_percentile,formal_wages_band"
+    I("formal.median.latest", "formal_wages", b["p50"], "RM", p, S)
+    I("formal.p10.latest", "formal_wages", b["p10"], "RM", p, S)
+    I("formal.p90.latest", "formal_wages", b["p90"], "RM", p, S)
+    I("formal.p90_over_p10.latest", "formal_wages", b["p90_over_p10"], "x", p, S)
+    I("formal.p90_over_p10.first", "formal_wages", a["p90_over_p10"], "x", ym(a["date"]), S)
+    I("formal.median.yoy_pct", "formal_wages", b["p50_yoy_pct"], "%", p, S)
+    I("formal.p10.yoy_pct", "formal_wages", b["p10_yoy_pct"], "%", p, S)
+    I("formal.p90.yoy_pct", "formal_wages", b["p90_yoy_pct"], "%", p, S)
+    I("formal.employees.latest", "formal_wages", b["employees"], "persons", p, S)
+    I("formal.employees.yoy_pct", "formal_wages", b["employees_yoy_pct"], "%", p, S)
+    I("formal.share_below_2000.latest", "formal_wages", b["share_below_2000"], "%", p, S)
+    I("formal.share_below_2000.first", "formal_wages", a["share_below_2000"], "%", ym(a["date"]), S)
+    I("formal.share_10000_plus.latest", "formal_wages", b["share_10000_plus"], "%", p, S)
+
+    fl = max(x["date"] for x in t["formal_wages_msic"])
+    fprev = add_months(fl, -12)
+    cur = {(x["sector"], x["industry"]): x for x in t["formal_wages_msic"] if x["date"] == fl}
+    old = {(x["sector"], x["industry"]): x for x in t["formal_wages_msic"] if x["date"] == fprev}
+    ind = []
+    for (sec, name), x in sorted(cur.items()):
+        if name == "overall" or x["wages_median"] is None:
+            continue
+        o = old.get((sec, name))
+        ind.append({"sector": sec, "industry": name, "date": fl, "employees": x["employees"], "median": x["wages_median"],
+                    "median_yoy_pct": r(pct(o["wages_median"], x["wages_median"]), 2) if o and o["wages_median"] else None})
+    tables["an_formal_industry"] = ind
+    hi, lo = max(ind, key=lambda x: x["median"]), min(ind, key=lambda x: x["median"])
+    I("formal.industry.highest", "formal_wages", hi["median"], "RM", ym(fl), "formal_wages_msic", label=hi["industry"])
+    I("formal.industry.lowest", "formal_wages", lo["median"], "RM", ym(fl), "formal_wages_msic", label=lo["industry"])
+    big = max(ind, key=lambda x: x["employees"])
+    I("formal.industry.largest", "formal_wages", big["employees"], "persons", ym(fl), "formal_wages_msic", label=big["industry"])
+    gr = max([x for x in ind if x["median_yoy_pct"] is not None], key=lambda x: x["median_yoy_pct"])
+    I("formal.industry.fastest_yoy", "formal_wages", gr["median_yoy_pct"], "%", ym(fl), "formal_wages_msic", label=gr["industry"])
+
+    fw = t["formal_wages"]
+    dm = []
+    for dim, cond in (("sex", lambda x: x["ethnicity"] == "overall" and x["age"] == "overall" and x["sex"] != "both"),
+                      ("ethnicity", lambda x: x["sex"] == "both" and x["age"] == "overall" and x["ethnicity"] != "overall"),
+                      ("age", lambda x: x["sex"] == "both" and x["ethnicity"] == "overall" and x["age"] != "overall")):
+        d1 = max(x["date"] for x in fw)
+        d0 = add_months(d1, -12)
+        for x in fw:
+            if x["date"] == d1 and cond(x):
+                o = next((y for y in fw if y["date"] == d0 and cond(y) and y[dim] == x[dim]), None)
+                dm.append({"dimension": dim, "category": x[dim], "date": d1, "employees": x["employees"], "median": x["wages_median"],
+                           "median_yoy_pct": r(pct(o["wages_median"], x["wages_median"]), 2) if o else None})
+    tables["an_formal_demographics"] = dm
+    sx = {x["category"]: x for x in dm if x["dimension"] == "sex"}
+    I("formal.gender_ratio.latest", "formal_wages", sx["female"]["median"] / sx["male"]["median"], "ratio", p, "formal_wages",
+      note="Female median / male median among formal employees.")
+    et = [x for x in dm if x["dimension"] == "ethnicity"]
+    hi, lo = max(et, key=lambda x: x["median"]), min(et, key=lambda x: x["median"])
+    I("formal.ethnicity.highest", "formal_wages", hi["median"], "RM", p, "formal_wages", label=hi["category"])
+    I("formal.ethnicity.lowest", "formal_wages", lo["median"], "RM", p, "formal_wages", label=lo["category"])
+    ag = [x for x in dm if x["dimension"] == "age"]
+    hi = max(ag, key=lambda x: x["median"])
+    I("formal.age.highest", "formal_wages", hi["median"], "RM", p, "formal_wages", label=hi["category"])
+
+    # survey vs administrative wage levels (populations differ)
+    sv = {x["date"][:4]: x for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
+    yearly = {}
+    for x in fw:
+        if x["sex"] == "both" and x["ethnicity"] == "overall" and x["age"] == "overall":
+            yearly.setdefault(x["date"][:4], []).append(x)
+    cmp_rows = []
+    for y, xs in sorted(yearly.items()):
+        if y in sv and len(xs) == 12:
+            cmp_rows.append({"year": y, "survey_median": sv[y]["wages_median"], "formal_avg_of_monthly_medians": r(mean(z["wages_median"] for z in xs), 0),
+                             "survey_recipients_k": sv[y]["recipients"], "formal_avg_employees_k": r(mean(z["employees"] for z in xs) / 1000, 1)})
+    tables["an_wage_sources_compare"] = cmp_rows
+    if cmp_rows:
+        c = cmp_rows[-1]
+        I("formal.vs_survey.median_ratio", "formal_wages", c["formal_avg_of_monthly_medians"] / c["survey_median"], "x", c["year"], "formal_wages,wages_state",
+          note="Admin-based formal-sector median vs the labour-force-survey median. Different populations and methods; do not treat as a revision.")
+        I("formal.vs_survey.coverage", "formal_wages", 100 * c["formal_avg_employees_k"] / c["survey_recipients_k"], "%", c["year"], "formal_wages,wages_state",
+          note="Formal employees as a share of survey wage recipients.")
+        add("A05", "analysis", "info", "warn", "Formal-sector and survey wages measure different populations",
+            f"{c['year']}: formal median is {c['formal_avg_of_monthly_medians']:,.0f} vs survey {c['survey_median']:,.0f} RM; "
+            f"formal covers about {100 * c['formal_avg_employees_k'] / c['survey_recipients_k']:.0f}% of survey recipients.")
+
+
+# ----------------------------------------------------------------------------- 11. productivity vs wages
+def productivity_vs_wages(t, tables, I, add):
+    pa = {x["date"]: x for x in t["productivity_annual"] if x["sector"] == "p0" and x["series"] == "abs"}
+    ws = {x["date"]: x for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
+    rl = {x["date"]: x for x in t["wages_real_state"] if x["state"] == "Malaysia"}
+    dates = [d for d in sorted(pa) if d in ws and d in rl and d >= BASE_YEAR]
+    b = dates[0]
+    rows = []
+    for d in dates:
+        row = {"date": d,
+               "output_per_worker_idx": r(100 * pa[d]["output_employment"] / pa[b]["output_employment"], 2),
+               "output_per_hour_idx": r(100 * pa[d]["output_hour"] / pa[b]["output_hour"], 2),
+               "real_median_wage_idx": r(100 * rl[d]["wages_median_real"] / rl[b]["wages_median_real"], 2),
+               "nominal_median_wage_idx": r(100 * ws[d]["wages_median"] / ws[b]["wages_median"], 2),
+               "employment_idx": r(100 * pa[d]["employment"] / pa[b]["employment"], 2),
+               "hours_per_worker_idx": r(100 * (pa[d]["hours"] / pa[d]["employment"]) / (pa[b]["hours"] / pa[b]["employment"]), 2)}
+        row["gap_productivity_minus_real_wage_pts"] = r(row["output_per_worker_idx"] - row["real_median_wage_idx"], 2)
+        rows.append(row)
+    tables["an_productivity_vs_wages"] = rows
+    e = rows[-1]
+    n = yr(e["date"]) - yr(b)
+    period = f"{yr(b)}..{yr(e['date'])}"
+    S = "productivity_annual,wages_real_state,wages_state"
+    I("pvw.output_per_worker.cagr", "pvw", cagr(100, e["output_per_worker_idx"], n), "%/yr", period, S)
+    I("pvw.real_median_wage.cagr", "pvw", cagr(100, e["real_median_wage_idx"], n), "%/yr", period, S)
+    I("pvw.nominal_median_wage.cagr", "pvw", cagr(100, e["nominal_median_wage_idx"], n), "%/yr", period, S)
+    I("pvw.gap_pts", "pvw", e["gap_productivity_minus_real_wage_pts"], "index pts", e["date"][:4], S,
+      note="Output-per-worker index minus real median wage index (base year = 100). Negative means real wages outgrew productivity. Real wage deflator unverified (A04).")
+    I("pvw.employment.cagr", "pvw", cagr(100, e["employment_idx"], n), "%/yr", period, S)

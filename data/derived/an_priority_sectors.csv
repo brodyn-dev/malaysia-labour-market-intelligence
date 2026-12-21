@@ -1,0 +1,15 @@
+code,sector,date,output_per_worker,output_per_worker_cagr_pct
+special.01,Agro-food,2025-01-01,98940.0,1.53
+special.02,Chemicals and chemical products,2025-01-01,311627.0,1.64
+special.03,Pharmaceutical,2025-01-01,101961.0,
+special.04,Electrical and electronics,2025-01-01,227200.0,4.69
+special.05,Machinery and equipment,2025-01-01,114220.0,3.85
+special.06,Automotive,2025-01-01,257834.0,
+special.07,Aerospace,2025-01-01,54217.0,
+special.08,Construction & built environment,2025-01-01,52753.0,3.75
+special.09,Retail and food & beverages,2025-01-01,50621.0,1.97
+special.10,Logistics,2025-01-01,124646.0,3.96
+special.11,Tourism,2025-01-01,106846.0,5.34
+special.12,"Information, communication and technology (ICT)",2025-01-01,406875.0,2.97
+special.13,Professional services,2025-01-01,101019.0,4.03
+special.14,Private healthcare,2025-01-01,81080.0,3.56

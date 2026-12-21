@@ -20,6 +20,9 @@ import sys
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I mode does not add the script dir
+import analyses  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 DERIVED = ROOT / "data" / "derived"
@@ -178,6 +181,9 @@ def main():
     derived = build_derived(tables)
     run_dosm_checks(tables)
     run_warnings(tables)
+    an_tables, insights = analyses.run(tables, add)
+    derived.update(an_tables)
+    derived["insights"] = insights
     write_outputs(tables, derived, meta_rows)
     verify_outputs(tables, derived)
 
@@ -463,11 +469,21 @@ def write_csv(path, rows, cols):
         w = csv.writer(f, lineterminator="\n")
         w.writerow(cols)
         for r in rows:
-            w.writerow(["" if r[c] is None else r[c] for c in cols])
+            w.writerow(["" if r.get(c) is None else r.get(c) for c in cols])
+
+
+def union_cols(rows):
+    """Column order = first appearance across rows (deterministic)."""
+    cols = []
+    for r in rows:
+        for c in r:
+            if c not in cols:
+                cols.append(c)
+    return cols
 
 
 def table_json(rows, cols):
-    return {"cols": cols, "rows": [[r[c] for c in cols] for r in rows]}
+    return {"cols": cols, "rows": [[r.get(c) for c in cols] for r in rows]}
 
 
 def js(obj):
@@ -478,7 +494,7 @@ def write_outputs(t, derived, meta_rows):
     mcols = ["name", "rows", "date_min", "date_max", "columns", "last_modified", "etag", "sha256"]
     write_csv(ROOT / "data" / "sources.csv", meta_rows, mcols)
     for n, rows in derived.items():
-        write_csv(DERIVED / f"{n}.csv", rows, list(rows[0].keys()))
+        write_csv(DERIVED / f"{n}.csv", rows, union_cols(rows))
 
     core = {"meta": {n["name"]: {"rows": n["rows"], "from": n["date_min"], "to": n["date_max"]} for n in meta_rows},
             "tables": {}, "derived": {}}
@@ -487,7 +503,7 @@ def write_outputs(t, derived, meta_rows):
     for n in sorted(t):
         (geo if n in GEO else core)["tables"][n] = table_json(t[n], cols_of[n])
     for n, rows in derived.items():
-        core["derived"][n] = table_json(rows, list(rows[0].keys()))
+        core["derived"][n] = table_json(rows, union_cols(rows))
     # Static metadata only: the source dates make the file change when data changes, never otherwise.
     core["meta"]["_latest_monthly"] = t["lfs_month"][-1]["date"]
     (SITE / "data.js").write_text("window.DATA=" + js(core) + ";\n", encoding="utf-8", newline="\n")

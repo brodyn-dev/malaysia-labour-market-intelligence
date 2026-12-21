@@ -1,0 +1,41 @@
+level,kind,rank,state,area,u_rate,lf_k,date
+district,lowest,1,Pulau Pinang,Barat Daya,0.9,129.1,2024-01-01
+district,lowest,2,Melaka,Jasin,1.2,74.6,2024-01-01
+district,lowest,3,Selangor,Kuala Langat,1.2,168.9,2024-01-01
+district,lowest,4,Pahang,Lipis,1.2,39.2,2024-01-01
+district,lowest,5,Johor,Batu Pahat,1.3,263.6,2024-01-01
+district,lowest,6,Melaka,Melaka Tengah,1.4,308.1,2024-01-01
+district,lowest,7,Selangor,Ulu Selangor,1.4,140.4,2024-01-01
+district,lowest,8,Pahang,Bentong,1.5,57.4,2024-01-01
+district,lowest,9,Pahang,Cameron Highlands,1.5,23.7,2024-01-01
+district,lowest,10,Sarawak,Subis,1.5,29.4,2024-01-01
+district,highest,1,Sabah,Tenom,11.1,24.8,2024-01-01
+district,highest,2,Sabah,Kudat,9.4,39.5,2024-01-01
+district,highest,3,Sabah,Beaufort,9.4,33.2,2024-01-01
+district,highest,4,Sabah,Ranau,9.3,40.3,2024-01-01
+district,highest,5,Sabah,Kalabakan,9.1,30.9,2024-01-01
+district,highest,6,Sabah,Tuaran,8.8,60.5,2024-01-01
+district,highest,7,Sabah,Kota Marudu,8.7,29.3,2024-01-01
+district,highest,8,Sabah,Kota Belud,8.7,48.8,2024-01-01
+district,highest,9,Sabah,Keningau,8.7,75.9,2024-01-01
+district,highest,10,Sabah,Beluran,8.6,42.1,2024-01-01
+parliament,lowest,1,Pahang,P.078 Cameron Highlands,0.7,35.0,2023-01-01
+parliament,lowest,2,W.P. Putrajaya,P.125 Putrajaya,0.8,58.6,2023-01-01
+parliament,lowest,3,W.P. Kuala Lumpur,P.120 Bukit Bintang,0.9,72.7,2023-01-01
+parliament,lowest,4,Selangor,P.094 Hulu Selangor,1.1,130.0,2023-01-01
+parliament,lowest,5,Melaka,P.136 Tangga Batu,1.1,97.3,2023-01-01
+parliament,lowest,6,Johor,P.150 Batu Pahat,1.1,83.8,2023-01-01
+parliament,lowest,7,Selangor,P.095 Tanjong Karang,1.2,30.8,2023-01-01
+parliament,lowest,8,Pahang,P.086 Maran,1.3,27.1,2023-01-01
+parliament,lowest,9,Johor,P.143 Pagoh,1.3,47.3,2023-01-01
+parliament,lowest,10,Pahang,P.082 Indera Mahkota,1.4,124.9,2023-01-01
+parliament,highest,1,Sabah,P.187 Kinabatangan,9.8,111.4,2023-01-01
+parliament,highest,2,Sabah,P.189 Semporna,9.2,71.6,2023-01-01
+parliament,highest,3,Sabah,P.191 Kalabakan,9.1,96.7,2023-01-01
+parliament,highest,4,Sabah,P.188 Lahad Datu,9.1,155.4,2023-01-01
+parliament,highest,5,Sabah,P.174 Penampang,9.0,94.5,2023-01-01
+parliament,highest,6,Sabah,P.169 Kota Belud,8.9,45.8,2023-01-01
+parliament,highest,7,Sabah,P.167 Kudat,8.4,45.3,2023-01-01
+parliament,highest,8,Sabah,P.179 Ranau,7.6,47.9,2023-01-01
+parliament,highest,9,Sabah,P.173 Putatan,7.4,61.9,2023-01-01
+parliament,highest,10,Sabah,P.183 Beluran,7.3,54.4,2023-01-01
