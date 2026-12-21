@@ -160,6 +160,20 @@ interpolated in a way that explains it.
   seat's rate or its change over time can bear, so the report treats seats under 20 thousand in the labour force as unranked
   (our own precaution, not a DOSM rule) and says that the method is undocumented.
 
+### 14. Can the Graduates Statistics tables be published as open data? (not in the OpenDOSM catalogue)
+
+- **Observation:** DOSM's annual Graduates Statistics release reports graduate unemployment, skill-related underemployment and
+  median pay by certificate, but we found no matching dataset in the OpenDOSM data catalogue (we checked the catalogue listing
+  and the labour folder of the storage site). The labour tables we use cover pay by certificate for all employees and
+  skill-related underemployment by age, but not unemployment among graduates or pay for graduates only.
+- **Questions:** (a) Is there a machine-readable version of the graduate tables, or a plan to add one to OpenDOSM?
+  (b) If not, may the tables in the release be reused under the same CC BY 4.0 licence as the open datasets?
+  (c) Are the 2025 and 2024 graduate medians comparable? News reports of the 2025 release quote a 2024 median different from the
+  one in the 2024 release, and we could not tell why from the reports (we have not read the releases' notes on revisions).
+- **Why it matters:** the report's "Graduate or student" situation currently says that graduate unemployment and starting pay are
+  not available. With an open table that part could be answered from official data and update automatically; without one we would
+  have to copy numbers by hand, which the report does not do.
+
 ---
 
 ## Notes for whoever sends this

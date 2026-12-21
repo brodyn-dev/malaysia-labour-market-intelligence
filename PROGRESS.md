@@ -19,6 +19,12 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Statistik graduan: tiada dalam data terbuka, soalan 14 ditambah
+
+- Diminta menambah statistik graduan DOSM ke halaman `#/me`. Semak katalog OpenDOSM (247 set data) dan folder `labour/`: TIADA jadual graduan; ia hanya terbit dalam laporan tahunan Graduates Statistics (PDF). Tiada kod diubah; angka dari akhbar tidak dimasukkan (peraturan: semua angka dikira dari data).
+- `docs/dosm-questions.md` soalan 14 (draf, BELUM dihantar): jadual graduan sebagai CSV? boleh diguna semula di bawah CC BY 4.0? kebolehbandingan median 2024 vs 2025 (laporan akhbar tidak selaras; belum baca nota semakan laporan).
+- **Seterusnya:** jika DOSM terbitkan jadual terbuka, tambah ke pipeline dan situasi Graduan.
+
 ## 2026-12-21 — Peringkat 2 halaman `#/me`: Mencari kerja dan Graduan
 
 - **Mencari kerja** (wajib: tempoh mencari): kadar pencari kerja aktif yang mencari selama sama, lebih lama atau lebih singkat (jadual `an_me_duration`, purata 12 bulan terkini supaya sampel bulanan kecil tidak melonjak); pilihan: umur (kad kadar pengangguran belia hanya untuk 15-24, kerana hanya itu ada mengikut umur), negeri (kadar suku tahun, `an_me_state_unemp`), daerah (kadar tahunan, `an_household_district`). Sempadan tempoh DISAHKAN daripada katalog OpenDOSM: kurang 3 bulan, 3 hingga 6, 6 hingga 12, lebih 12; penganggur tidak aktif (tunggu keputusan, sakit, percaya tiada kerja) dikecualikan dan dinyatakan.
