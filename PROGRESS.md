@@ -19,6 +19,15 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Identiti visual dari rujukan Behance (Galea)
+
+- User beri satu kajian kes Behance (tapak tenaga angin "Galea" oleh Felipe Tardiolli) sebagai rujukan warna, tema, huruf, saiz, layout, hero, kad. Arahan: tiru bahasa visualnya untuk bina identiti sendiri. Aset TIDAK diguna: tiada logo, foto, teks atau nama Galea; hanya bahasa visual (palet, jenis huruf, bentuk, irama).
+- Diambil: palet slate-biru (Midnight Navy 16202D, Deep Slate 30496E, Silver Mist, kelabu sejuk), Helvetica (tindanan "Helvetica Neue", Helvetica, Arial; tiada muat turun), tajuk besar berat sederhana dengan separuh kedua kelabu (`.dim`), kad putih sudut 20px tanpa sempadan, blok gelap sudut 24px, butang pil dengan bulatan anak panah (CSS sahaja), pil sidebar penuh gelap bagi halaman semasa, label kurungan `[ Kumpulan ]` (hiasan CSS), kotak stat bernombor besar, kotak stat pertama berisi warna aksen, footer navy dengan sudut atas bulat.
+- Dikekalkan dari D Azi: shell (bar atas melekit, sidebar 17rem), palet Ctrl+K, ikon.
+- Perubahan teknikal: tajuk CTA ialah `div role=heading` (audit mahu satu saiz h2); `.foot` ada tema gelap sendiri; token cetak ditambah (`--color-deep`).
+- Sloplint 0 FAIL (3 WARN: aksen ~5.5% skrin, ukuran footer, butang berisi), audit penuh CLEAN. Belum disahkan di Linux CI. Belum dibuat: marquee, akordion [01], kad foto (tiada foto), 16 halaman kandungan belum disusun semula, hero bergambar.
+- Had jujur: Galea ialah tapak pemasaran bergambar; projek ini aplikasi data. Hanya bahasa visual boleh dipindahkan, bukan struktur halaman.
+
 ## 2026-12-21 — Ikon sidebar dan palet Ctrl+K (corak D Azi)
 
 - Ikon: `LM.icon(name)` dalam `app.js`, 24px, garis sahaja, path ditulis sendiri (tiada font/library/imej); satu ikon setiap halaman dalam sidebar. Menu telefon (dropdown) tiada ikon.
