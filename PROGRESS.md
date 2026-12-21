@@ -19,6 +19,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Keluaran separa CPI: semakan R10
+
+- **Masalah:** jika DOSM menerbitkan bulan baharu CPI untuk `cpi_2d` sahaja, `cost_of_living` (analyses.py) runtuh dengan `ValueError: max() iterable argument is empty`. Selamat (tiada komit) tetapi mesej tidak menerangkan sebab.
+- **R10 (gagal, fail-fast sebelum analisis):** lima jadual CPI bulanan (`cpi_2d`, `_core`, `_lowincome`, `_state`, `_strata`) mesti berakhir pada bulan yang sama, dan bulan terkini setiap jadual mesti sama lengkap (bilangan baris) dengan bulan sebelumnya. Mesej gagal: "newest month 2026-12, but cpi_2d_core ends 2026-11, ..." atau "cpi_2d: 2026-12 has 13 rows, 2026-11 had 14", dan "the next scheduled run tries again".
+- **Diuji (binaan terhadap DOSM palsu):** hanya jadual utama dapat bulan baharu: R10 gagal dengan diagnosis (bukan traceback); semua jadual dapat tetapi satu bahagian hilang dalam bulan baharu: R10 gagal; keluaran lengkap: lulus.
+- **Kesan operasi:** keluaran separa menyebabkan kerja harian gagal (emel notifikasi GitHub jika dihidupkan) pada setiap larian sehingga DOSM melengkapkan keluaran; tiada komit dan laman kekal pada data lama. Itu disengajakan.
+- **Had / belum diuji:** hanya keluarga CPI bulanan dijaga; keluarga lain (KDNK enam jadual, gaji, HIES) belum ada semakan keselarasan tarikh; tanpa jaminan runtuh lain dalam `analyses.py` tidak wujud untuk keluaran separa jadual lain; `cost_of_living` sendiri tidak diubah.
+
 ## 2026-12-21 — R08 diperluas: CPI, gaji dan KDNK
 
 - **Siri yang dijaga (bulan/tempoh terkini sahaja), `SPIKE_SERIES` dalam `build_data.py`:**
