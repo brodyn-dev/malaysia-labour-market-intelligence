@@ -8,13 +8,21 @@
 
 ## Isu terbuka
 
-- **A04 (penting):** gaji sebenar terbitan DOSM tersirat harga naik hanya ~0.8%/tahun 2015-2025, nampak terlalu rendah. Dakwaan "gaji sebenar mengatasi produktiviti" (insight `pvw.gap_pts`) **belum sah** sehingga dibanding dengan CPI OpenDOSM (belum dimuat; keputusan user sama ada nak tambah sumber di luar folder labour).
+- **A04 (diselesaikan dengan CPI, kaveat kekal):** siri "gaji sebenar" DOSM tersirat harga +0.82%/thn vs CPI +1.78%/thn (2015-2025), jadi bukan penyahflasi CPI biasa dan dokumentasinya tiada dalam fail. Projek guna gaji sebenar KIRAAN SENDIRI (nominal / CPI 2010=100). Jangan guna `wage.real_median.cagr_dosm_2015` atau `pvw.gap_pts_dosm` sebagai fakta.
+- Jurang produktiviti vs gaji sebenar: produktiviti 2.20%/thn vs gaji sebenar (CPI) 2.41%/thn, jurang -2.6 mata indeks (bukan -15 seperti siri DOSM). Produktiviti dinyahflasi harga GDP, gaji dengan CPI, jadi tak betul-betul setara.
 
 - D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan (sehingga ~800k LF pada 2022). Punca belum disahkan; soalan untuk DOSM. Jangan campur frekuensi dalam satu carta.
 - D13: jumlah negeri 1984-1990 kurang ~14-17k berbanding nasional. D14/D16/D17: ketakpadanan kecil pada beberapa bulan. Semua direkod dalam `data/checks.csv`.
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
+
+## 2026-12-21 — Tambah CPI (3 dataset) dan semak gaji sebenar
+
+- Sumber baru: `cpi_2d`, `cpi_2d_annual`, `cpi_2d_annual_inflation` dari `storage.dosm.gov.my/cpi/` (2010=100). Pipeline kini 46 sumber. Semakan baru D23/D24 (CPI konsisten dalaman) lulus.
+- `analyses.real_wages()`: gaji sebenar kiraan sendiri, jadual `an_real_wage_compare` dan `an_formal_real_yoy` (gaji formal bulanan dinyahflasi CPI YoY). Insight baru: kadar sebenar median/p10/p90 formal, CPI terkini.
+- Penemuan: siri gaji sebenar DOSM TIDAK sepadan CPI (A04); dakwaan awal jurang -15 mata terlalu besar (kini -2.6).
+- Belum: CPI ikut negeri/bahagian (cpi_2d_state, 13 bahagian COICOP) untuk gaji sebenar ikut negeri dan kos sara hidup.
 
 ## 2026-12-21 — Rebuild v2 Fasa 3: analisis merentas dataset
 

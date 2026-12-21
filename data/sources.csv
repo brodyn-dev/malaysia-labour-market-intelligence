@@ -42,3 +42,6 @@ wages_sector,288,2010-01-01,2025-01-01,date|sex|sector|recipients|wages_median|w
 wages_skill,192,2010-01-01,2025-01-01,date|sex|skill|recipients|wages_median|wages_mean,"Sat, 17 Oct 2026 09:43:49 GMT",4be38575002481bc3108603ed87f146b,52f0cc023581045c33fde74ff2d60db05d37b2a4bd921ee8ae449b21b7eb4a34
 wages_state,816,2010-01-01,2025-01-01,state|date|sex|recipients|wages_median|wages_mean,"Sat, 17 Oct 2026 09:43:48 GMT",6fe8d2ce0fa34bc2b5af8ec3a9598e82,5cbb63c087f077ba1030cfc46d27134b7651ed79ac87621c2def45866f017dea
 wages_strata,144,2010-01-01,2025-01-01,date|sex|strata|recipients|wages_median|wages_mean,"Sat, 17 Oct 2026 09:43:48 GMT",4b1d98a10846694e4f48335dd75cee07,2dfb4954e8d9d77e879ff020941fd7601735e9423aaa671dc8d572b09eb6d4db
+cpi_2d,7882,1980-01-01,2026-11-01,date|division|index,"Fri, 18 Dec 2026 04:20:41 GMT",9e1bfe0622eba1bca5143f970418d0c7,36b65dee98c36c13fdb1156a16ff9169ded232504cf6fc7af021c48dfa8f840b
+cpi_2d_annual,542,1960-01-01,2025-01-01,date|division|index,"Fri, 18 Dec 2026 04:20:41 GMT",dc3f30983259fe1f9496aabdbf29f334,4798bf7f60e0d292beb56952f97f898c3e9b6fcdb952f61835907fb5c3c5420e
+cpi_2d_annual_inflation,528,1961-01-01,2025-01-01,date|division|inflation,"Fri, 18 Dec 2026 04:20:41 GMT",3bc2b5cf3e627af4ddfcb0067a0a9716,04f5d9d3c0dc07b79cc0b6efce7e1f3efbd20fea37f60662b469e244491fa125

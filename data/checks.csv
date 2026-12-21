@@ -2,9 +2,9 @@ id,area,severity,status,title,detail
 A01,analysis,info,pass,Productivity shift-share adds up exactly (within + between = total change),Residual 0.0000 RM per worker over 2015-2025.
 A02,analysis,info,pass,Sum of 5 main sectors reproduces published overall output per worker,"Computed 103,152 vs published 104,556 RM (1.34% apart). Overall GDP also includes taxes less subsidies on products, which are not in any sector."
 A03,analysis,info,pass,"State names join across LFS, wages, formal wages and productivity",16 states matched in all four tables.
-A04,analysis,warning,warn,Published real wages cannot yet be verified against CPI,"Implied deflator (nominal / real median) is 1.154 in 2010 (a 2010-based series would be 1.0) and implies only 0.82%/yr price growth over 2015-2025, which looks low. Real-wage and wage-vs-productivity findings are quoted as published but are UNVERIFIED until compared with the OpenDOSM CPI (not yet loaded)."
+A04,analysis,warning,warn,Published real wages are consistent with CPI deflation,Over 2015..2025 the series DOSM publishes as real wages implies 0.82%/yr price growth vs CPI 1.78%/yr (gap -0.96pp/yr). The published series is therefore NOT plain CPI deflation (deflator not documented in the file). This project uses its own CPI-deflated wages for real-wage claims.
 A05,analysis,info,warn,Formal-sector and survey wages measure different populations,"2025: formal median is 2,920 vs survey 2,940 RM; formal covers about 67% of survey recipients."
-A06,analysis,info,pass,All insight values are finite numbers,152 insights.
+A06,analysis,info,pass,All insight values are finite numbers,170 insights.
 D01,lfs_month,info,pass,Labour force = employed + unemployed,"202 comparisons, max |diff| 0.10k (tolerance 0.15k)."
 D02,lfs_month,info,pass,Unemployment rate matches unemployed / labour force,"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."
 D03,lfs_month,info,pass,Participation rate matches labour force / (LF + outside LF),"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."
@@ -27,13 +27,15 @@ D19,youth,info,pass,Unemployed 15-24 <= 15-30 <= all unemployed,All months consi
 D20,sector,info,pass,Sector proportions sum to 100%,"75 comparisons, max |diff| 0.40pp (tolerance 0.6pp)."
 D21,wages,info,pass,Formal wage percentiles strictly increase p10..p90,All months consistent.
 D22,wages,info,warn,Mean wage >= median wage (right-skewed pay),31 of 3312 rows have mean below median.
-R01,pipeline,info,pass,All sources downloaded and parsed with strict numeric typing,"43 of 43 sources, 25393 rows."
+D23,cpi,info,pass,Annual CPI equals the average of the 12 monthly indices,"46 comparisons, max |diff| 0.05pt (tolerance 0.1pt)."
+D24,cpi,info,pass,Published annual inflation matches the change in the annual index,"65 comparisons, max |diff| 0.05pp (tolerance 0.15pp)."
+R01,pipeline,info,pass,All sources downloaded and parsed with strict numeric typing,"46 of 46 sources, 34345 rows."
 R02,pipeline,info,pass,Source schemas unchanged versus data/sources.csv baseline,Column lists compared with the previously committed baseline.
 R03,pipeline,info,pass,No duplicate keys in any table,
 R04,pipeline,info,pass,Monthly and quarterly series have no missing periods,
 R05,pipeline,info,pass,All dates are ISO first-of-month,
-R06,pipeline,info,pass,"data.js, data_geo.js and derived tables round-trip to the source",43 tables verified; derived rates reproduce the official latest month.
-W01,coverage,warning,warn,Tables contain blank (suppressed/missing) values,"Blanks are kept as null, never filled: formal_wages_msic(54), formal_wages_msic_age(462), lfs_district(441), productivity_annual_p14(12)"
+R06,pipeline,info,pass,"data.js, data_geo.js and derived tables round-trip to the source",46 tables verified; derived rates reproduce the official latest month.
+W01,coverage,warning,warn,Tables contain blank (suppressed/missing) values,"Blanks are kept as null, never filled: formal_wages_msic(54), formal_wages_msic_age(462), lfs_district(441), productivity_annual_p14(12), cpi_2d(1464)"
 W02,coverage,info,pass,Coverage differs per dataset; compare only overlapping periods,lfs_month 2010-01..2026-10; lfs_qtr 2010-01..2026-07; lfs_year 1982-01..2025-01; lfs_month_duration 2016-01..2026-06; lfs_month_youth 2016-01..2026-06; formal_wages 2022-01..2026-06; wages_age 2010-01..2025-01; employment_sector 2001-01..2025-01; productivity_qtr 2015-01..2026-07
 W03,methodology,warning,warn,Census trend break in labour force estimates,"Per the previous dashboard note: data before 2025 is based on the 2010 Census population, data from 2025 on the 2020 Census. Mark the break on long-run charts. Not yet verified against the DOSM metadata page."
 W04,methodology,info,pass,Units,"LFS levels are in '000 persons (consistent with 17,406.8 = 17.4M labour force); rates in %. formal_wages_* employees are persons (not '000). Wages in RM."
