@@ -259,8 +259,36 @@
     { id: "economy", en: "Economy and people", ms: "Ekonomi dan penduduk" },
     { id: "data", en: "Data", ms: "Data" },
   ];
+  // Icons are drawn here on a 24px grid, stroke only: no icon font, no library, no image request.
+  const ICON = {
+    overview: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+    me: "M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6",
+    jobs: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
+    pay: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v10M15 9.5c-.6-.9-1.7-1.3-3-1.3-1.7 0-3 .8-3 2.1s1.3 1.9 3 2.2 3 .8 3 2.2-1.3 2.1-3 2.1c-1.3 0-2.4-.4-3-1.3",
+    wages: "M5 3h14v18H5zM9 8h6M9 12h6M9 16h3",
+    meanmedian: "M5 20v-8M12 20V5M19 20v-5",
+    prices: "M3 12V3h9l9 9-9 9zM7.5 7.5h.01",
+    households: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6",
+    states: "M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",
+    districts: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14",
+    constituencies: "M5 21V4M5 4h11l-2 4 2 4H5",
+    sectors: "M3 21V10l6 4v-4l6 4V6h3v15zM3 21h18",
+    economy: "M3 17l6-6 4 4 8-8M15 7h6v6",
+    exports: "M4 8h14l-3-3M20 16H6l3 3",
+    people: "M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 10a2.5 2.5 0 100-5M21 19c0-2-1.5-3.5-4-4",
+    workforce: "M12 3v9h9M12 3a9 9 0 109 9",
+    quality: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5L16 9.5",
+    search: "M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5",
+    sun: "M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+    moon: "M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z",
+    language: "M3 5h12M9 3v2M5 5c1 5 4 8 8 9M13 5c-1 5-4 8-8 9M14 21l4-9 4 9M15.5 18h5",
+    print: "M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2M7 14h10v7H7z",
+  };
+  LM.icon = (name) => sv("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "ico" }, sv("path", { d: ICON[name] || ICON.overview }));
   function shell() {
     document.documentElement.lang = LM.lang === "ms" ? "ms" : "en";
+    const sb = document.getElementById("btn-search");
+    if (sb) { sb.querySelector(".lbl").textContent = LM.t("Search", "Cari"); sb.setAttribute("aria-label", LM.t("Search pages and settings", "Cari halaman dan tetapan")); }
     document.getElementById("brand-sub").textContent = LM.t("Labour market intelligence", "Perisikan pasaran buruh");
     document.getElementById("btn-menu").textContent = LM.t("Menu", "Menu");
     document.getElementById("btn-lang").textContent = LM.lang === "ms" ? "EN" : "BM";
@@ -275,7 +303,7 @@
     const side = [];
     LM.groups.forEach((g) => {
       const rs = LM.routes.filter((r) => r.g === g.id);
-      if (rs.length) side.push(h("div", { class: "side-h" }, LM.t(g.en, g.ms)), ...rs.map(link));
+      if (rs.length) side.push(h("div", { class: "side-h" }, LM.t(g.en, g.ms)), ...rs.map((r) => { const a = link(r); a.replaceChildren(LM.icon(r.id), h("span", {}, LM.t(r.en, r.ms))); return a; }));
     });
     document.getElementById("side").replaceChildren(...side);
     setPrintFooter();
