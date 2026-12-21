@@ -19,6 +19,12 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Teks "kawasan kecil bergelora" disemak dan dibetulkan
+
+- Halaman Daerah menyatakan "kawasan kecil bergelora" (hingar) tanpa bukti. Diuji: perubahan mutlak kadar pengangguran antara dua tahun berturutan, ikut saiz tenaga buruh (yang lebih kecil antara dua tahun), baris Kedah yang disalin 2021-22 dikecualikan. Jadual baharu `an_area_stability`, insight `geo.stability.*`.
+- **Hasil:** daerah (2018-2024) terkecil purata 0.61 mata/tahun berbanding terbesar 0.51 (korelasi tahun ke tahun 0.93 lawan 0.88), parlimen 0.72 lawan 0.64 (hanya 25 langkah untuk kumpulan terkecil), DUN 0.63 lawan 0.74 (arah songsang, hanya 29 langkah untuk kumpulan terbesar). Jurang kecil dan tidak konsisten merentas peringkat: data TIDAK membuktikan kawasan kecil lebih bergelora. Had 20k kekal sebagai langkah berjaga-jaga; ayat lede Daerah (BM/EN) dan kad "tertinggi" kini ikut nombor dari data. Komen `MIN_LF_K` dikemas kini.
+- **Had:** kestabilan tahun ke tahun tidak sama dengan ketepatan (anggaran kawasan kecil yang dimodelkan atau dilicin akan nampak stabil walaupun tersasar); kaedah anggaran kawasan kecil tidak didokumenkan dalam fail (boleh ditambah sebagai soalan DOSM).
+
 ## 2026-12-21 — Dapatan Kedah ditambah ke draf soalan DOSM
 
 - `docs/dosm-questions.md`: soalan baharu **4** (keutamaan sederhana): baris `lfs_parlimen` dan `lfs_dun` yang sama di Kedah (2021 dan 2022; 14 daripada 15 parlimen, 24 daripada 36 DUN; Langkawi sahaja berbeza), dan jumlah kawasan yang tidak sepadan jumlah negeri pada 2021 dan 2022 tetapi sepadan pada 2023 (A25 hingga A27). Soalan lama 4 hingga 11 dinomborkan semula 5 hingga 12 (nombor dalam entri PROGRESS "Draf soalan untuk DOSM" ikut susunan lama). Subjek mesej dikemas kini. Angka disemak semula terhadap `data/raw/` (Kedah 14/15, 24/36, nilai berulang). Draf masih **tidak dihantar**.

@@ -10,7 +10,7 @@ constants below so they are visible and can be challenged.
 """
 import math
 
-MIN_LF_K = 20.0          # ignore districts/constituencies with fewer than 20k in labour force (unstable rates)
+MIN_LF_K = 20.0          # do not rank districts/constituencies with fewer than 20k in labour force (cautious choice; see an_area_stability for how much small areas actually move)
 BASE_YEAR = "2015-01-01"  # base for productivity/wage indices (first productivity year)
 PRECOVID_END = "2020-02-01"
 COVID_END = "2021-12-01"
@@ -480,7 +480,7 @@ def _band(lf):
 
 def constituencies(t, tables, I, add):
     """Unemployment, participation and labour force for 222 parliamentary seats and 600 state seats (DUN in 13 states), 2021 to 2023.
-    Rates for small areas are noisy: seats under the analysis cut-off are shown but not ranked. Copied rows are kept visible and left out of trends."""
+    Seats under the analysis cut-off are shown but not ranked (a cautious choice; the stability table tests whether small areas move more). Copied rows are kept visible and left out of trends."""
     levels = (("parliament", "lfs_parlimen", "parlimen"), ("dun", "lfs_dun", "dun"))
     years = sorted({x["date"][:4] for x in t["lfs_parlimen"]})
     y0, y1 = years[0], years[-1]
@@ -594,6 +594,39 @@ def constituencies(t, tables, I, add):
     I("con.copies.dun_rows", "constituencies", per["dun"]["copied_rows"], "rows", f"{y0}..{y1}", "lfs_dun")
     I("con.copies.states", "constituencies", len(set(per["parliament"]["copied_states"]) | set(per["dun"]["copied_states"])), "states", f"{y0}..{y1}", S,
       label=", ".join(sorted(set(per["parliament"]["copied_states"]) | set(per["dun"]["copied_states"]))))
+
+    # --- do small areas move more from year to year? Districts, parliamentary seats and state seats, size = the smaller labour force of the two years
+    stab = []
+    for level, name, col in (("district", "lfs_district", "district"), ("parliament", "lfs_parlimen", "parlimen"), ("dun", "lfs_dun", "dun")):
+        cp_ = copies.get(name) or _copied(t[name], col)
+        ser_ = {}
+        for x in t[name]:
+            if x["u_rate"] is None or x["lf"] is None or (x["date"][:4], x["state"], x[col]) in cp_:
+                continue
+            ser_.setdefault((x["state"], x.get("parlimen", ""), x[col]), {})[int(x["date"][:4])] = (x["u_rate"], x["lf"])
+        steps_ = {i: ([], [], []) for i in range(len(SIZE_BANDS))}
+        for ys in ser_.values():
+            for y, (u0, l0) in ys.items():
+                if y + 1 in ys:
+                    u1, l1 = ys[y + 1]
+                    s_ = steps_[_band(min(l0, l1))]
+                    s_[0].append(abs(u1 - u0)); s_[1].append(u0); s_[2].append(u1)
+        yrs = sorted({x["date"][:4] for x in t[name]})
+        for i, (lo, hi) in enumerate(SIZE_BANDS):
+            a_, b_, c_ = steps_[i]
+            stab.append({"level": level, "band": i, "lf_lo_k": lo, "lf_hi_k": hi, "steps": len(a_), "first_year": int(yrs[0]), "last_year": int(yrs[-1]),
+                         "mean_abs_change_pp": r(mean(a_), 2) if a_ else None, "median_abs_change_pp": r(_median(a_), 2) if a_ else None,
+                         "year_to_year_r": r(pearson(b_, c_), 3) if len(a_) > 4 else None})
+    tables["an_area_stability"] = stab
+    stb = {(x["level"], x["band"]): x for x in stab}
+    for level in ("district", "parliament", "dun"):
+        lo_b, hi_b = stb[(level, 0)], stb[(level, len(SIZE_BANDS) - 1)]
+        per_ = f"{lo_b['first_year']}..{lo_b['last_year']}"
+        for tag, b_ in (("small", lo_b), ("large", hi_b)):
+            I(f"geo.stability.{level}.{tag}_change", "constituencies", b_["mean_abs_change_pp"], "pp", per_, f"lfs_{'parlimen' if level == 'parliament' else level}",
+              note="Mean absolute year-to-year change in the unemployment rate, copied rows excluded; size = the smaller labour force of the two years.")
+            I(f"geo.stability.{level}.{tag}_r", "constituencies", b_["year_to_year_r"], "r", per_, f"lfs_{'parlimen' if level == 'parliament' else level}")
+            I(f"geo.stability.{level}.{tag}_steps", "constituencies", b_["steps"], "steps", per_, f"lfs_{'parlimen' if level == 'parliament' else level}")
 
     # --- checks
     tol_state, tol_dun = 0.02, 0.05
