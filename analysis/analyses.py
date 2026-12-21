@@ -711,6 +711,91 @@ def real_wages(t, tables, I, add):
     I("cpi.index.latest", "real_wages", cm[cl], "index (2010=100)", ym(cl), "cpi_2d")
     I("cpi.yoy.latest_month", "real_wages", 100 * (cm[cl] / cm[add_months(cl, -12)] - 1), "%", ym(cl), "cpi_2d")
 
+    # ---- by state. Each state CPI is rebased to its own 2010 = 100, so levels are NOT comparable
+    # between states; only growth within a state (and growth compared across states) is meaningful.
+    sc, sm = {}, {}
+    for x in t["cpi_2d_state"]:
+        if x["division"] == "overall":
+            sc.setdefault((x["state"], x["date"][:4]), []).append(x["index"])
+            sm[(x["state"], x["date"])] = x["index"]
+    cpa = {k: mean(v) for k, v in sc.items() if len(v) == 12}
+    wst = {(x["state"], x["date"]): x for x in t["wages_state"] if x["sex"] == "both" and x["state"] != "Malaysia"}
+    lost = sorted({k[0] for k in wst if (k[0], k[1][:4]) not in cpa})
+    add("A07", "analysis", "error" if lost else "info", "fail" if lost else "pass",
+        "Every state wage observation has a matching state CPI year",
+        f"States without CPI: {lost}" if lost else f"{len(wst)} state-year wage observations matched.")
+    rs = []
+    for (st, d), w in sorted(wst.items()):
+        c = cpa.get((st, d[:4]))
+        if c:
+            rs.append({"state": st, "date": d, "nominal_median": w["wages_median"], "nominal_mean": w["wages_mean"],
+                       "cpi_state_avg": r(c, 2), "real_median_2010rm": r(w["wages_median"] / (c / 100), 1),
+                       "real_mean_2010rm": r(w["wages_mean"] / (c / 100), 1)})
+    tables["an_real_wage_state"] = rs
+    d1 = max(x["date"] for x in rs)
+    grow = []
+    for st in sorted({x["state"] for x in rs}):
+        z = {x["date"]: x for x in rs if x["state"] == st}
+        a15, e = z[BASE_YEAR], z[d1]
+        # Robustness: survey medians are rounded and jumpy, so also use 3-year averages at both ends
+        # (2014-2016 vs 2023-2025, centred on 2015 and 2024).
+        lo3 = mean(z[f"{y}-01-01"]["real_median_2010rm"] for y in (yr(BASE_YEAR) - 1, yr(BASE_YEAR), yr(BASE_YEAR) + 1))
+        hi3 = mean(z[f"{y}-01-01"]["real_median_2010rm"] for y in (yr(d1) - 2, yr(d1) - 1, yr(d1)))
+        grow.append({"state": st, "date": d1,
+                     "real_median_cagr_robust_pct": r(cagr(lo3, hi3, n15 - 1), 2),
+                     "nominal_median_cagr_pct": r(cagr(a15["nominal_median"], e["nominal_median"], n15), 2),
+                     "cpi_cagr_pct": r(cagr(a15["cpi_state_avg"], e["cpi_state_avg"], n15), 2),
+                     "real_median_cagr_pct": r(cagr(a15["real_median_2010rm"], e["real_median_2010rm"], n15), 2),
+                     "real_median_total_change_pct": r(pct(a15["real_median_2010rm"], e["real_median_2010rm"]), 1)})
+    # formal monthly wages vs state CPI (year-on-year)
+    fl = max(x["date"] for x in t["formal_wages_state"])
+    f0 = add_months(fl, -12)
+    fcur = {x["state"]: x for x in t["formal_wages_state"] if x["date"] == fl}
+    fold = {x["state"]: x for x in t["formal_wages_state"] if x["date"] == f0}
+    for g in grow:
+        st = g["state"]
+        pi = 100 * (sm[(st, fl)] / sm[(st, f0)] - 1)
+        nom = 100 * (fcur[st]["wages_median"] / fold[st]["wages_median"] - 1)
+        g["formal_cpi_yoy_pct"] = r(pi, 2)
+        g["formal_nominal_yoy_pct"] = r(nom, 2)
+        g["formal_real_yoy_pct"] = r(100 * ((1 + nom / 100) / (1 + pi / 100) - 1), 2)
+        g["formal_date"] = fl
+    tables["an_state_real_growth"] = grow
+    by_state = {g["state"]: g for g in grow}
+    for row in tables.get("an_state_latest", []):
+        g = by_state.get(row["state"])
+        if g:
+            for k in ("real_median_cagr_pct", "real_median_cagr_robust_pct", "cpi_cagr_pct", "formal_cpi_yoy_pct", "formal_real_yoy_pct"):
+                row["state_" + k] = g[k]
+    S3, per3 = "wages_state,cpi_2d_state", f"{yr(BASE_YEAR)}..{yr(d1)}"
+    for key, col, unit, src in (("real_wage.cagr", "real_median_cagr_pct", "%/yr", S3), ("cpi.cagr", "cpi_cagr_pct", "%/yr", "cpi_2d_state")):
+        hi, lo = max(grow, key=lambda g: g[col]), min(grow, key=lambda g: g[col])
+        I(f"state.{key}.highest", "real_wages", hi[col], unit, per3, src, label=hi["state"])
+        I(f"state.{key}.lowest", "real_wages", lo[col], unit, per3, src, label=lo["state"],
+          note="State CPI indices are each 2010=100: compare growth rates, never index levels, across states.")
+    hi, lo = max(grow, key=lambda g: g["real_median_cagr_robust_pct"]), min(grow, key=lambda g: g["real_median_cagr_robust_pct"])
+    I("state.real_wage.cagr_robust.highest", "real_wages", hi["real_median_cagr_robust_pct"], "%/yr", f"{yr(BASE_YEAR)-1}-{yr(BASE_YEAR)+1} vs {yr(d1)-2}-{yr(d1)}", S3, label=hi["state"],
+      note="3-year-average endpoints; less sensitive to one jumpy survey year.")
+    I("state.real_wage.cagr_robust.lowest", "real_wages", lo["real_median_cagr_robust_pct"], "%/yr", f"{yr(BASE_YEAR)-1}-{yr(BASE_YEAR)+1} vs {yr(d1)-2}-{yr(d1)}", S3, label=lo["state"])
+    rho = spearman([g["real_median_cagr_pct"] for g in grow], [g["real_median_cagr_robust_pct"] for g in grow])
+    I("state.real_wage.rank_agreement", "real_wages", rho, "rho", per3, S3,
+      note="Spearman agreement between single-year-endpoint and 3-year-average real wage growth across states; low values mean state rankings are fragile.")
+    add("A08", "analysis", "info" if rho >= 0.8 else "warning", "pass" if rho >= 0.8 else "warn",
+        "State real-wage growth ranking is stable to the choice of endpoints",
+        f"Spearman {rho:.2f} between 2015->2025 endpoints and 3-year-average endpoints. "
+        + ("" if rho >= 0.8 else "Rankings are fragile: quote ranges and the robust measure, not single-state rank claims."))
+    hi = max(grow, key=lambda g: g["formal_real_yoy_pct"])
+    lo = min(grow, key=lambda g: g["formal_real_yoy_pct"])
+    fp = ym(fl)
+    I("state.formal_real_yoy.highest", "real_wages", hi["formal_real_yoy_pct"], "%", fp, "formal_wages_state,cpi_2d_state", label=hi["state"])
+    I("state.formal_real_yoy.lowest", "real_wages", lo["formal_real_yoy_pct"], "%", fp, "formal_wages_state,cpi_2d_state", label=lo["state"])
+    I("state.formal_real_negative_count", "real_wages", sum(1 for g in grow if g["formal_real_yoy_pct"] < 0), "of 16 states", fp,
+      "formal_wages_state,cpi_2d_state", note="States whose formal median wage fell in real terms year-on-year (single month, can be noisy).")
+    hi_p = max(grow, key=lambda g: g["formal_cpi_yoy_pct"])
+    lo_p = min(grow, key=lambda g: g["formal_cpi_yoy_pct"])
+    I("state.cpi_yoy.highest", "real_wages", hi_p["formal_cpi_yoy_pct"], "%", fp, "cpi_2d_state", label=hi_p["state"])
+    I("state.cpi_yoy.lowest", "real_wages", lo_p["formal_cpi_yoy_pct"], "%", fp, "cpi_2d_state", label=lo_p["state"])
+
 
 # ----------------------------------------------------------------------------- 10. formal wages (monthly)
 def formal_wages(t, tables, I, add):

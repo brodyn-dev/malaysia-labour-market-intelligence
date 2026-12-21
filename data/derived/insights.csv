@@ -139,6 +139,18 @@ formal.real_p90_yoy.latest,real_wages,2.37,,%,2026-06,"formal_wages_percentile,c
 formal.real_median_negative_months,real_wages,2,,of 12 months,2025-07..2026-06,"formal_wages_percentile,cpi_2d",Months in the latest 12 where the formal median fell in real terms year-on-year.
 cpi.index.latest,real_wages,137.6,,index (2010=100),2026-11,cpi_2d,
 cpi.yoy.latest_month,real_wages,1.8505,,%,2026-11,cpi_2d,
+state.real_wage.cagr.highest,real_wages,4.87,Sarawak,%/yr,2015..2025,"wages_state,cpi_2d_state",
+state.real_wage.cagr.lowest,real_wages,0.11,Johor,%/yr,2015..2025,"wages_state,cpi_2d_state","State CPI indices are each 2010=100: compare growth rates, never index levels, across states."
+state.cpi.cagr.highest,real_wages,2.28,W.P. Putrajaya,%/yr,2015..2025,cpi_2d_state,
+state.cpi.cagr.lowest,real_wages,0.8,W.P. Labuan,%/yr,2015..2025,cpi_2d_state,"State CPI indices are each 2010=100: compare growth rates, never index levels, across states."
+state.real_wage.cagr_robust.highest,real_wages,4.62,Sarawak,%/yr,2014-2016 vs 2023-2025,"wages_state,cpi_2d_state",3-year-average endpoints; less sensitive to one jumpy survey year.
+state.real_wage.cagr_robust.lowest,real_wages,0.18,Johor,%/yr,2014-2016 vs 2023-2025,"wages_state,cpi_2d_state",
+state.real_wage.rank_agreement,real_wages,0.8786,,rho,2015..2025,"wages_state,cpi_2d_state",Spearman agreement between single-year-endpoint and 3-year-average real wage growth across states; low values mean state rankings are fragile.
+state.formal_real_yoy.highest,real_wages,3.26,W.P. Putrajaya,%,2026-06,"formal_wages_state,cpi_2d_state",
+state.formal_real_yoy.lowest,real_wages,-0.66,Negeri Sembilan,%,2026-06,"formal_wages_state,cpi_2d_state",
+state.formal_real_negative_count,real_wages,3,,of 16 states,2026-06,"formal_wages_state,cpi_2d_state","States whose formal median wage fell in real terms year-on-year (single month, can be noisy)."
+state.cpi_yoy.highest,real_wages,2.64,Pahang,%,2026-06,cpi_2d_state,
+state.cpi_yoy.lowest,real_wages,0.39,Sarawak,%,2026-06,cpi_2d_state,
 formal.median.latest,formal_wages,3000.0,,RM,2026-06,"formal_wages_percentile,formal_wages_band",
 formal.p10.latest,formal_wages,1700.0,,RM,2026-06,"formal_wages_percentile,formal_wages_band",
 formal.p90.latest,formal_wages,9600.0,,RM,2026-06,"formal_wages_percentile,formal_wages_band",

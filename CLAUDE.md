@@ -10,7 +10,7 @@ sebagai rujukan portfolio (jangan delete). Rancangan fasa: 1 pipeline data, 2 se
 3 analisis, 4 laporan web, 5 auto-update (GitHub Actions), 6 audit.
 
 Peraturan v2:
-- Satu sumber kebenaran: 43 CSV labour di `storage.dosm.gov.my/labour/` + 3 CSV CPI di `/cpi/` (untuk nyahflasi gaji). Satu skrip:
+- Satu sumber kebenaran: 43 CSV labour di `storage.dosm.gov.my/labour/` + 4 CSV CPI di `/cpi/` (termasuk ikut negeri; indeks setiap negeri 2010=100 sendiri, jangan banding paras antara negeri) (untuk nyahflasi gaji). Satu skrip:
   `python analysis/build_data.py` (`--offline` guna `data/raw/`). Output `data/`, `site/data.js`,
   `site/data_geo.js` dijana; **jangan edit tangan**. Mesti deterministik (hash sama bila data sama).
 - Browser tak boleh tarik CSV OpenDOSM terus (tiada CORS), jadi update guna build berjadual, bukan fetch live.
