@@ -160,6 +160,42 @@ def accepted_spikes():
         return {(r["table"].strip(), r["date"].strip()): r["reason"].strip() for r in csv.DictReader(f) if r.get("reason", "").strip()}
 
 
+def read_previous_checks():
+    """Status per check id from the last committed data/checks.csv (empty on the first build)."""
+    p = ROOT / "data" / "checks.csv"
+    if not p.exists():
+        return {}
+    with open(p, encoding="utf-8", newline="") as f:
+        return {r["id"]: r["status"] for r in csv.DictReader(f)}
+
+
+def accepted_warnings():
+    """Reviewed new warnings that may pass R09: data/accepted_warnings.csv with columns id,reason. A row without a reason is ignored."""
+    p = ROOT / "data" / "accepted_warnings.csv"
+    if not p.exists():
+        return {}
+    with open(p, encoding="utf-8", newline="") as f:
+        return {r["id"].strip(): r["reason"].strip() for r in csv.DictReader(f) if r.get("reason", "").strip()}
+
+
+def check_new_warnings(prev_status):
+    """R09: a check that passed in the last build and warns now needs a human look before the update is committed."""
+    accepted = accepted_warnings()
+    fresh = [c for c in checks if c["status"] == "warn" and prev_status.get(c["id"]) == "pass"]
+    blocked = [c for c in fresh if c["id"] not in accepted]
+    if blocked:
+        add("R09", "pipeline", "error", "fail", "New data warnings since the last build",
+            "; ".join(f"{c['id']} {c['title']}: {c['detail'][:140]}" for c in blocked[:5])
+            + ". Check the DOSM release; if it is understood, add the id and a reason to data/accepted_warnings.csv.")
+    else:
+        # The result must not depend on whether this is the build that first saw the warning or a later rebuild of the same data
+        # (the audit rebuilds offline and compares), so the detail lists accepted ids that warn now, not "fresh" ones.
+        shown = [c for c in checks if c["status"] == "warn" and c["id"] in accepted]
+        add("R09", "pipeline", "info", "pass", "No unreviewed new data warnings since the last build",
+            ("Accepted after review: " + "; ".join(f"{c['id']}: {accepted[c['id']]}" for c in shown) + ". " if shown else "")
+            + "Statuses compared with the previously committed data/checks.csv.")
+
+
 def parse(name, raw_bytes):
     """Parse CSV bytes into (columns, rows-as-dicts) with strict typing."""
     text = raw_bytes.decode("utf-8-sig")
@@ -230,6 +266,7 @@ def main():
     DERIVED.mkdir(parents=True, exist_ok=True)
     SITE.mkdir(parents=True, exist_ok=True)
     prev = read_previous_sources()
+    prev_status = read_previous_checks()
 
     tables, cols_of, meta_rows = {}, {}, []
     for name in SOURCES:
@@ -287,6 +324,7 @@ def main():
     derived["insights"] = insights
     write_outputs(tables, derived, meta_rows)
     verify_outputs(tables, derived)
+    check_new_warnings(prev_status)
 
     # Re-write checks after output verification added its rows.
     checks.sort(key=lambda c: c["id"])
@@ -297,6 +335,9 @@ def main():
     latest = max(t["date"] for t in [tables["lfs_month"][-1]])
     print(f"BUILD {'FAILED' if n_fail else 'OK'}: {len(tables)} sources, latest monthly {latest[:7]}, "
           f"{len(checks)} checks ({n_fail} fail, {n_warn} warn)")
+    for c in checks:
+        if c["status"] == "fail":
+            print(f"  {c['id']} {c['title']}: {c['detail'][:300]}")
     return 1 if n_fail else 0
 
 

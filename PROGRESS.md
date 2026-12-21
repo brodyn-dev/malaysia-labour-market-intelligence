@@ -19,6 +19,15 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Semakan R09: amaran data baharu menyekat komit
+
+- **Masalah:** hanya `R*` menyekat komit; amaran `D*` baharu (contoh: jadual status tidak padan jadual bulanan selepas keluaran separa DOSM) diterbit senyap.
+- **R09 (gagal):** mana-mana semakan yang berstatus `pass` dalam `data/checks.csv` terakhir yang dikomit dan kini `warn` menghentikan binaan, dengan id, tajuk dan butiran dicetak. Amaran yang sudah wujud tidak menyekat. Semakan baharu (id tiada dalam binaan lalu) tidak dikira, jadi menambah semakan dalam kod tidak menghalang pembangun.
+- **Cara lulus:** baris `id,reason` dalam `data/accepted_warnings.csv` selepas semakan manual. Tanpa sebab = diabaikan.
+- **Ditemui oleh ujian simulasi:** versi pertama R09 menulis butiran berbeza antara binaan pertama dan binaan semula data yang sama, jadi audit "rebuild reproducible" gagal pada larian pertama selepas penerimaan. Dibaiki: hasil R09 kini tidak bergantung pada status binaan lalu selain keputusan lulus/gagal (butiran menyenaraikan id diterima yang masih amaran). Disahkan: `checks.csv` stabil pada binaan berulang.
+- **Diuji (simulasi bot, remote tempatan, blok workflow sebenar):** keluaran separa (D18 jadi amaran): dihentikan, tiada komit; diterima tanpa sebab: masih dihentikan; diterima dengan sebab: audit penuh CLEAN, komit bot dibuat. Mesej gagal kini mencetak semakan yang gagal (sebelum ini hanya kiraan).
+- **Had / belum diuji:** semakan yang berkelip (pass, warn, pass, warn) akan menyekat setiap kali ia kembali jadi amaran; amaran yang sudah ada tidak dinilai semula walaupun bertambah teruk (contoh D05 lebih banyak perbandingan melebihi toleransi); belum di GitHub Actions dengan data baharu; semakan lonjakan jadual lain (CPI, gaji, KDNK) masih tiada.
+
 ## 2026-12-21 — Audit penuh dalam update-data.yml
 
 - **Sebab:** komit bot yang ditolak dengan `GITHUB_TOKEN` tidak mencetus workflow `Audit` (peraturan GitHub, daripada dokumentasi), jadi data baharu tidak pernah melalui audit pelayar (layout, kontras, carta, cetak).
