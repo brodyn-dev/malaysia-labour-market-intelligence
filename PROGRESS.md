@@ -17,6 +17,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Fasa 6: audit automatik (CLEAN)
+
+- `analysis/audit.py` (dari templat skill `laporan-data-pro`, disesuaikan). Jalankan `python -I analysis/audit.py` (`--static` untuk bahagian pantas). Statik: binaan semula boleh diulang (5 fail dijana, `--offline`), semakan data (R* mesti pass), kunci insight dan nama jadual dalam views wujud, tiada nombor ditaip tangan dalam teks, kesegaran data (amaran >120 hari), corak tak selamat, pasangan EN/BM, rahsia, keterlihatan repo. Pelayar (Edge headless): 8 halaman x BM/EN x 320/390/768/1280px, limpahan, label carta bertindih/terpotong, kontras WCAG AA kedua-dua tema, sasaran sentuh >=24px, setiap carta ada jadual data, ralat skrip.
+- Penambahan sendiri pada templat: butang bahasa tunggal (klik hanya jika bahasa belum betul), semakan jadual data per carta, sasaran sentuh, kunci data, nombor ditaip, kesegaran.
+- Jumpaan audit yang dibetulkan: label paksi 2025 terpotong di tepi kanan, kotak kaveat 15px (bacaan mesti satu saiz), butang isih jadual 16px lebar, dan "2.1" (paras ganti kesuburan) ditaip dalam teks, kini insight `fertility.replacement_level`.
+- PENTING: repo ini ada remote `origin` ke GitHub (`brodyn-dev/malaysia-labour-market-intelligence`) dan `gh` melaporkan PRIVATE. Tiada apa di-push oleh aku; audit mengesahkan ia kekal PRIVATE.
+- Audit TIDAK menggantikan: uji pembaca skrin, telefon sebenar, cetak/PDF, semakan reka bentuk visual oleh manusia.
+
 ## 2026-12-21 — Fasa 4: laporan web (rangka pertama)
 
 - `site/`: `index.html` (CSP ketat, tiada inline style/innerHTML/CDN), `style.css` (tema cerah/gelap, cetak), `app.js` (BM/EN, router hash, carta SVG tulis sendiri dengan pelukis semula ikut lebar, jadual alternatif, jadual boleh isih), `views.js` (8 halaman: Ringkasan, Pekerjaan, Gaji, Harga, Negeri, Ekonomi, Penduduk, Kualiti data). `site/checks.js` dijana oleh pipeline (data semakan untuk halaman kualiti).

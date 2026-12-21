@@ -149,7 +149,7 @@
       h("div", { class: "kpis" },
         kpi(t("Working-age share (15-64)", "Bahagian umur bekerja (15-64)"), `${v("pop.share_15_64.latest")}%`, LM.per("pop.share_15_64.latest")),
         kpi(t("Aged 65+", "Berumur 65+"), `${v("pop.share_65_plus.latest")}%`, t(`${v("pop.share_65_plus.2010")}% in 2010`, `${v("pop.share_65_plus.2010")}% pada 2010`)),
-        kpi(t("Fertility rate", "Kadar kesuburan"), `${v("fertility.tfr.latest")}`, t(`Below 2.1 since ${v("fertility.below_replacement_since", 0)}`, `Bawah 2.1 sejak ${v("fertility.below_replacement_since", 0)}`)),
+        kpi(t("Fertility rate", "Kadar kesuburan"), `${v("fertility.tfr.latest")}`, t(`Below ${v("fertility.replacement_level")} since ${v("fertility.below_replacement_since", 0)}`, `Bawah ${v("fertility.replacement_level")} sejak ${v("fertility.below_replacement_since", 0)}`)),
         kpi(t("Absolute poverty", "Kemiskinan mutlak"), `${n(pr.absolute, 1)}%`, String(pr.year))),
       h("div", { class: "grid" },
         card(t("Age structure", "Struktur umur"), t(`${v("pop.lf_growth.from_population_pct", 0)}% of labour force growth in 2010-2024 came from more working-age people; the rest from higher participation.`, `${v("pop.lf_growth.from_population_pct", 0)}% pertumbuhan tenaga buruh 2010-2024 datang daripada lebih ramai penduduk umur bekerja; selebihnya daripada penyertaan lebih tinggi.`),

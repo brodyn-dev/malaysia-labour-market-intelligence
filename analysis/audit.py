@@ -1,0 +1,456 @@
+#!/usr/bin/env python
+"""Pre-push audit for a static data-report website. One command, no extra packages.
+Copy to <project>/analysis/audit.py, edit CONFIG below, run from the project root:
+
+    python analysis/audit.py            # everything
+    python analysis/audit.py --static   # skip the browser part (about 2 s)
+    python analysis/audit.py --quick    # browser part at two widths instead of four
+    python analysis/audit.py --design   # also print a design inventory: roles (p, li, td, button...) with more than one style
+
+Prints one line per area and, only when something fails, a short list of what and where.
+Exit code 0 = clean, 1 = failures. Warnings never fail the run.
+
+Static part: data rebuild is reproducible, data checks, hard-coded figures, unsafe patterns,
+cache versions in step, EN/BM pairs, secrets, repository visibility.
+Browser part (headless Edge or Chrome): for every view, language and width it looks for text
+that overflows its box, sideways page scroll, overlapping or clipped chart labels, unnamed
+controls, 'undefined' or 'NaN' in the text, script errors; and WCAG text contrast in both themes.
+It is a smoke test, not a replacement for looking at the pages or for a real phone.
+"""
+from __future__ import annotations
+
+import hashlib
+import http.server
+import json
+import re
+import shutil
+import socketserver
+import subprocess
+import sys
+import tempfile
+import threading
+from pathlib import Path
+
+# ----------------------------------------------------------------------------- CONFIG: edit per project
+CONFIG = {
+    "site_dir": "site",                       # folder with index.html, *.js, style.css
+    "entry": "index.html",
+    "build_script": "analysis/build_data.py", # None = skip the reproducibility check
+    "build_args": ["--offline"],              # rebuild from data/raw so the check needs no network
+    "generated_files": ["site/data.js", "site/data_geo.js", "site/checks.js", "data/checks.csv", "data/derived/insights.csv"],
+    "insights_csv": "data/derived/insights.csv",
+    "max_data_age_days": 120,                 # warn if the latest monthly data is older
+    "data_file": "site/data.js",              # generated file with the real figures (never cached offline)
+    "checks_csv": "data/checks.csv",          # None = skip; columns: id,area,severity,status,title,detail
+    "reconciliation_prefix": "R",             # check ids starting with this must all be 'pass'
+    "known_open_checks": [],                  # ids that may stay 'fail' (open client questions), reported as warnings
+    "code_files": ["views.js", "app.js"],   # scanned for typed-in figures
+    "allowed_figures": [2010],                    # RM amounts that are rules, not client data (statutory limits, units)
+    "currency_regex": r"RM ?(\d(?:[\d,]*\d)?)(?:\.\d+)?",
+    "forbidden_words": r"",                   # regex for words that must not appear in site files, e.g. a banned phrase
+    "views": ["overview", "jobs", "pay", "prices", "states", "economy", "people", "quality"],
+    "widths": [320, 390, 768, 1280],
+    "contrast_width": 390,
+    "lang_selector": "#btn-lang",             # one toggle button: clicked only when the page is not already in {lang}
+    "langs": ["en", "ms"],
+    "theme_button": "#btn-theme",             # None = skip dark-theme contrast
+    "nginx_conf": None,                       # path to check security headers, or None
+    "nginx_needs": ["no-store", "noindex", "nosniff", "X-Frame-Options", "Referrer-Policy", "autoindex off"],
+    "must_stay_private_repo": True,           # check `gh repo view` visibility
+}
+# -----------------------------------------------------------------------------
+ROOT = Path.cwd()
+SITE = ROOT / CONFIG["site_dir"]
+FAILS: list[str] = []
+WARNS: list[str] = []
+LINES: list[str] = []
+
+
+def area(name: str, fails: list[str], warns: list[str] | None = None, note: str = "") -> None:
+    status = "FAIL" if fails else ("warn" if warns else "ok")
+    LINES.append(f"{status:4}  {name}" + (f"  ({note})" if note else ""))
+    FAILS.extend(f"{name}: {f}" for f in fails)
+    WARNS.extend(f"{name}: {w}" for w in (warns or []))
+
+
+def read(p: Path) -> str:
+    return p.read_text(encoding="utf-8")
+
+
+def tracked_text_files() -> list[Path]:
+    out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")
+    skip = (".xlsx", ".pbix", ".png", ".ico")
+    return [ROOT / f for f in out if f and not f.endswith(skip)]
+
+
+# --------------------------------------------------------------------------- static checks
+def skip(name: str, why: str) -> None:
+    LINES.append(f"skip  {name}  ({why})")
+
+
+def check_rebuild() -> None:
+    bs, df = CONFIG["build_script"], CONFIG["data_file"]
+    if not bs or not (ROOT / bs).exists():
+        return skip("rebuild reproducible", "no build script")
+    files = CONFIG.get("generated_files") or [df]
+
+    def digest():
+        return {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() if (ROOT / f).exists() else "" for f in files}
+
+    before = digest()
+    r = subprocess.run([sys.executable, "-I", str(ROOT / bs), *CONFIG.get("build_args", [])], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        return area("rebuild", ["build script failed: " + ((r.stderr.strip() or r.stdout.strip()).split("\n") or [""])[-1][:120]])
+    after = digest()
+    area("rebuild reproducible", [f"{f} changed after rebuild: commit it or find the cause" for f in files if before[f] != after[f]], note=f"{len(files)} generated files")
+
+
+def check_data_checks() -> None:
+    import csv
+    p = CONFIG["checks_csv"]
+    if not p or not (ROOT / p).exists():
+        return skip("data checks", "no checks csv")
+    rows = list(csv.DictReader(open(ROOT / p, encoding="utf-8")))
+    known = set(CONFIG["known_open_checks"])
+    fails = [f"{r['id']} {r['title'][:60]}" for r in rows if r["status"] == "fail" and r["id"] not in known]
+    pre = CONFIG["reconciliation_prefix"]
+    fails += [f"{r['id']} reconciliation not passing" for r in rows if pre and r["id"].startswith(pre) and r["status"] != "pass"]
+    warns = [f"{r['id']} still failing (known open question)" for r in rows if r["id"] in known and r["status"] == "fail"]
+    area("data checks", fails, warns, f"{len(rows)} checks, {sum(1 for r in rows if r['status'] == 'warn')} data warnings")
+
+
+def check_hardcoded_numbers() -> None:
+    """Typed-in amounts that equal a real figure in the data file (they go stale or wrong). Rules and units are allowed."""
+    df = ROOT / CONFIG["data_file"]
+    if not df.exists():
+        return skip("no typed-in data figures", "no data file")
+    data = {abs(round(float(x))) for x in re.findall(r"-?\d+\.?\d*", read(df)) if abs(float(x)) >= 100}
+    allowed = set(CONFIG["allowed_figures"])
+    fails, seen = [], set()
+    for f in CONFIG["code_files"]:
+        if not (SITE / f).exists():
+            continue
+        for i, line in enumerate(read(SITE / f).split("\n"), 1):
+            for m in re.finditer(CONFIG["currency_regex"], line):
+                n = int(m.group(1).replace(",", ""))
+                if n in data and n not in allowed and (f, n) not in seen and n >= 100:
+                    seen.add((f, n))
+                    fails.append(f"{f}:{i} {m.group(0)} equals a figure in the data file")
+    area("no typed-in data figures", fails[:8])
+
+
+def check_unsafe_patterns() -> None:
+    fails = []
+    for f in SITE.glob("*.js"):
+        if f.name == Path(CONFIG["data_file"]).name:
+            continue
+        txt = read(f)
+        for pat, why in ((r"\binnerHTML\b|\bouterHTML\b|insertAdjacentHTML|document\.write", "HTML injection sink"),
+                         (r"\beval\(|new Function\(", "eval"),
+                         (r"setAttribute\(\s*[\"']style", "inline style (blocked by a strict CSP)"),
+                         (r"https?://(?!www\.w3\.org)", "external URL")):
+            if re.search(pat, txt):
+                fails.append(f"{f.name}: {why}")
+    ep = SITE / CONFIG["entry"]
+    if ep.exists():
+        html = read(ep)
+        if re.search(r"\sstyle\s*=", html):
+            fails.append("entry page: inline style attribute")
+        if "Content-Security-Policy" not in html:
+            fails.append("entry page: CSP missing")
+    area("unsafe patterns", fails)
+
+
+def check_versions() -> None:
+    swp, ep = SITE / "sw.js", SITE / CONFIG["entry"]
+    if not swp.exists() or not ep.exists():
+        return skip("cache versions", "no service worker")
+    html, sw = read(ep), read(swp)
+    v = re.search(r'VERSION = "(\d+)"', sw)
+    found = set(re.findall(r"\?v=(\d+)", html))
+    fails = []
+    if not v:
+        fails.append("sw.js VERSION not found")
+    elif found != {v.group(1)}:
+        fails.append(f"entry ?v= {sorted(found)} vs sw.js VERSION {v.group(1)}")
+    name = re.escape(Path(CONFIG["data_file"]).name)
+    if re.search(name + r"\?v=\" \+ VERSION", sw):
+        fails.append("sw.js caches the data file (real figures must stay off the device)")
+    area("cache versions", fails, note=f"v{v.group(1)}" if v else "")
+
+
+def check_i18n() -> None:
+    fs = [SITE / f for f in CONFIG["code_files"] if (SITE / f).exists()]
+    txt = "\n".join(read(f) for f in fs)
+    if not re.search(r"\bt\(\s*\"", txt):
+        return skip("EN/BM pairs", "no t(en, ms) helper in use")
+    fails = []
+    for m in re.finditer(r'\bt\(\s*("(?:[^"\\]|\\.)*")\s*,\s*("(?:[^"\\]|\\.)*")\s*\)', txt):
+        if m.group(1) == m.group(2) and len(m.group(1)) > 14:
+            fails.append("same text in both languages: " + m.group(1)[:40])
+    one = len(re.findall(r'\bt\(\s*"(?:[^"\\]|\\.)*"\s*\)', txt))
+    if one:
+        fails.append(f"{one} t() calls with one language only")
+    area("EN/BM pairs", fails[:6])
+
+
+def check_privacy() -> None:
+    fails, warns = [], []
+    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")
+    textf = [ROOT / f for f in tracked if f and f.endswith((".md", ".yml", ".conf", ".example", ".py", ".js", ".json", ".html", ".css"))]
+    fw = CONFIG["forbidden_words"]
+    for p in textf:
+        try:
+            t = read(p)
+        except Exception:
+            continue
+        if fw and p.parent == SITE and p.name != Path(CONFIG["data_file"]).name and re.search(fw, t, re.I):
+            fails.append(f"{p.name}: contains a forbidden word")
+        if re.search(r"eyJ[A-Za-z0-9_-]{60,}", t):
+            fails.append(f"{p.name}: looks like a token")
+    for f in tracked:
+        if f.endswith(".env"):
+            fails.append(f"{f}: an .env file is tracked")
+    vis = ""
+    if CONFIG["must_stay_private_repo"]:
+        r = subprocess.run(["gh", "repo", "view", "--json", "visibility", "-q", ".visibility"], cwd=ROOT, capture_output=True, text=True)
+        vis = r.stdout.strip()
+        if vis and vis != "PRIVATE":
+            fails.append(f"GitHub repo is {vis}; it must stay PRIVATE")
+        elif not vis:
+            warns.append("could not read repo visibility (gh not logged in?)")
+    area("privacy and secrets", fails, warns, f"repo {vis or 'not checked'}")
+
+
+def check_deploy_config() -> None:
+    p = CONFIG["nginx_conf"]
+    if not p or not (ROOT / p).exists():
+        return skip("nginx headers", "no nginx conf")
+    conf = read(ROOT / p)
+    area("nginx headers", [f"missing {n}" for n in CONFIG["nginx_needs"] if n not in conf])
+
+
+def check_data_references() -> None:
+    """Every insight key and table name used by the views must exist in the data."""
+    import csv
+    ip, df = CONFIG.get("insights_csv"), ROOT / CONFIG["data_file"]
+    if not ip or not (ROOT / ip).exists() or not df.exists():
+        return skip("data references", "no insights csv")
+    keys = {r["key"] for r in csv.DictReader(open(ROOT / ip, encoding="utf-8"))}
+    blob = json.loads(read(df)[len("window.DATA="):].rstrip().rstrip(";"))
+    tables = set(blob["derived"]) | set(blob["tables"])
+    fails, nk, nt = [], 0, 0
+    for f in CONFIG["code_files"]:
+        if not (SITE / f).exists():
+            continue
+        txt = read(SITE / f)
+        for m in re.finditer(r"\b(?:v|val|per|pd|raw)\(\s*\"([a-z0-9_]+(?:\.[a-z0-9_]+)+)\"", txt):
+            nk += 1
+            if m.group(1) not in keys:
+                fails.append(f"{f}: unknown insight key {m.group(1)}")
+        for m in re.finditer(r"\b(?:rows|table|ser)\(\s*\"([a-z0-9_]+)\"", txt):
+            nt += 1
+            if m.group(1) not in tables:
+                fails.append(f"{f}: unknown table {m.group(1)}")
+    area("data references", sorted(set(fails))[:8], note=f"{nk} insight keys, {nt} tables")
+
+
+def check_typed_numbers() -> None:
+    """Decimal numbers or percentages typed into view text (outside ${...}) go stale; every figure must come from data."""
+    fails = []
+    p = SITE / "views.js"
+    if not p.exists():
+        return skip("no typed-in numbers in text", "no views.js")
+    for i, line in enumerate(read(p).split("\n"), 1):
+        bare = re.sub(r"\$\{[^}]*\}", "", line)
+        bare = re.sub(r"(?:\b(?:\d{4}(?:-\d{4})?|\d{2}-\d{2}|\d{2}-\d{1,2}|65\+)|\\u00a0|= 100|\b[a-z]+_\w*\d\w*)", "", bare)  # years, index base, age groups, spaces
+        for lit in re.findall(r"`[^`]*`|\"[^\"]*\"", bare):
+            if re.search(r"\d+\.\d+|\d+ ?%|\d{3,}", lit) and not re.search(r"^\"(?:#|\.|[a-z-]+\")", lit):
+                fails.append(f"views.js:{i} {lit[:50]}")
+    area("no typed-in numbers in text", fails[:8])
+
+
+def check_freshness() -> None:
+    import datetime
+    df = ROOT / CONFIG["data_file"]
+    if not df.exists():
+        return
+    m = re.search(r'"_latest_monthly":"(\d{4}-\d{2}-\d{2})"', read(df))
+    if not m:
+        return skip("data freshness", "no latest month in data file")
+    age = (datetime.date.today() - datetime.date.fromisoformat(m.group(1))).days
+    lim = CONFIG["max_data_age_days"]
+    area("data freshness", [], [f"latest monthly data {m.group(1)} is {age} days old"] if age > lim else [], f"latest month {m.group(1)[:7]}")
+
+
+# --------------------------------------------------------------------------- browser part
+HARNESS = r"""<!doctype html><meta charset="utf-8"><title>audit</title>
+<body style="margin:0"><iframe id="f" style="border:0;width:390px;height:844px"></iframe><pre id="out">running</pre>
+<script>
+var CFG = __CFG__;
+var VIEWS = CFG.views;
+var res = {fail: {}, n: 0, errors: []};
+function add(kind, msg) { var k = kind + "|" + msg; res.fail[k] = (res.fail[k] || 0) + 1; }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function load(w) {
+  var f = document.getElementById("f"); f.style.width = w + "px";
+  return new Promise(function (ok) { f.onload = function () { try { f.contentDocument.startViewTransition = undefined; var sh = new f.contentWindow.CSSStyleSheet(); sh.replaceSync("*,*::before,*::after{transition:none!important;animation:none!important}"); f.contentDocument.adoptedStyleSheets = [sh]; f.contentWindow.addEventListener("error", function (e) { res.errors.push(String(e.message).slice(0, 80)); }); f.contentWindow.addEventListener("unhandledrejection", function (e) { res.errors.push(String(e.reason).slice(0, 80)); }); } catch (e) {} ok(); }; f.src = "/" + CFG.site + "/" + CFG.entry + "?r=" + Math.random() + "#/" + CFG.views[0]; });
+}
+function lum(c) { var a = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; }
+function parse(s) { var m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; var p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; }
+function bgOf(win, el) { var layers = [], e = el; while (e) { var c = parse(win.getComputedStyle(e).backgroundColor); if (c && c.a > 0) { layers.push(c); if (c.a >= 1) break; } e = e.parentElement; } var b = { r: 255, g: 255, b: 255 }; for (var i = layers.length - 1; i >= 0; i--) { var l = layers[i]; b = { r: b.r * (1 - l.a) + l.r * l.a, g: b.g * (1 - l.a) + l.g * l.a, b: b.b * (1 - l.a) + l.b * l.a }; } return b; }
+function label(e) { return e.tagName.toLowerCase() + (e.className && typeof e.className === "string" ? "." + e.className.split(" ")[0] : ""); }
+function layoutChecks(doc, win, tag) {
+  var de = doc.documentElement;
+  if (de.scrollWidth > de.clientWidth + 20) add("sideways scroll", tag + " " + de.scrollWidth + ">" + de.clientWidth);
+  doc.querySelectorAll("main details").forEach(function (d) { d.open = true; });
+  doc.querySelectorAll("main *, .top *, .topbar *, .bottom-nav *").forEach(function (e) {
+    if (e.closest("svg") || e.closest(".tablewrap") || e.closest("table")) return;
+    var cs = win.getComputedStyle(e); if (cs.display === "none" || cs.display === "inline") return;
+    if (e.scrollWidth > e.clientWidth + 2 && !/(auto|scroll|hidden)/.test(cs.overflowX) && e.children.length < 6 && e.textContent.trim()) add("text overflows its box", tag + " " + label(e) + " '" + e.textContent.trim().slice(0, 24) + "' " + e.scrollWidth + ">" + e.clientWidth + " in ." + (e.parentElement.className || e.parentElement.tagName));
+  });
+  [["h2", "main h2"], ["h3", "main h3"], ["list item", "main li"], ["table header", "main th"], ["label", "main .kpi .l"], ["kpi value", "main .kpi .v"], ["note", "main .note"], ["tag", "main .tag"]].forEach(function (r) {
+    var sz = {}; doc.querySelectorAll(r[1]).forEach(function (e) { if (e.getBoundingClientRect().width && !e.closest("table.ledger")) sz[win.getComputedStyle(e).fontSize] = 1; });
+    if (Object.keys(sz).length > 1) add("same role, different sizes: " + r[0], tag + " " + Object.keys(sz).join(" / "));
+  });
+  var rsz = {}; doc.querySelectorAll("main p, main li").forEach(function (e) { if (e.closest("svg, table, .note, .legend, .kpi, summary, .status") || !e.getBoundingClientRect().width) return; var f = win.getComputedStyle(e).fontSize; rsz[f] = (rsz[f] || 0) + 1; }); if (Object.keys(rsz).length > 1) add("reading text (p, li) uses more than one size", tag + " " + JSON.stringify(rsz));
+  var tsz = {}; doc.querySelectorAll("main table:not(.ledger)").forEach(function (t) { var c = t.querySelector("td,th"); if (c && t.getBoundingClientRect().width) tsz[win.getComputedStyle(c).fontSize] = 1; }); if (Object.keys(tsz).length > 1) add("tables use different font sizes on one page", tag + " " + Object.keys(tsz).join(" / "));
+  doc.querySelectorAll("main .tablewrap table").forEach(function (t) { var w = t.closest(".tablewrap"); if (w.getBoundingClientRect().width > 0 && t.getBoundingClientRect().width < w.clientWidth * 0.95) add("table does not fill its box", tag + " " + Math.round(t.getBoundingClientRect().width) + "/" + w.clientWidth + " '" + (t.querySelector("caption") ? t.querySelector("caption").textContent.slice(0, 24) : "") + "'"); });
+  doc.querySelectorAll("main svg").forEach(function (svg) {
+    if (!svg.closest(".chart") || !svg.closest(".chart").querySelector("details.alt")) add("chart without a data table", tag);
+    if (!svg.getAttribute("aria-label") && svg.getAttribute("role") === "img") add("chart without a text label", tag);
+    var sr = svg.getBoundingClientRect(); if (!sr.width) return;
+    var ts = [].slice.call(svg.querySelectorAll("text")).filter(function (t) { var cs = win.getComputedStyle(t); return cs.display !== "none" && cs.visibility !== "hidden" && t.textContent.trim() && !/rotate/.test(t.getAttribute("transform") || "") && !t.closest("[transform*='rotate']"); }).map(function (t) { return { t: t, r: t.getBoundingClientRect() }; });
+    ts.forEach(function (a) { if (a.r.left < sr.left - 1 || a.r.right > sr.right + 1) add("chart label clipped", tag + " '" + a.t.textContent.trim().slice(0, 20) + "'"); });
+    for (var i = 0; i < ts.length; i++) for (var j = i + 1; j < ts.length; j++) { var a = ts[i].r, b = ts[j].r; var ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 2 && oy > 3) add("chart labels overlap", tag + " '" + ts[i].t.textContent.trim().slice(0, 14) + "' x '" + ts[j].t.textContent.trim().slice(0, 14) + "' " + (ts[i].t.getAttribute("class") || "") + " " + Math.round(ox) + "x" + Math.round(oy) + " in " + (svg.closest(".panel") && svg.closest(".panel").querySelector("h2") ? svg.closest(".panel").querySelector("h2").textContent.slice(0, 30) : "?")); }
+  });
+  doc.querySelectorAll("button, a[href], input, select, summary").forEach(function (e) { var br = e.getBoundingClientRect(); if (br.width && (br.height < 24 || br.width < 24) && !e.closest("p")) add("touch target under 24px", tag + " " + label(e) + " " + Math.round(br.width) + "x" + Math.round(br.height)); });
+  doc.querySelectorAll("button, a[href], input, select").forEach(function (e) { if (!e.getBoundingClientRect().width) return; var n = (e.getAttribute("aria-label") || e.textContent || e.getAttribute("title") || "").trim() || (e.labels && e.labels[0] && e.labels[0].textContent.trim()); if (!n) add("control without a name", tag + " " + label(e) + "#" + e.id); });
+  if (/undefined|NaN|\[object/.test(doc.querySelector("main").innerText)) add("undefined/NaN in text", tag);
+}
+function contrastChecks(doc, win, tag) {
+  doc.querySelectorAll("main *, .top *, .foot *, .topbar *, .sidebar *, .bottom-nav *").forEach(function (e) {
+    if (![].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) return;
+    var cs = win.getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || !e.getBoundingClientRect().width) return;
+    var fg = parse(cs.color); if (!fg) return; var bg = bgOf(win, e);
+    var f = [fg.r * fg.a + bg.r * (1 - fg.a), fg.g * fg.a + bg.g * (1 - fg.a), fg.b * fg.a + bg.b * (1 - fg.a)];
+    var L1 = lum(f), L2 = lum([bg.r, bg.g, bg.b]), cr = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    var fs = parseFloat(cs.fontSize), need = (fs >= 24 || (fs >= 18.66 && parseInt(cs.fontWeight) >= 700)) ? 3 : 4.5;
+    if (cr < need) add("low contrast", tag + " " + label(e) + " " + cr.toFixed(1) + " '" + e.textContent.trim().slice(0, 18) + "'");
+  });
+}
+async function run() {
+  for (var wi = 0; wi < CFG.widths.length; wi++) {
+    var w = CFG.widths[wi]; await load(w); await wait(500);
+    var win = document.getElementById("f").contentWindow, doc = win.document;
+    for (var li = 0; li < CFG.langs.length; li++) {
+      var lang = CFG.langs[li]; var lb = CFG.langSel ? doc.querySelector(CFG.langSel.replace("{lang}", lang)) : null; if (lb && doc.documentElement.lang !== lang) lb.click(); await wait(700);
+      for (var vi = 0; vi < VIEWS.length; vi++) {
+        win.location.hash = "#/" + VIEWS[vi]; await wait(CFG.settle); res.n++;
+        layoutChecks(doc, win, VIEWS[vi] + "/" + lang + "/" + w);
+        if (w === CFG.contrastWidth) { contrastChecks(doc, win, VIEWS[vi] + "/" + lang + "/light"); }
+      }
+    }
+    if (w === CFG.contrastWidth) {
+      var tb = CFG.themeSel ? doc.querySelector(CFG.themeSel) : null; if (tb && getComputedStyle(tb).display !== "none") { tb.click(); await wait(900);
+        for (var vj = 0; vj < VIEWS.length; vj++) { win.location.hash = "#/" + VIEWS[vj]; await wait(CFG.settle); contrastChecks(doc, win, VIEWS[vj] + "/en/dark"); }
+        tb.click(); }
+    }
+  }
+  document.getElementById("out").textContent = "AUDIT_" + "JSON" + JSON.stringify(res) + "AUDIT_" + "END";
+}
+run().catch(function (e) { document.getElementById("out").textContent = "AUDIT_" + "JSON" + JSON.stringify({ crash: String(e) }) + "AUDIT_" + "END"; });
+</script>"""
+
+
+def find_browser() -> str | None:
+    for c in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+              r"C:\Program Files\Google\Chrome\Application\chrome.exe", "msedge", "chromium", "google-chrome", "chrome"):
+        if Path(c).exists() or shutil.which(c):
+            return c
+    return None
+
+
+def run_browser(quick: bool) -> None:
+    exe = find_browser()
+    if not exe:
+        area("browser audit", [], ["no Edge/Chrome found, skipped"])
+        return
+    cfg = {"widths": CONFIG["widths"][:2] if quick else CONFIG["widths"], "contrastWidth": CONFIG["contrast_width"], "settle": 450,
+           "views": CONFIG["views"], "langs": CONFIG["langs"], "langSel": CONFIG["lang_selector"], "themeSel": CONFIG["theme_button"],
+           "site": CONFIG["site_dir"], "entry": CONFIG["entry"]}
+    page = HARNESS.replace("__CFG__", json.dumps(cfg)).encode("utf-8")
+
+    class H(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *a, **k):
+            super().__init__(*a, directory=str(ROOT), **k)
+
+        def do_GET(self):
+            if self.path.startswith("/__audit.html"):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(page)))
+                self.end_headers()
+                self.wfile.write(page)
+            elif self.path.startswith("/" + CONFIG["site_dir"] + "/") or self.path.startswith("/favicon"):
+                super().do_GET()
+            else:
+                self.send_error(404)
+
+        def log_message(self, *a):
+            pass
+
+    with socketserver.TCPServer(("127.0.0.1", 0), H) as srv:
+        port = srv.server_address[1]
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        prof = tempfile.mkdtemp(prefix="report-audit-")
+        try:
+            r = subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={prof}", "--disable-extensions",
+                                "--virtual-time-budget=300000", "--dump-dom", f"http://127.0.0.1:{port}/__audit.html"],
+                               capture_output=True, text=True, timeout=420)
+        except subprocess.TimeoutExpired:
+            area("browser audit", ["timed out"])
+            return
+        finally:
+            srv.shutdown()
+            shutil.rmtree(prof, ignore_errors=True)
+    m = re.search(r"AUDIT_JSON(.*?)AUDIT_END", r.stdout, re.S)
+    if not m:
+        area("browser audit", ["no result from the browser (page did not finish)"])
+        return
+    data = json.loads(m.group(1).replace("&quot;", '"').replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">"))
+    if "crash" in data:
+        area("browser audit", ["harness crashed: " + data["crash"][:100]])
+        return
+    groups: dict[str, list[str]] = {}
+    for key in data["fail"]:
+        kind, msg = key.split("|", 1)
+        groups.setdefault(kind, []).append(msg)
+    contrast = groups.pop("low contrast", [])
+    other = [f"{k} x{len(v)}: {v[0]}" for k, v in sorted(groups.items())]
+    area("layout and charts", other, note=f"{data['n']} renders, widths {cfg['widths']}")
+    area("contrast (both themes)", [f"{len(contrast)} text items below WCAG AA, e.g. {contrast[0]}"] if contrast else [])
+    errs = sorted(set(e for e in data["errors"] if "Transition" not in e and "fetching the script" not in e))
+    area("script errors", errs[:3])
+
+
+def main() -> int:
+    static_only, quick = "--static" in sys.argv, "--quick" in sys.argv
+    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_i18n, check_privacy, check_deploy_config):
+        try:
+            fn()
+        except Exception as e:  # a broken check must not hide as a pass
+            area(fn.__name__, [f"check crashed: {e}"])
+    if not static_only:
+        run_browser(quick)
+    print("\n".join(LINES))
+    for w in WARNS:
+        print("  warn:", w)
+    for f in FAILS[:25]:
+        print("  FAIL:", f)
+    print(f"\n{'CLEAN' if not FAILS else str(len(FAILS)) + ' FAILURE(S)'} ({len(WARNS)} warning(s))")
+    return 1 if FAILS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

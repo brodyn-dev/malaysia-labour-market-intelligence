@@ -80,14 +80,14 @@ table { border-collapse: collapse; width: 100%; font-size: 0.875rem; font-varian
 th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
 thead th { position: sticky; top: 0; background: var(--card); z-index: 1; }
-th button { all: unset; cursor: pointer; font-weight: 650; color: var(--accent); min-height: 24px; }
+th button { all: unset; cursor: pointer; font-weight: 650; color: var(--accent); min-height: 24px; min-width: 24px; display: inline-block; }
 td.t, th.t { text-align: left; white-space: normal; }
 .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; border: 1px solid currentColor; }
 .tag.pass { color: var(--ok); } .tag.warn { color: var(--warn); } .tag.fail { color: var(--bad); }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
 .filters button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 8px; font: inherit; font-size: 0.9375rem; cursor: pointer; }
 .filters button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-.cav { border-left: 4px solid var(--warn); padding: 8px 12px; background: var(--card); border-radius: 0 8px 8px 0; margin: 10px 0; font-size: 0.9375rem; }
+.cav { border-left: 4px solid var(--warn); padding: 8px 12px; background: var(--card); border-radius: 0 8px 8px 0; margin: 10px 0; }
 .foot { max-width: var(--maxw); margin: 0 auto; padding: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; }
 .foot p { margin: 4px 0; }
 .loading, .noscript, .err { padding: 24px; }
