@@ -4,7 +4,7 @@ A02,analysis,info,pass,"Sum of 5 main sectors reproduces published overall outpu
 A03,analysis,info,pass,"State names join across LFS, wages, formal wages and productivity",16 states matched in all four tables.
 A04,analysis,warning,warn,Published real wages are consistent with CPI deflation,Over 2015..2025 the series DOSM publishes as real wages implies 0.82%/yr price growth vs CPI 1.78%/yr (gap -0.96pp/yr). The published series is therefore NOT plain CPI deflation (deflator not documented in the file). This project uses its own CPI-deflated wages for real-wage claims.
 A05,analysis,info,warn,Formal-sector and survey wages measure different populations,"2025: formal median is 2,920 vs survey 2,940 RM; formal covers about 67% of survey recipients."
-A06,analysis,info,pass,All insight values are finite numbers,386 insights.
+A06,analysis,info,pass,All insight values are finite numbers,403 insights.
 A07,analysis,info,pass,Every state wage observation has a matching state CPI year,256 state-year wage observations matched.
 A08,analysis,info,pass,State real-wage growth ranking is stable to the choice of endpoints,Spearman 0.88 between 2015->2025 endpoints and 3-year-average endpoints. 
 A09,analysis,info,pass,Every CPI division has an official COICOP name,13 divisions named from the DOSM dictionary.
@@ -20,6 +20,7 @@ A18,analysis,info,pass,Services establishment survey joins with LFS services emp
 A19,analysis,info,pass,Fertility and life expectancy cover the labour-market years,"TFR 1958..2025, life expectancy 1957..2026."
 A20,analysis,info,pass,Manufacturing IPI and manufacturing value added are almost identical,Correlation 0.998: the two are probably not independent sources (hypothesis).
 A21,analysis,info,pass,Trade split adds up and joins with manufacturing quarterly data,"Domestic plus re-exports equal total exports and exports minus imports equal the balance (within RM 2) in all 443 months. Exports growth computed here is within 0.05 points of DOSM's own year-on-year series over the last 24 months. Annual path covers 2015-2025 (11 years), 43 quarters with year-on-year comparison, 34 excluding COVID."
+A22,analysis,info,pass,Labour supply: sexes add up to the total and the growth split adds up exactly,"Men plus women equal the total labour force (within 0.5k) in every year 2010-2024. The population and participation effects sum to the labour force change for each sex. Dependants per worker use annual employment and population estimates for 16 years (2010-2025); the working-age figures come from the survey, so the identity holds only up to the survey versus population gap in A12."
 D01,lfs_month,info,pass,Labour force = employed + unemployed,"202 comparisons, max |diff| 0.10k (tolerance 0.15k)."
 D02,lfs_month,info,pass,Unemployment rate matches unemployed / labour force,"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."
 D03,lfs_month,info,pass,Participation rate matches labour force / (LF + outside LF),"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."

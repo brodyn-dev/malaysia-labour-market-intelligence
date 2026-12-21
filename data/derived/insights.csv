@@ -342,6 +342,23 @@ mei.leading_yoy.latest,macro,2.2046,,%,2026-08,mei,
 mei.leading_diffusion.latest,macro,85.7,,index,2026-08,mei,"Diffusion index: share of leading components rising; above 50 means most are rising (common convention, not verified in DOSM notes)."
 mei.coincident_diffusion.latest,macro,66.7,,index,2026-08,mei,
 mei.leading_yoy.avg_last6,macro,1.4545,,%,2026-03..2026-08,mei,
+lfgrowth.change.total,demography,4599.5,,k,2010..2024,lfs_year_sex,"Labour force increase, men plus women."
+lfgrowth.population_effect_share,demography,69.1184,,%,2010..2024,lfs_year_sex,"Share of the increase from more people of working age (midpoint method, men and women summed). The log method used in pop.lf_growth.from_population_pct gives a slightly different split."
+lfgrowth.female_share_of_change,demography,42.8503,,%,2010..2024,lfs_year_sex,Women's share of the labour force increase.
+lfgrowth.female_share_of_participation_effect,demography,70.4872,,%,2010..2024,lfs_year_sex,Women's share of the increase that came from higher participation (men's participation effect can be negative).
+lfgrowth.female_participation.from,demography,46.8,,%,2010,lfs_year_sex,
+lfgrowth.female_participation.to,demography,56.5,,%,2024,lfs_year_sex,
+lfgrowth.male_participation.from,demography,79.3,,%,2010,lfs_year_sex,
+lfgrowth.male_participation.to,demography,83.0,,%,2024,lfs_year_sex,
+dependants.children.first,demography,65.7,,per 100 workers,2010,"lfs_year,lfs_year_sex,population_malaysia",
+dependants.children.latest,demography,44.7,,per 100 workers,2025,"lfs_year,lfs_year_sex,population_malaysia",
+dependants.elderly.first,demography,12.0,,per 100 workers,2010,"lfs_year,lfs_year_sex,population_malaysia",
+dependants.elderly.latest,demography,16.5,,per 100 workers,2025,"lfs_year,lfs_year_sex,population_malaysia",
+dependants.not_working.first,demography,62.4,,per 100 workers,2010,"lfs_year,lfs_year_sex,population_malaysia",
+dependants.not_working.latest,demography,45.5,,per 100 workers,2025,"lfs_year,lfs_year_sex,population_malaysia",
+dependants.total.first,demography,140.1,,per 100 workers,2010,"lfs_year,lfs_year_sex,population_malaysia",
+dependants.total.latest,demography,106.7,,per 100 workers,2025,"lfs_year,lfs_year_sex,population_malaysia","People aged 0-14, 65+ or of working age but not employed (unemployed plus outside the labour force), per 100 employed people."
+dependants.window,demography,15,,years,2010..2025,"lfs_year,lfs_year_sex,population_malaysia",
 ipi.mfg.corr_with_gdp,activity,0.9982,,r,excl. 2020-21,"ipi_1d,productivity_qtr","Year-on-year manufacturing production index vs real manufacturing value added, n=34. A near-perfect match suggests quarterly value added is derived from the IPI (hypothesis, not confirmed by DOSM), so this is a consistency check, not independent evidence."
 ipi.mfg.corr_with_jobs,activity,0.1134,,r,excl. 2020-21,"ipi_1d,productivity_qtr",Same IPI growth vs manufacturing employment growth. Descriptive.
 ipi.mfg.corr_with_jobs_all,activity,0.363,,r,2016..2026,"ipi_1d,productivity_qtr",

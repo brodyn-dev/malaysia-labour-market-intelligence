@@ -2,10 +2,10 @@
 
 ## Status semasa (kemas kini 2026-12-21)
 
-- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 13 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Harga, Negeri, Daerah, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
+- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 14 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Harga, Negeri, Daerah, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Penduduk dan tenaga buruh, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
 - Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 73 semakan data (0 gagal, 18 amaran).
 - Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
-- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: pecahan pertumbuhan tenaga buruh, ketakpadanan WAP, tren gaji min lawan median, jadual parlimen/DUN penuh, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
+- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: tren gaji min lawan median, jadual parlimen/DUN penuh, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
 - **Belum diuji:** pembaca skrin, telefon sebenar, cetak/PDF (skrip: `docs/manual-test.md`); laluan commit bot dengan data DOSM baharu.
 
 ## Isu terbuka
@@ -18,6 +18,13 @@
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
+
+## 2026-12-21 — Halaman Penduduk dan tenaga buruh (`#/workforce`) dan pepijat paksi carta
+
+- **Halaman baharu (14 kini):** 4 KPI, 4 kad + jadual tahunan. Dari mana pertumbuhan tenaga buruh datang (lelaki/wanita x lebih ramai penduduk/penyertaan lebih tinggi), indeks tenaga buruh vs penduduk umur bekerja vs pekerjaan, orang ditanggung setiap seratus pekerja (kanak-kanak, 65+, umur bekerja tidak bekerja), anggaran penduduk vs tinjauan (tahunan/suku tahun/bulanan).
+- **Analisis baharu (`labour_supply`):** `an_lf_growth_by_sex` (kaedah titik tengah, jumlah tepat, tambah merentas jantina), `an_dependants_per_worker`, `an_labour_supply_index`; insight `lfgrowth.*` dan `dependants.*`. Semakan baharu **A22** (lelaki + wanita = jumlah dalam semua tahun; kesan penduduk + penyertaan = perubahan tepat). Dapatan: 69% pertumbuhan tenaga buruh 2010-2024 dari lebih ramai penduduk (kaedah log di halaman Penduduk: 67%; pecahan bergantung pada kaedah, dinyatakan di halaman); wanita menyumbang 43% pertambahan dan 70% bahagian penyertaan; tanggungan setiap seratus pekerja 140 kepada 107 (kanak-kanak turun, 65+ naik).
+- **PEPIJAT DITEMUI (carta, sejak awal):** `niceTicks` dalam `LM.line` berhenti pada `hi + langkah/2`, jadi bila nilai maksimum lebih daripada separuh langkah di atas tick terakhir, paksi menjadi lebih rendah daripada data dan garis melepasi garis atas (terpotong oleh tepi SVG bila lebihan besar; disahkan pada carta nisbah penduduk dan carta eksport). Dibaiki: tick berterusan sehingga tick pertama >= maksimum. **Audit tidak pernah menangkapnya.** Semakan baharu "chart data outside the plot area" (kotak sempadan laluan garis lawan garis grid); pada kod lama ia menandakan 80 kes dalam mod pantas sahaja (2 lebar), termasuk carta kadar pengangguran Ringkasan. Tidak semua kes terpotong nampak; sebahagian hanya melepasi garis atas sedikit. Selepas baiki: CLEAN. Carta bar (`LM.bars`) tidak diperiksa oleh semakan ini.
+- **Had:** angka tanggungan mengira orang, bukan keperluan atau pendapatan; bilangan pekerja dari tinjauan, penduduk dari anggaran (jurang A12 sehingga 1.4%); 2025 guna asas banci baharu (W03), tempoh pecahan berhenti 2024. Belum diuji pada peranti sebenar.
 
 ## 2026-12-21 — Halaman Eksport dan pekerjaan (`#/exports`)
 

@@ -116,6 +116,7 @@ def run(t, add):
     cost_of_living(t, tables, I, add)
     households(t, tables, I, add)
     macro_links(t, tables, I, add)
+    labour_supply(t, tables, I, add)
     activity_links(t, tables, I, add)
 
     bad = [i["key"] for i in ins if isinstance(i["value"], float) and not math.isfinite(i["value"])]
@@ -1656,6 +1657,79 @@ def macro_links(t, tables, I, add):
     I("mei.coincident_diffusion.latest", "macro", mei[lm]["coincident_diffusion"], "index", ym(lm), "mei")
     ly = [lead_yoy[d] for d in mdates[-6:] if d in lead_yoy]
     I("mei.leading_yoy.avg_last6", "macro", mean(ly), "%", f"{ym(mdates[-6])}..{ym(lm)}", "mei")
+
+
+# ----------------------------------------------------------------------------- 14b. labour supply: population, participation and dependants
+def labour_supply(t, tables, I, add):
+    """Where labour-force growth comes from (by sex), dependants per worker, and a population/LFS index path. Annual tables only."""
+    ps = {x["year"]: x for x in tables["an_population_structure"]}
+    lfy = {int(x["date"][:4]): x for x in t["lfs_year"]}
+    sx = {}
+    for x in t["lfs_year_sex"]:
+        sx.setdefault(int(x["date"][:4]), {})[x["sex"]] = x
+    S = "lfs_year,lfs_year_sex,population_malaysia"
+    y0, y1 = 2010, 2024  # ends before the 2025 census rebase (check W03), like the existing decomposition
+
+    # ---------- A. midpoint decomposition by sex: more people of working age vs higher participation (adds up exactly, order-free)
+    def split(a, b):
+        w0, w1 = a["lf"] + a["lf_outside"], b["lf"] + b["lf_outside"]
+        p0, p1 = a["lf"] / w0, b["lf"] / w1
+        pop_eff, part_eff = (w1 - w0) * (p0 + p1) / 2, (p1 - p0) * (w0 + w1) / 2
+        return {"lf_change_k": b["lf"] - a["lf"], "population_effect_k": pop_eff, "participation_effect_k": part_eff,
+                "wap_k_from": w0, "wap_k_to": w1, "participation_from_pct": 100 * p0, "participation_to_pct": 100 * p1}
+    rows, ok_sum = [], True
+    for sex in ("male", "female"):
+        s = split(sx[y0][sex], sx[y1][sex])
+        ok_sum = ok_sum and abs(s["population_effect_k"] + s["participation_effect_k"] - s["lf_change_k"]) < 0.01
+        rows.append({"group": sex, "labour_force_change_k": r(s["lf_change_k"], 1), "population_effect_k": r(s["population_effect_k"], 1),
+                     "participation_effect_k": r(s["participation_effect_k"], 1), "participation_from_pct": r(s["participation_from_pct"], 1),
+                     "participation_to_pct": r(s["participation_to_pct"], 1)})
+    tot = {k: sum(x[k] for x in rows) for k in ("labour_force_change_k", "population_effect_k", "participation_effect_k")}
+    rows.append({"group": "total", **{k: r(v, 1) for k, v in tot.items()}, "participation_from_pct": None, "participation_to_pct": None})
+    tables["an_lf_growth_by_sex"] = rows
+    f, m = rows[1], rows[0]
+    per = f"{y0}..{y1}"
+    I("lfgrowth.change.total", "demography", tot["labour_force_change_k"], "k", per, "lfs_year_sex", note="Labour force increase, men plus women.")
+    I("lfgrowth.population_effect_share", "demography", 100 * tot["population_effect_k"] / tot["labour_force_change_k"], "%", per, "lfs_year_sex",
+      note="Share of the increase from more people of working age (midpoint method, men and women summed). The log method used in pop.lf_growth.from_population_pct gives a slightly different split.")
+    I("lfgrowth.female_share_of_change", "demography", 100 * f["labour_force_change_k"] / tot["labour_force_change_k"], "%", per, "lfs_year_sex", note="Women's share of the labour force increase.")
+    I("lfgrowth.female_share_of_participation_effect", "demography", 100 * f["participation_effect_k"] / tot["participation_effect_k"], "%", per, "lfs_year_sex",
+      note="Women's share of the increase that came from higher participation (men's participation effect can be negative).")
+    I("lfgrowth.female_participation.from", "demography", f["participation_from_pct"], "%", str(y0), "lfs_year_sex")
+    I("lfgrowth.female_participation.to", "demography", f["participation_to_pct"], "%", str(y1), "lfs_year_sex")
+    I("lfgrowth.male_participation.from", "demography", m["participation_from_pct"], "%", str(y0), "lfs_year_sex")
+    I("lfgrowth.male_participation.to", "demography", m["participation_to_pct"], "%", str(y1), "lfs_year_sex")
+
+    # ---------- B. dependants and non-working adults per 100 workers, and an index path
+    yrs = sorted(y for y in lfy if y >= 2010 and y in ps)
+    dep, idx = [], []
+    for y in yrs:
+        l, p = lfy[y], ps[y]
+        emp = l["lf_employed"]
+        dep.append({"year": y, "employed_k": r(emp, 1), "children_per_100": r(100 * p["age_0_14_k"] / emp, 1), "elderly_per_100": r(100 * p["age_65_plus_k"] / emp, 1),
+                    "working_age_not_working_per_100": r(100 * (l["lf_unemployed"] + l["lf_outside"]) / emp, 1),
+                    "total_per_100": r(100 * (p["age_0_14_k"] + p["age_65_plus_k"] + l["lf"] + l["lf_outside"] - emp) / emp, 1)})
+        a = lfy[yrs[0]]
+        idx.append({"year": y, "labour_force_index": r(100 * l["lf"] / a["lf"], 1), "working_age_index": r(100 * (l["lf"] + l["lf_outside"]) / (a["lf"] + a["lf_outside"]), 1),
+                    "population_15_64_index": r(100 * p["age_15_64_k"] / ps[yrs[0]]["age_15_64_k"], 1), "employed_index": r(100 * emp / a["lf_employed"], 1),
+                    "participation_pct": l["p_rate"]})
+    tables["an_dependants_per_worker"] = dep
+    tables["an_labour_supply_index"] = idx
+    d0, d1 = dep[0], dep[-1]
+    pd_ = f"{d0['year']}..{d1['year']}"
+    for key, col in (("children", "children_per_100"), ("elderly", "elderly_per_100"), ("not_working", "working_age_not_working_per_100"), ("total", "total_per_100")):
+        I(f"dependants.{key}.first", "demography", d0[col], "per 100 workers", str(d0["year"]), S)
+        I(f"dependants.{key}.latest", "demography", d1[col], "per 100 workers", str(d1["year"]), S,
+          note="People aged 0-14, 65+ or of working age but not employed (unemployed plus outside the labour force), per 100 employed people." if key == "total" else "")
+    I("dependants.window", "demography", d1["year"] - d0["year"], "years", pd_, S)
+
+    # ---------- C. checks
+    bad_sex = [y for y in range(y0, y1 + 1) if y in sx and abs(sx[y]["male"]["lf"] + sx[y]["female"]["lf"] - sx[y]["both"]["lf"]) > 0.5]
+    add("A22", "analysis", "warning" if (bad_sex or not ok_sum) else "info", "warn" if (bad_sex or not ok_sum) else "pass",
+        "Labour supply: sexes add up to the total and the growth split adds up exactly",
+        (f"Men plus women differ from the total labour force in {len(bad_sex)} years ({bad_sex[:3]}). " if bad_sex else f"Men plus women equal the total labour force (within 0.5k) in every year {y0}-{y1}. ")
+        + ("The population and participation effects sum to the labour force change for each sex. " if ok_sum else "The population and participation effects do NOT sum to the labour force change. ")
+        + f"Dependants per worker use annual employment and population estimates for {len(dep)} years ({d0['year']}-{d1['year']}); the working-age figures come from the survey, so the identity holds only up to the survey versus population gap in A12.")
 
 
 # ----------------------------------------------------------------------------- 15. activity indicators, trade, prices, fertility, longevity
