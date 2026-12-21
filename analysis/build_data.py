@@ -32,6 +32,12 @@ RAW = ROOT / "data" / "raw"
 DERIVED = ROOT / "data" / "derived"
 SITE = ROOT / "site"
 BASE_URL = "https://storage.dosm.gov.my/{}/{}.csv"
+# R08 / D42: a month-on-month move larger than this in the newest labour force month stops the automatic update for a human look.
+# Calibrated on the monthly survey since 2015 outside COVID: ordinary months move at most 0.8% (employed) and 0.2 points (unemployment rate);
+# the known spikes (2024-01, 2025-11, 2025-12) move 1.4% or more. Anything between is a judgement call, so the limits are named here.
+SPIKE_LEVEL_PCT = 1.0
+SPIKE_RATE_PP = 0.5
+COVID_MONTHS = ("2020-02-01", "2021-12-01")
 
 SOURCES = """
 employment_sector formal_wages formal_wages_band formal_wages_msic formal_wages_msic_age
@@ -123,6 +129,35 @@ def read_previous_sources():
         return {}
     with open(p, encoding="utf-8", newline="") as f:
         return {r["name"]: r for r in csv.DictReader(f)}
+
+
+def monthly_moves(rows):
+    """Month-on-month change per month: employed %, labour force % and unemployment rate in points (None where a value is blank)."""
+    rows = sorted(rows, key=lambda r: r["date"])
+    out = []
+    for a, b in zip(rows, rows[1:]):
+        def chg(k):
+            return 100 * (b[k] / a[k] - 1) if a.get(k) and b.get(k) is not None else None
+        out.append({"date": b["date"], "employed_pct": chg("lf_employed"), "lf_pct": chg("lf"),
+                    "u_rate_pp": (b["u_rate"] - a["u_rate"]) if a.get("u_rate") is not None and b.get("u_rate") is not None else None})
+    return out
+
+
+def spike_reasons(mv):
+    why = []
+    for key, lim, unit, name in (("employed_pct", SPIKE_LEVEL_PCT, "%", "employed"), ("lf_pct", SPIKE_LEVEL_PCT, "%", "labour force"), ("u_rate_pp", SPIKE_RATE_PP, " pp", "unemployment rate")):
+        if mv[key] is not None and abs(mv[key]) > lim:
+            why.append(f"{name} {mv[key]:+.1f}{unit}")
+    return why
+
+
+def accepted_spikes():
+    """Reviewed jumps that may pass R08: data/accepted_spikes.csv with columns table,date,reason. A row without a reason is ignored."""
+    p = ROOT / "data" / "accepted_spikes.csv"
+    if not p.exists():
+        return {}
+    with open(p, encoding="utf-8", newline="") as f:
+        return {(r["table"].strip(), r["date"].strip()): r["reason"].strip() for r in csv.DictReader(f) if r.get("reason", "").strip()}
 
 
 def parse(name, raw_bytes):
@@ -245,6 +280,7 @@ def main():
         return 1
     derived = build_derived(tables)
     run_dosm_checks(tables)
+    check_monthly_spikes(tables)
     run_warnings(tables)
     an_tables, insights = analyses.run(tables, add)
     derived.update(an_tables)
@@ -341,6 +377,23 @@ def run_pipeline_checks(tables, cols_of, prev):
     else:
         add("R07", "pipeline", "info", "pass", "No source lost rows or its latest period since the last build",
             "Row counts and latest dates compared with the previously committed baseline (data/sources.csv).")
+
+    # R08 a new month must not jump from the previous one by more than the limits (a spike or a broken release stops the job for review)
+    accepted, stopped, seen = accepted_spikes(), [], []
+    for tname in ("lfs_month", "lfs_month_sa"):
+        mv = monthly_moves(tables[tname])[-1]
+        why = spike_reasons(mv)
+        seen.append(f"{tname} {mv['date'][:7]}: employed {mv['employed_pct']:+.2f}%, labour force {mv['lf_pct']:+.2f}%, unemployment rate {mv['u_rate_pp']:+.1f} pp")
+        if why and (tname, mv["date"]) not in accepted:
+            stopped.append(f"{tname} {mv['date'][:7]}: " + ", ".join(why))
+        elif why:
+            seen[-1] += f" (accepted: {accepted[(tname, mv['date'])]})"
+    if stopped:
+        add("R08", "pipeline", "error", "fail", "Newest month jumps from the previous month",
+            "; ".join(stopped) + f" (limits {SPIKE_LEVEL_PCT}% and {SPIKE_RATE_PP} pp). Check the DOSM release; if it is genuine, add the table, date and a reason to data/accepted_spikes.csv.")
+    else:
+        add("R08", "pipeline", "info", "pass", "Newest month stays within the month-on-month limits",
+            "; ".join(seen) + f" (limits {SPIKE_LEVEL_PCT}% and {SPIKE_RATE_PP} pp).")
 
 
 # --------------------------------------------------------------------------- derived tables
@@ -625,6 +678,21 @@ def run_dosm_checks(t):
 
 
 # --------------------------------------------------------------------------- W-series: coverage and caveats
+def check_monthly_spikes(t):
+    """D42: months since 2015, outside COVID, that moved more than the R08 limits (known DOSM spikes and level breaks)."""
+    spikes = [mv for mv in monthly_moves(t["lfs_month"]) if mv["date"] >= "2015-01-01" and not COVID_MONTHS[0] <= mv["date"] <= COVID_MONTHS[1] and spike_reasons(mv)]
+    latest = max(r["date"] for r in t["lfs_month"])
+    base = add_year(latest, -1)
+    hit = [s for s in spikes if s["date"] == base]
+    if not spikes:
+        add("D42", "lfs_month", "info", "pass", "No month-on-month spikes in the monthly survey since 2015 (outside COVID)", f"Limits {SPIKE_LEVEL_PCT}% and {SPIKE_RATE_PP} pp.")
+        return
+    listing = ", ".join(f"{s['date'][:7]} ({', '.join(spike_reasons(s))})" for s in spikes[:8])
+    extra = (f" The year-ago month used for the latest year-on-year comparison ({base[:7]}) is one of them, so that comparison is distorted." if hit else "")
+    add("D42", "lfs_month", "warning", "warn", "Some months in the monthly survey jump from their neighbours",
+        f"{len(spikes)} month(s) since 2015 outside COVID exceed {SPIKE_LEVEL_PCT}% or {SPIKE_RATE_PP} pp month on month: {listing}. Ordinary months stay below 0.8%. A year-on-year change measured against such a month is distorted.{extra}")
+
+
 def run_warnings(t):
     blanks = []
     for n, rows in t.items():
