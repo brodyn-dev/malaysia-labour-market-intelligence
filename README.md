@@ -1,0 +1,84 @@
+# Malaysia Labour Market Intelligence
+
+A static, bilingual (English / Bahasa Melayu) report on the Malaysian labour market. It links the labour force
+survey with wages, consumer prices, household income, GDP, population and sector activity, all taken from the
+[OpenDOSM](https://open.dosm.gov.my) open data of the Department of Statistics Malaysia (DOSM).
+
+> Independent analysis. This is **not** an official DOSM product. Estimates and unverified interpretations are labelled
+> in the report. Automated checks have run; an independent audit has not.
+
+## What is in the report
+
+| Page | Topic |
+|---|---|
+| Overview | Headline rates, unemployment and participation history |
+| Jobs | Youth, duration of unemployment, gender, underemployment, seasonality |
+| Pay | Nominal and real wages, productivity vs pay, education, labour share of GDP |
+| Prices | Cost of living by category against wages |
+| States | State comparison of unemployment, wages and growth |
+| Economy | GDP vs jobs, factory output and exports vs manufacturing jobs, leading indicators |
+| People | Age structure, fertility, life expectancy, household income, poverty |
+| Data quality | Every automated check with its result, and the list of source tables |
+
+Every chart has a data table beneath it. Every number in the text is computed from the data, never typed by hand
+(the audit enforces this).
+
+## How it works
+
+```
+OpenDOSM CSVs  ->  analysis/build_data.py  ->  data/ + site/data.js  ->  static site in site/
+                       (checks R*, D*, A*, W*)
+```
+
+- `analysis/build_data.py` downloads the source tables, runs the checks, computes the analyses
+  (`analysis/analyses.py`) and writes `data/` and `site/data*.js`. It uses the Python standard library only.
+- The output is deterministic: the same source data gives byte-identical files.
+- `data/checks.csv`: **R** = pipeline integrity (must pass, otherwise the build fails), **D** = internal consistency of
+  the DOSM data (reported as warnings, never silently corrected), **A** = analysis checks, **W** = coverage caveats.
+- Browsers cannot fetch OpenDOSM directly (the server sends no CORS headers), so the site is rebuilt on a schedule
+  instead of fetching live.
+
+## Run it
+
+Requires Python 3.10 or newer. No packages to install.
+
+```powershell
+python -I analysis/build_data.py            # download and rebuild
+python -I analysis/build_data.py --offline  # rebuild from data/raw/ without network
+python -m http.server 8765 --directory site # then open http://localhost:8765
+python -I analysis/audit.py                 # full audit (needs Edge or Chrome for the browser part)
+python -I analysis/audit.py --static        # audit without the browser part
+```
+
+## Automation
+
+- `.github/workflows/update-data.yml` rebuilds daily and commits `data/` and `site/` only when the data changed.
+- `.github/workflows/audit.yml` runs the full audit on every push and pull request.
+
+## Limitations
+
+- Monthly and quarterly labour force levels run above the population base that the annual table matches (check A16).
+  The report takes rates from the monthly series and levels from the annual series, and never mixes frequencies in one chart.
+- The open data has no household spending weights, so no personal inflation rate or contribution to inflation is computed.
+- DOSM's "real wage" series is not deflated with the consumer price index; the report uses its own CPI-deflated wages
+  and shows both.
+- Household income is per household, not comparable with individual wages.
+- State price indices each use 2010 = 100, so only growth is comparable between states.
+- Several definitions and series breaks (for example under-employment categories and the poverty series) are noted in
+  the report as not verified.
+- Not tested: screen readers, real phones, printing. The audit is a smoke test, not a substitute.
+
+## Project layout
+
+```
+analysis/   build_data.py, analyses.py, audit.py
+data/       raw/ (source snapshots), derived/ (analysis tables), checks.csv, sources.csv
+site/       the static report (index.html, style.css, app.js, views.js, generated data files)
+```
+
+The Power BI files in the repository root are the earlier version (v1) of this project, kept for reference.
+
+## Licence and attribution
+
+Code: MIT ([LICENSE](LICENSE)). Report content and derived tables: CC BY 4.0 ([LICENSE-CONTENT.md](LICENSE-CONTENT.md)).
+Source data belongs to DOSM; see [NOTICE.md](NOTICE.md) for attribution.
