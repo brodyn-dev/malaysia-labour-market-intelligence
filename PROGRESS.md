@@ -19,6 +19,11 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Mode gelap ditukar ke palet FORMA (Behance), gantikan Pragma
+
+- User tak suka palet Pragma; rujukan baharu: "FORMA | Creative Studio Website Design" (Behance). Hanya token gelap dalam `site/tokens.css` ditukar: hitam `#00030c`, panel `#0b0f1a`, teks putih, aksen crimson `#ff3b61` (teks/garisan), `--color-fill` `#e60034` + putih (kotak stat, butang ditekan), CTA/footer crimson pekat `#c8002f`. Siri carta: crimson, putih, ambar, teal, ungu muda, kelabu (hue tambahan sebab palet FORMA terlalu sempit untuk 6 siri). Crimson FORMA tulen `#ff0a3d` dengan teks putih hanya 3.9:1, jadi bentuk berisi guna `#e60034` (4.7:1).
+- Huruf lebar Benzin berhuruf besar FORMA tidak ditiru (fon perlu muat turun, dan reka bentuk dah diluluskan). Audit penuh CLEAN, sloplint 0 FAIL. Belum diuji: CI Linux; semua halaman secara visual dalam gelap.
+
 ## 2026-12-21 — Mode gelap mengikut kajian kes Pragma (Behance)
 
 - Hanya token gelap dalam `site/tokens.css` ditukar (mode terang dan reka bentuk tidak disentuh): satah ungu-tinta (`#0e0728`/`#160c3d`/`#1a0f47`), teks lavender, aksen ungu cerah `#9272f7` untuk teks/garisan, dan satu pasang token baharu `--color-fill`/`--color-on-fill` (ungu Pragma `#5b27e3` + putih) untuk kotak stat pertama dan butang ditekan. Siri carta: ungu, kuning (sun), hijau (mint), magenta, lavender, kelabu-ungu. Mod terang: fill = aksen lama, jadi tiada perubahan. Cetak kekal kertas terang.

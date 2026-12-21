@@ -24,15 +24,15 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* Dark palette after the Pragma case study (Behance): ink-violet planes, lavender text, violet as the one accent, mint, sun and magenta as signals. */
-  --color-paper: #0e0728; --color-paper-2: #160c3d; --color-paper-3: #241660;
-  --color-ink: #f1eeff; --color-ink-2: #cdc3ff; --color-muted: #b3a9dc; --color-dim: #9a90c8;
-  --color-rule: #2a1d63; --color-rule-2: #54449c;
-  --color-accent: #9272f7; --color-accent-2: #b8a3ff; --color-accent-ink: #0e0728; --color-focus: #c4b2ff; --color-tint: #2a1b6e;
-  --color-fill: #5b27e3; --color-on-fill: #ffffff;
-  --color-sheet: #1a0f47; --color-deep: #2a1470; --color-on-deep: #f6f3ff; --color-on-deep-dim: #cbbfff;
-  --color-error: #ff8a9b; --color-success: #3be58a; --color-warn: #ffc61a;
-  --series-1: #9d80ff; --series-2: #ffc61a; --series-3: #3be58a; --series-4: #e45be0; --series-5: #c9bbff; --series-6: #8f86b8;
+  /* Dark palette after the FORMA case study (Behance): near-black planes, white type, Electric Crimson as the one accent; the extra series hues are added for chart legibility. */
+  --color-paper: #00030c; --color-paper-2: #070a14; --color-paper-3: #161b29;
+  --color-ink: #ffffff; --color-ink-2: #e6e8ee; --color-muted: #a9aebb; --color-dim: #7b8191;
+  --color-rule: #1a1f2e; --color-rule-2: #444b5e;
+  --color-accent: #ff3b61; --color-accent-2: #ff6b88; --color-accent-ink: #00030c; --color-focus: #ff6b88; --color-tint: #2b0b16;
+  --color-fill: #e60034; --color-on-fill: #ffffff;
+  --color-sheet: #0b0f1a; --color-deep: #c8002f; --color-on-deep: #ffffff; --color-on-deep-dim: #ffffff;
+  --color-error: #ff7a8a; --color-success: #4ade80; --color-warn: #ffb84d;
+  --series-1: #ff3b61; --series-2: #f5f5f5; --series-3: #ffb84d; --series-4: #3fd0c0; --series-5: #b69cff; --series-6: #8d94a6;
 }
 /* Print is always the light, plain paper version. */
 @media print {
