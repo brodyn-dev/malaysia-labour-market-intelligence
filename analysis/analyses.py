@@ -111,6 +111,7 @@ def run(t, add):
     sectors_and_productivity(t, tables, I, add)
     wages(t, tables, I, add)
     real_wages(t, tables, I, add)
+    mean_median(t, tables, I, add)
     formal_wages(t, tables, I, add)
     productivity_vs_wages(t, tables, I, add)
     cost_of_living(t, tables, I, add)
@@ -1657,6 +1658,147 @@ def macro_links(t, tables, I, add):
     I("mei.coincident_diffusion.latest", "macro", mei[lm]["coincident_diffusion"], "index", ym(lm), "mei")
     ly = [lead_yoy[d] for d in mdates[-6:] if d in lead_yoy]
     I("mei.leading_yoy.avg_last6", "macro", mean(ly), "%", f"{ym(mdates[-6])}..{ym(lm)}", "mei")
+
+
+# ----------------------------------------------------------------------------- 9c. mean versus median pay
+def mean_median(t, tables, I, add):
+    """Household-survey pay (wages_*): how far the mean sits above the median, over time, by group, by state and by sex.
+    The mean is pulled up by high earners; a rising ratio means the top is pulling away from the middle (a description, not a cause)."""
+    ws = {x["date"]: x for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
+    real = {x["date"]: x for x in tables["an_real_wage_compare"]}
+    dates = sorted(ws)
+    rows = []
+    for i, d in enumerate(dates):
+        w, p = ws[d], ws[dates[i - 1]] if i else None
+        rl = real.get(d)
+        rows.append({"date": d, "median": w["wages_median"], "mean": w["wages_mean"], "gap_rm": w["wages_mean"] - w["wages_median"],
+                     "ratio": r(w["wages_mean"] / w["wages_median"], 3),
+                     "median_yoy_pct": r(pct(p["wages_median"], w["wages_median"]), 2) if p else None,
+                     "mean_yoy_pct": r(pct(p["wages_mean"], w["wages_mean"]), 2) if p else None,
+                     "real_median_cpi_2010rm": rl["real_median_cpi_2010rm"] if rl else None,
+                     "real_mean_cpi_2010rm": rl["real_mean_cpi_2010rm"] if rl else None,
+                     "real_gap_2010rm": r(rl["real_mean_cpi_2010rm"] - rl["real_median_cpi_2010rm"], 1) if rl else None})
+    tables["an_mean_median_trend"] = rows
+    a, b = rows[0], rows[-1]
+    n = yr(b["date"]) - yr(a["date"])
+    S, per = "wages_state,cpi_2d_annual", f"{yr(a['date'])}..{yr(b['date'])}"
+    I("mm.ratio.latest", "mean_median", b["ratio"], "x", b["date"][:4], "wages_state")
+    I("mm.ratio.first", "mean_median", a["ratio"], "x", a["date"][:4], "wages_state")
+    pk, lo = max(rows, key=lambda x: x["ratio"]), min(rows, key=lambda x: x["ratio"])
+    I("mm.ratio.peak", "mean_median", pk["ratio"], "x", pk["date"][:4], "wages_state")
+    I("mm.ratio.lowest", "mean_median", lo["ratio"], "x", lo["date"][:4], "wages_state")
+    I("mm.ratio.years", "mean_median", len(rows) - 1, "years", per, "wages_state", note="Year-on-year steps in the series.")
+    I("mm.ratio.rose_years", "mean_median", sum(1 for i in range(1, len(rows)) if rows[i]["ratio"] > rows[i - 1]["ratio"]), "years", per, "wages_state",
+      note="Years in which the mean grew faster than the median.")
+    I("mm.gap_rm.latest", "mean_median", b["gap_rm"], "RM", b["date"][:4], "wages_state")
+    I("mm.gap_rm.first", "mean_median", a["gap_rm"], "RM", a["date"][:4], "wages_state")
+    I("mm.mean.cagr", "mean_median", cagr(a["mean"], b["mean"], n), "%/yr", per, "wages_state")
+    I("mm.median.cagr", "mean_median", cagr(a["median"], b["median"], n), "%/yr", per, "wages_state")
+    I("mm.cagr_gap_pp", "mean_median", cagr(a["mean"], b["mean"], n) - cagr(a["median"], b["median"], n), "pp", per, "wages_state",
+      note="Mean growth minus median growth, per year; positive = the mean grew faster.")
+    wm = min(rows[1:], key=lambda x: x["mean_yoy_pct"])
+    wd = min(rows[1:], key=lambda x: x["median_yoy_pct"])
+    I("mm.mean.weakest_yoy", "mean_median", wm["mean_yoy_pct"], "%", wm["date"][:4], "wages_state")
+    I("mm.median.weakest_yoy", "mean_median", wd["median_yoy_pct"], "%", wd["date"][:4], "wages_state")
+    ra, rb = next((x for x in rows if x["real_gap_2010rm"] is not None), None), next((x for x in reversed(rows) if x["real_gap_2010rm"] is not None), None)
+    if ra and rb:
+        I("mm.real_gap.first", "mean_median", ra["real_gap_2010rm"], "RM", ra["date"][:4], S, note="Mean minus median pay at 2010 prices (overall CPI).")
+        I("mm.real_gap.latest", "mean_median", rb["real_gap_2010rm"], "RM", rb["date"][:4], S)
+
+    # --- by group, latest year against the first year of the same table
+    dims = (("age", "wages_age", "age"), ("education", "wages_education", "education"), ("certificate", "wages_certificate", "certificate"),
+            ("ethnicity", "wages_ethnicity", "ethnicity"), ("industry", "wages_industry", "section"),
+            ("occupation", "wages_occupation", "occupation"), ("sector", "wages_sector", "sector"),
+            ("skill", "wages_skill", "skill"), ("strata", "wages_strata", "strata"))
+    groups, oddities = [], []
+    for dim, name, col in dims:
+        d1, d0 = max(x["date"] for x in t[name]), min(x["date"] for x in t[name])
+        cur = {x[col]: x for x in t[name] if x["date"] == d1 and x["sex"] == "both" and x[col] != "overall"}
+        old = {x[col]: x for x in t[name] if x["date"] == d0 and x["sex"] == "both" and x[col] != "overall"}
+        for cat in sorted(cur):
+            c = cur[cat]
+            if not (c["wages_median"] and c["wages_mean"]):
+                continue
+            o = old.get(cat)
+            first = r(o["wages_mean"] / o["wages_median"], 3) if o and o["wages_median"] and o["wages_mean"] else None
+            row = {"dimension": dim, "category": MSIC.get(cat, cat) if dim == "industry" else cat, "date": d1, "recipients_k": c["recipients"],
+                   "median": c["wages_median"], "mean": c["wages_mean"], "gap_rm": c["wages_mean"] - c["wages_median"],
+                   "ratio": r(c["wages_mean"] / c["wages_median"], 3), "ratio_first": first, "first_date": d0 if first else None,
+                   "ratio_change": r(c["wages_mean"] / c["wages_median"] - first, 3) if first else None}
+            groups.append(row)
+            if c["wages_mean"] < c["wages_median"]:
+                oddities.append(f"{dim}/{cat}")
+    tables["an_mean_median_groups"] = groups
+    hi, lw = max(groups, key=lambda x: x["ratio"]), min(groups, key=lambda x: x["ratio"])
+    gd = groups[0]["date"][:4]
+    I("mm.groups.n", "mean_median", len(groups), "groups", gd, "wages_*")
+    I("mm.groups.ratio_highest", "mean_median", hi["ratio"], "x", gd, "wages_*", label=f"{hi['dimension']}/{hi['category']}")
+    I("mm.groups.ratio_lowest", "mean_median", lw["ratio"], "x", gd, "wages_*", label=f"{lw['dimension']}/{lw['category']}")
+    I("mm.groups.share_mean_above_median", "mean_median", 100 * sum(1 for x in groups if x["mean"] > x["median"]) / len(groups), "%", gd, "wages_*")
+    cmp = [x for x in groups if x["ratio_change"] is not None]
+    I("mm.groups.share_wider_than_first", "mean_median", 100 * sum(1 for x in cmp if x["ratio_change"] > 0) / len(cmp), "%", gd, "wages_*",
+      note="Share of groups whose mean-to-median ratio is higher than in the first year of their table.")
+    for dim in ("education", "occupation", "industry"):
+        sel = [x for x in groups if x["dimension"] == dim]
+        h, l = max(sel, key=lambda x: x["ratio"]), min(sel, key=lambda x: x["ratio"])
+        I(f"mm.{dim}.ratio_highest", "mean_median", h["ratio"], "x", gd, f"wages_{dim}", label=h["category"])
+        I(f"mm.{dim}.ratio_lowest", "mean_median", l["ratio"], "x", gd, f"wages_{dim}", label=l["category"])
+
+    # --- by state
+    wst = {(x["state"], x["date"]): x for x in t["wages_state"] if x["sex"] == "both" and x["state"] != "Malaysia"}
+    d1, d0 = max(k[1] for k in wst), min(k[1] for k in wst)
+    srows = []
+    for st in sorted({k[0] for k in wst}):
+        c, o = wst[(st, d1)], wst.get((st, d0))
+        first = r(o["wages_mean"] / o["wages_median"], 3) if o else None
+        srows.append({"state": st, "date": d1, "median": c["wages_median"], "mean": c["wages_mean"], "gap_rm": c["wages_mean"] - c["wages_median"],
+                      "ratio": r(c["wages_mean"] / c["wages_median"], 3), "ratio_first": first,
+                      "ratio_change": r(c["wages_mean"] / c["wages_median"] - first, 3) if first else None})
+    tables["an_mean_median_state"] = srows
+    sh, sl = max(srows, key=lambda x: x["ratio"]), min(srows, key=lambda x: x["ratio"])
+    I("mm.state.ratio_highest", "mean_median", sh["ratio"], "x", d1[:4], "wages_state", label=sh["state"])
+    I("mm.state.ratio_lowest", "mean_median", sl["ratio"], "x", d1[:4], "wages_state", label=sl["state"])
+    I("mm.state.n", "mean_median", len(srows), "states", d1[:4], "wages_state")
+    I("mm.state.n_wider_than_first", "mean_median", sum(1 for x in srows if x["ratio_change"] is not None and x["ratio_change"] > 0), "states", f"{d0[:4]}..{d1[:4]}", "wages_state")
+
+    # --- by sex (Malaysia)
+    sx = {(x["sex"], x["date"]): x for x in t["wages_state"] if x["state"] == "Malaysia"}
+    xrows = []
+    for d in dates:
+        m, f = sx[("male", d)], sx[("female", d)]
+        xrows.append({"date": d, "male_median": m["wages_median"], "male_mean": m["wages_mean"], "female_median": f["wages_median"], "female_mean": f["wages_mean"],
+                      "ratio_male": r(m["wages_mean"] / m["wages_median"], 3), "ratio_female": r(f["wages_mean"] / f["wages_median"], 3)})
+    tables["an_mean_median_sex"] = xrows
+    I("mm.sex.ratio_male.latest", "mean_median", xrows[-1]["ratio_male"], "x", xrows[-1]["date"][:4], "wages_state")
+    I("mm.sex.ratio_female.latest", "mean_median", xrows[-1]["ratio_female"], "x", xrows[-1]["date"][:4], "wages_state")
+
+    # --- checks
+    tol, mism, nk = 0.5, [], 0
+    for dim, name, col in dims:
+        if dim == "ethnicity":
+            continue
+        for x in t[name]:
+            if x["sex"] == "both" and x[col] == "overall" and x["date"] in ws:
+                nk += 1
+                dd = max(abs(x["wages_mean"] - ws[x["date"]]["wages_mean"]), abs(x["wages_median"] - ws[x["date"]]["wages_median"]))
+                if dd > tol:
+                    mism.append(f"{name} {x['date'][:4]} (RM {dd:.0f})")
+    bad = mism or oddities
+    add("A23", "analysis", "error" if mism else ("warning" if oddities else "info"), "fail" if mism else ("warn" if oddities else "pass"),
+        "Group pay tables agree with the national pay and the mean sits above the median",
+        ("Overall rows differ from the national figure: " + ", ".join(mism[:6]) + ". " if mism else "")
+        + (f"Mean below median in: {', '.join(oddities[:6])}. " if oddities else "")
+        + (f"{nk} overall-row comparisons within RM {tol}; mean above median in all {len(groups)} groups." if not bad else ""))
+    eth = [x for x in t["wages_ethnicity"] if x["sex"] == "both" and x["ethnicity"] == "overall" and x["date"] in ws]
+    diffs = [(x["date"], x["wages_median"] - ws[x["date"]]["wages_median"], x["wages_mean"] - ws[x["date"]]["wages_mean"]) for x in eth]
+    off = [d for d in diffs if abs(d[1]) > tol or abs(d[2]) > tol]
+    if off:
+        lo_m, hi_m = min(d[1] for d in off), max(d[1] for d in off)
+        add("A24", "analysis", "warning", "warn", "Ethnicity table's overall row differs from the national pay",
+            f"In {len(off)} of {len(diffs)} years the 'overall' median differs from wages_state by RM {lo_m:.0f} to RM {hi_m:.0f} (same date, both sexes). "
+            "The cause is not established (population covered is not documented in the file); ethnic groups are compared only with each other, never with the national figure.")
+    else:
+        add("A24", "analysis", "info", "pass", "Ethnicity table's overall row equals the national pay", f"{len(diffs)} years compared.")
 
 
 # ----------------------------------------------------------------------------- 14b. labour supply: population, participation and dependants

@@ -2,10 +2,10 @@
 
 ## Status semasa (kemas kini 2026-12-21)
 
-- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 14 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Harga, Negeri, Daerah, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Penduduk dan tenaga buruh, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
-- Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 73 semakan data (0 gagal, 18 amaran).
+- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 15 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Gaji min lawan median, Harga, Negeri, Daerah, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Penduduk dan tenaga buruh, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
+- Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 83 semakan data (0 gagal, 20 amaran).
 - Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
-- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: tren gaji min lawan median, jadual parlimen/DUN penuh, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
+- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: jadual parlimen/DUN penuh, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
 - **Belum diuji:** pembaca skrin, telefon sebenar, cetak/PDF (skrip: `docs/manual-test.md`); laluan commit bot dengan data DOSM baharu.
 
 ## Isu terbuka
@@ -18,6 +18,15 @@
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
+
+## 2026-12-21 — Halaman Gaji min lawan median
+
+- Halaman baharu `#/meanmedian` (15 halaman kini): 4 KPI, 7 kad (min dan median, nisbah min/median, jurang RM semasa dan harga tahun asas, mengikut pekerjaan, pendidikan, negeri, jantina) dan 2 jadual (63 kumpulan, angka tahunan). Analisis `mean_median` dalam `analyses.py` (jadual `an_mean_median_trend/_groups/_state/_sex`, insight `mm.*`, semakan A23 dan A24). Tinjauan isi rumah (`wages_*`) sahaja; data formal tiada min.
+- **Dapatan:** min ialah 1.294 kali median pada 2025 dan 1.291 pada 2010 (hampir tiada perubahan), min dan median masing-masing tumbuh 4.6%/thn; tertinggi 2020 (1.423, median jatuh 15.0% lebih daripada min 8.4%). Jurang dalam RM berganda (436 kepada 863) ialah kesan paras gaji, bukan bentuk skala gaji; pada harga tetap RM 436 kepada RM 641. Nisbah tertinggi mengikut negeri: Kelantan 1.73, Perlis 1.69 (sampel kecil, dikaveatkan); terendah Putrajaya 1.12. Semua teks dikira dari data (audit angka ditaip lulus).
+- **A23 (lulus):** baris `overall` dalam lapan jadual gaji kumpulan sama dengan angka nasional (128 perbandingan, toleransi RM 0.5) dan min melebihi median pada semua 63 kumpulan.
+- **A24 (amaran baharu):** baris `overall` jadual etnik berbeza daripada nasional pada semua 16 tahun (median RM -342 hingga RM -116). Punca TIDAK disahkan (fail tidak mendokumenkan liputan). Kumpulan etnik hanya dibanding sesama sendiri. Ini soalan untuk DOSM.
+- README: jadual halaman dikemas kini (sebelum ini ketinggalan Pay detail, Districts, Sector productivity, Households).
+- **Had:** nisbah min/median bukan ukuran ketaksamaan penuh (tiada Gini atau persentil di sini); nisbah mengikut negeri dan kumpulan kecil berubah-ubah; kategori antara jadual bertindih (contoh Industri dan Sektor menunjukkan kumpulan yang sama dengan nama berbeza); tiada ujian signifikan statistik; belum di GitHub Actions.
 
 ## 2026-12-21 — Keluaran separa CPI: semakan R10
 

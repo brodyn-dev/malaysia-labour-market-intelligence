@@ -151,6 +151,38 @@ state.formal_real_yoy.lowest,real_wages,-0.66,Negeri Sembilan,%,2026-06,"formal_
 state.formal_real_negative_count,real_wages,3,,of 16 states,2026-06,"formal_wages_state,cpi_2d_state","States whose formal median wage fell in real terms year-on-year (single month, can be noisy)."
 state.cpi_yoy.highest,real_wages,2.64,Pahang,%,2026-06,cpi_2d_state,
 state.cpi_yoy.lowest,real_wages,0.39,Sarawak,%,2026-06,cpi_2d_state,
+mm.ratio.latest,mean_median,1.294,,x,2025,wages_state,
+mm.ratio.first,mean_median,1.291,,x,2010,wages_state,
+mm.ratio.peak,mean_median,1.423,,x,2020,wages_state,
+mm.ratio.lowest,mean_median,1.281,,x,2015,wages_state,
+mm.ratio.years,mean_median,15,,years,2010..2025,wages_state,Year-on-year steps in the series.
+mm.ratio.rose_years,mean_median,7,,years,2010..2025,wages_state,Years in which the mean grew faster than the median.
+mm.gap_rm.latest,mean_median,863.0,,RM,2025,wages_state,
+mm.gap_rm.first,mean_median,436.0,,RM,2010,wages_state,
+mm.mean.cagr,mean_median,4.6039,,%/yr,2010..2025,wages_state,
+mm.median.cagr,mean_median,4.5885,,%/yr,2010..2025,wages_state,
+mm.cagr_gap_pp,mean_median,0.0155,,pp,2010..2025,wages_state,"Mean growth minus median growth, per year; positive = the mean grew faster."
+mm.mean.weakest_yoy,mean_median,-8.37,,%,2020,wages_state,
+mm.median.weakest_yoy,mean_median,-14.99,,%,2020,wages_state,
+mm.real_gap.first,mean_median,436.0,,RM,2010,"wages_state,cpi_2d_annual",Mean minus median pay at 2010 prices (overall CPI).
+mm.real_gap.latest,mean_median,641.2,,RM,2025,"wages_state,cpi_2d_annual",
+mm.groups.n,mean_median,63,,groups,2025,wages_*,
+mm.groups.ratio_highest,mean_median,1.504,strata/rural,x,2025,wages_*,
+mm.groups.ratio_lowest,mean_median,1.046,industry/Public administration and defence; compulsory social security,x,2025,wages_*,
+mm.groups.share_mean_above_median,mean_median,100.0,,%,2025,wages_*,
+mm.groups.share_wider_than_first,mean_median,61.9048,,%,2025,wages_*,Share of groups whose mean-to-median ratio is higher than in the first year of their table.
+mm.education.ratio_highest,mean_median,1.225,secondary,x,2025,wages_education,
+mm.education.ratio_lowest,mean_median,1.151,tertiary,x,2025,wages_education,
+mm.occupation.ratio_highest,mean_median,1.334,agriculture,x,2025,wages_occupation,
+mm.occupation.ratio_lowest,mean_median,1.102,professionals,x,2025,wages_occupation,
+mm.industry.ratio_highest,mean_median,1.42,"Agriculture, forestry and fishing",x,2025,wages_industry,
+mm.industry.ratio_lowest,mean_median,1.046,Public administration and defence; compulsory social security,x,2025,wages_industry,
+mm.state.ratio_highest,mean_median,1.728,Kelantan,x,2025,wages_state,
+mm.state.ratio_lowest,mean_median,1.122,W.P. Putrajaya,x,2025,wages_state,
+mm.state.n,mean_median,16,,states,2025,wages_state,
+mm.state.n_wider_than_first,mean_median,10,,states,2010..2025,wages_state,
+mm.sex.ratio_male.latest,mean_median,1.301,,x,2025,wages_state,
+mm.sex.ratio_female.latest,mean_median,1.304,,x,2025,wages_state,
 formal.median.latest,formal_wages,3000.0,,RM,2026-06,"formal_wages_percentile,formal_wages_band",
 formal.p10.latest,formal_wages,1700.0,,RM,2026-06,"formal_wages_percentile,formal_wages_band",
 formal.p90.latest,formal_wages,9600.0,,RM,2026-06,"formal_wages_percentile,formal_wages_band",

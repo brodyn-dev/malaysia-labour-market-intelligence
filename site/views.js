@@ -165,6 +165,76 @@
       cav("A05"), cav("A04"));
   }
 
+  // ------------------------------------------------------------------ mean versus median pay
+  function meanMedian() {
+    const f0 = (x) => (x == null ? "—" : n(x, 0)), f3 = (x) => (x == null ? "—" : n(x, 3)), f2 = (x) => (x == null ? "—" : n(x, 2));
+    const tr = LM.rows("an_mean_median_trend"), grp = LM.rows("an_mean_median_groups"), st = LM.rows("an_mean_median_state"), sx = LM.rows("an_mean_median_sex");
+    const lb = (key) => LM.raw(key)?.label;
+    const ratioMove = LM.val("mm.ratio.latest") - LM.val("mm.ratio.first");
+    const same = Math.abs(ratioMove) < 0.02;
+    const pace = LM.val("mm.cagr_gap_pp");
+    const paceText = Math.abs(pace) < 0.25 ? t("so the two grew at about the same pace", "jadi kedua-duanya tumbuh pada kadar yang hampir sama") : pace > 0 ? t("so the mean grew faster than the median", "jadi min tumbuh lebih pantas daripada median") : t("so the mean grew more slowly than the median", "jadi min tumbuh lebih perlahan daripada median");
+    const inGroup = (d) => grp.filter((r) => r.dimension === d);
+    const ratioBars = (d, title, keepOrder) => LM.bars(inGroup(d).map((r) => ({ label: lab(r.category), value: r.ratio })).sort(keepOrder ? () => 0 : (a, b) => b.value - a.value), { fmt: f2, title });
+    const table = grp.map((r) => Object.assign({}, r, { dim_label: t(...DIMS[r.dimension]), cat_label: lab(r.category) }));
+    const gapNow = LM.val("mm.gap_rm.latest"), gapThen = LM.val("mm.gap_rm.first");
+    return page(t("Mean versus median pay", "Gaji min lawan median"),
+      t(`The median is the pay of the person in the middle; the mean is the total divided by the number of people, so a few very high pay packets lift it. How far the mean sits above the median says how stretched the top of the pay scale is. Household survey, everyone who is paid, annual (${LM.per("mm.ratio.latest")}).`,
+        `Median ialah gaji orang di tengah; min ialah jumlah dibahagi bilangan orang, jadi beberapa gaji yang sangat tinggi menaikkannya. Jarak min di atas median menunjukkan sejauh mana bahagian atas skala gaji terentang. Tinjauan isi rumah, semua yang bergaji, tahunan (${LM.per("mm.ratio.latest")}).`),
+      h("div", { class: "kpis" },
+        kpi(t("Mean pay", "Gaji min"), `RM ${f0(LM.val("wage.mean.latest"))}`, t(`${v("mm.ratio.latest", 2)} times the median`, `${v("mm.ratio.latest", 2)} kali median`)),
+        kpi(t("Median pay", "Gaji median"), `RM ${f0(LM.val("wage.median.latest"))}`, t(`${LM.per("wage.median.latest")}, middle of the pay scale`, `${LM.per("wage.median.latest")}, tengah skala gaji`)),
+        kpi(t("Mean divided by median", "Min dibahagi median"), `${v("mm.ratio.latest", 3)}x`, t(`${v("mm.ratio.first", 3)}x in ${LM.per("mm.ratio.first")}`, `${v("mm.ratio.first", 3)}x pada ${LM.per("mm.ratio.first")}`)),
+        kpi(t("Gap between them", "Jurang antara keduanya"), `RM ${f0(gapNow)}`, t(`RM ${f0(gapThen)} in ${LM.per("mm.gap_rm.first")}, at current prices`, `RM ${f0(gapThen)} pada ${LM.per("mm.gap_rm.first")}, pada harga semasa`))),
+      h("div", { class: "grid" },
+        card(t("Mean and median pay", "Gaji min dan median"),
+          t(`Between ${LM.per("mm.mean.cagr").replace("..", "-")} the mean grew ${v("mm.mean.cagr", 1)}% a year and the median ${v("mm.median.cagr", 1)}% a year, ${paceText}. Both fell in the pandemic year (${LM.per("mm.median.weakest_yoy")}), the median by ${n(Math.abs(LM.val("mm.median.weakest_yoy")), 1)}% and the mean by ${n(Math.abs(LM.val("mm.mean.weakest_yoy")), 1)}%.`,
+            `Antara ${LM.per("mm.mean.cagr").replace("..", "-")} min tumbuh ${v("mm.mean.cagr", 1)}% setahun dan median ${v("mm.median.cagr", 1)}% setahun, ${paceText}. Kedua-duanya jatuh pada tahun pandemik (${LM.per("mm.median.weakest_yoy")}), median sebanyak ${n(Math.abs(LM.val("mm.median.weakest_yoy")), 1)}% dan min sebanyak ${n(Math.abs(LM.val("mm.mean.weakest_yoy")), 1)}%.`),
+          LM.line([ser("an_mean_median_trend", "date", "mean", t("Mean", "Min"), 0), ser("an_mean_median_trend", "date", "median", t("Median", "Median"), 1)], { unit: "RM", zero: true, fmt: f0, title: t("Mean and median monthly pay (RM)", "Gaji bulanan min dan median (RM)") }),
+          t("Current prices, so part of the rise is price growth. Figures are rounded and the median can move in steps.", "Harga semasa, jadi sebahagian kenaikan ialah kenaikan harga. Angka dibundarkan dan median boleh bergerak berperingkat.")),
+        card(t("How far the mean sits above the median", "Sejauh mana min berada di atas median"),
+          t(`The mean was ${v("mm.ratio.first", 3)} times the median in ${LM.per("mm.ratio.first")} and ${v("mm.ratio.latest", 3)} times in ${LM.per("mm.ratio.latest")}${same ? t(", so the shape of the pay scale has barely changed over the period", ", jadi bentuk skala gaji hampir tidak berubah sepanjang tempoh") : ratioMove > 0 ? t(", so the top has pulled away from the middle", ", jadi bahagian atas semakin menjauhi tengah") : t(", so the top has moved closer to the middle", ", jadi bahagian atas semakin menghampiri tengah")}. It was highest in ${LM.per("mm.ratio.peak")} (${v("mm.ratio.peak", 3)}) and lowest in ${LM.per("mm.ratio.lowest")} (${v("mm.ratio.lowest", 3)}); it rose in ${v("mm.ratio.rose_years", 0)} of ${v("mm.ratio.years", 0)} years.`,
+            `Min ialah ${v("mm.ratio.first", 3)} kali median pada ${LM.per("mm.ratio.first")} dan ${v("mm.ratio.latest", 3)} kali pada ${LM.per("mm.ratio.latest")}${same ? ", jadi bentuk skala gaji hampir tidak berubah sepanjang tempoh" : ratioMove > 0 ? ", jadi bahagian atas semakin menjauhi tengah" : ", jadi bahagian atas semakin menghampiri tengah"}. Ia tertinggi pada ${LM.per("mm.ratio.peak")} (${v("mm.ratio.peak", 3)}) dan terendah pada ${LM.per("mm.ratio.lowest")} (${v("mm.ratio.lowest", 3)}); ia naik dalam ${v("mm.ratio.rose_years", 0)} daripada ${v("mm.ratio.years", 0)} tahun.`),
+          LM.line([ser("an_mean_median_trend", "date", "ratio", t("Mean / median", "Min / median"), 0)], { fmt: f2, title: t("Mean divided by median", "Min dibahagi median") }),
+          t("A ratio of 1 would mean the mean equals the median. The ratio describes the shape of pay, not who gains or loses, and it is not a full measure of inequality.", "Nisbah 1 bermakna min sama dengan median. Nisbah ini menerangkan bentuk gaji, bukan siapa yang untung atau rugi, dan ia bukan ukuran penuh ketaksamaan.")),
+        card(t("The gap in ringgit", "Jurang dalam ringgit"),
+          t(`The gap between mean and median went from RM ${f0(gapThen)} to RM ${f0(gapNow)} at current prices. At constant base-year prices (overall consumer prices) it went from RM ${f0(LM.val("mm.real_gap.first"))} to RM ${f0(LM.val("mm.real_gap.latest"))}. A gap in ringgit grows with pay levels even when the ratio does not move.`,
+            `Jurang antara min dan median bergerak daripada RM ${f0(gapThen)} kepada RM ${f0(gapNow)} pada harga semasa. Pada harga tahun asas yang tetap (harga pengguna keseluruhan) ia bergerak daripada RM ${f0(LM.val("mm.real_gap.first"))} kepada RM ${f0(LM.val("mm.real_gap.latest"))}. Jurang dalam ringgit membesar mengikut paras gaji walaupun nisbah tidak bergerak.`),
+          LM.line([ser("an_mean_median_trend", "date", "gap_rm", t("Current prices", "Harga semasa"), 0), ser("an_mean_median_trend", "date", "real_gap_2010rm", t("Base-year prices", "Harga tahun asas"), 2)], { unit: "RM", zero: true, fmt: f0, title: t("Mean minus median pay (RM)", "Gaji min tolak median (RM)") }),
+          t("Base-year prices use the overall consumer price index with 2010 as the base; this is our own calculation, not a DOSM series.", "Harga tahun asas menggunakan indeks harga pengguna keseluruhan dengan 2010 sebagai asas; ini pengiraan kami, bukan siri DOSM.")),
+        card(t("By occupation", "Mengikut pekerjaan"),
+          t(`The mean is above the median in ${v("mm.groups.share_mean_above_median", 0)}% of the ${v("mm.groups.n", 0)} groups below. Among occupations the ratio is highest for ${lab(lb("mm.occupation.ratio_highest"))} (${v("mm.occupation.ratio_highest", 2)}) and lowest for ${lab(lb("mm.occupation.ratio_lowest"))} (${v("mm.occupation.ratio_lowest", 2)}).`,
+            `Min melebihi median dalam ${v("mm.groups.share_mean_above_median", 0)}% daripada ${v("mm.groups.n", 0)} kumpulan di bawah. Antara pekerjaan, nisbah tertinggi bagi ${lab(lb("mm.occupation.ratio_highest"))} (${v("mm.occupation.ratio_highest", 2)}) dan terendah bagi ${lab(lb("mm.occupation.ratio_lowest"))} (${v("mm.occupation.ratio_lowest", 2)}).`),
+          ratioBars("occupation", t("Mean divided by median, by occupation", "Min dibahagi median, mengikut pekerjaan")),
+          t("Household survey, latest year. A high ratio means a few high earners within the group, or a small group where one pay figure matters more.", "Tinjauan isi rumah, tahun terkini. Nisbah tinggi bermakna beberapa orang bergaji tinggi dalam kumpulan itu, atau kumpulan kecil di mana satu angka gaji lebih berpengaruh.")),
+        card(t("By education", "Mengikut pendidikan"),
+          t(`Among education levels the ratio is highest for ${lab(lb("mm.education.ratio_highest"))} (${v("mm.education.ratio_highest", 2)}) and lowest for ${lab(lb("mm.education.ratio_lowest"))} (${v("mm.education.ratio_lowest", 2)}).`,
+            `Antara tahap pendidikan, nisbah tertinggi bagi ${lab(lb("mm.education.ratio_highest"))} (${v("mm.education.ratio_highest", 2)}) dan terendah bagi ${lab(lb("mm.education.ratio_lowest"))} (${v("mm.education.ratio_lowest", 2)}).`),
+          ratioBars("education", t("Mean divided by median, by education", "Min dibahagi median, mengikut pendidikan"), true),
+          t("Household survey, latest year.", "Tinjauan isi rumah, tahun terkini.")),
+        card(t("By state", "Mengikut negeri"),
+          t(`${v("mm.state.n", 0)} states in ${LM.per("mm.state.ratio_highest")}: the ratio is highest in ${lb("mm.state.ratio_highest")} (${v("mm.state.ratio_highest", 2)}) and lowest in ${lb("mm.state.ratio_lowest")} (${v("mm.state.ratio_lowest", 2)}). It is higher than in the first year in ${v("mm.state.n_wider_than_first", 0)} of ${v("mm.state.n", 0)} states.`,
+            `${v("mm.state.n", 0)} negeri pada ${LM.per("mm.state.ratio_highest")}: nisbah tertinggi di ${lb("mm.state.ratio_highest")} (${v("mm.state.ratio_highest", 2)}) dan terendah di ${lb("mm.state.ratio_lowest")} (${v("mm.state.ratio_lowest", 2)}). Ia lebih tinggi daripada tahun pertama di ${v("mm.state.n_wider_than_first", 0)} daripada ${v("mm.state.n", 0)} negeri.`),
+          LM.bars(st.map((r) => ({ label: r.state, value: r.ratio })).sort((a, b) => b.value - a.value), { fmt: f2, title: t("Mean divided by median, by state", "Min dibahagi median, mengikut negeri") }),
+          t("State figures come from a sample survey; small samples make the ratio noisier, so compare states with care.", "Angka negeri datang daripada tinjauan sampel; sampel kecil menjadikan nisbah lebih berubah-ubah, maka bandingkan negeri dengan berhati-hati.")),
+        card(t("Men and women", "Lelaki dan wanita"),
+          t(`In ${LM.per("mm.sex.ratio_male.latest")} the mean was ${v("mm.sex.ratio_male.latest", 2)} times the median for men and ${v("mm.sex.ratio_female.latest", 2)} times for women.`, `Pada ${LM.per("mm.sex.ratio_male.latest")} min ialah ${v("mm.sex.ratio_male.latest", 2)} kali median bagi lelaki dan ${v("mm.sex.ratio_female.latest", 2)} kali bagi wanita.`),
+          LM.line([ser("an_mean_median_sex", "date", "ratio_male", t("Men", "Lelaki"), 0), ser("an_mean_median_sex", "date", "ratio_female", t("Women", "Wanita"), 2)], { fmt: f2, title: t("Mean divided by median, by sex", "Min dibahagi median, mengikut jantina") }),
+          t("This compares the shape of pay within each sex. It says nothing about the pay gap between them; see Pay detail.", "Ini membandingkan bentuk gaji dalam setiap jantina. Ia tidak menerangkan jurang gaji antara mereka; lihat Gaji terperinci.")),
+        card(t("All groups", "Semua kumpulan"), t(`${v("mm.groups.n", 0)} groups in ${LM.per("mm.groups.n")}. The ratio is higher than in the first year of the table for ${v("mm.groups.share_wider_than_first", 0)}% of the groups that have a first year.`, `${v("mm.groups.n", 0)} kumpulan pada ${LM.per("mm.groups.n")}. Nisbah lebih tinggi daripada tahun pertama jadual bagi ${v("mm.groups.share_wider_than_first", 0)}% kumpulan yang ada tahun pertama.`),
+          LM.sortTable([
+            { key: "dim_label", label: t("Group", "Kumpulan") }, { key: "cat_label", label: t("Category", "Kategori") }, { key: "recipients_k", label: t("Recipients, thousands", "Penerima, ribu"), fmt: (x) => (x == null ? "—" : n(x, 1)) },
+            { key: "median", label: t("Median RM", "Median RM"), fmt: f0 }, { key: "mean", label: t("Mean RM", "Min RM"), fmt: f0 }, { key: "gap_rm", label: t("Gap RM", "Jurang RM"), fmt: f0 },
+            { key: "ratio", label: t("Mean / median", "Min / median"), fmt: f3 }, { key: "ratio_change", label: t("Change in ratio since first year", "Perubahan nisbah sejak tahun pertama"), fmt: f3 }], table, { label: t("Mean and median pay by group", "Gaji min dan median mengikut kumpulan"), sort: "ratio", dir: -1 }),
+          t("Click a column heading to sort. Groups overlap with other groups, so do not add them up. The first year differs by table.", "Klik tajuk lajur untuk isih. Kumpulan bertindih dengan kumpulan lain, maka jangan dijumlahkan. Tahun pertama berbeza mengikut jadual."), true),
+        card(t("Yearly figures", "Angka tahunan"), t("Household survey, all paid workers, both sexes.", "Tinjauan isi rumah, semua pekerja bergaji, kedua-dua jantina."),
+          LM.sortTable([{ key: "date", label: t("Year", "Tahun"), fmt: (x) => String(x).slice(0, 4) }, { key: "median", label: t("Median RM", "Median RM"), fmt: f0 }, { key: "mean", label: t("Mean RM", "Min RM"), fmt: f0 },
+            { key: "gap_rm", label: t("Gap RM", "Jurang RM"), fmt: f0 }, { key: "ratio", label: t("Mean / median", "Min / median"), fmt: f3 }, { key: "median_yoy_pct", label: t("Median change %", "Perubahan median %"), fmt: (x) => (x == null ? "—" : n(x, 1)) },
+            { key: "mean_yoy_pct", label: t("Mean change %", "Perubahan min %"), fmt: (x) => (x == null ? "—" : n(x, 1)) }], tr, { label: t("Yearly mean and median pay", "Gaji min dan median tahunan"), sort: "date", dir: -1 }),
+          t("Click a column heading to sort.", "Klik tajuk lajur untuk isih."), true)),
+      cav("A24"), cav("A05"));
+  }
+
   // ------------------------------------------------------------------ prices
   function prices() {
     const div = LM.rows("an_coicop_inflation").filter((r) => r.division !== "overall");
@@ -542,6 +612,7 @@
     { id: "jobs", en: "Jobs", ms: "Pekerjaan", render: jobs },
     { id: "pay", en: "Pay", ms: "Gaji", render: pay },
     { id: "wages", en: "Pay detail", ms: "Gaji terperinci", render: wages },
+    { id: "meanmedian", en: "Mean vs median pay", ms: "Gaji min lawan median", render: meanMedian },
     { id: "prices", en: "Prices", ms: "Harga", render: prices },
     { id: "states", en: "States", ms: "Negeri", render: states },
     { id: "districts", en: "Districts", ms: "Daerah", render: districts },
