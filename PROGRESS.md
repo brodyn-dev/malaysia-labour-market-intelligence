@@ -19,6 +19,16 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Semakan lonjakan bulanan R08 (dan D42)
+
+- **R08 (gagal, menyekat komit):** bulan terkini `lfs_month` dan `lfs_month_sa` dibanding bulan sebelumnya. Gagal jika pekerja atau tenaga buruh berubah >1.0% atau kadar pengangguran >0.5 mata. Ambang di `build_data.py` (`SPIKE_LEVEL_PCT`, `SPIKE_RATE_PP`), mesej gagal menyebut jadual, bulan dan sebab.
+- **Kalibrasi (daripada data sebenar, bukan tekaan):** 2015 hingga kini di luar COVID, bulan biasa bergerak paling banyak 0.8% (pekerja) dan 0.2 mata (kadar). Sebelum 2015 data jauh lebih bising (2010-2014 ada pergerakan sehingga 4.6%), jadi tidak dipakai untuk ambang. Ini pertimbangan, bukan nilai rasmi DOSM; ubah di pemalar jika perlu.
+- **Replay pada sejarah sebenar:** R08 akan menyekat 2020-04 (COVID), 2024-01, 2025-11, 2025-12. Maknanya empat daripada ~140 bulan; dalam amalan satu henti palsu setiap beberapa tahun, dengan kos satu baris untuk diluluskan.
+- **Cara lulus (selepas semak manual keluaran DOSM):** tambah baris `table,date,reason` dalam `data/accepted_spikes.csv`. Baris tanpa sebab diabaikan (diuji). R08 kemudian lulus dan sebab dipaparkan dalam butiran semakan.
+- **D42 (amaran):** senarai bulan dalam sejarah yang melepasi had yang sama, dan tandakan jika bulan tahun lalu untuk perbandingan tahun-ke-tahun terkini ialah salah satunya. Pada data sedia ada: 2024-01, 2025-11, 2025-12. Perbandingan tahunan Nov 2026 akan dibanding dengan 2025-11 yang melonjak (+2.2%).
+- **Diuji (simulasi bot, remote tempatan):** bulan normal, komit bot dibuat; lonjakan seperti 2025-11 sebagai bulan terkini: dihentikan, tiada komit; pengangguran 10x: dihentikan; baris diterima tanpa sebab: masih dihentikan; baris diterima dengan sebab: lulus dan komit.
+- **Belum diuji / had:** hanya `lfs_month` dan `lfs_month_sa` dijaga; jadual lain (CPI, gaji, KDNK) belum ada semakan lonjakan. R08 tidak menangkap kesilapan kecil di bawah ambang. Tiada larian GitHub Actions sebenar. Dapatan terbuka lain daripada ujian bot (audit penuh tidak dicetus komit bot, perlumbaan push, amaran D* tidak menyekat) masih belum dibaiki.
+
 ## 2026-12-21 — Laluan commit bot diuji dengan data DOSM simulasi
 
 - **Kaedah:** klon terpencil + remote bare tempatan (repo/GitHub sebenar tidak disentuh), pelayan DOSM palsu tempatan (ETag/Last-Modified), kod muat turun sebenar `build_data.fetch` dijalankan dengan `BASE_URL` ditukar, dan tiga langkah `update-data.yml` ditiru dengan `bash -e`. Skrip di scratchpad, bukan dalam repo.
