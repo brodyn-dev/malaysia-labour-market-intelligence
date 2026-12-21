@@ -12,8 +12,22 @@ These rules come from published guidance, not taste. Each one says what we chang
 | Mobile first, downloadable tables. | [Statistics Canada best practices](https://www.statcan.gc.ca) (cited via the search result; not read in full) | Layouts tested at 320 to 1280; every chart keeps its data table. |
 | Limit font sizes; do not centre text. | [Datawrapper](https://blog.datawrapper.de/text-in-data-visualizations) | The audit fails when one role (p, li, note) has more than one size. |
 
+## House reference: the D Azi report
+
+The owner's own D Azi report (a sibling project, built with the same workflow and the Hallmark design skill) is the benchmark. Its client data and branding are not copied; only the structure and system are. What this project took from it:
+
+| D Azi pattern | Here |
+|---|---|
+| App shell: sticky top bar and a grouped left sidebar on wide screens, menu button on narrow screens | `#side` sidebar with six groups (Start, Work and pay, Cost of living, Places, Economy and people, Data); the old menu stays below 60rem |
+| Neutral grey plane with white panels and a thin rule, not a coloured page with outlined boxes | Page background is neutral grey; charts and stats sit in white panels |
+| Small uppercase eyebrow above each page title | Shows the page's group; set from `LM.groups` |
+| One big hero figure, secondary figures as tiles | Overview: action headline, one hero chart in a panel, three stat tiles |
+| Design tokens (space scale, type scale) and an audit that fails on inconsistent sizes | Our audit already fails on mixed sizes per role; a token scale is not adopted yet |
+
+Not taken yet from D Azi: command palette (Ctrl K), hide-values toggle, "+ Details" drill-downs, icons, print sheet design beyond what exists, a type and spacing token scale.
+
 ## Not yet done
 
-- Only the overview and the chart engine were redesigned. The other 16 pages still use the earlier card layout and should get an action title, one hero chart and annotations where the data has an event worth marking.
+- The overview, the shell (sidebar, eyebrow, plane) and the chart engine were redesigned. The other 16 pages keep their card contents and should get an action title, one hero chart and annotations where the data has an event worth marking.
 - No test with real visitors yet.
 - Palette not reconsidered (the earlier colours pass contrast; a stronger identity is a separate decision for the owner).

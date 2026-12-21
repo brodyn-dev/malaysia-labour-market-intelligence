@@ -50,7 +50,7 @@ CONFIG = {
     "currency_regex": r"RM ?(\d(?:[\d,]*\d)?)(?:\.\d+)?",
     "forbidden_words": r"",                   # regex for words that must not appear in site files, e.g. a banned phrase
     # Read from the router so a new page can never be left out of the audit.
-    "views": __import__("re").findall(r'\{ id: "([a-z]+)", en:', open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "site", "views.js"), encoding="utf-8").read()),
+    "views": __import__("re").findall(r'\{ id: "([a-z]+)", g: "[a-z]+", en:', open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "site", "views.js"), encoding="utf-8").read()),
     "widths": [320, 390, 768, 1280],
     "contrast_width": 390,
     "lang_selector": "#btn-lang",             # one toggle button: clicked only when the page is not already in {lang}
@@ -364,6 +364,16 @@ function layoutChecks(doc, win, tag) {
 function menuChecks(doc, win, tag) {
   var top = doc.querySelector(".top"), btn = doc.querySelector(CFG.menuSel), nav = doc.querySelector(CFG.navSel);
   if (!top || !btn || !nav) { add("page menu missing", tag); return; }
+  var side = doc.querySelector("#side");
+  if (win.getComputedStyle(btn).display === "none") {
+    // Wide screens: the grouped sidebar replaces the menu button.
+    if (!side || win.getComputedStyle(side).display === "none") { add("wide screen has neither menu button nor sidebar", tag); return; }
+    var sl = side.querySelectorAll("a");
+    if (sl.length !== VIEWS.length) add("sidebar links differ from pages", tag + " " + sl.length + " vs " + VIEWS.length);
+    sl.forEach(function (a) { var b = a.getBoundingClientRect(); if (b.height < 44) add("sidebar link under 44px tall", tag + " " + Math.round(b.height)); });
+    if (side.querySelectorAll("a[aria-current=page]").length !== 1) add("sidebar does not mark exactly one current page", tag);
+    return;
+  }
   var hp = top.getBoundingClientRect().height / win.innerHeight * 100;
   if (hp > CFG.maxHeaderPct) add("header takes too much of the screen (menu closed)", tag + " " + Math.round(hp) + "% > " + CFG.maxHeaderPct + "%");
   if (btn.getAttribute("aria-expanded") !== "false") add("menu button not collapsed at start", tag);

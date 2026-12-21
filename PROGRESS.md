@@ -19,6 +19,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Reka bentuk fasa 2: rujuk projek D Azi (app shell)
+
+- User tegur lagi: "kau tak pernah rujuk projek ni" (tunjuk D Azi). Betul: skill menamakan D Azi sebagai penanda aras tetapi aku hanya membaca teks skill, tidak membuka kod D Azi (`PROJECT/D Azi/site/styles.css`). Kini dibaca dan corak diambil (bukan data/jenama klien): app shell, dataran kelabu + panel putih, eyebrow, hero + tile. Dicatat dalam `docs/design-principles.md`.
+- **Dibuat:** sidebar berkumpulan pada skrin >=60rem (`#side`, 6 kumpulan, medan `g` pada setiap route, `LM.groups`), menu lungsur kekal pada skrin sempit; latar kelabu neutral (#f3f3f3) dengan panel putih; eyebrow (kumpulan halaman) di atas tajuk; carta utama dan tiga tile statistik pada Ringkasan dalam panel.
+- **Audit:** semakan menu disesuaikan (skrin lebar: semak sidebar, 17 pautan, 44px, satu halaman semasa); corak senarai halaman dalam audit dikemas kini untuk medan `g`. Audit penuh CLEAN (136 render).
+- D Azi dibina dengan skill `hallmark` (tajuk fail CSS menyatakannya). Aku tidak panggil skill itu kerana ia dilarang pada reka bentuk sedia ada kecuali user menyebutnya; `/hallmark redesign` ialah pilihan jika user mahu.
+- **Belum:** 16 halaman kandungan masih susun atur kad lama; tiada palet pencarian (Ctrl K), toggle sembunyi, drill-down "+ Details", ikon, token ruang/jenis; belum diuji di Linux CI atau dengan pelawat sebenar.
+
 ## 2026-12-21 — Reka bentuk fasa 1: halaman depan dan enjin carta
 
 - User tegur reka bentuk (semua kad sama berat, tiada cerita, carta tak beranotasi, kad separuh kosong, "bunyi" label, halaman terbaik tersorok). Akui: kita bina fungsi dan audit dahulu, dan tidak rujuk amalan reka bentuk sebelum membina. Kini rujukan dicatat dalam `docs/design-principles.md` (sumber + apa yang diubah).

@@ -248,6 +248,14 @@
   };
 
   // ---------- shell: nav, footer, router
+  LM.groups = [
+    { id: "start", en: "Start", ms: "Mula" },
+    { id: "work", en: "Work and pay", ms: "Kerja dan gaji" },
+    { id: "living", en: "Cost of living", ms: "Kos sara hidup" },
+    { id: "places", en: "Places", ms: "Tempat" },
+    { id: "economy", en: "Economy and people", ms: "Ekonomi dan penduduk" },
+    { id: "data", en: "Data", ms: "Data" },
+  ];
   function shell() {
     document.documentElement.lang = LM.lang === "ms" ? "ms" : "en";
     document.getElementById("brand-sub").textContent = LM.t("Labour market intelligence", "Perisikan pasaran buruh");
@@ -258,7 +266,15 @@
     const skip = document.querySelector(".skip");
     if (skip) skip.textContent = LM.t("Skip to content", "Langkau ke kandungan");
     const cur = LM.current();
-    document.getElementById("nav").replaceChildren(...LM.routes.map((r) => h("a", { href: "#/" + r.id, "aria-current": r.id === cur.id ? "page" : null }, LM.t(r.en, r.ms))));
+    const link = (r) => h("a", { href: "#/" + r.id, "aria-current": r.id === cur.id ? "page" : null }, LM.t(r.en, r.ms));
+    document.getElementById("nav").replaceChildren(...LM.routes.map(link));
+    // The wide-screen sidebar groups the same pages under short headings.
+    const side = [];
+    LM.groups.forEach((g) => {
+      const rs = LM.routes.filter((r) => r.g === g.id);
+      if (rs.length) side.push(h("div", { class: "side-h" }, LM.t(g.en, g.ms)), ...rs.map(link));
+    });
+    document.getElementById("side").replaceChildren(...side);
     setPrintFooter();
     const checks = window.CHECKS || [], n = (s) => checks.filter((c) => c.status === s).length;
     const foot = document.getElementById("foot");
