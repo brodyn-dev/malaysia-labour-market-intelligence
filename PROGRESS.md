@@ -17,6 +17,13 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Tambah aktiviti sektor, perdagangan, harga pengeluar, kesuburan, jangka hayat
+
+- 10 sumber baru (kini 80): `ipi`, `ipi_1d`, `services_volume_headline`, `services_volume_subsector`, `services_headline`, `iowrt`, `trade_headline`, `ppi`, `fertility`, `life_expectancy`. Sengaja ditinggalkan (berat atau jauh dari labour): `ipi_2d`, `ipi_export/domestic`, `tradeidx`, `bci_*`, `fertility_state`, `ppi_1d`, `sppi`, `population_state`.
+- `analyses.activity_links()`: IPI pembuatan vs pekerjaan pembuatan, tinjauan establisymen perkhidmatan vs LFS, eksport vs pembuatan, PPI vs CPI, kesuburan, jangka hayat. Semakan A17-A20.
+- Penemuan: IPI pembuatan hampir sama dengan nilai tambah pembuatan (r 0.998; kemungkinan nilai tambah suku tahun dibina dari IPI, hipotesis) tetapi hampir tiada kaitan dengan pekerjaan pembuatan (r 0.11 tanpa COVID). Eksport vs output pembuatan r 0.86 tetapi vs pekerjaan pembuatan r 0.01: output dan eksport naik tanpa pekerjaan mengikut. Tinjauan establisymen perkhidmatan meliputi ~44-47% pekerjaan perkhidmatan LFS, pertumbuhan pekerjaan selari dengan LFS (r 0.71). TFR 1.5 (2025), bawah paras ganti sejak 2013; kanak-kanak 0-14 turun 27.4% -> 21.2% (2010-2026). Jangka hayat 75.5 tahun (+1.4 sejak 2010).
+- Had: skop tinjauan establisymen, unit imbangan dagangan, dan takrif gaji establisymen tidak disahkan; PPI vs CPI korelasi 0.45 sahaja (deskriptif).
+
 ## 2026-12-21 — Tambah penduduk, KDNK, penunjuk ekonomi (mei)
 
 - 8 sumber baru (kini 70): `population_malaysia`, `gdp_qtr_real`, `gdp_qtr_real_sa`, `gdp_annual_real_supply`, `gdp_annual_nominal_income`, `gdp_state_real_supply`, `gdp_lookup`, `mei`. `population_state` (270k baris) sengaja TIDAK ditambah (terlalu berat; `lfs_qtr_state` sudah ada penduduk umur bekerja ikut negeri). Semakan D33-D41 (D40 amaran kecil: jumlah negeri 2022 beza 0.17%), A12-A16.

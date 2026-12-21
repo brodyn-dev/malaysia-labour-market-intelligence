@@ -69,3 +69,13 @@ gdp_annual_nominal_income,156,2010-01-01,2025-01-01,series|date|component|value,
 gdp_state_real_supply,2163,2015-01-01,2025-01-01,series|date|state|sector|value,"Wed, 22 Jul 2026 15:47:32 GMT",d787191ed0d108cde9268d0cd35ce3be,0478e221408f506167d2cbbd1b0e9a73881ccc7509fe59ff6b7b81cbffaf63cb
 gdp_lookup,174,,,method|code|desc_en|desc_bm,"Sun, 19 May 2024 11:33:04 GMT",a2800b6e44611d9e5bc9384e90115acd,ca3ba2dcbe5eb455de8d54105091be9a0c9d4d6514e12376812633b7875d09a2
 mei,428,1991-01-01,2026-08-01,date|leading|coincident|lagging|leading_diffusion|coincident_diffusion,"Mon, 02 Nov 2026 08:03:43 GMT",46a6e5517d19902bc5ccbca7bfcd2fa1,215f5226775925c7ef89ab7d2ceef5263666b593046f9f90cc0b2ca83b5202e2
+ipi,413,2015-01-01,2026-10-01,series|date|index|index_sa,"Fri, 11 Dec 2026 04:12:58 GMT",fe8c7172a88350408c556292080d4343,c93722877c75e5475b150a72e8b25bf444294d3690323f58bb9c23d13a0cf837
+ipi_1d,1239,2015-01-01,2026-10-01,series|date|section|index|index_sa,"Fri, 11 Dec 2026 04:12:58 GMT",2ebae4a408a9433c9530303086955bf4,377e1a9908308bbe311feea6884129262b648c2c2462863675010aaf0eae14d8
+services_volume_headline,47,2015-01-01,2026-07-01,date|volume,"Fri, 13 Nov 2026 09:17:14 GMT",1f43eeded1179fb94cb30aad5443ea0f,9bed30200f65dea7f59db2ab7eafd3e7c1491e114cf9f069023990d9dcb70bcd
+services_volume_subsector,517,2015-01-01,2026-07-01,date|subsector|volume,"Fri, 13 Nov 2026 09:17:15 GMT",56970dd674d6840aa90662d4115be647,d399dcee29580608d7671ce5d5685f4d8e4c259fd1471f6c5b62eede0c5a49b0
+services_headline,31,2019-01-01,2026-07-01,date|revenue|employees|wages,"Fri, 13 Nov 2026 09:17:12 GMT",2ce58de491d0d88dfb63ecc6ee272ff2,49e6136fae22733b5b0909a89fdf667e74150d212c0696ecc3b6179bffe1a3a4
+iowrt,305,2018-01-01,2026-10-01,series|date|sales|volume|volume_sa,"Fri, 11 Dec 2026 04:05:38 GMT",cc84dce49c1d7be816135fe997e1ec8c,e37ee211039db209faff99188eff10c955ce89c0c7f9ebafdb5ded1f1d2c1995
+trade_headline,1316,1990-01-01,2026-11-01,series|date|exports|exports_domestic|re_exports|imports|imports_retained|total|balance,"Fri, 18 Dec 2026 04:28:19 GMT",2f27f1e6c635fc753e89c6dc49ba45d4,f19d31ebb45c63ae1c7d355f4d19be8b80fc073724b5a8e5892a192d86b6eb16
+ppi,593,2010-01-01,2026-10-01,series|date|index|index_sa,"Fri, 27 Nov 2026 04:09:56 GMT",325cb1143bf1a5968ae395b8a53734cf,f37af319b745ea8af5d8ec5d7526f476933879ed8f24999e3329a531fcdbda75
+fertility,544,1958-01-01,2025-01-01,date|age_group|fertility_rate,"Thu, 15 Oct 2026 05:00:16 GMT",f78154cdb796ddc4ab0a34c2b55001ba,621a72bfb51df6ac84f335ec73a71262bc9f5d1f790285463d293bf6d0bf2a69
+life_expectancy,1072,1957-01-01,2026-01-01,date|sex|ethnicity|life_expectancy,"Fri, 16 Oct 2026 00:56:36 GMT",12ca48f4044f2d9067eafb86f10efdf4,8a611f42f3b3e109e28020a4f328fc34b0b6addd00cc216174d81a7addeb2fee
