@@ -730,6 +730,15 @@
     const q = { stW, fAge, dims, hhS, hhD, stU, cutK };
     const out = h("div", { class: "me-out" });
     let timer;
+    // Phone only: the form fills the screen, and the page cannot know when someone has finished filling it in,
+    // so the jump to the result is theirs to make.
+    const showResult = () => {
+      clearTimeout(timer); refresh();
+      if (go.hidden) return;
+      document.activeElement.blur();
+      out.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    };
+    const go = h("button", { type: "button", class: "me-go", onclick: showResult }, t("Show my result", "Tunjukkan keputusan saya"));
     const prompts = {
       pay: [t("Enter your monthly gross pay on the left. Your position appears at once; the optional boxes add more comparisons.", "Masukkan gaji kasar bulanan anda. Kedudukan anda muncul serta-merta; kotak pilihan menambah perbandingan.")],
       house: [t("Enter your total monthly household income. Your position appears at once; the optional boxes add more comparisons.", "Masukkan jumlah pendapatan bulanan isi rumah anda. Kedudukan anda muncul serta-merta; kotak pilihan menambah perbandingan.")],
@@ -750,17 +759,15 @@
         t("The pay and income tables only describe people and households who have some. If you are between jobs, the job-search comparison is the one that fits.", "Jadual gaji dan pendapatan hanya menggambarkan mereka yang ada pendapatan. Jika anda sedang di antara kerja, perbandingan carian kerja yang sesuai."), noIncome)];
       else if (money && (x == null || x < 0 || x > 1e6)) cards = [h("p", { class: "err", role: "status" }, t("Enter a monthly amount in ringgit, above zero and not unreasonably large.", "Masukkan jumlah bulanan dalam ringgit, melebihi sifar dan tidak terlalu besar."))];
       else { cards = mode === "pay" ? mePayResults(x, qq) : mode === "house" ? meHouseResults(x, qq) : mode === "seek" ? meSeekResults(qq) : mode === "self" ? meSelfResults(qq) : meGradResults(qq); isResult = true; }
-      const hadStory = !!out.querySelector(".story");
       out.replaceChildren(...(isResult ? [meStory(cards, meAnswers())] : cards), meLimits(mode));
       LM.flushMount();
-      // On a phone the form fills the screen: when the first result appears, bring it into view.
-      if (isResult && !hadStory && getComputedStyle(document.getElementById("tabbar")).display !== "none") out.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      go.hidden = !isResult;
     };
     const later = () => { clearTimeout(timer); timer = setTimeout(refresh, 250); };
     const field = (id, label, why, control) => h("div", { class: "field" }, h("label", { for: id }, label), control, why ? h("p", { class: "note hint" }, why) : "");
     const sel = (id, value, opts, set, placeholder) => h("select", { id, onchange: (e) => { set(e.target.value); refresh(); } },
       h("option", { value: "" }, placeholder || t("Not specified", "Tidak dinyatakan")), opts.map(([val, text]) => h("option", { value: val, selected: val === value ? true : null }, text)));
-    const money = (id, key) => h("input", { id, type: "text", inputmode: "numeric", autocomplete: "off", value: me[key], oninput: (e) => { me[key] = e.target.value; later(); } });
+    const money = (id, key) => h("input", { id, type: "text", inputmode: "numeric", autocomplete: "off", value: me[key], enterkeyhint: "done", oninput: (e) => { me[key] = e.target.value; later(); }, onkeydown: (e) => { if (e.key === "Enter") e.target.blur(); } });
     const more = (open, ...kids) => h("details", { class: "more", open: true }, h("summary", {}, t("Add more to compare (optional)", "Tambah untuk banding lebih banyak (pilihan)")), ...kids);
     // A district list that follows the chosen state.
     const distPicker = (id, getState, getDist, setDist) => {
@@ -808,7 +815,7 @@
     const chip = (val, text) => h("label", { class: "chip" }, h("input", { type: "radio", name: "me-mode", value: val, checked: me.mode === val ? true : null, onchange: () => setMode(val) }), h("span", {}, text));
     const form = h("section", { class: "card me-form" },
       h("fieldset", { class: "seg" }, h("legend", {}, t("What do you want to compare?", "Apa yang anda mahu bandingkan?")), chip("pay", t("My pay", "Gaji saya")), chip("house", t("My household", "Isi rumah saya")), chip("seek", t("Looking for work", "Mencari kerja")), chip("grad", t("Graduate or student", "Graduan atau pelajar")), chip("self", t("Working for myself", "Bekerja sendiri"))),
-      payFields, hhFields, seekFields, gradFields, selfFields, h("p", { class: "note hint" }, t("Nothing you type is sent, saved or put in the address bar.", "Apa yang anda taip tidak dihantar, disimpan atau diletakkan dalam bar alamat.")));
+      payFields, hhFields, seekFields, gradFields, selfFields, go, h("p", { class: "note hint" }, t("Nothing you type is sent, saved or put in the address bar.", "Apa yang anda taip tidak dihantar, disimpan atau diletakkan dalam bar alamat.")));
     refresh();
     return page(t("Where do I stand?", "Di mana kedudukan saya?"),
       t("Type your pay or your household income, or say whether you are looking for work, studying or working for yourself, and see where you fall among Malaysians, using official DOSM figures. It is a comparison with groups, not advice.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sama ada anda mencari kerja, belajar atau bekerja sendiri, dan lihat kedudukan anda dalam kalangan rakyat Malaysia, menggunakan angka rasmi DOSM. Ia perbandingan dengan kumpulan, bukan nasihat."),
