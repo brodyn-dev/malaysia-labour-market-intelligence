@@ -139,6 +139,8 @@
     return wrap;
   };
 
+  // Fill strength for a cell: a clear light-to-strong ramp. The strongest cells jump to a solid fill so their text can flip to the contrasting colour (never mid-tone, where neither text colour reads well).
+  const heatFill = (norm) => { const x = Math.min(1, Math.max(0, norm)); return x < 0.6 ? { o: 0.1 + 0.85 * x * 0.9, hi: false } : { o: 0.85 + 0.15 * ((x - 0.6) / 0.4), hi: true }; };
   const rampEl = (lo, hi, fmt, unit) => h("div", { class: "ramp", "aria-hidden": "true" }, h("span", {}, fmt(lo) + (unit || "")), [1, 2, 3, 4, 5].map((i) => h("span", { class: "sq r" + i })), h("span", {}, fmt(hi) + (unit || "")));
 
   /** Colour grid. rows, cols: label arrays ; M[row][col] number or null ; opts {fmt, unit, cellH, diverge, title} */
@@ -161,9 +163,9 @@
           const v = M[ri][ci], x = leftW + cw * ci;
           if (v == null || Number.isNaN(v)) { svg.append(sv("rect", { class: "cell none", x, y, width: Math.max(cw - 2, 1), height: cellH - 2, rx: 3 })); return; }
           const norm = opts.diverge ? Math.abs(v) / amax : (v - lo) / (hi - lo || 1);
-          svg.append(sv("rect", { class: "cell" + (opts.diverge && v < 0 ? " neg" : ""), "fill-opacity": (0.1 + 0.4 * norm).toFixed(3), x, y, width: Math.max(cw - 2, 1), height: cellH - 2, rx: 3 }));
+          svg.append(sv("rect", { class: "cell" + (opts.diverge && v < 0 ? " neg" : ""), "fill-opacity": heatFill(norm).o.toFixed(3), x, y, width: Math.max(cw - 2, 1), height: cellH - 2, rx: 3 }));
           const s = fmt(v);
-          if (cw - 2 >= s.length * 6.8 + 8) svg.append(sv("text", { class: "cell-t", x: x + (cw - 2) / 2, y: y + cellH / 2 + 3, "text-anchor": "middle" }, s));
+          if (cw - 2 >= s.length * 6.8 + 8) svg.append(sv("text", { class: "cell-t" + (heatFill(norm).hi ? " hi" : ""), x: x + (cw - 2) / 2, y: y + cellH / 2 + 3, "text-anchor": "middle" }, s));
         });
       });
       const show = (cx, cy) => {
@@ -193,8 +195,8 @@
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": lbl(opts.title) });
       rows.forEach((it) => {
         const [c, r, ab] = TILES[it.state], x = ox + c * s, y = r * s, norm = (it.value - lo) / (hi - lo || 1);
-        svg.append(sv("rect", { class: "cell", "fill-opacity": (0.12 + 0.43 * norm).toFixed(3), x: x + 2, y: y + 2, width: s - 4, height: s - 4, rx: 8 }),
-          sv("text", { class: "cell-t tile-a", x: x + s / 2, y: y + s / 2 - 1, "text-anchor": "middle" }, ab), sv("text", { class: "cell-t", x: x + s / 2, y: y + s / 2 + 14, "text-anchor": "middle" }, fmt(it.value)));
+        svg.append(sv("rect", { class: "cell", "fill-opacity": heatFill(norm).o.toFixed(3), x: x + 2, y: y + 2, width: s - 4, height: s - 4, rx: 8 }),
+          sv("text", { class: "cell-t tile-a" + (heatFill(norm).hi ? " hi" : ""), x: x + s / 2, y: y + s / 2 - 1, "text-anchor": "middle" }, ab), sv("text", { class: "cell-t" + (heatFill(norm).hi ? " hi" : ""), x: x + s / 2, y: y + s / 2 + 14, "text-anchor": "middle" }, fmt(it.value)));
       });
       const show = (cx, cy) => {
         const r = svg.getBoundingClientRect(), px = ((cx - r.left) / r.width) * W, py = ((cy - r.top) / r.height) * H, c = Math.floor((px - ox) / s), rr = Math.floor(py / s);
