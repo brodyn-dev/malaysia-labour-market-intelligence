@@ -13,7 +13,9 @@
   const more = (parts) => { const ps = parts.filter(Boolean); return ps.length ? h("details", { class: "more" }, h("summary", {}, t("Notes", "Nota")), ps.map((x) => h("p", { class: "note" }, x))) : ""; };
   const card = (title, desc, body, note, wide) => {
     const [head, rest] = firstSentence(desc, 110), shortNote = note && note.length <= 64;
-    return h("section", { class: "card" + (wide ? " wide" : "") }, h("h2", {}, title), head ? h("p", { class: "note lead" }, head) : "", body, shortNote ? h("p", { class: "note" }, note) : "", more([rest, shortNote ? "" : note]));
+    const el = h("section", { class: "card" + (wide ? " wide" : "") }, h("h2", {}, title), head ? h("p", { class: "note lead" }, head) : "", body, shortNote ? h("p", { class: "note" }, note) : "", more([rest, shortNote ? "" : note]));
+    el._parts = { title, desc, body, note };
+    return el;
   };
   // spark: optional array of numbers for a tiny trend line inside the tile.
   const kpi = (label, value, detail, spark) => h("div", { class: "kpi" }, h("div", { class: "l" }, label), h("div", { class: "v" }, value), h("div", { class: "d" }, detail || "\u00a0"), spark ? LM.spark(spark) : "");
@@ -442,28 +444,49 @@
     wrap.append(holder, table);
     return wrap;
   }
-  const meCompare = (title, desc, you, ref, refLabel, note) =>
-    card(title, desc, LM.bars([{ label: `${t("You", "Anda")} (RM)`, value: you }, { label: `${refLabel} (RM)`, value: ref }], { fmt: (x) => n(x, 0), title }), note);
+  const meCompare = (title, desc, you, ref, refLabel, note) => {
+    const c = card(title, desc, LM.bars([{ label: `${t("You", "Anda")} (RM)`, value: you }, { label: `${refLabel} (RM)`, value: ref }], { fmt: (x) => n(x, 0), title }), note);
+    const d = (you / ref - 1) * 100;
+    c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: you }, b: { label: refLabel, value: ref }, fmt: rm, tone: d >= 2 ? "up" : d <= -2 ? "down" : "flat",
+      big: Math.abs(d) < 2 ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "\u2212"}${n(Math.abs(d), 0)}%`, cap: t(`against the ${refLabel.toLowerCase()}`, `berbanding ${refLabel.toLowerCase()}`) };
+    return c;
+  };
+  const unempSpec = (la, va, lb, vb) => ({ kind: "vs", a: { label: la, value: va }, b: { label: lb, value: vb }, fmt: (x) => n(x, 1) + "%", tone: va > vb ? "down" : va < vb ? "up" : "flat", big: `${n(va, 1)}%`, cap: t(`unemployed, against ${n(vb, 1)}% for ${lb}`, `menganggur, berbanding ${n(vb, 1)}% bagi ${lb}`) });
 
-  // Results as a short story: one result per slide with the key sentence set large, then a snapshot slide to save as a PDF.
+  // Results as a short story: one result per slide, led by a big number and a picture, then a snapshot poster to save as a PDF.
   // Everything is drawn from the visitor's own answers in the browser; nothing is sent anywhere.
+  function meSlide(c) {
+    const p = c._parts, sp = c._viz;
+    if (!sp) {
+      // No headline figure for this result: show its sentence large with the chart under it.
+      return h("section", { class: "card slide" }, h("h2", {}, p.title), p.desc ? h("div", { class: "slide-lead" }, p.desc.split(/(?<=[.!?])\s/)[0]) : "", p.body, more([p.desc && p.desc.split(/(?<=[.!?])\s/).slice(1).join(" "), p.note]));
+    }
+    let vis = null, tail = [];
+    if (sp.kind === "rank") vis = LM.waffle(sp.pct, { label: sp.cap, title: p.title });
+    else if (sp.kind === "vs") vis = LM.versus(sp.a, sp.b, { fmt: sp.fmt, title: p.title });
+    else vis = p.body;
+    if (sp.kind !== "keep") tail.push(h("details", { class: "more" }, h("summary", {}, t("Full chart", "Carta penuh")), p.body));
+    return h("section", { class: "card slide hero-slide tone-" + (sp.tone || "flat") },
+      h("h2", {}, p.title),
+      h("div", { class: "sl-big" }, sp.big),
+      h("div", { class: "sl-cap" }, sp.cap),
+      h("div", { class: "sl-vis" }, vis),
+      ...tail, more([p.desc, p.note]));
+  }
   function meStory(cards, answers) {
-    const slides = cards.map((c) => {
-      c.classList.add("slide");
-      const lead = c.querySelector("p.note.lead");
-      if (lead) { const d = h("div", { class: "slide-lead" }, lead.textContent); lead.replaceWith(d); }
-      return c;
-    });
-    const lines = slides.map((c) => ({ title: (c.querySelector("h2") || {}).textContent || "", text: ((c.querySelector('[role="status"] strong') || c.querySelector(".slide-lead")) || {}).textContent || "" })).filter((l) => l.text);
+    const slides = cards.map(meSlide);
+    const specs = cards.map((c) => c._viz).filter(Boolean);
     const when = new Date().toLocaleDateString(LM.lang === "ms" ? "ms-MY" : "en-GB", { year: "numeric", month: "long", day: "numeric" });
+    const MW = 100, MH = 8, meter = (pct) => svgEl("svg", { class: "sum-meter", viewBox: `0 0 ${MW} ${MH}`, "aria-hidden": "true", focusable: "false" }, svgEl("rect", { class: "tr", x: 0, y: 0, width: MW, height: MH, rx: MH / 2 }), svgEl("rect", { class: "fl", x: 0, y: 0, width: Math.max(MH / 2, pct), height: MH, rx: MH / 2 }));
+    const tile = (sp, i) => h("div", { class: "sum-tile" + (i === 0 ? " first" : "") + (sp.tone ? " tone-" + sp.tone : "") }, h("div", { class: "sum-big" }, sp.big), h("div", { class: "sum-cap" }, sp.cap), sp.kind === "rank" ? meter(sp.pct) : "");
     const summary = h("section", { class: "slide summary" },
       h("div", { class: "sum-k" }, t(`Your snapshot, ${when}`, `Ringkasan anda, ${when}`)),
-      h("div", { class: "sum-t", role: "heading", "aria-level": "2" }, lines.length ? lines[0].text : t("Your snapshot", "Ringkasan anda")),
-      answers.length ? h("p", { class: "sum-d" }, t("You entered: ", "Anda masukkan: ") + answers.join("; ") + ".") : "",
-      slides.length === 1 ? h("p", { class: "sum-d" }, t("Only one comparison so far. Fill in the optional boxes in the form (state, age and so on) to see more.", "Baru satu perbandingan. Isi kotak pilihan dalam borang (negeri, umur dan sebagainya) untuk lihat lebih banyak.")) : "",
-      lines.length > 1 ? h("ul", { class: "sum-l" }, lines.slice(1).map((l) => h("li", {}, h("strong", {}, l.title + ": "), l.text))) : "",
-      h("p", { class: "sum-d" }, t("Estimates from published DOSM data, for orientation only; not advice. Computed in your browser; nothing you typed was sent anywhere.", "Anggaran daripada data DOSM yang diterbitkan, untuk panduan sahaja; bukan nasihat. Dikira dalam pelayar anda; tiada yang anda taip dihantar ke mana-mana.")),
-      h("button", { type: "button", class: "cta-go sum-go", onclick: () => window.print() }, t("Save as PDF", "Simpan sebagai PDF")));
+      answers.length ? h("div", { class: "ans-list" }, answers.map((a) => h("span", { class: "ans" }, a))) : "",
+      specs.length ? h("div", { class: "sum-grid" }, specs.map(tile)) : h("div", { class: "sum-big" }, t("No comparison yet", "Belum ada perbandingan")),
+      specs.length === 1 ? h("p", { class: "sum-d" }, t("Fill in the optional boxes to add more.", "Isi kotak pilihan untuk tambah lagi.")) : "",
+      h("div", { class: "sum-foot" },
+        h("p", { class: "sum-d" }, t("Estimates from DOSM data; not advice. Computed in your browser.", "Anggaran daripada data DOSM; bukan nasihat. Dikira dalam pelayar anda.")),
+        h("button", { type: "button", class: "cta-go sum-go", onclick: () => window.print() }, t("Save as PDF", "Simpan sebagai PDF"))));
     const all = [...slides, summary];
     let i = 0;
     const status = h("span", { class: "story-n", role: "status" });
@@ -504,6 +527,7 @@
     const out = [card(t("Where your pay sits", "Kedudukan gaji anda"), "",
       h("div", {}, h("p", { role: "status" }, h("strong", {}, lead)), meStrip(ticks, rk, t("Where your pay falls among formal-sector employees. The data table has the values.", "Kedudukan gaji anda dalam kalangan pekerja sektor formal. Jadual data mengandungi nilai."))),
       t(`An estimate for gross monthly pay of formal-sector employees, ${when}. The position can be off by about ${err} points. The median is ${rm(med)}.`, `Anggaran bagi gaji kasar bulanan pekerja sektor formal, ${when}. Kedudukan boleh tersasar kira-kira ${err} mata. Mediannya ${rm(med)}.`))];
+    out[0]._viz = { kind: "rank", pct: rk.c, big: rk.kind === "est" ? `${n(rk.c, 0)}%` : rk.kind === "under" ? `<${n(rk.c, 0)}%` : `>${n(rk.c, 0)}%`, cap: t("of formal-sector employees earn less than you", "pekerja sektor formal berpendapatan kurang daripada anda") };
     if (q.age) {
       const r0 = q.fAge.find((r) => r.category === q.age);
       if (r0) out.push(meCompare(t("Compared with your age group", "Berbanding kumpulan umur anda"),
@@ -541,6 +565,7 @@
     const out = [card(t("Your household in Malaysia", "Isi rumah anda di Malaysia"), "",
       h("div", {}, h("p", { role: "status" }, h("strong", {}, sentence(rkMy, t("in Malaysia", "di Malaysia")))), stripOf("Malaysia", rkMy, t("Where your household income falls among Malaysian households. The data table has the values.", "Kedudukan pendapatan isi rumah anda dalam kalangan isi rumah Malaysia. Jadual data mengandungi nilai."))),
       t(`${noteBase} The median household is ${rm(LM.val("me.hh.median"))}.`, `${noteBase} Isi rumah median ${rm(LM.val("me.hh.median"))}.`))];
+    out[0]._viz = { kind: "rank", pct: rkMy.c, big: rkMy.kind === "est" ? `${n(rkMy.c, 0)}%` : rkMy.kind === "under" ? `<${n(rkMy.c, 0)}%` : `>${n(rkMy.c, 0)}%`, cap: t("of Malaysian households have less income than yours", "isi rumah Malaysia berpendapatan kurang daripada anda") };
     if (q.hhState) {
       const rk = meRank(knotsFor(q.hhState), x), s0 = q.hhS.find((r) => r.state === q.hhState);
       out.push(card(t(`Your household in ${q.hhState}`, `Isi rumah anda di ${q.hhState}`), "",
@@ -548,6 +573,7 @@
           s0 ? h("p", {}, t(`In ${s0.state}: median household income ${rm(s0.income_median)}, mean ${rm(s0.income_mean)}, average household spending ${rm(s0.expenditure_mean)}, and the absolute poverty rate was ${n(s0.poverty_pct, 1)}%.`, `Di ${s0.state}: pendapatan isi rumah median ${rm(s0.income_median)}, min ${rm(s0.income_mean)}, perbelanjaan purata isi rumah ${rm(s0.expenditure_mean)}, dan kadar kemiskinan mutlak ${n(s0.poverty_pct, 1)}%.`)) : ""),
         t(`${noteBase} Spending is what households report spending on average, not a price level.`, `${noteBase} Perbelanjaan ialah purata yang dilaporkan isi rumah, bukan paras harga.`)));
     }
+    if (q.hhState) { const rk2 = meRank(knotsFor(q.hhState), x); out[1]._viz = { kind: "rank", pct: rk2.c, big: rk2.kind === "est" ? `${n(rk2.c, 0)}%` : rk2.kind === "under" ? `<${n(rk2.c, 0)}%` : `>${n(rk2.c, 0)}%`, cap: t(`of households in ${q.hhState} have less income than yours`, `isi rumah di ${q.hhState} berpendapatan kurang daripada anda`) }; }
     if (q.hhState && q.hhDistrict) {
       const d0 = q.hhD.find((r) => r.state === q.hhState && r.district === q.hhDistrict);
       if (d0) out.push(meCompare(t(`Compared with ${d0.district}`, `Berbanding ${d0.district}`),
@@ -587,6 +613,10 @@
         LM.bars([{ label: `${age} (%)`, value: yo.u_rate_15_24 }, { label: t("All ages (%)", "Semua umur (%)"), value: yo.u_rate_total }], { fmt: (x) => n(x, 1), title: t("Unemployment rate, young people and all ages", "Kadar pengangguran, belia dan semua umur") }),
         t("Monthly Labour Force Survey. DOSM's open tables give an unemployment rate by age only for young people.", "Tinjauan Tenaga Buruh bulanan. Jadual terbuka DOSM memberi kadar pengangguran mengikut umur untuk belia sahaja.")));
     }
+    let k = 0;
+    if (state && su.find((r) => r.state === state)) out[k++]._viz = unempSpec(state, su.find((r) => r.state === state).u_rate, "Malaysia", nat.u_rate);
+    if (state && district) { const d1 = q.hhD.find((r) => r.state === state && r.district === district); if (d1) out[k++]._viz = unempSpec(d1.district, d1.u_rate, "Malaysia", nat.u_rate); }
+    if (age === "15-24") { const y1 = LM.rows("an_youth").slice(-1)[0]; out[k++]._viz = unempSpec(age, y1.u_rate_15_24, t("all ages", "semua umur"), y1.u_rate_total); }
     return out;
   }
 
@@ -600,6 +630,7 @@
       LM.bars(mix.map((r) => ({ label: seekLabel(r.bucket) + (r.bucket === q.skTime ? ` (${youTag})` : ""), value: r.share_pct })), { fmt: (x) => n(x, 0), unit: "%", valueLabel: t("Share of active job seekers, %", "Kadar pencari kerja aktif, %"), title: t("How long active job seekers have been looking", "Tempoh pencari kerja aktif mencari") }),
       t(`Average of ${v("me.seek.months", 0)} months, ${p0} to ${p1}, from the monthly Labour Force Survey; about ${n(LM.val("me.seek.active_persons"), 0)} thousand people were actively looking in the latest month. These shares leave out the unemployed who are not actively looking (${v("me.seek.inactive_share", 0)}% of the unemployed): for example people waiting for application results, ill, or who believe no work was available. They describe everybody who is looking, not your chances.`,
         `Purata ${v("me.seek.months", 0)} bulan, ${p0} hingga ${p1}, daripada Tinjauan Tenaga Buruh bulanan; kira-kira ${n(LM.val("me.seek.active_persons"), 0)} ribu orang aktif mencari pada bulan terkini. Kadar ini tidak termasuk penganggur yang tidak aktif mencari (${v("me.seek.inactive_share", 0)}% penganggur): contohnya menunggu keputusan permohonan, sakit, atau percaya tiada kerja yang boleh dipohon. Ia menggambarkan semua yang mencari, bukan peluang anda.`))];
+    out[0]._viz = { kind: "keep", big: `${n(same, 0)}%`, cap: t("of active job seekers have looked for as long as you", "pencari kerja aktif telah mencari selama anda") };
     return out.concat(meUnempCards(q.skState, q.skDistrict, q.skAge, q));
   }
 
@@ -614,7 +645,7 @@
     const first = yrs[0], lastY = yrs[yrs.length - 1], d = Math.round(lastY[q.sfGroup] * 10) / 10 - Math.round(first[q.sfGroup] * 10) / 10;
     const toHouse = h("p", {}, t("Household income covers earnings from any source, so it can still be compared: ", "Pendapatan isi rumah merangkumi pendapatan daripada apa-apa sumber, jadi ia masih boleh dibandingkan: "),
       h("button", { type: "button", class: "linkish", onclick: () => document.querySelector('input[name="me-mode"][value="house"]').click() }, t("Compare your household income", "Bandingkan pendapatan isi rumah anda")));
-    return [
+    const outS = [
       card(t("How common is your kind of work?", "Setakat mana lazimnya kerja anda?"),
         t(`About ${n(me0.share_pct, 1)}% of employed people are ${selfPlural(q.sfGroup)}, around ${n(me0.persons_k, 0)} thousand people.`, `Kira-kira ${n(me0.share_pct, 1)}% orang bekerja ialah ${selfPlural(q.sfGroup)}, sekitar ${n(me0.persons_k, 0)} ribu orang.`),
         LM.bars(mix.map((r) => ({ label: selfLabel(r.group) + (r.group === q.sfGroup ? ` (${youTag})` : ""), value: r.share_pct })), { fmt: (x) => n(x, 1), unit: "%", valueLabel: t("Share of employed people, %", "Kadar orang bekerja, %"), title: t("Employed people by employment status", "Orang bekerja mengikut status pekerjaan") }),
@@ -628,6 +659,9 @@
       card(t("Income is the missing piece", "Pendapatan ialah bahagian yang tiada"),
         t("DOSM's open pay tables cover employees only, so there is no figure for what own-account workers or employers earn, and none for how steady that income is.", "Jadual gaji terbuka DOSM hanya merangkumi pekerja bergaji, jadi tiada angka bagi pendapatan pekerja sendiri atau majikan, dan tiada bagi kestabilan pendapatan itu."), toHouse),
     ];
+    outS[0]._viz = { kind: "keep", big: `${n(me0.share_pct, 1)}%`, cap: t(`of employed people are ${selfPlural(q.sfGroup)}`, `orang bekerja ialah ${selfPlural(q.sfGroup)}`) };
+    outS[1]._viz = { kind: "keep", big: `${d >= 0 ? "+" : "\u2212"}${n(Math.abs(d), 1)} pts`, cap: t(`since ${first.year}, share of ${selfPlural(q.sfGroup)}`, `sejak ${first.year}, kadar ${selfPlural(q.sfGroup)}`) };
+    return outS;
   }
 
   function meGradResults(q) {
@@ -654,6 +688,10 @@
         t(`DOSM calls this skill-related underemployment (Labour Force Survey, ${LM.dstr(all.date, "q")}). Semi-skilled covers clerical, service and sales, skilled agricultural, craft and machine operator jobs; low-skilled covers elementary jobs. It measures a mismatch between qualification and job, and cannot tell whether a job is a stepping stone.`,
           `DOSM menamakannya kurang guna kemahiran (Tinjauan Tenaga Buruh, ${LM.dstr(all.date, "q")}). Separuh mahir merangkumi perkeranian, perkhidmatan dan jualan, pertanian mahir, pertukangan dan operator mesin; berkemahiran rendah merangkumi pekerjaan asas. Ia mengukur ketakpadanan kelayakan dan pekerjaan, dan tidak tahu sama ada pekerjaan itu batu loncatan.`)));
     }
+    out.forEach((c) => {
+      if (mine && c._parts.title === t("Pay for your certificate", "Gaji bagi sijil anda")) c._viz = { kind: "vs", a: { label: lab(q.grCert), value: mine.median }, b: { label: t("All employees", "Semua pekerja"), value: overall }, fmt: rm, tone: mine.median >= overall ? "up" : "down", big: rm(mine.median), cap: t(`median pay, ${meGap(mine.median, overall)} all employees`, `gaji median, ${meGap(mine.median, overall)} semua pekerja`) };
+      if (c._parts.title === t("Working below the qualification", "Bekerja di bawah kelayakan")) { const s2 = LM.rows("an_underemployment_age_latest").filter((r) => r.metric === "sru"), a2 = s2.find((r) => r.age === "overall"), m2 = s2.find((r) => r.age === q.grAge); c._viz = { kind: "keep", big: `${n((m2 || a2).rate, 0)}%`, cap: t("of tertiary-educated workers are in semi- or low-skilled jobs", "pekerja berpendidikan tinggi dalam pekerjaan separuh atau berkemahiran rendah") }; }
+    });
     return out.concat(meUnempCards(q.grState, "", q.grAge, q));
   }
 

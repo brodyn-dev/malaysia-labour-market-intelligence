@@ -19,6 +19,13 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 9) — Wrapped #/me direka semula: nombor besar + visual, poster ringkasan
+
+- User: slaid nampak bland, teks terlalu banyak. Kini setiap keputusan ada spesifikasi visual (`card._viz`): `rank` (nombor besar + waffle 100 petak), `vs` (nombor besar +/-% atau kadar + dua bar tebal, carta baharu `LM.versus`), `keep` (nombor besar + carta sedia ada). Teks penuh, nota dan carta asal dilipat di bawah "Notes"/"Full chart". `card()` kini menyimpan `_parts` (title, desc, body, note).
+- Slaid ringkasan = poster: pil jawapan, tile nombor besar (tile pertama sangat besar dengan meter), satu baris penafian, butang Save as PDF. PDF: halaman 1 ringkasan, lampiran penuh selepas itu.
+- Pelajaran: kelas `.chip` sudah dipakai pil mod (radio); kelas baharu langgar kelas lama (nama diubah `.ans`). Audit menangkap nombor ditaip dalam literal viewBox.
+- Audit penuh CLEAN, sloplint dijalankan. Dilihat: mod Pay (cerah, 1920 px). Mod lain (household, seek, grad, self), telefon dan mod gelap slaid baharu belum dilihat.
+
 ## 2026-12-22 (sambungan 8) — Kotak pilihan #/me terbuka secara lalai
 
 - User: orang tak tekan "Compare with more (optional)". Kini `details.more` dalam borang #/me sentiasa terbuka (tajuk "Add more to compare (optional)"), dan slaid ringkasan beri petunjuk bila hanya satu perbandingan. Audit penuh CLEAN. Dilihat pada telefon-lebar mod gelap sahaja; kesan pada kadar isian tidak boleh diukur (tiada analitik).
