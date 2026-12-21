@@ -19,6 +19,12 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 12) — Nama dibuang dari sejarah, repo dijadikan public
+
+- Atas arahan user: nama pengarang komit ditukar kepada `brodyn-dev` (semua 82 komit) dengan `git filter-branch`; pokok fail kekal sama (hash tree sama sebelum dan selepas). Sandaran cermin sebelum tulis semula disimpan di luar repo (folder sementara sesi). Push `--force-with-lease` terhadap SHA lama yang dijangka. SHA lama masih mungkin boleh dicapai di GitHub seketika melalui SHA langsung sehingga GitHub membersihkannya.
+- Audit: `must_stay_private_repo` ditukar kepada False kerana repo kini public.
+- URL: pilihan `labour-market-my` (belum ditukar di Vercel; perlu dibuat dalam papan pemuka, jangan simpan token dalam sesi).
+
 ## 2026-12-22 (sambungan 11) — Butang PDF ikon, footer baharu, PWA, imbasan sebelum public
 
 - Butang `Save PDF` di header kini ikon pencetak (aria-label dan title kekal). Footer disusun semula: tiga lajur (jenama, Teroka, Data) dan satu baris penafian, dalam bekas 80rem di tengah.

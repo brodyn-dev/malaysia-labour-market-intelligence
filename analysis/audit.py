@@ -61,7 +61,7 @@ CONFIG = {
     "theme_button": "#btn-theme",             # None = skip dark-theme contrast
     "nginx_conf": None,                       # path to check security headers, or None
     "nginx_needs": ["no-store", "noindex", "nosniff", "X-Frame-Options", "Referrer-Policy", "autoindex off"],
-    "must_stay_private_repo": True,           # check `gh repo view` visibility
+    "must_stay_private_repo": False,           # check `gh repo view` visibility
 }
 # -----------------------------------------------------------------------------
 ROOT = Path.cwd()
