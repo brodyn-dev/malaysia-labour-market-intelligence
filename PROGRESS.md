@@ -19,6 +19,10 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Dapatan Kedah ditambah ke draf soalan DOSM
+
+- `docs/dosm-questions.md`: soalan baharu **4** (keutamaan sederhana): baris `lfs_parlimen` dan `lfs_dun` yang sama di Kedah (2021 dan 2022; 14 daripada 15 parlimen, 24 daripada 36 DUN; Langkawi sahaja berbeza), dan jumlah kawasan yang tidak sepadan jumlah negeri pada 2021 dan 2022 tetapi sepadan pada 2023 (A25 hingga A27). Soalan lama 4 hingga 11 dinomborkan semula 5 hingga 12 (nombor dalam entri PROGRESS "Draf soalan untuk DOSM" ikut susunan lama). Subjek mesej dikemas kini. Angka disemak semula terhadap `data/raw/` (Kedah 14/15, 24/36, nilai berulang). Draf masih **tidak dihantar**.
+
 ## 2026-12-21 — Halaman Parlimen dan DUN
 
 - Halaman baharu `#/constituencies` (16 halaman kini): 4 KPI, 6 kad carta (taburan kadar pengangguran bagi parlimen dan DUN, perbezaan dalam setiap negeri, perubahan sejak 2021 naik dan turun, kestabilan mengikut saiz), jadual jurang dalam negeri, dan jadual penuh **222 kawasan parlimen** dan **600 kawasan DUN** (boleh isih). Analisis `constituencies` dalam `analyses.py` (jadual `an_con_parlimen`, `an_con_dun`, `an_con_u_bands`, `an_con_state_spread`, `an_con_size_bands`; insight `con.*`). Kawasan di bawah 20k tenaga buruh disenaraikan tetapi tidak disusun (had pilihan analis, sama dengan halaman Daerah).
