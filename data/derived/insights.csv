@@ -137,6 +137,8 @@ me.seek.active_persons,personal,410.9,,k,2026-06,lfs_month_duration,
 me.seek.inactive_share,personal,20.645,,%,2026-06,lfs_month_duration,"Unemployed who are not actively looking: DOSM lists waiting for application results, illness and believing no work was available among the reasons."
 me.unemp.national,personal,3.0,,%,2026-07,"lfs_qtr,lfs_qtr_state",
 me.survey.median,personal,2940.0,,RM,2025,wages_certificate,Median monthly pay of all employees in DOSM's Salaries and Wages Survey.
+me.status.months,personal,12,,months,2025-11..2026-10,lfs_month_status,
+me.status.employed_persons,personal,16890.1,,k,2026-10,lfs_month_status,
 sector.agriculture.latest,sectors,8.9,,%,2025,employment_sector,
 sector.agriculture.change,sectors,-6.2,,pp,2001..2025,employment_sector,
 sector.industry.latest,sectors,26.1,,%,2025,employment_sector,

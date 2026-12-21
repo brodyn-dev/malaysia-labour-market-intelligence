@@ -3,7 +3,7 @@
 ## Status semasa (kemas kini 2026-12-21)
 
 - **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 17 halaman: Ringkasan, Di mana kedudukan saya?, Pekerjaan, Gaji, Gaji terperinci, Gaji min lawan median, Harga, Negeri, Daerah, Parlimen dan DUN, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Penduduk dan tenaga buruh, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
-- Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 89 semakan data (0 gagal, 23 amaran).
+- Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 90 semakan data (0 gagal, 23 amaran).
 - Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
 - **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: tiada halaman penting ketinggalan; `data_geo.js` kekal tidak dimuat oleh laman, jadual parlimen/DUN kini ada dalam `data.js` sebagai `an_con_*`) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
 - **Belum diuji:** pembaca skrin, telefon sebenar, cetak/PDF (skrip: `docs/manual-test.md`); laluan commit bot dengan data DOSM baharu.
@@ -18,6 +18,14 @@
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
+
+## 2026-12-21 — Peringkat 3 halaman `#/me`: Bekerja sendiri
+
+- Data yang WUJUD sangat terhad: hanya `lfs_month_status` (status pekerjaan semua orang bekerja, nasional, bulanan sejak 2016). TIADA pendapatan pekerja sendiri (jadual gaji hanya pekerja bergaji), tiada pecahan negeri, umur atau industri. Jadi situasi ini jujur tentang apa yang tiada dan bukan "kedudukan" pendapatan.
+- Wajib: bagaimana anda bekerja (pekerja sendiri / majikan / pekerja keluarga tanpa gaji). Tiga kad: seberapa lazim (purata 12 bulan, `an_me_status`, bar empat kumpulan), sepanjang tahun (purata tahunan penuh, `an_me_status_year`), dan "pendapatan ialah bahagian yang tiada" dengan pautan ke perbandingan pendapatan isi rumah (HIES meliputi semua sumber pendapatan).
+- Semakan baharu A31 (kumpulan status dan bilangan = jumlah bekerja dalam 0.2 mata): lulus. Audit memandu kelima-lima situasi.
+- **Had:** tiada data pendapatan atau kestabilan; pekerja sendiri kumpulan bercampur (peniaga, pekerja bebas, pemandu platform tidak dapat dibezakan); nasional sahaja. Belum diuji dengan orang sebenar.
+- **Belum ada jalan:** orang di luar tenaga buruh (tiada kerja, tak mencari) masih tiada situasi sendiri; data tinjauan tenaga buruh sedia ada tidak memberi butiran mereka.
 
 ## 2026-12-21 — Ujian pengguna pertama `#/me`: tiada jalan untuk orang tanpa pendapatan
 

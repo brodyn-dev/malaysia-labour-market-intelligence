@@ -311,7 +311,7 @@
   // ------------------------------------------------------------------ where do I stand: a personal comparison.
   // It runs only in the browser: what the visitor types is never sent, saved or put in the address. The state below lives in memory only,
   // so switching language keeps the answers but leaving the page forgets them.
-  const me = { mode: "pay", pay: "", state: "", age: "", cert: "", industry: "", hh: "", hhState: "", hhDistrict: "", skTime: "", skAge: "", skState: "", skDistrict: "", grCert: "", grAge: "", grState: "" };
+  const me = { mode: "pay", pay: "", state: "", age: "", cert: "", industry: "", hh: "", hhState: "", hhDistrict: "", skTime: "", skAge: "", skState: "", skDistrict: "", grCert: "", grAge: "", grState: "", sfGroup: "" };
   const SVGNS = "http://www.w3.org/2000/svg";
   const svgEl = (tag, attrs, ...kids) => {
     const e = document.createElementNS(SVGNS, tag);
@@ -484,6 +484,33 @@
     return out.concat(meUnempCards(q.skState, q.skDistrict, q.skAge, q));
   }
 
+  const SELF = ["own_account", "employer", "unpaid_family"];
+  const selfLabel = (g) => ({ own_account: t("Own-account worker (no paid staff)", "Pekerja sendiri (tiada pekerja bergaji)"), employer: t("Employer (with paid staff)", "Majikan (ada pekerja bergaji)"), unpaid_family: t("Unpaid family worker", "Pekerja keluarga tanpa gaji"), employee: t("Employee", "Pekerja bergaji") }[g]);
+
+  const selfPlural = (g) => ({ own_account: t("own-account workers", "pekerja sendiri"), employer: t("employers", "majikan"), unpaid_family: t("unpaid family workers", "pekerja keluarga tanpa gaji") }[g]);
+
+  function meSelfResults(q) {
+    const mix = LM.rows("an_me_status"), me0 = mix.find((r) => r.group === q.sfGroup), yrs = LM.rows("an_me_status_year");
+    const [p0, p1] = String(LM.raw("me.status.months").period).split("..").map((s) => LM.dstr(s + "-01", "m"));
+    const first = yrs[0], lastY = yrs[yrs.length - 1], d = Math.round(lastY[q.sfGroup] * 10) / 10 - Math.round(first[q.sfGroup] * 10) / 10;
+    const toHouse = h("p", {}, t("Household income covers earnings from any source, so it can still be compared: ", "Pendapatan isi rumah merangkumi pendapatan daripada apa-apa sumber, jadi ia masih boleh dibandingkan: "),
+      h("button", { type: "button", class: "linkish", onclick: () => document.querySelector('input[name="me-mode"][value="house"]').click() }, t("Compare your household income", "Bandingkan pendapatan isi rumah anda")));
+    return [
+      card(t("How common is your kind of work?", "Setakat mana lazimnya kerja anda?"),
+        t(`About ${n(me0.share_pct, 1)}% of employed people are ${selfPlural(q.sfGroup)}, around ${n(me0.persons_k, 0)} thousand people.`, `Kira-kira ${n(me0.share_pct, 1)}% orang bekerja ialah ${selfPlural(q.sfGroup)}, sekitar ${n(me0.persons_k, 0)} ribu orang.`),
+        LM.bars(mix.map((r) => ({ label: selfLabel(r.group) + (r.group === q.sfGroup ? ` (${youTag})` : ""), value: r.share_pct })), { fmt: (x) => n(x, 1), unit: "%", valueLabel: t("Share of employed people, %", "Kadar orang bekerja, %"), title: t("Employed people by employment status", "Orang bekerja mengikut status pekerjaan") }),
+        t(`Average of ${v("me.status.months", 0)} months, ${p0} to ${p1}, from the monthly Labour Force Survey, out of about ${n(LM.val("me.status.employed_persons"), 0)} thousand employed people. National figures only: DOSM's open tables do not split these by state, age or industry.`,
+          `Purata ${v("me.status.months", 0)} bulan, ${p0} hingga ${p1}, daripada Tinjauan Tenaga Buruh bulanan, daripada sekitar ${n(LM.val("me.status.employed_persons"), 0)} ribu orang bekerja. Angka nasional sahaja: jadual terbuka DOSM tidak membahagikannya mengikut negeri, umur atau industri.`)),
+      card(t("Over the years", "Sepanjang tahun"),
+        t(`The share of ${selfPlural(q.sfGroup)} was ${n(first[q.sfGroup], 1)}% in ${first.year} and ${n(lastY[q.sfGroup], 1)}% in ${lastY.year}, ${d >= 0 ? "up" : "down"} ${n(Math.abs(d), 1)} percentage points.`,
+          `Kadar ${selfPlural(q.sfGroup)} ialah ${n(first[q.sfGroup], 1)}% pada ${first.year} dan ${n(lastY[q.sfGroup], 1)}% pada ${lastY.year}, ${d >= 0 ? "naik" : "turun"} ${n(Math.abs(d), 1)} mata peratusan.`),
+        LM.bars(yrs.map((r) => ({ label: r.year, value: r[q.sfGroup] })), { fmt: (x) => n(x, 1), unit: "%", valueLabel: t("Share of employed people, %", "Kadar orang bekerja, %"), title: t("Share of employed people in your group, by year", "Kadar orang bekerja dalam kumpulan anda, mengikut tahun") }),
+        t("Yearly averages of the monthly shares, complete years only.", "Purata tahunan kadar bulanan, tahun lengkap sahaja.")),
+      card(t("Income is the missing piece", "Pendapatan ialah bahagian yang tiada"),
+        t("DOSM's open pay tables cover employees only, so there is no figure for what own-account workers or employers earn, and none for how steady that income is.", "Jadual gaji terbuka DOSM hanya merangkumi pekerja bergaji, jadi tiada angka bagi pendapatan pekerja sendiri atau majikan, dan tiada bagi kestabilan pendapatan itu."), toHouse),
+    ];
+  }
+
   function meGradResults(q) {
     const dims = q.dims.filter((r) => r.dimension === "certificate"), mine = dims.find((r) => r.category === q.grCert), overall = LM.val("me.survey.median"), yr = LM.per("me.survey.median");
     const out = [];
@@ -524,6 +551,9 @@
         ["Only people actively looking are in the groups; the unemployed who are not actively looking are left out.", "Hanya yang aktif mencari ada dalam kumpulan; penganggur yang tidak aktif mencari ditinggalkan."],
         ["A small monthly sample can swing, so the groups use the average of the latest months.", "Sampel bulanan yang kecil boleh berubah-ubah, jadi kumpulan menggunakan purata bulan terkini."],
         ["Unemployment rates by age exist only for young people, so older visitors see state and district rates.", "Kadar pengangguran mengikut umur hanya ada untuk belia, jadi pelawat yang lebih tua melihat kadar negeri dan daerah."]],
+      self: [["These tables describe how many people work this way, not how well it pays. DOSM's open pay tables cover employees only.", "Jadual ini menggambarkan berapa ramai bekerja begini, bukan sama ada ia menguntungkan. Jadual gaji terbuka DOSM hanya merangkumi pekerja bergaji."],
+        ["Own-account workers are a mixed group: a trader, a freelancer and a platform driver all count, and the data cannot tell them apart.", "Pekerja sendiri ialah kumpulan bercampur: peniaga, pekerja bebas dan pemandu platform semuanya dikira, dan data tidak dapat membezakannya."],
+        ["The figures are national: no split by state, age or industry is published in these tables.", "Angka ialah nasional: tiada pecahan negeri, umur atau industri dalam jadual ini."]],
       grad: [["Pay by certificate is for all employees with that certificate, of every age and experience: it mixes new and long-serving workers.", "Gaji mengikut sijil ialah untuk semua pekerja dengan sijil itu, semua umur dan pengalaman: ia mencampurkan pekerja baharu dan lama."],
         ["DOSM's open tables here do not give graduates' own unemployment, field of study or starting pay.", "Jadual terbuka DOSM di sini tidak memberi pengangguran graduan sendiri, bidang pengajian atau gaji permulaan."],
         ["Working below the qualification is a mismatch between certificate and job; it cannot tell whether the job leads somewhere.", "Bekerja di bawah kelayakan ialah ketakpadanan sijil dan pekerjaan; ia tidak dapat menyatakan sama ada pekerjaan itu membawa ke mana-mana."],
@@ -546,13 +576,14 @@
       pay: [t("Enter your monthly gross pay on the left. Your position appears at once; the optional boxes add more comparisons.", "Masukkan gaji kasar bulanan anda. Kedudukan anda muncul serta-merta; kotak pilihan menambah perbandingan.")],
       house: [t("Enter your total monthly household income. Your position appears at once; the optional boxes add more comparisons.", "Masukkan jumlah pendapatan bulanan isi rumah anda. Kedudukan anda muncul serta-merta; kotak pilihan menambah perbandingan.")],
       seek: [t("Choose how long you have been looking for work. The answer appears at once; the optional boxes add more.", "Pilih sudah berapa lama anda mencari kerja. Jawapan muncul serta-merta; kotak pilihan menambah lagi.")],
+      self: [t("Choose how you work. The answer appears at once.", "Pilih cara anda bekerja. Jawapan muncul serta-merta.")],
       grad: [t("Choose your highest certificate. The answer appears at once; the optional boxes add more.", "Pilih sijil tertinggi anda. Jawapan muncul serta-merta; kotak pilihan menambah lagi.")],
     };
     const refresh = () => {
       LM.clearPending();
       const mode = me.mode, qq = { ...q, ...me };
       const money = mode === "pay" || mode === "house", raw = mode === "pay" ? me.pay : me.hh, x = money ? meNum(raw) : null;
-      const chosen = mode === "seek" ? me.skTime : mode === "grad" ? me.grCert : String(raw).trim();
+      const chosen = mode === "seek" ? me.skTime : mode === "grad" ? me.grCert : mode === "self" ? me.sfGroup : String(raw).trim();
       let cards;
       const noIncome = h("p", {}, t("No pay or income right now? ", "Tiada gaji atau pendapatan sekarang? "),
         h("button", { type: "button", class: "linkish", onclick: () => document.querySelector('input[name="me-mode"][value="seek"]').click() }, t("Compare your job search instead", "Bandingkan carian kerja anda sebaliknya")));
@@ -560,7 +591,7 @@
       else if (money && x === 0) cards = [card(t("No income to compare", "Tiada pendapatan untuk dibandingkan"),
         t("The pay and income tables only describe people and households who have some. If you are between jobs, the job-search comparison is the one that fits.", "Jadual gaji dan pendapatan hanya menggambarkan mereka yang ada pendapatan. Jika anda sedang di antara kerja, perbandingan carian kerja yang sesuai."), noIncome)];
       else if (money && (x == null || x < 0 || x > 1e6)) cards = [h("p", { class: "err", role: "status" }, t("Enter a monthly amount in ringgit, above zero and not unreasonably large.", "Masukkan jumlah bulanan dalam ringgit, melebihi sifar dan tidak terlalu besar."))];
-      else cards = mode === "pay" ? mePayResults(x, qq) : mode === "house" ? meHouseResults(x, qq) : mode === "seek" ? meSeekResults(qq) : meGradResults(qq);
+      else cards = mode === "pay" ? mePayResults(x, qq) : mode === "house" ? meHouseResults(x, qq) : mode === "seek" ? meSeekResults(qq) : mode === "self" ? meSelfResults(qq) : meGradResults(qq);
       out.replaceChildren(...cards, meLimits(mode));
       LM.flushMount();
     };
@@ -606,17 +637,20 @@
       more(me.grAge || me.grState,
         field("me-gr-age", t("Age group", "Kumpulan umur"), t("DOSM publishes working below the qualification by age group.", "DOSM menerbitkan bekerja di bawah kelayakan mengikut kumpulan umur."), sel("me-gr-age", me.grAge, ageOpts, (val) => { me.grAge = val; })),
         field("me-gr-state", t("State", "Negeri"), t("DOSM publishes the unemployment rate by state.", "DOSM menerbitkan kadar pengangguran mengikut negeri."), sel("me-gr-state", me.grState, stateOpts, (val) => { me.grState = val; }))));
-    const groups = { pay: payFields, house: hhFields, seek: seekFields, grad: gradFields };
+    const selfFields = h("div", {},
+      field("me-sf-group", t("How do you work?", "Bagaimana anda bekerja?"), t("DOSM publishes employment status for all employed people.", "DOSM menerbitkan status pekerjaan bagi semua orang bekerja."),
+        sel("me-sf-group", me.sfGroup, SELF.map((g) => [g, selfLabel(g)]), (val) => { me.sfGroup = val; }, t("Choose", "Pilih"))));
+    const groups = { pay: payFields, house: hhFields, seek: seekFields, grad: gradFields, self: selfFields };
     const showMode = () => Object.entries(groups).forEach(([k, el]) => { el.hidden = k !== me.mode; });
     showMode();
     const setMode = (m) => { me.mode = m; showMode(); refresh(); };
     const chip = (val, text) => h("label", { class: "chip" }, h("input", { type: "radio", name: "me-mode", value: val, checked: me.mode === val ? true : null, onchange: () => setMode(val) }), h("span", {}, text));
     const form = h("section", { class: "card me-form" },
-      h("fieldset", { class: "seg" }, h("legend", {}, t("What do you want to compare?", "Apa yang anda mahu bandingkan?")), chip("pay", t("My pay", "Gaji saya")), chip("house", t("My household", "Isi rumah saya")), chip("seek", t("Looking for work", "Mencari kerja")), chip("grad", t("Graduate or student", "Graduan atau pelajar"))),
-      payFields, hhFields, seekFields, gradFields, h("p", { class: "note hint" }, t("Nothing you type is sent, saved or put in the address bar.", "Apa yang anda taip tidak dihantar, disimpan atau diletakkan dalam bar alamat.")));
+      h("fieldset", { class: "seg" }, h("legend", {}, t("What do you want to compare?", "Apa yang anda mahu bandingkan?")), chip("pay", t("My pay", "Gaji saya")), chip("house", t("My household", "Isi rumah saya")), chip("seek", t("Looking for work", "Mencari kerja")), chip("grad", t("Graduate or student", "Graduan atau pelajar")), chip("self", t("Working for myself", "Bekerja sendiri"))),
+      payFields, hhFields, seekFields, gradFields, selfFields, h("p", { class: "note hint" }, t("Nothing you type is sent, saved or put in the address bar.", "Apa yang anda taip tidak dihantar, disimpan atau diletakkan dalam bar alamat.")));
     refresh();
     return page(t("Where do I stand?", "Di mana kedudukan saya?"),
-      t("Type your pay or your household income, or say whether you are looking for work or studying, and see where you fall among Malaysians, using official DOSM figures. It is a comparison with groups, not advice.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sama ada anda mencari kerja atau belajar, dan lihat kedudukan anda dalam kalangan rakyat Malaysia, menggunakan angka rasmi DOSM. Ia perbandingan dengan kumpulan, bukan nasihat."),
+      t("Type your pay or your household income, or say whether you are looking for work, studying or working for yourself, and see where you fall among Malaysians, using official DOSM figures. It is a comparison with groups, not advice.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sama ada anda mencari kerja, belajar atau bekerja sendiri, dan lihat kedudukan anda dalam kalangan rakyat Malaysia, menggunakan angka rasmi DOSM. Ia perbandingan dengan kumpulan, bukan nasihat."),
       h("div", { class: "me" }, form, out));
   }
 

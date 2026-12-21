@@ -426,6 +426,12 @@ async function meScenario(doc, win, lang, w) {
   if (!doc.querySelector(".me-out .linkish")) add("personal page: zero pay has no way to the job-search comparison", tag);
   setField(doc, win, "me-pay", "", "input"); await wait(350);
   if (!doc.querySelector(".me-out .linkish")) add("personal page: empty pay has no way to the job-search comparison", tag);
+  doc.querySelector('input[name="me-mode"][value="self"]').click();
+  setField(doc, win, "me-sf-group", firstOption(doc, "me-sf-group")); await wait(300);
+  cards = doc.querySelectorAll(".me-out section.card").length;
+  if (cards < 3) add("personal page: self-employed answer has too few cards", tag + " " + cards);
+  layoutChecks(doc, win, "me-self-filled/" + tag);
+  if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-self-filled/" + lang + "/light");
   var seek = doc.querySelector('input[name="me-mode"][value="seek"]'), grad = doc.querySelector('input[name="me-mode"][value="grad"]');
   if (!seek || !grad) { add("personal page: mode choice missing", tag); return; }
   seek.click();
@@ -445,7 +451,7 @@ async function meScenario(doc, win, lang, w) {
   var stored = ""; try { stored = JSON.stringify(win.localStorage); } catch (e) { /* storage blocked */ }
   if (win.location.hash !== hash0 || win.location.search !== search0 || /3000|8000/.test(win.location.hash + stored)) add("personal page: input reached the address or storage", tag);
   setField(doc, win, "me-hh", "", "input"); setField(doc, win, "me-hh-state", "");
-  ["me-sk-time", "me-sk-age", "me-sk-state", "me-gr-cert", "me-gr-age", "me-gr-state"].forEach(function (id) { setField(doc, win, id, ""); });
+  ["me-sf-group", "me-sk-time", "me-sk-age", "me-sk-state", "me-gr-cert", "me-gr-age", "me-gr-state"].forEach(function (id) { setField(doc, win, id, ""); });
   pay.click(); setField(doc, win, "me-pay", "", "input");
   ["me-state", "me-age", "me-cert", "me-industry"].forEach(function (id) { setField(doc, win, id, ""); }); await wait(400);
 }

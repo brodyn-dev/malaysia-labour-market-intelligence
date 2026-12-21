@@ -71,7 +71,7 @@ Print always uses the light theme, even if the screen is in dark mode.
 
 ## E. "Where do I stand?" (personal comparison)
 
-The audit drives this page in all four situations (pay, household, looking for work, graduate or student: it fills the fields, checks the
+The audit drives this page in all five situations (pay, household, looking for work, graduate or student, working for myself: it fills the fields, checks the
 answer, layout and contrast, and that nothing typed reaches the address or storage). It cannot tell whether real people understand it. Do this with five people who are not analysts:
 
 1. Give each person a phone and say only: "Find out where you stand." Do not explain the page. Note where they hesitate or stop.
