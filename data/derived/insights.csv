@@ -288,3 +288,57 @@ district.poverty.highest,households,50.0,Pitas (Sabah),% households,2024,hies_di
 district.income_median.lowest,households,2525.0,Pantu (Sarawak),RM/month,2024,hies_district,
 district.income_median.highest,households,11404.0,Ulu Langat (Selangor),RM/month,2024,hies_district,
 district.count,households,162,,districts,2024,hies_district,
+pop.total.latest,demography,34389.4,,k,2026,population_malaysia,
+pop.age_15_64.latest,demography,24222.2,,k,2026,population_malaysia,
+pop.share_15_64.latest,demography,70.44,,%,2026,population_malaysia,
+pop.share_15_64.peak,demography,70.44,,%,2026,population_malaysia,Year the working-age share of the population peaked within the published series (an interior peak means the share is already falling).
+pop.share_65_plus.latest,demography,8.36,,%,2026,population_malaysia,
+pop.share_65_plus.2010,demography,4.98,,%,2010,population_malaysia,
+pop.old_age_dependency.latest,demography,11.88,,%,2026,population_malaysia,People 65+ per 100 aged 15-64.
+pop.old_age_dependency.2010,demography,7.37,,%,2010,population_malaysia,
+pop.age_15_64.cagr_since_2010,demography,1.4162,,%/yr,2010..2026,population_malaysia,
+pop.age_65_plus.cagr_since_2010,demography,4.4887,,%/yr,2010..2026,population_malaysia,
+pop.noncitizen_share_15_64.latest,demography,11.1,,%,2026,population_malaysia,Non-citizens as a share of the 15-64 population (DOSM population estimates).
+pop.noncitizen_share_15_64.2010,demography,11.0,,%,2010,population_malaysia,
+pop.lfs_wap_over_population.latest,demography,1.0019,,ratio,2025,"lfs_year,population_malaysia",LFS working-age population (labour force + outside) divided by population aged 15-64. Below 1 = LFS covers fewer people than the population estimate.
+pop.lfs_wap_over_population.min,demography,0.9537,,ratio,2009,"lfs_year,population_malaysia",
+pop.lfs_wap_over_population.max,demography,1.0112,,ratio,1996,"lfs_year,population_malaysia",
+pop.monthly_wap_over_population.max,demography,1.0475,,ratio,2022,"lfs_month,population_malaysia",Average monthly-series working-age population / population aged 15-64. Above 1 means the monthly series covers more people than the population estimate.
+pop.monthly_wap_over_population.latest,demography,1.0107,,ratio,2025,"lfs_month,population_malaysia",
+pop.quarterly_wap_over_population.max_gap,demography,1.0396,,ratio,2022,"lfs_qtr,population_malaysia",
+pop.lf_growth.from_population_pct,demography,67.2105,,%,2010..2024,lfs_year,Share of labour-force growth explained by growth in the working-age population (log decomposition); the rest is participation. Ends 2024 to avoid the 2025 census rebase.
+pop.lf_growth.cagr,demography,2.2945,,%/yr,2010..2024,lfs_year,
+pop.wap_growth.cagr,demography,1.5364,,%/yr,2010..2024,lfs_year,
+gdp.okun.slope,macro,0.0145,,pp per 1pp GDP growth,2016..2026 excl. 2020-22,"gdp_qtr_real,lfs_qtr","OLS of year-on-year change in the unemployment rate on year-on-year real GDP growth, n=31, R2=0.00. Descriptive only; small sample, one country, and unemployment barely moves in this period."
+gdp.okun.r2,macro,0.0042,,R2,,"gdp_qtr_real,lfs_qtr",
+gdp.employment_response.slope,macro,-0.2021,,pp employment growth per 1pp GDP growth,excl. 2020-22,"gdp_qtr_real,lfs_qtr","OLS of employed growth on GDP growth, n=31, R2=0.06. Not a causal elasticity."
+gdp.employment_response.r2,macro,0.0587,,R2,,"gdp_qtr_real,lfs_qtr",
+gdp.yoy.latest,macro,5.5,,%,2026-07,gdp_qtr_real,
+gdp.employed_yoy.latest,macro,1.19,,%,2026-07,lfs_qtr,
+gdp.covid.worst_yoy,macro,-16.9,,%,2020-04,gdp_qtr_real,
+gdp.covid.employed_yoy_at_worst,macro,-1.29,,%,2020-04,lfs_qtr,Employment fell far less than GDP in the worst quarter (wage subsidy period); compare with gdp.covid.worst_yoy.
+gdp.covid.u_rate_yoy_at_worst,macro,1.8,,pp,2020-04,lfs_qtr,
+state.gdp.cagr.highest,macro,5.44,Selangor,%/yr,2015..2024,"gdp_state_real_supply,lfs_state_sex",
+state.gdp.cagr.lowest,macro,1.52,Sabah,%/yr,2015..2024,"gdp_state_real_supply,lfs_state_sex",
+state.gdp_minus_employed.highest,macro,3.79,Pulau Pinang,pp/yr,2015..2024,"gdp_state_real_supply,lfs_state_sex",Real GDP growth minus employment growth: output growth not matched by more jobs (productivity-led or capital-intensive growth).
+state.gdp_minus_employed.lowest,macro,-0.7,Perlis,pp/yr,2015..2024,"gdp_state_real_supply,lfs_state_sex",
+state.corr.gdp_growth_vs_real_wage_growth,macro,-0.3181,,rho,2015..2024,"gdp_state_real_supply,wages_state,cpi_2d_state",Spearman across 15 states. Small sample; correlation is not causation.
+labour_share.latest,macro,33.91,,% of GDP,2025,gdp_annual_nominal_income,"Compensation of employees / GDP at purchasers' prices. Self-employed income sits in operating surplus, so this understates the total labour share (not verified in DOSM notes)."
+labour_share.first,macro,31.73,,% of GDP,2010,gdp_annual_nominal_income,
+labour_share.peak,macro,37.36,,% of GDP,2020,gdp_annual_nominal_income,
+labour_share.trough,macro,31.73,,% of GDP,2010,gdp_annual_nominal_income,
+labour_share.operating_surplus.latest,macro,61.97,,% of GDP,2025,gdp_annual_nominal_income,
+labour_share.coe.cagr,macro,6.6719,,%/yr,2010..2025,gdp_annual_nominal_income,
+labour_share.gdp.cagr,macro,6.2011,,%/yr,2010..2025,gdp_annual_nominal_income,
+coe_per_worker.cagr,macro,3.446,,%/yr,2015..2025,"gdp_annual_nominal_income,productivity_annual","Nominal compensation of employees per worker, from national accounts."
+gdp_per_worker_nominal.cagr,macro,3.7811,,%/yr,2015..2025,"gdp_annual_nominal_income,productivity_annual","Nominal GDP per worker. Compared with coe_per_worker this is like-for-like (both nominal), unlike the real-wage vs constant-price productivity comparison."
+coe_per_worker.latest,macro,41344.0,,RM/yr,2025,"gdp_annual_nominal_income,productivity_annual",
+macro.median_wage_x12_over_coe_per_worker,macro,0.8533,,x,2025,"wages_state,gdp_annual_nominal_income","Annualised survey median wage / national-accounts compensation per worker. Compensation includes employer contributions, bonuses and covers all employed, so it is higher than a median wage."
+macro.mean_wage_x12_over_coe_per_worker,macro,1.1038,,x,2025,"wages_state,gdp_annual_nominal_income",
+macro.median_wage.cagr_same_period,macro,4.2341,,%/yr,2015..2025,wages_state,
+mei.best_lead_months,macro,0,,months,2011..latest excl. 2020-03..2021-12,"mei,lfs_month_sa","Lead (months) at which the leading index's year-on-year change correlates most strongly with the later 12-month change in the SA unemployment rate: r=-0.1, n=166. Descriptive; not a forecasting model."
+mei.best_lead_corr,macro,-0.1,,r,,"mei,lfs_month_sa",
+mei.leading_yoy.latest,macro,2.2046,,%,2026-08,mei,
+mei.leading_diffusion.latest,macro,85.7,,index,2026-08,mei,"Diffusion index: share of leading components rising; above 50 means most are rising (common convention, not verified in DOSM notes)."
+mei.coincident_diffusion.latest,macro,66.7,,index,2026-08,mei,
+mei.leading_yoy.avg_last6,macro,1.4545,,%,2026-03..2026-08,mei,

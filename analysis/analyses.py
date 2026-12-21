@@ -76,6 +76,10 @@ def ym(d):
     return d[:7]
 
 
+def add_year(date, n):
+    return f"{int(date[:4]) + n:04d}{date[4:]}"
+
+
 def add_months(date, n):
     t = int(date[:4]) * 12 + int(date[5:7]) - 1 + n
     return f"{t // 12:04d}-{t % 12 + 1:02d}-01"
@@ -111,6 +115,7 @@ def run(t, add):
     productivity_vs_wages(t, tables, I, add)
     cost_of_living(t, tables, I, add)
     households(t, tables, I, add)
+    macro_links(t, tables, I, add)
 
     bad = [i["key"] for i in ins if isinstance(i["value"], float) and not math.isfinite(i["value"])]
     add("A06", "analysis", "error" if bad else "info", "fail" if bad else "pass",
@@ -493,10 +498,13 @@ def sectors_and_productivity(t, tables, I, add):
     add("A01", "analysis", "error" if abs(resid) > 1 else "info", "fail" if abs(resid) > 1 else "pass",
         "Productivity shift-share adds up exactly (within + between = total change)",
         f"Residual {resid:.4f} RM per worker over {yr(d0)}-{yr(d1)}.")
-    add("A02", "analysis", "info" if gap < 3 else "warning", "pass" if gap < 3 else "warn",
-        "Sum of 5 main sectors reproduces published overall output per worker",
-        f"Computed {P1:,.0f} vs published {p0row['output_employment']:,.0f} RM ({gap:.2f}% apart). "
-        "Overall GDP also includes taxes less subsidies on products, which are not in any sector.")
+    gp = {x["sector"]: x["value"] for x in t["gdp_annual_real_supply"] if x["series"] == "abs" and x["date"] == d1}
+    p6share = 100 * gp["p6"] / gp["p0"]
+    explained = abs(gap - p6share) < 0.15
+    add("A02", "analysis", "info" if explained else "warning", "pass" if explained else "warn",
+        "Sum of 5 main sectors reproduces published overall output per worker, apart from import duties",
+        f"Computed {P1:,.0f} vs published {p0row['output_employment']:,.0f} RM ({gap:.2f}% apart). Import duties (GDP production table sector p6) are "
+        f"{p6share:.2f}% of GDP and belong to no sector, which {'explains' if explained else 'does NOT fully explain'} the gap.")
     period = f"{yr(d0)}..{yr(d1)}"
     S = "productivity_annual"
     I("prod.output_per_worker.end", "productivity", p0row["output_employment"], "RM", d1[:4], S)
@@ -1342,3 +1350,287 @@ def households(t, tables, I, add):
 
 def rows_by(rows, year, col):
     return next(x[col] for x in rows if x["year"] == year)
+
+
+# ----------------------------------------------------------------------------- 14. population, GDP, labour share, leading indicators
+def ols(xs, ys):
+    """Simple least squares y = a + b x. Returns (slope, intercept, r2, n)."""
+    n = len(xs)
+    mx, my = mean(xs), mean(ys)
+    sxx = sum((x - mx) ** 2 for x in xs)
+    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    b = sxy / sxx
+    a = my - b * mx
+    ss_tot = sum((y - my) ** 2 for y in ys)
+    ss_res = sum((y - (a + b * x)) ** 2 for x, y in zip(xs, ys))
+    return b, a, (1 - ss_res / ss_tot if ss_tot else float("nan")), n
+
+
+def macro_links(t, tables, I, add):
+    # ---------- A. population structure and the labour-force denominator
+    pop = {}
+    for x in t["population_malaysia"]:
+        pop[(x["date"][:4], x["sex"], x["age"], x["ethnicity"])] = x["population"]
+    years = sorted({k[0] for k in pop})
+    a014, a1564 = ["0-4", "5-9", "10-14"], ["15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60-64"]
+
+    def grp(y, ages, eth="overall", sex="both"):
+        vals = [pop.get((y, sex, a, eth)) for a in ages]
+        return sum(vals) if all(v is not None for v in vals) else None
+
+    rows = []
+    for y in years:
+        tot, k014, k1564 = pop.get((y, "both", "overall", "overall")), grp(y, a014), grp(y, a1564)
+        if None in (tot, k014, k1564):
+            continue
+        k65 = tot - k014 - k1564
+        nc_tot, nc1564 = pop.get((y, "both", "overall", "other_noncitizen")), grp(y, a1564, "other_noncitizen")
+        rows.append({"year": int(y), "total_k": tot, "age_0_14_k": r(k014, 1), "age_15_64_k": r(k1564, 1), "age_65_plus_k": r(k65, 1),
+                     "share_15_64_pct": r(100 * k1564 / tot, 2), "share_65_plus_pct": r(100 * k65 / tot, 2), "share_0_14_pct": r(100 * k014 / tot, 2),
+                     "old_age_dependency_pct": r(100 * k65 / k1564, 2),
+                     "noncitizen_total_k": nc_tot, "noncitizen_15_64_k": r(nc1564, 1) if nc1564 is not None else None,
+                     "noncitizen_share_of_15_64_pct": r(100 * nc1564 / k1564, 2) if nc1564 is not None else None})
+    tables["an_population_structure"] = rows
+    first, last = rows[0], rows[-1]
+    ly = str(last["year"])
+    S = "population_malaysia"
+    I("pop.total.latest", "demography", last["total_k"], "k", ly, S)
+    I("pop.age_15_64.latest", "demography", last["age_15_64_k"], "k", ly, S)
+    I("pop.share_15_64.latest", "demography", last["share_15_64_pct"], "%", ly, S)
+    pk = max(rows, key=lambda x: x["share_15_64_pct"])
+    I("pop.share_15_64.peak", "demography", pk["share_15_64_pct"], "%", str(pk["year"]), S,
+      note="Year the working-age share of the population peaked within the published series (an interior peak means the share is already falling).")
+    I("pop.share_65_plus.latest", "demography", last["share_65_plus_pct"], "%", ly, S)
+    r10 = next(x for x in rows if x["year"] == 2010)
+    I("pop.share_65_plus.2010", "demography", r10["share_65_plus_pct"], "%", "2010", S)
+    I("pop.old_age_dependency.latest", "demography", last["old_age_dependency_pct"], "%", ly, S, note="People 65+ per 100 aged 15-64.")
+    I("pop.old_age_dependency.2010", "demography", r10["old_age_dependency_pct"], "%", "2010", S)
+    I("pop.age_15_64.cagr_since_2010", "demography", cagr(r10["age_15_64_k"], last["age_15_64_k"], last["year"] - 2010), "%/yr", f"2010..{ly}", S)
+    I("pop.age_65_plus.cagr_since_2010", "demography", cagr(r10["age_65_plus_k"], last["age_65_plus_k"], last["year"] - 2010), "%/yr", f"2010..{ly}", S)
+    if last["noncitizen_share_of_15_64_pct"] is not None and r10["noncitizen_share_of_15_64_pct"] is not None:
+        I("pop.noncitizen_share_15_64.latest", "demography", last["noncitizen_share_of_15_64_pct"], "%", ly, S,
+          note="Non-citizens as a share of the 15-64 population (DOSM population estimates).")
+        I("pop.noncitizen_share_15_64.2010", "demography", r10["noncitizen_share_of_15_64_pct"], "%", "2010", S)
+
+    # LFS working-age population vs population aged 15-64
+    lfy = {x["date"][:4]: x for x in t["lfs_year"]}
+    pm = {}
+    for x in t["lfs_month"]:
+        pm.setdefault(x["date"][:4], []).append(x["lf"] + x["lf_outside"])
+    rec = []
+    for x in rows:
+        y = str(x["year"])
+        if y in lfy:
+            wap = lfy[y]["lf"] + lfy[y]["lf_outside"]
+            row = {"year": x["year"], "lfs_annual_wap_k": r(wap, 1), "population_15_64_k": x["age_15_64_k"], "ratio": r(wap / x["age_15_64_k"], 4)}
+            if y in pm and len(pm[y]) == 12:
+                row["lfs_monthly_avg_wap_k"] = r(mean(pm[y]), 1)
+                row["ratio_monthly"] = r(mean(pm[y]) / x["age_15_64_k"], 4)
+            qs = [q for q in t["lfs_qtr"] if q["date"].startswith(y)]
+            if len(qs) == 4:
+                row["lfs_quarterly_avg_wap_k"] = r(mean(q["lf"] + q["lf_outside"] for q in qs), 1)
+                row["ratio_quarterly"] = r(mean(q["lf"] + q["lf_outside"] for q in qs) / x["age_15_64_k"], 4)
+            rec.append(row)
+    tables["an_wap_reconciliation"] = rec
+    l = rec[-1]
+    I("pop.lfs_wap_over_population.latest", "demography", l["ratio"], "ratio", str(l["year"]), "lfs_year,population_malaysia",
+      note="LFS working-age population (labour force + outside) divided by population aged 15-64. Below 1 = LFS covers fewer people than the population estimate.")
+    lo, hi = min(rec, key=lambda z: z["ratio"]), max(rec, key=lambda z: z["ratio"])
+    I("pop.lfs_wap_over_population.min", "demography", lo["ratio"], "ratio", str(lo["year"]), "lfs_year,population_malaysia")
+    I("pop.lfs_wap_over_population.max", "demography", hi["ratio"], "ratio", str(hi["year"]), "lfs_year,population_malaysia")
+    dev = max(abs(z["ratio"] - 1) for z in rec if z["year"] >= 2010)
+    add("A12", "analysis", "info" if dev <= 0.05 else "warning", "pass" if dev <= 0.05 else "warn",
+        "Annual LFS working-age population matches the population aged 15-64 (2010 onwards)",
+        f"Ratio ranges {min(z['ratio'] for z in rec if z['year'] >= 2010):.3f} to {max(z['ratio'] for z in rec if z['year'] >= 2010):.3f} (largest gap {100 * dev:.1f}%): "
+        "the annual survey table is effectively benchmarked to the population estimate.")
+    mon = [z for z in rec if "ratio_monthly" in z]
+    mx = max(mon, key=lambda z: z["ratio_monthly"])
+    I("pop.monthly_wap_over_population.max", "demography", mx["ratio_monthly"], "ratio", str(mx["year"]), "lfs_month,population_malaysia",
+      note="Average monthly-series working-age population / population aged 15-64. Above 1 means the monthly series covers more people than the population estimate.")
+    I("pop.monthly_wap_over_population.latest", "demography", mon[-1]["ratio_monthly"], "ratio", str(mon[-1]["year"]), "lfs_month,population_malaysia")
+    qmax = max((z for z in rec if "ratio_quarterly" in z and z["year"] >= 2010), key=lambda z: abs(z["ratio_quarterly"] - 1))
+    I("pop.quarterly_wap_over_population.max_gap", "demography", qmax["ratio_quarterly"], "ratio", str(qmax["year"]), "lfs_qtr,population_malaysia")
+    big = mx["ratio_monthly"] - 1 > 0.03
+    add("A16", "analysis", "warning" if big else "info", "warn" if big else "pass",
+        "Monthly and quarterly LFS levels run above the population base that the annual table matches",
+        f"Working-age population versus the population estimate (15-64): annual table within {100 * dev:.1f}% in every year since 2010; "
+        f"quarterly peaks {100 * (qmax['ratio_quarterly'] - 1):+.1f}% in {qmax['year']}; monthly peaks {100 * (mx['ratio_monthly'] - 1):+.1f}% in {mx['year']} "
+        f"(latest {mon[-1]['year']}: {100 * (mon[-1]['ratio_monthly'] - 1):+.1f}%). The gaps peak in the same years as checks D07-D09 (2020-2023), so the level gap between the "
+        "series is probably a population-weighting vintage effect (hypothesis, not confirmed by DOSM). Take RATES from the monthly series; take LEVELS "
+        "(labour force, employed, unemployed) from the annual table where possible, otherwise quarterly, and never mix frequencies on one chart.")
+
+    # LF growth = population growth + participation change (log decomposition, avoids the 2025 census rebase)
+    y0, y1 = "2010", "2024"
+    if y0 in lfy and y1 in lfy:
+        w0, w1 = lfy[y0]["lf"] + lfy[y0]["lf_outside"], lfy[y1]["lf"] + lfy[y1]["lf_outside"]
+        lg = math.log(lfy[y1]["lf"] / lfy[y0]["lf"])
+        wg = math.log(w1 / w0)
+        pg = math.log((lfy[y1]["lf"] / w1) / (lfy[y0]["lf"] / w0))
+        dec = [{"from": y0, "to": y1, "labour_force_log_growth_pct": r(100 * lg, 2), "working_age_pop_log_growth_pct": r(100 * wg, 2),
+                "participation_log_change_pct": r(100 * pg, 2), "pop_share_of_growth_pct": r(100 * wg / lg, 1)}]
+        tables["an_labour_force_growth_decomposition"] = dec
+        I("pop.lf_growth.from_population_pct", "demography", 100 * wg / lg, "%", f"{y0}..{y1}", "lfs_year",
+          note="Share of labour-force growth explained by growth in the working-age population (log decomposition); the rest is participation. Ends 2024 to avoid the 2025 census rebase.")
+        I("pop.lf_growth.cagr", "demography", cagr(lfy[y0]["lf"], lfy[y1]["lf"], 14), "%/yr", f"{y0}..{y1}", "lfs_year")
+        I("pop.wap_growth.cagr", "demography", cagr(w0, w1, 14), "%/yr", f"{y0}..{y1}", "lfs_year")
+
+    # ---------- B. GDP and jobs (quarterly)
+    gq = {}
+    for x in t["gdp_qtr_real"]:
+        gq.setdefault(x["series"], {})[x["date"]] = x["value"]
+    lq = {x["date"]: x for x in t["lfs_qtr"]}
+    qrows = []
+    for d in sorted(gq["growth_yoy"]):
+        d0 = add_year(d, -1)
+        if d in lq and d0 in lq:
+            qrows.append({"date": d, "gdp_yoy_pct": gq["growth_yoy"][d], "employed_yoy_pct": r(pct(lq[d0]["lf_employed"], lq[d]["lf_employed"]), 2),
+                          "u_rate": lq[d]["u_rate"], "u_rate_yoy_pp": r(lq[d]["u_rate"] - lq[d0]["u_rate"], 2),
+                          "lf_yoy_pct": r(pct(lq[d0]["lf"], lq[d]["lf"]), 2)})
+    tables["an_gdp_employment_qtr"] = qrows
+
+    def normal(x):  # periods outside the COVID shock (2020Q1 to 2021Q4 and their year-ago comparisons)
+        return not ("2020-01-01" <= x["date"] <= "2022-10-01")
+
+    nrm = [x for x in qrows if normal(x)]
+    b, a, r2, n = ols([x["gdp_yoy_pct"] for x in nrm], [x["u_rate_yoy_pp"] for x in nrm])
+    S = "gdp_qtr_real,lfs_qtr"
+    I("gdp.okun.slope", "macro", b, "pp per 1pp GDP growth", f"{nrm[0]['date'][:4]}..{nrm[-1]['date'][:4]} excl. 2020-22", S,
+      note=f"OLS of year-on-year change in the unemployment rate on year-on-year real GDP growth, n={n}, R2={r2:.2f}. Descriptive only; small sample, one country, and unemployment barely moves in this period.")
+    I("gdp.okun.r2", "macro", r2, "R2", "", S)
+    b2, a2, r22, n2 = ols([x["gdp_yoy_pct"] for x in nrm], [x["employed_yoy_pct"] for x in nrm])
+    I("gdp.employment_response.slope", "macro", b2, "pp employment growth per 1pp GDP growth", f"excl. 2020-22", S,
+      note=f"OLS of employed growth on GDP growth, n={n2}, R2={r22:.2f}. Not a causal elasticity.")
+    I("gdp.employment_response.r2", "macro", r22, "R2", "", S)
+    ql = qrows[-1]
+    I("gdp.yoy.latest", "macro", ql["gdp_yoy_pct"], "%", ym(ql["date"]), "gdp_qtr_real")
+    I("gdp.employed_yoy.latest", "macro", ql["employed_yoy_pct"], "%", ym(ql["date"]), "lfs_qtr")
+    cov = [x for x in qrows if "2020-01-01" <= x["date"] <= "2021-10-01"]
+    worst = min(cov, key=lambda x: x["gdp_yoy_pct"])
+    I("gdp.covid.worst_yoy", "macro", worst["gdp_yoy_pct"], "%", ym(worst["date"]), "gdp_qtr_real")
+    I("gdp.covid.employed_yoy_at_worst", "macro", worst["employed_yoy_pct"], "%", ym(worst["date"]), "lfs_qtr",
+      note="Employment fell far less than GDP in the worst quarter (wage subsidy period); compare with gdp.covid.worst_yoy.")
+    I("gdp.covid.u_rate_yoy_at_worst", "macro", worst["u_rate_yoy_pp"], "pp", ym(worst["date"]), "lfs_qtr")
+
+    # ---------- C. State GDP vs state jobs
+    sg = {}
+    for x in t["gdp_state_real_supply"]:
+        if x["series"] == "abs" and x["sector"] == "p0":
+            sg[(x["state"], x["date"][:4])] = x["value"]
+    lse = {(x["state"], x["date"][:4]): x for x in t["lfs_state_sex"] if x["sex"] == "both"}
+    all_states = sorted({k[0] for k in sg if k[0] != "Supra"})
+    short = [s for s in all_states if (s, "2015") not in sg or (s, "2024") not in sg]
+    states = [s for s in all_states if s not in short]
+    miss = [s for s in states if (s, "2015") not in lse or (s, "2024") not in lse]
+    add("A13", "analysis", "error" if miss else "info", "fail" if miss else "pass", "State GDP joins with state employment",
+        f"Missing employment: {miss}" if miss else f"{len(states)} states matched (Supra, offshore/unallocated GDP, excluded).")
+    add("A15", "analysis", "warning" if short else "info", "warn" if short else "pass", "State GDP is published for the full 2015-2024 window",
+        (f"Excluded for lack of data: {', '.join(short)} (GDP series starts "
+         f"{min(k[1] for k in sg if k[0] in short)}). Before that its output is probably inside another state (not verified), so the other states' 2015-2024 growth may carry a boundary effect."
+         if short else "All states complete."))
+    sgr = []
+    rw = {z["state"]: z for z in tables.get("an_state_real_growth", [])}
+    for s in states:
+        g = cagr(sg[(s, "2015")], sg[(s, "2024")], 9)
+        e = cagr(lse[(s, "2015")]["lf_employed"], lse[(s, "2024")]["lf_employed"], 9)
+        row = {"state": s, "gdp_cagr_pct": r(g, 2), "employed_cagr_pct": r(e, 2), "gdp_minus_employed_pp": r(g - e, 2),
+               "gdp_per_employed_2024_rm": r(sg[(s, "2024")] * 1e6 / (lse[(s, "2024")]["lf_employed"] * 1e3), 0),
+               "gdp_2024_rm_mil": r(sg[(s, "2024")], 0)}
+        if s in rw:
+            row["real_wage_cagr_robust_pct"] = rw[s]["real_median_cagr_robust_pct"]
+        sgr.append(row)
+    tables["an_state_gdp_jobs"] = sgr
+    S = "gdp_state_real_supply,lfs_state_sex"
+    pr = "2015..2024"
+    hi = max(sgr, key=lambda z: z["gdp_cagr_pct"])
+    lo = min(sgr, key=lambda z: z["gdp_cagr_pct"])
+    I("state.gdp.cagr.highest", "macro", hi["gdp_cagr_pct"], "%/yr", pr, S, label=hi["state"])
+    I("state.gdp.cagr.lowest", "macro", lo["gdp_cagr_pct"], "%/yr", pr, S, label=lo["state"])
+    hi = max(sgr, key=lambda z: z["gdp_minus_employed_pp"])
+    I("state.gdp_minus_employed.highest", "macro", hi["gdp_minus_employed_pp"], "pp/yr", pr, S, label=hi["state"],
+      note="Real GDP growth minus employment growth: output growth not matched by more jobs (productivity-led or capital-intensive growth).")
+    lo = min(sgr, key=lambda z: z["gdp_minus_employed_pp"])
+    I("state.gdp_minus_employed.lowest", "macro", lo["gdp_minus_employed_pp"], "pp/yr", pr, S, label=lo["state"])
+    ok = [z for z in sgr if "real_wage_cagr_robust_pct" in z]
+    if len(ok) >= 10:
+        I("state.corr.gdp_growth_vs_real_wage_growth", "macro", spearman([z["gdp_cagr_pct"] for z in ok], [z["real_wage_cagr_robust_pct"] for z in ok]), "rho", pr,
+          "gdp_state_real_supply,wages_state,cpi_2d_state", note=f"Spearman across {len(ok)} states. Small sample; correlation is not causation.")
+
+    # ---------- D. labour share of income and compensation per worker (nominal vs nominal)
+    gi = {}
+    for x in t["gdp_annual_nominal_income"]:
+        if x["series"] == "abs":
+            gi.setdefault(x["date"][:4], {})[x["component"]] = x["value"]
+    emp = {x["date"][:4]: x["employment"] for x in t["productivity_annual"] if x["sector"] == "p0" and x["series"] == "abs"}
+    wsv = {x["date"][:4]: x for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
+    lrows = []
+    for y in sorted(gi):
+        g = gi[y]
+        row = {"year": int(y), "gdp_rm_mil": g["i0"], "coe_rm_mil": g["i1"], "gos_rm_mil": g["i2"], "net_taxes_rm_mil": g["i3"],
+               "labour_share_pct": r(100 * g["i1"] / g["i0"], 2), "operating_surplus_share_pct": r(100 * g["i2"] / g["i0"], 2),
+               "net_taxes_share_pct": r(100 * g["i3"] / g["i0"], 2)}
+        if y in emp:
+            row["employment_k"] = emp[y]
+            row["coe_per_worker_rm"] = r(g["i1"] * 1e6 / (emp[y] * 1e3), 0)
+            row["gdp_per_worker_nominal_rm"] = r(g["i0"] * 1e6 / (emp[y] * 1e3), 0)
+        if y in wsv:
+            row["survey_median_wage_x12_rm"] = wsv[y]["wages_median"] * 12
+            row["survey_mean_wage_x12_rm"] = wsv[y]["wages_mean"] * 12
+        lrows.append(row)
+    tables["an_labour_share"] = lrows
+    bad = [z["year"] for z in lrows if not 0 < z["labour_share_pct"] < 100]
+    add("A14", "analysis", "error" if bad else "info", "fail" if bad else "pass", "Labour share of GDP is between 0 and 100% in every year",
+        f"Invalid years: {bad}" if bad else f"{len(lrows)} years.")
+    a, l = lrows[0], lrows[-1]
+    S = "gdp_annual_nominal_income"
+    I("labour_share.latest", "macro", l["labour_share_pct"], "% of GDP", str(l["year"]), S,
+      note="Compensation of employees / GDP at purchasers' prices. Self-employed income sits in operating surplus, so this understates the total labour share (not verified in DOSM notes).")
+    I("labour_share.first", "macro", a["labour_share_pct"], "% of GDP", str(a["year"]), S)
+    pk = max(lrows, key=lambda z: z["labour_share_pct"])
+    tr = min(lrows, key=lambda z: z["labour_share_pct"])
+    I("labour_share.peak", "macro", pk["labour_share_pct"], "% of GDP", str(pk["year"]), S)
+    I("labour_share.trough", "macro", tr["labour_share_pct"], "% of GDP", str(tr["year"]), S)
+    I("labour_share.operating_surplus.latest", "macro", l["operating_surplus_share_pct"], "% of GDP", str(l["year"]), S)
+    I("labour_share.coe.cagr", "macro", cagr(a["coe_rm_mil"], l["coe_rm_mil"], l["year"] - a["year"]), "%/yr", f"{a['year']}..{l['year']}", S)
+    I("labour_share.gdp.cagr", "macro", cagr(a["gdp_rm_mil"], l["gdp_rm_mil"], l["year"] - a["year"]), "%/yr", f"{a['year']}..{l['year']}", S)
+    pw = [z for z in lrows if "coe_per_worker_rm" in z]
+    p0, p1 = pw[0], pw[-1]
+    n_ = p1["year"] - p0["year"]
+    pper = f"{p0['year']}..{p1['year']}"
+    S2 = "gdp_annual_nominal_income,productivity_annual"
+    I("coe_per_worker.cagr", "macro", cagr(p0["coe_per_worker_rm"], p1["coe_per_worker_rm"], n_), "%/yr", pper, S2,
+      note="Nominal compensation of employees per worker, from national accounts.")
+    I("gdp_per_worker_nominal.cagr", "macro", cagr(p0["gdp_per_worker_nominal_rm"], p1["gdp_per_worker_nominal_rm"], n_), "%/yr", pper, S2,
+      note="Nominal GDP per worker. Compared with coe_per_worker this is like-for-like (both nominal), unlike the real-wage vs constant-price productivity comparison.")
+    I("coe_per_worker.latest", "macro", p1["coe_per_worker_rm"], "RM/yr", str(p1["year"]), S2)
+    I("macro.median_wage_x12_over_coe_per_worker", "macro", p1["survey_median_wage_x12_rm"] / p1["coe_per_worker_rm"], "x", str(p1["year"]), "wages_state,gdp_annual_nominal_income",
+      note="Annualised survey median wage / national-accounts compensation per worker. Compensation includes employer contributions, bonuses and covers all employed, so it is higher than a median wage.")
+    I("macro.mean_wage_x12_over_coe_per_worker", "macro", p1["survey_mean_wage_x12_rm"] / p1["coe_per_worker_rm"], "x", str(p1["year"]), "wages_state,gdp_annual_nominal_income")
+    nom = [z for z in pw if z["year"] in (p0["year"], p1["year"])]
+    I("macro.median_wage.cagr_same_period", "macro", cagr(wsv[str(p0["year"])]["wages_median"], wsv[str(p1["year"])]["wages_median"], n_), "%/yr", pper, "wages_state")
+
+    # ---------- E. leading indicators vs unemployment
+    mei = {x["date"]: x for x in t["mei"]}
+    usa = {x["date"]: x["u_rate"] for x in t["lfs_month_sa"]}
+    mdates = sorted(mei)
+    lead_yoy = {d: 100 * (mei[d]["leading"] / mei[add_months(d, -12)]["leading"] - 1) for d in mdates if add_months(d, -12) in mei}
+    du12 = {d: usa[d] - usa[add_months(d, -12)] for d in usa if add_months(d, -12) in usa}
+    cov = lambda d: "2020-03-01" <= d <= "2021-12-01"
+    lag_rows = []
+    for L in (0, 3, 6, 9, 12):
+        pairs = [(lead_yoy[d], du12[add_months(d, L)]) for d in sorted(lead_yoy) if add_months(d, L) in du12 and d >= "2011-01-01"]
+        ex = [(x, y) for (x, y), d in zip(pairs, [d for d in sorted(lead_yoy) if add_months(d, L) in du12 and d >= "2011-01-01"])
+              if not cov(d) and not cov(add_months(d, L))]
+        lag_rows.append({"lead_months": L, "corr_all": r(pearson([p[0] for p in pairs], [p[1] for p in pairs]), 3), "n_all": len(pairs),
+                         "corr_ex_covid": r(pearson([p[0] for p in ex], [p[1] for p in ex]), 3), "n_ex_covid": len(ex)})
+    tables["an_leading_vs_unemployment"] = lag_rows
+    best = max(lag_rows, key=lambda z: abs(z["corr_ex_covid"]))
+    I("mei.best_lead_months", "macro", best["lead_months"], "months", "2011..latest excl. 2020-03..2021-12", "mei,lfs_month_sa",
+      note=f"Lead (months) at which the leading index's year-on-year change correlates most strongly with the later 12-month change in the SA unemployment rate: r={best['corr_ex_covid']}, n={best['n_ex_covid']}. Descriptive; not a forecasting model.")
+    I("mei.best_lead_corr", "macro", best["corr_ex_covid"], "r", "", "mei,lfs_month_sa")
+    lm = mdates[-1]
+    I("mei.leading_yoy.latest", "macro", lead_yoy[lm], "%", ym(lm), "mei")
+    I("mei.leading_diffusion.latest", "macro", mei[lm]["leading_diffusion"], "index", ym(lm), "mei",
+      note="Diffusion index: share of leading components rising; above 50 means most are rising (common convention, not verified in DOSM notes).")
+    I("mei.coincident_diffusion.latest", "macro", mei[lm]["coincident_diffusion"], "index", ym(lm), "mei")
+    ly = [lead_yoy[d] for d in mdates[-6:] if d in lead_yoy]
+    I("mei.leading_yoy.avg_last6", "macro", mean(ly), "%", f"{ym(mdates[-6])}..{ym(lm)}", "mei")
