@@ -280,6 +280,24 @@
   };
 
   /** One hundred squares for one percentage. */
+  /** Two values side by side as thick bars. a, b: {label, value}. opts {fmt, title}. */
+  LM.versus = function (a, b, opts = {}) {
+    const { wrap, holder } = mk(), fmt = opts.fmt || ((x) => n(x, 0));
+    wrap.append(holder, LM.altTable([{ label: opts.title || "", pts: [[0, a.value], [1, b.value]], cats: [a.label, b.label] }], { cat: true, fmt }));
+    const draw = () => {
+      const W = Math.max(240, holder.clientWidth || 320), room = Math.max(fmt(a.value).length, fmt(b.value).length) * 12 + 16, H = 128, max = Math.max(a.value, b.value, 1e-9);
+      const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": lbl(opts.title) });
+      [a, b].forEach((it, i) => {
+        const y = 4 + i * 62, w = Math.max(6, (W - room) * (it.value / max));
+        svg.append(sv("text", { class: "bar-l", x: 0, y: y + 12 }, cut(it.label, Math.floor(W / 7))), sv("rect", { class: "vs-bar " + (i === 0 ? "vs-a" : "vs-b"), x: 0, y: y + 20, width: w, height: 30, rx: 6 }),
+          sv("text", { class: "vs-v", x: w + 8, y: y + 42 }, fmt(it.value)));
+      });
+      holder.replaceChildren(svg);
+    };
+    LM.afterMount(wrap, draw);
+    return wrap;
+  };
+
   LM.waffle = function (pct, opts = {}) {
     const { wrap } = mk(), on = Math.max(0, Math.min(100, Math.round(pct)));
     const svg = sv("svg", { viewBox: "0 0 120 120", class: "waffle", role: "img", "aria-label": lbl(opts.title || opts.label) });
