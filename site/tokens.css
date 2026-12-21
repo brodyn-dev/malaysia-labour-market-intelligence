@@ -1,0 +1,41 @@
+/* Almanac tokens, light and dark. Colours are written in hex (converted from the theme's oklch values) so every tool that reads computed colours can parse them. */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms; --dur-short: 220ms;
+  --container: 1440px; --gutter: 32px; --gap-columns: 24px; --sidebar: 15.5rem; --topbar: 3.5rem;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-tooltip: 600;
+  --color-paper: #c4cbd2; --color-paper-2: #bbc2c8; --color-paper-3: #aeb5bb;
+  --color-ink: #060e15; --color-ink-2: #182027; --color-muted: #3b434b;
+  --color-rule: #a1a9af; --color-rule-2: #2b343b;
+  --color-accent: #970d63; --color-accent-2: #76004b; --color-accent-ink: #f2f6f9; --color-focus: #9d0367;
+  --color-sheet: #e5eaef; --color-error: #be2323; --color-success: #21763c; --color-warn: #845b00;
+  --series-1: #970d63; --series-2: #182027; --series-3: #006469; --series-4: #845b00; --series-5: #0e5794; --series-6: #3b434b;
+  --font-display: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Newsreader", ui-serif, Georgia, serif;
+  --font-outlier: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --radius-card: 0; --radius-pill: 2px; --rule-hair: 1px; --rule-bar: 2px; --shadow-card: none;
+  --tracking-display: -0.02em; --display-weight: 600;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #151b21; --color-paper-2: #0f151a; --color-paper-3: #080e13;
+  --color-ink: #e7ecf0; --color-ink-2: #d3d8dc; --color-muted: #a5acb2;
+  --color-rule: #373e44; --color-rule-2: #96a0a7;
+  --color-accent: #f072b3; --color-accent-2: #ff93cb; --color-accent-ink: #060e15; --color-focus: #fe7fc0;
+  --color-sheet: #21272d; --color-error: #ff8579; --color-success: #6cc581; --color-warn: #dcaf61;
+  --series-1: #f072b3; --series-2: #d3d8dc; --series-3: #64c3c8; --series-4: #dcaf61; --series-5: #7fb6ee; --series-6: #a5acb2;
+}
+/* Print is always the light, plain paper version. */
+@media print {
+  :root, :root[data-theme="dark"] {
+    --color-paper: #fcfcfc; --color-paper-2: #fcfcfc; --color-paper-3: #eeeeee; --color-sheet: #fcfcfc;
+    --color-ink: #0c0c0c; --color-ink-2: #111111; --color-muted: #444444; --color-rule: #bbbbbb; --color-rule-2: #333333;
+    --color-accent: #970d63; --color-accent-2: #76004b; --color-accent-ink: #fcfcfc; --color-focus: #970d63;
+    --color-error: #a3231b; --color-success: #1d6b3a; --color-warn: #8a4b00;
+    --series-1: #970d63; --series-2: #182027; --series-3: #006469; --series-4: #845b00; --series-5: #0e5794; --series-6: #555555;
+  }
+}

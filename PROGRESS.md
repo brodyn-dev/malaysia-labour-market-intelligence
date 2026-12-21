@@ -19,6 +19,15 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Reka bentuk fasa 3: Hallmark redesign (tema Almanac)
+
+- User marah kerana aku menolak guna skill `hallmark` dengan alasan peraturan dalam penerangan skill itu sendiri ("jangan pakai pada reka bentuk sedia ada kecuali user sebut namanya"); itu bukan peraturan user. Pengajaran: jangan pegang syarat dalam penerangan skill lebih ketat daripada niat jelas user; D Azi dibina dengan skill itu.
+- Dijalankan `hallmark redesign` full, skop app screen: pra-semak (`sloplint --before`: 8 FAIL, 22 REFLEX), tema Almanac (dilihat gambarnya dan dibaca fail temanya), scaffold `tokens.css` + `base.css`, `style.css` ditulis semula dengan cap Hallmark dan token ruang/warna sahaja. Browser untuk render: `CHROME_PATH` ke Edge.
+- Hasil: kertas slate + helaian cetak pucat, satu magenta, garis dua berat, sudut segi empat, angka mono, prosa serif. Eyebrow dan huruf besar berjarak dibuang (lantai skill melarangnya; aku sendiri baru menambahnya meniru D Azi). CTA di halaman depan kini `div` dengan pautan butang sebenar. Kepala jadual melekit hanya pada jadual boleh isih. `<meta description>` ditambah.
+- Pengesahan: sloplint 0 FAIL, 0 REFLEX (satu WARN F4, satu waiver 72 pada rekod), `--kept` lulus (pautan, cangkuk skrip), audit penuh CLEAN, dilihat dalam pelayar (cerah, gelap).
+- **Fon tidak disertakan:** tema menamakan Hanken Grotesk, Newsreader, IBM Plex Mono; CSP melarang CDN dan memuat turun fail fon perlu kelulusan user. Tapak guna fon sistem (Segoe UI, Georgia, Consolas) sehingga fon ditempatkan sendiri (kemudian `NOTICE.md`).
+- **Belum:** 16 halaman kandungan tidak disusun semula (hanya sistem, shell dan halaman depan); belum diuji di Linux CI; ulasan "finish review" Hallmark dalam konteks segar tidak dijalankan; tiada ujian pelawat sebenar. `.hallmark/` dan `site/.hallmark/` diabaikan git.
+
 ## 2026-12-21 — Reka bentuk fasa 2: rujuk projek D Azi (app shell)
 
 - User tegur lagi: "kau tak pernah rujuk projek ni" (tunjuk D Azi). Betul: skill menamakan D Azi sebagai penanda aras tetapi aku hanya membaca teks skill, tidak membuka kod D Azi (`PROJECT/D Azi/site/styles.css`). Kini dibaca dan corak diambil (bukan data/jenama klien): app shell, dataran kelabu + panel putih, eyebrow, hero + tile. Dicatat dalam `docs/design-principles.md`.
