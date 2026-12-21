@@ -238,6 +238,62 @@
       cav("A11"), cav("W05"));
   }
 
+
+  // ------------------------------------------------------------------ sector productivity
+  const SECTORS = { agriculture: ["Agriculture", "Pertanian"], mining: ["Mining and quarrying", "Perlombongan dan pengkuarian"], manufacturing: ["Manufacturing", "Pembuatan"], construction: ["Construction", "Pembinaan"], services: ["Services", "Perkhidmatan"], overall: ["Whole economy", "Seluruh ekonomi"] };
+  const BY_CODE = { p1: "agriculture", p2: "mining", p3: "manufacturing", p4: "construction", p5: "services" };
+  const sec = (k) => t(...SECTORS[k]);
+
+  function sectors() {
+    const span = LM.per("prod.output_per_worker.cagr").replace("..", "-");
+    const f = (d) => (x) => (x == null ? "—" : n(x, d));
+    const rm0 = (x) => n(x, 0);
+    const ss = LM.rows("an_productivity_shiftshare").map((r) => ({ ...r, name: sec(BY_CODE[r.code]) }));
+    const qt = LM.rows("an_sector_productivity_qtr").map((r) => ({ ...r, name: sec(BY_CODE[r.code]) }));
+    const subs = LM.rows("an_subsector_productivity"), pri = LM.rows("an_priority_sectors"), st = LM.rows("an_state_gdp_jobs");
+    const lines = Object.keys(SECTORS).map((k, i) => ser("an_sector_productivity_path", "date", k, sec(k), i === 5 ? 5 : i));
+    const stateGap = st.map((r) => ({ ...r, gap: r.gdp_minus_employed_pp }));
+    return page(t("Sector productivity", "Produktiviti sektor"),
+      t(`Output per worker, by sector. Output means real value added (volume, base-year prices), so it is not comparable with pay in current ringgit. Over ${span} output per worker grew ${v("prod.output_per_worker.cagr")}% a year, and ${v("prod.shiftshare.within_pct", 0)}% of the gain came from sectors getting more productive, not from workers moving to higher-output sectors.`,
+        `Output setiap pekerja mengikut sektor. Output bermaksud nilai tambah benar (isi padu, harga tahun asas), maka tidak setanding dengan gaji dalam ringgit semasa. Sepanjang ${span} output setiap pekerja tumbuh ${v("prod.output_per_worker.cagr")}% setahun, dan ${v("prod.shiftshare.within_pct", 0)}% daripada kenaikan datang daripada sektor yang menjadi lebih produktif, bukan pekerja berpindah ke sektor output lebih tinggi.`),
+      h("div", { class: "kpis" },
+        kpi(t("Output per worker", "Output setiap pekerja"), `RM ${v("prod.output_per_worker.end", 0)}`, LM.per("prod.output_per_worker.end")),
+        kpi(t("Growth per year", "Pertumbuhan setahun"), `${v("prod.output_per_worker.cagr")}${t("%/yr", "%/thn")}`, span),
+        kpi(t("Gain from within sectors", "Kenaikan dalam sektor"), `${v("prod.shiftshare.within_pct", 0)}%`, t(`${v("prod.shiftshare.between_pct", 0)}% from workers moving between sectors`, `${v("prod.shiftshare.between_pct", 0)}% daripada pekerja berpindah antara sektor`)),
+        kpi(t("Latest quarter", "Suku tahun terkini"), `${sgn(LM.val("prod.qtr.output_per_worker_yoy"))}%`, t(`output per worker vs a year earlier (${LM.pd("prod.qtr.output_per_worker_yoy")})`, `output setiap pekerja berbanding setahun lalu (${LM.pd("prod.qtr.output_per_worker_yoy")})`))),
+      h("div", { class: "grid" },
+        card(t("Output per worker by sector", "Output setiap pekerja mengikut sektor"), t("Each line is indexed to its own starting year (= 100), so growth can be compared even though the levels differ widely.", "Setiap garisan diindeks kepada tahun mulanya sendiri (= 100), maka pertumbuhan boleh dibandingkan walaupun paras berbeza jauh."),
+          LM.line(lines, { xKind: "y", ref: 100, title: t("Output per worker by sector, start year = 100", "Output setiap pekerja mengikut sektor, tahun mula = 100") }),
+          t("Annual series. Index values show growth since the start year, not which sector is more productive.", "Siri tahunan. Nilai indeks menunjukkan pertumbuhan sejak tahun mula, bukan sektor mana lebih produktif.")),
+        card(t("Level of output per worker", "Paras output setiap pekerja"), t(`${LM.raw("prod.sector.highest_level")?.label} has few workers and very high output per worker, which squeezes the other bars; the values are in the data table.`, `${LM.raw("prod.sector.highest_level")?.label} mempunyai sedikit pekerja dan output setiap pekerja sangat tinggi, yang memampatkan bar lain; nilai ada dalam jadual data.`),
+          LM.bars([...ss].sort((a, b) => b.output_per_worker_end - a.output_per_worker_end).map((r) => ({ label: r.name, value: r.output_per_worker_end })), { fmt: rm0, unit: "", title: t("Output per worker by sector (RM)", "Output setiap pekerja mengikut sektor (RM)") })),
+        card(t("Gain inside each sector", "Kenaikan dalam setiap sektor"), t("How much each sector's own productivity change added to the economy-wide change in output per worker (RM per worker). Weighted by the sector's average share of jobs.", "Berapa banyak perubahan produktiviti sendiri setiap sektor menambah perubahan output setiap pekerja seluruh ekonomi (RM setiap pekerja). Ditimbang dengan purata bahagian pekerjaan sektor."),
+          LM.bars([...ss].sort((a, b) => b.within_contrib_rm - a.within_contrib_rm).map((r) => ({ label: r.name, value: r.within_contrib_rm })), { fmt: rm0, title: t("Contribution from within each sector (RM per worker)", "Sumbangan dalam setiap sektor (RM setiap pekerja)") })),
+        card(t("Gain from moving between sectors", "Kenaikan daripada berpindah antara sektor"), t("Positive: a sector with above-average output gained share of jobs, or one with below-average output lost share, which raises the economy-wide average. Negative: the reverse.", "Positif: sektor dengan output melebihi purata menambah bahagian pekerjaan, atau yang di bawah purata kehilangan bahagian, lalu menaikkan purata seluruh ekonomi. Negatif: sebaliknya."),
+          LM.bars([...ss].sort((a, b) => b.between_contrib_rm - a.between_contrib_rm).map((r) => ({ label: r.name, value: r.between_contrib_rm })), { fmt: rm0, title: t("Contribution from job shifts between sectors (RM per worker)", "Sumbangan peralihan pekerjaan antara sektor (RM setiap pekerja)") }),
+          t("The two contributions add up exactly to the total change (data check A01).", "Kedua-dua sumbangan berjumlah tepat perubahan keseluruhan (semakan data A01).")),
+        card(t("Latest quarter, by sector", "Suku tahun terkini, mengikut sektor"), t(`Output per worker compared with the same quarter a year earlier (${LM.pd("prod.qtr.output_per_worker_yoy")}). One quarter is noisy; use it for direction, not trend.`, `Output setiap pekerja berbanding suku tahun sama setahun lalu (${LM.pd("prod.qtr.output_per_worker_yoy")}). Satu suku tahun bergelora; gunakan untuk arah, bukan trend.`),
+          LM.bars([...qt].sort((a, b) => b.output_per_worker_yoy_pct - a.output_per_worker_yoy_pct).map((r) => ({ label: r.name, value: r.output_per_worker_yoy_pct })), { unit: "%", title: t("Output per worker, change vs a year earlier by sector (%)", "Output setiap pekerja, perubahan berbanding setahun lalu mengikut sektor (%)") })),
+        card(t("Shift-share table", "Jadual shift-share"), t(`Five main sectors, ${span}. Shares of jobs, output per worker at the start and end, and the two contributions. Import duties belong to no sector, so the five sectors fall slightly short of the published total (data check A02).`, `Lima sektor utama, ${span}. Bahagian pekerjaan, output setiap pekerja pada awal dan akhir, dan dua sumbangan. Duti import tidak tergolong dalam sektor, maka lima sektor sedikit kurang daripada jumlah diterbitkan (semakan data A02).`), LM.sortTable([
+          { key: "name", label: t("Sector", "Sektor") }, { key: "employment_share_start", label: t("Job share, start %", "Bahagian kerja, awal %"), fmt: f(1) }, { key: "employment_share_end", label: t("Job share, end %", "Bahagian kerja, akhir %"), fmt: f(1) },
+          { key: "output_per_worker_start", label: t("Output / worker, start RM", "Output / pekerja, awal RM"), fmt: f(0) }, { key: "output_per_worker_end", label: t("Output / worker, end RM", "Output / pekerja, akhir RM"), fmt: f(0) },
+          { key: "output_per_worker_cagr_pct", label: t("Growth %/yr", "Pertumbuhan %/thn"), fmt: f(2) }, { key: "within_contrib_rm", label: t("Within RM", "Dalam RM"), fmt: f(0) }, { key: "between_contrib_rm", label: t("Between RM", "Antara RM"), fmt: f(0) }], ss, { label: t("Shift-share table", "Jadual shift-share") }),
+          t("Click a column heading to sort. Contributions use the average of the start and end values, so they sum exactly.", "Klik tajuk lajur untuk isih. Sumbangan guna purata nilai awal dan akhir, maka berjumlah tepat."), true),
+        card(t("Manufacturing and services subsectors", "Subsektor pembuatan dan perkhidmatan"), t(`${subs.length} subsectors, latest year. Output per worker and its growth, with the number of workers.`, `${subs.length} subsektor, tahun terkini. Output setiap pekerja dan pertumbuhannya, dengan bilangan pekerja.`), LM.sortTable([
+          { key: "subsector", label: t("Subsector", "Subsektor") }, { key: "employment_k", label: t("Workers, thousands", "Pekerja, ribu"), fmt: f(0) }, { key: "output_per_worker", label: t("Output / worker RM", "Output / pekerja RM"), fmt: f(0) }, { key: "output_per_worker_cagr_pct", label: t("Growth %/yr", "Pertumbuhan %/thn"), fmt: f(2) }], subs, { label: t("Subsector table", "Jadual subsektor"), sort: "output_per_worker", dir: -1 }),
+          t("Subsector names are DOSM's English names.", "Nama subsektor ialah nama Inggeris DOSM."), true),
+        card(t("Selected industries (DOSM special series)", "Industri terpilih (siri khas DOSM)"), t(`${pri.length} industries that DOSM publishes separately from the main sectors; they overlap with the sectors above, so do not add them up.`, `${pri.length} industri yang DOSM terbitkan berasingan daripada sektor utama; ia bertindih dengan sektor di atas, maka jangan jumlahkan.`), LM.sortTable([
+          { key: "sector", label: t("Industry", "Industri") }, { key: "output_per_worker", label: t("Output / worker RM", "Output / pekerja RM"), fmt: f(0) }, { key: "output_per_worker_cagr_pct", label: t("Growth %/yr", "Pertumbuhan %/thn"), fmt: f(2) }], pri, { label: t("Selected industries", "Industri terpilih"), sort: "output_per_worker", dir: -1 }),
+          t("Industry names are DOSM's English names.", "Nama industri ialah nama Inggeris DOSM."), true),
+        card(t("GDP per employed person, by state", "KDNK setiap pekerja, mengikut negeri"), t("Real GDP divided by employed people in the latest year of state GDP. States differ in industry mix, so a higher figure is not the same as a better-run economy.", "KDNK benar dibahagi bilangan bekerja pada tahun terkini KDNK negeri. Negeri berbeza campuran industri, maka angka lebih tinggi bukan bermaksud ekonomi diurus lebih baik."),
+          LM.bars([...st].sort((a, b) => b.gdp_per_employed_2024_rm - a.gdp_per_employed_2024_rm).map((r) => ({ label: r.state, value: r.gdp_per_employed_2024_rm })), { fmt: rm0, title: t("GDP per employed person by state (RM)", "KDNK setiap pekerja mengikut negeri (RM)") })),
+        card(t("GDP growth versus job growth, by state", "Pertumbuhan KDNK berbanding pekerjaan, mengikut negeri"), t("Average yearly growth of GDP and of employment over the common window. The gap shows where output grew faster than jobs.", "Purata pertumbuhan tahunan KDNK dan pekerjaan sepanjang tempoh sepunya. Jurang menunjukkan di mana output tumbuh lebih pantas daripada pekerjaan."), LM.sortTable([
+          { key: "state", label: t("State", "Negeri") }, { key: "gdp_cagr_pct", label: t("GDP growth %/yr", "Pertumbuhan KDNK %/thn"), fmt: f(2) }, { key: "employed_cagr_pct", label: t("Job growth %/yr", "Pertumbuhan pekerjaan %/thn"), fmt: f(2) },
+          { key: "gap", label: t("Gap, points", "Jurang, mata"), fmt: f(2) }, { key: "real_wage_cagr_robust_pct", label: t("Real wage growth %/yr", "Pertumbuhan gaji sebenar %/thn"), fmt: f(2) }], stateGap, { label: t("State GDP and jobs", "KDNK dan pekerjaan negeri"), sort: "gap", dir: -1 }),
+          t("Click a column heading to sort.", "Klik tajuk lajur untuk isih."), true)),
+      cav("A15"), cav("A02"));
+  }
+
   // ------------------------------------------------------------------ economy
   function economy() {
     return page(t("Economy and jobs", "Ekonomi dan pekerjaan"), t("How growth, trade and industrial activity relate to employment. Correlations are descriptive, not causal.", "Hubungan pertumbuhan, perdagangan dan aktiviti perindustrian dengan pekerjaan. Korelasi bersifat deskriptif, bukan sebab-akibat."),
@@ -310,6 +366,7 @@
     { id: "prices", en: "Prices", ms: "Harga", render: prices },
     { id: "states", en: "States", ms: "Negeri", render: states },
     { id: "districts", en: "Districts", ms: "Daerah", render: districts },
+    { id: "sectors", en: "Sector productivity", ms: "Produktiviti sektor", render: sectors },
     { id: "economy", en: "Economy", ms: "Ekonomi", render: economy },
     { id: "people", en: "People", ms: "Penduduk", render: people },
     { id: "quality", en: "Data quality", ms: "Kualiti data", render: quality });

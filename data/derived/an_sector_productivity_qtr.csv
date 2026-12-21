@@ -1,0 +1,6 @@
+code,sector,date,gdp_yoy_pct,employment_yoy_pct,output_per_worker_yoy_pct,output_per_hour_yoy_pct
+p1,Agriculture,2026-07-01,1.4,0.6,0.7,1.9
+p2,Mining and quarrying,2026-07-01,-6.1,-0.6,-5.5,-5.0
+p3,Manufacturing,2026-07-01,7.7,0.3,7.4,6.9
+p4,Construction,2026-07-01,5.9,0.5,5.4,6.4
+p5,Services,2026-07-01,5.8,1.6,4.1,4.2

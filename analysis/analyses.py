@@ -484,7 +484,10 @@ def sectors_and_productivity(t, tables, I, add):
         s0, s1 = a0["employment"] / emp0, a1["employment"] / emp1
         p0_, p1_ = a0["gdp"] / a0["employment"] * 1000, a1["gdp"] / a1["employment"] * 1000
         w = (s0 + s1) / 2 * (p1_ - p0_)
-        bt = (p0_ + p1_) / 2 * (s1 - s0)
+        # Between-sector effect measured against the economy-wide average level, so a sector with above-average output that gains
+        # job share counts as positive and one with below-average output that gains share counts as negative. The sum is unchanged
+        # because the job-share changes add to zero.
+        bt = ((p0_ + p1_) / 2 - (P0 + P1) / 2) * (s1 - s0)
         within += w
         between += bt
         ss.append({"code": c, "sector": names[c], "employment_k_start": a0["employment"], "employment_k_end": a1["employment"],
@@ -493,6 +496,16 @@ def sectors_and_productivity(t, tables, I, add):
                    "output_per_worker_cagr_pct": r(cagr(p0_, p1_, n_years), 2),
                    "within_contrib_rm": r(w, 0), "between_contrib_rm": r(bt, 0)})
     tables["an_productivity_shiftshare"] = ss
+    # Output per worker by main sector, each indexed to the base year = 100 (same years as the shift-share).
+    key = {"p1": "agriculture", "p2": "mining", "p3": "manufacturing", "p4": "construction", "p5": "services", "p0": "overall"}
+    path = []
+    for d in sorted({x["date"] for x in pa}):
+        row = {"date": d}
+        for c, k in key.items():
+            cur, base = cell.get((c, d)), cell[(c, d0)]
+            row[k] = r(100 * (cur["gdp"] / cur["employment"]) / (base["gdp"] / base["employment"]), 2) if cur and cur["employment"] else None
+        path.append(row)
+    tables["an_sector_productivity_path"] = path
     resid = (P1 - P0) - (within + between)
     p0row = cell[("p0", d1)]
     gap = abs(P1 - p0row["output_employment"]) / p0row["output_employment"] * 100
@@ -556,6 +569,14 @@ def sectors_and_productivity(t, tables, I, add):
     I("prod.qtr.output_per_hour_yoy", "productivity", ql["output_hour"], "%", ym(ql["date"]), "productivity_qtr")
     I("prod.qtr.gdp_yoy", "productivity", ql["gdp"], "%", ym(ql["date"]), "productivity_qtr")
     I("prod.qtr.employment_yoy", "productivity", ql["employment"], "%", ym(ql["date"]), "productivity_qtr")
+    qn = {"p1": "agriculture", "p2": "mining", "p3": "manufacturing", "p4": "construction", "p5": "services"}
+    qrows = []
+    for c, k in qn.items():
+        z = [x for x in t["productivity_qtr"] if x["sector"] == c and x["series"] == "growth_yoy" and x["date"] == ql["date"]]
+        if z:
+            qrows.append({"code": c, "sector": names[c], "date": ql["date"], "gdp_yoy_pct": z[0]["gdp"], "employment_yoy_pct": z[0]["employment"],
+                          "output_per_worker_yoy_pct": z[0]["output_employment"], "output_per_hour_yoy_pct": z[0]["output_hour"]})
+    tables["an_sector_productivity_qtr"] = qrows
 
 
 # ----------------------------------------------------------------------------- 9. survey wages

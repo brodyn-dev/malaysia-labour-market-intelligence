@@ -2,10 +2,10 @@
 
 ## Status semasa (kemas kini 2026-12-21)
 
-- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 10 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Harga, Negeri, Daerah, Ekonomi, Penduduk, Kualiti data. Repo GitHub kekal PRIVATE.
+- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 11 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Harga, Negeri, Daerah, Produktiviti sektor, Ekonomi, Penduduk, Kualiti data. Repo GitHub kekal PRIVATE.
 - Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 73 semakan data (0 gagal, 18 amaran).
 - Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
-- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: shift-share produktiviti, CPI berpendapatan rendah/bandar-luar bandar, persentil, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
+- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: CPI berpendapatan rendah/bandar-luar bandar, persentil, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
 - **Belum diuji:** pembaca skrin, telefon sebenar, cetak/PDF (skrip: `docs/manual-test.md`); laluan commit bot dengan data DOSM baharu.
 
 ## Isu terbuka
@@ -18,6 +18,14 @@
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
+
+## 2026-12-21 — Halaman Produktiviti sektor, dan pembetulan shift-share
+
+- Halaman baharu `#/sectors`: output setiap pekerja mengikut sektor (indeks 2015 = 100 dan paras), sumbangan dalam-sektor dan antara-sektor, pertumbuhan suku tahun terkini, jadual shift-share, 16 subsektor, 14 industri siri khas DOSM, KDNK setiap pekerja dan KDNK lawan pekerjaan mengikut negeri.
+- Dua jadual terbitan baharu: `an_sector_productivity_path` dan `an_sector_productivity_qtr`.
+- **PEMBETULAN ANALISIS:** sumbangan "antara sektor" setiap sektor dahulu dikira paras output x perubahan bahagian kerja. Jumlahnya betul (A01 pass) tetapi nilai setiap sektor mengelirukan (pertanian yang mengecil nampak negatif walaupun outputnya di bawah purata). Kini diukur terhadap purata ekonomi; jumlah dan insight `prod.shiftshare.*` tidak berubah (97.1% dalam sektor, 2.9% antara sektor); hanya nilai per sektor berubah (contoh pertanian -1,135 jadi +812).
+- Kaveat: `productivity_annual_p14` (industri terpilih) ialah jadual yang lesennya belum disahkan; ia dalam folder data yang sama. "Industri terpilih" ialah label saya untuk siri khas (kod `special.*`), bukan istilah DOSM yang disahkan.
+- Audit 88 render, CLEAN.
 
 ## 2026-12-21 — Audit CI gagal pada 4740141, dibaiki
 
