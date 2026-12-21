@@ -17,6 +17,11 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — GitHub Actions dinaikkan (Node 24)
+
+- `actions/checkout` v4 -> v7, `actions/setup-python` v5 -> v7 (versi dari `releases/latest`; setup-python v7 membuang input `pip-install`, tidak digunakan di sini). Menghilangkan amaran penamatan Node 20.
+- Pengesahan: lihat larian audit dan update-data selepas push (dicatat di bawah jika berbeza).
+
 ## 2026-12-21 — Hos di Vercel (LIVE, awam)
 
 - URL: https://malaysia-labour-market.vercel.app (projek `brodyn-dev/malaysia-labour-market`). Dilog masuk oleh user melalui CLI (peranti); tiada token disimpan dalam repo (`.env.local` dan `.vercel` diabaikan git).
