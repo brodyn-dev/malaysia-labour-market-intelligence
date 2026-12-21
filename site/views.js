@@ -10,7 +10,7 @@
   const since = (year) => (r) => ms(r.date ?? r.year) >= Date.UTC(year, 0, 1);
   const card = (title, desc, body, note, wide) => h("section", { class: "card" + (wide ? " wide" : "") }, h("h2", {}, title), desc ? h("p", {}, desc) : "", body, note ? h("p", { class: "note" }, note) : "");
   const kpi = (label, value, detail) => h("div", { class: "kpi" }, h("div", { class: "l" }, label), h("div", { class: "v" }, value), h("div", { class: "d" }, detail || "\u00a0"));
-  const page = (title, lede, ...kids) => h("div", {}, h("span", { class: "status" }, t("Automated checks only, not yet audited", "Semakan automatik sahaja, belum diaudit")), h("h1", {}, title), h("p", { class: "lede" }, lede), ...kids);
+  const page = (title, lede, ...kids) => h("div", {}, h("h1", {}, title), h("p", { class: "lede" }, lede), ...kids, h("p", { class: "status" }, t("Automated checks only, not yet audited", "Semakan automatik sahaja, belum diaudit")));
   const chk = (id) => (window.CHECKS || []).find((c) => c.id === id);
   const cav = (id) => { const c = chk(id); return c ? h("p", { class: "cav" }, h("strong", {}, t("Caveat: ", "Kaveat: ")), c.title + ". " + c.detail) : ""; };
   const sgn = (x, d = 1) => (x > 0 ? "+" : "") + n(x, d);
@@ -22,26 +22,33 @@
   function overview() {
     const mo = LM.pd("headline.u_rate.latest");
     const emp = LM.val("headline.lf_employed.latest") / 1000, lf = LM.val("headline.lf.latest") / 1000;
-    return page(
-      t("Malaysia labour market at a glance", "Pasaran buruh Malaysia sepintas lalu"),
-      t(`Latest monthly labour force survey: ${mo}. Rates come from the monthly series; levels (people counts) are shown for orientation only.`, `Tinjauan tenaga buruh bulanan terkini: ${mo}. Kadar diambil daripada siri bulanan; paras (bilangan orang) untuk rujukan sahaja.`),
-      h("div", { class: "kpis" },
-        kpi(t("Unemployment rate", "Kadar pengangguran"), `${v("headline.u_rate.latest")}%`, t(`${pp("headline.u_rate.yoy_pp")} pp vs a year earlier`, `${pp("headline.u_rate.yoy_pp")} mata peratus berbanding setahun lalu`)),
-        kpi(t("Participation rate", "Kadar penyertaan"), `${v("headline.p_rate.latest")}%`, t("Labour force / population 15-64", "Tenaga buruh / penduduk 15-64")),
-        kpi(t("Employed", "Bekerja"), `${n(emp, 2)} M`, t(`${pp("headline.employed.yoy_pct")}% vs a year earlier`, `${pp("headline.employed.yoy_pct")}% berbanding setahun lalu`)),
-        kpi(t("Labour force", "Tenaga buruh"), `${n(lf, 2)} M`, t(`Employment-to-population ${v("headline.ep_ratio.latest")}%`, `Nisbah pekerjaan-penduduk ${v("headline.ep_ratio.latest")}%`))),
+    const peakAt = ms(String(LM.raw("headline.u_rate.max").period).slice(0, 10)), peak = LM.val("headline.u_rate.max");
+    const stat = (label, value, detail) => h("div", { class: "stat" }, h("div", { class: "stat-v" }, value), h("div", { class: "stat-l" }, label), h("div", { class: "stat-d" }, detail));
+    return h("div", { class: "home" },
+      h("h1", { class: "hero-h" }, t(`Unemployment is ${v("headline.u_rate.latest")}%, down from a COVID peak of ${v("headline.u_rate.max")}%`, `Pengangguran ${v("headline.u_rate.latest")}%, turun daripada puncak COVID ${v("headline.u_rate.max")}%`)),
+      h("p", { class: "lede" }, t(`Latest monthly labour force survey: ${mo}. It took ${v("covid.u_rate.months_to_pre_covid", 0)} months to get back to the 2019 average of ${v("covid.u_rate.avg_2019")}%.`, `Tinjauan tenaga buruh bulanan terkini: ${mo}. Ia mengambil ${v("covid.u_rate.months_to_pre_covid", 0)} bulan untuk kembali ke purata 2019, ${v("covid.u_rate.avg_2019")}%.`)),
+      h("div", { class: "hero" },
+        h("div", { class: "hero-chart" },
+          LM.line([ser("headline_monthly", "date", "u_rate_calc", t("Unemployment rate", "Kadar pengangguran"), 0)],
+            { unit: "%", fmt: (y) => n(y, 1), height: 340, endValue: true, title: t("Unemployment rate, monthly", "Kadar pengangguran, bulanan"), notes: [{ x: peakAt, y: peak, text: t(`COVID peak ${v("headline.u_rate.max")}%`, `Puncak COVID ${v("headline.u_rate.max")}%`) }] }),
+          h("p", { class: "note" }, t("Monthly series, not seasonally adjusted.", "Siri bulanan, tidak dilaraskan secara bermusim."))),
+        h("div", { class: "stats" },
+          stat(t("Participation rate", "Kadar penyertaan"), `${v("headline.p_rate.latest")}%`, t("Labour force / population 15-64", "Tenaga buruh / penduduk 15-64")),
+          stat(t("Employed", "Bekerja"), `${n(emp, 2)} M`, t(`${pp("headline.employed.yoy_pct")}% vs a year earlier`, `${pp("headline.employed.yoy_pct")}% berbanding setahun lalu`)),
+          stat(t("Labour force", "Tenaga buruh"), `${n(lf, 2)} M`, t(`Employment-to-population ${v("headline.ep_ratio.latest")}%`, `Nisbah pekerjaan-penduduk ${v("headline.ep_ratio.latest")}%`)))),
+      h("a", { class: "cta", href: "#/me" },
+        h("span", { class: "cta-t" }, t("Where do you stand?", "Di mana kedudukan anda?")),
+        h("span", { class: "cta-d" }, t("Type your pay or household income, or say how long you have been looking for work, and see where you fall among Malaysians. Nothing you type leaves your browser.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sudah berapa lama mencari kerja, dan lihat kedudukan anda dalam kalangan rakyat Malaysia. Apa yang anda taip tidak keluar dari pelayar anda.")),
+        h("span", { class: "cta-go" }, t("Try it", "Cuba"))),
       h("div", { class: "grid" },
-        card(t("Unemployment rate", "Kadar pengangguran"),
-          t(`It peaked at ${v("headline.u_rate.max")}% (${LM.pd("headline.u_rate.max")}) in the COVID shock and took ${v("covid.u_rate.months_to_pre_covid", 0)} months to return to the 2019 average of ${v("covid.u_rate.avg_2019")}%.`, `Ia memuncak pada ${v("headline.u_rate.max")}% (${LM.pd("headline.u_rate.max")}) semasa COVID dan mengambil ${v("covid.u_rate.months_to_pre_covid", 0)} bulan untuk kembali ke purata 2019, ${v("covid.u_rate.avg_2019")}%.`),
-          LM.line([ser("headline_monthly", "date", "u_rate_calc", t("Unemployment rate", "Kadar pengangguran"), 0), ser("headline_monthly", "date", "u_rate_sa", t("Seasonally adjusted", "Pelarasan bermusim"), 1)], { unit: "%", fmt: (y) => n(y, 1), title: t("Unemployment rate, monthly", "Kadar pengangguran, bulanan") }),
-          t("Monthly series. The two lines differ by seasonal pattern only.", "Siri bulanan. Dua garisan berbeza kerana corak bermusim sahaja.")),
         card(t("Participation and employment ratio", "Penyertaan dan nisbah pekerjaan"), "",
           LM.line([ser("headline_monthly", "date", "p_rate_calc", t("Participation rate", "Kadar penyertaan"), 0), ser("headline_monthly", "date", "ep_ratio_calc", t("Employment / population", "Pekerjaan / penduduk"), 2)], { unit: "%", title: t("Participation and employment ratio", "Penyertaan dan nisbah pekerjaan") })),
         card(t("Where people work", "Tempat orang bekerja"), t(`Services employ ${n(LM.rows("an_sector_share").at(-1).services, 1)}% of workers in ${LM.dstr(LM.rows("an_sector_share").at(-1).date, "y")}.`, `Perkhidmatan menggaji ${n(LM.rows("an_sector_share").at(-1).services, 1)}% pekerja pada ${LM.dstr(LM.rows("an_sector_share").at(-1).date, "y")}.`),
           LM.line([ser("an_sector_share", "date", "services", t("Services", "Perkhidmatan"), 0), ser("an_sector_share", "date", "industry", t("Industry", "Industri"), 1), ser("an_sector_share", "date", "agriculture", t("Agriculture", "Pertanian"), 2)], { unit: "%", xKind: "y", title: t("Share of employment by broad sector", "Bahagian pekerjaan mengikut sektor") }),
-          t("Annual series.", "Siri tahunan.")),
-        card(t("Read this first", "Baca ini dahulu"), "",
-          h("div", {}, cav("A16"), cav("W03"), h("p", {}, t("Open the sections above for jobs, pay, prices, states, the wider economy, demography and the data checks.", "Buka bahagian di atas untuk pekerjaan, gaji, harga, negeri, ekonomi, demografi dan semakan data."))))));
+          t("Annual series.", "Siri tahunan."))),
+      h("details", { class: "card limits" }, h("summary", {}, t("Read this first", "Baca ini dahulu")), cav("A16"), cav("W03"),
+        h("p", {}, t("Open the sections in the menu for jobs, pay, prices, states, the wider economy, demography and the data checks.", "Buka bahagian dalam menu untuk pekerjaan, gaji, harga, negeri, ekonomi, demografi dan semakan data."))),
+      h("p", { class: "status" }, t("Automated checks only, not yet audited", "Semakan automatik sahaja, belum diaudit")));
   }
 
   // ------------------------------------------------------------------ jobs

@@ -106,7 +106,11 @@
     const xs = [...new Set(series.flatMap((s) => s.pts.map((p) => p[0])))].sort((a, b) => a - b);
     const draw = () => {
       const W = Math.max(240, holder.clientWidth || wrap.clientWidth || 320), H = opts.height || (W < 480 ? 240 : 300);
-      const m = { l: 46, r: 18, t: 10, b: 26 }, ph = H - m.t - m.b;
+      // Direct labels at the end of each line (no legend to look up) when there is room; otherwise the legend stays.
+      const longest = Math.max(...series.map((s) => s.label.length)), need = longest * 7 + 22;
+      const direct = opts.direct !== false && series.length > 1 && series.length <= 4 && need <= W * 0.3;
+      legend.hidden = direct;
+      const m = { l: 46, r: direct ? need : 18, t: 14, b: 26 }, ph = H - m.t - m.b;
       let pw = W - m.l - m.r;
       const ys = series.flatMap((s) => s.pts.map((p) => p[1]));
       let lo = Math.min(...ys), hi = Math.max(...ys);
@@ -135,6 +139,28 @@
         const d = s.pts.map((p, j) => (j ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
         svg.append(sv("path", { class: `ln s${s.cls ?? i} d${series.length > 1 ? i % 4 : 0}${s.dash ? " dash" : ""}`, d }));
       });
+      if (direct) {
+        // Label each line at its last point; push labels apart so they never touch.
+        const ends = series.map((s, i) => ({ s, i, y: Y(s.pts[s.pts.length - 1][1]) })).sort((a, b) => a.y - b.y);
+        const ly = ends.map((e) => e.y);
+        for (let k = 1; k < ly.length; k++) ly[k] = Math.max(ly[k], ly[k - 1] + 16);
+        const over = ly[ly.length - 1] - (m.t + ph); if (over > 0) for (let k = 0; k < ly.length; k++) ly[k] -= over;
+        ends.forEach((e, k) => {
+          const lastP = e.s.pts[e.s.pts.length - 1];
+          svg.append(sv("circle", { class: `dot s${e.s.cls ?? e.i}`, r: 4, cx: X(lastP[0]), cy: e.y }),
+            sv("text", { class: "dlab", x: X(lastP[0]) + 10, y: ly[k] + 4 }, e.s.label));
+        });
+      }
+      if (series.length === 1 && opts.endValue) {
+        const lastP = series[0].pts[series[0].pts.length - 1];
+        svg.append(sv("circle", { class: `dot s${series[0].cls ?? 0}`, r: 4, cx: X(lastP[0]), cy: Y(lastP[1]) }),
+          sv("text", { class: "dlab", x: X(lastP[0]) - 8, y: Y(lastP[1]) - 10, "text-anchor": "end" }, fmt(lastP[1]) + (opts.unit || "")));
+      }
+      (opts.notes || []).forEach((nt) => {
+        const nx = X(nt.x), ny = nt.y != null ? Y(nt.y) : m.t + 8, right = nx + 10 + nt.text.length * 6.6 <= W - m.r;
+        if (nt.y != null) svg.append(sv("circle", { class: "note-dot", r: 4.5, cx: nx, cy: ny }));
+        svg.append(sv("text", { class: "note-t", x: right ? nx + 10 : nx - 10, y: Math.max(m.t + 8, ny - 6), "text-anchor": right ? "start" : "end" }, nt.text));
+      });
       const cross = sv("line", { class: "cross", y1: m.t, y2: m.t + ph, visibility: "hidden" });
       const dots = series.map((s, i) => sv("circle", { class: `dot s${s.cls ?? i}`, r: 4, visibility: "hidden" }));
       svg.append(cross, ...dots);
@@ -155,7 +181,7 @@
       svg.addEventListener("pointerdown", (e) => show(e.clientX));
       svg.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); dots.forEach((d) => d.setAttribute("visibility", "hidden")); });
       holder.replaceChildren(svg);
-      if (!readout.textContent) readout.textContent = LM.t("Hover or tap the chart for values.", "Halakan kursor atau sentuh carta untuk nilai.");
+      svg.append(sv("title", {}, LM.t("Hover or tap the chart for values.", "Halakan kursor atau sentuh carta untuk nilai.")));
     };
     LM.afterMount(wrap, draw);
     return wrap;

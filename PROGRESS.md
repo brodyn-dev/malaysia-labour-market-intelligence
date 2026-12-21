@@ -19,6 +19,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Reka bentuk fasa 1: halaman depan dan enjin carta
+
+- User tegur reka bentuk (semua kad sama berat, tiada cerita, carta tak beranotasi, kad separuh kosong, "bunyi" label, halaman terbaik tersorok). Akui: kita bina fungsi dan audit dahulu, dan tidak rujuk amalan reka bentuk sebelum membina. Kini rujukan dicatat dalam `docs/design-principles.md` (sumber + apa yang diubah).
+- **Halaman depan:** tajuk tindakan dikira dari data, satu carta utama (3px, ditanda puncak COVID, nilai terkini di hujung), tiga nombor besar tanpa kotak, blok "Di mana kedudukan anda?" ke `#/me`, dua carta sekunder, kaveat dilipat. Label status "belum diaudit" dialih ke hujung setiap halaman (masih ada, tidak lagi pil di atas).
+- **Enjin carta (`LM.line`, semua halaman):** label terus di hujung garisan bila ruang cukup (legenda disembunyikan, label ditolak supaya tak bertindih), pilihan `notes` (titik beranotasi) dan `endValue`, grid lebih halus, tooltip dalam `<title>` ganti ayat arahan.
+- Audit penuh CLEAN (jumpa dan baiki dua kegagalan saiz teks: lede dan nota di luar kad).
+- **Belum:** 16 halaman lain masih reka bentuk kad lama (perlu tajuk tindakan, satu carta utama, anotasi); palet warna tidak disemak semula; tiada ujian dengan pelawat sebenar; rujukan Statistics Canada dipetik daripada hasil carian, belum dibaca penuh.
+
 ## 2026-12-21 — Peringkat 3 halaman `#/me`: Bekerja sendiri
 
 - Data yang WUJUD sangat terhad: hanya `lfs_month_status` (status pekerjaan semua orang bekerja, nasional, bulanan sejak 2016). TIADA pendapatan pekerja sendiri (jadual gaji hanya pekerja bergaji), tiada pecahan negeri, umur atau industri. Jadi situasi ini jujur tentang apa yang tiada dan bukan "kedudukan" pendapatan.
