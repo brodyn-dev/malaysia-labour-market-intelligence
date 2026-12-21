@@ -2,10 +2,10 @@
 
 ## Status semasa (kemas kini 2026-12-21)
 
-- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 12 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Harga, Negeri, Daerah, Produktiviti sektor, Ekonomi, Penduduk, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
+- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 13 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Harga, Negeri, Daerah, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
 - Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 73 semakan data (0 gagal, 18 amaran).
 - Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
-- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: perbandingan eksport lawan pekerjaan pembuatan, pecahan pertumbuhan tenaga buruh, ketakpadanan WAP, tren gaji min lawan median, jadual parlimen/DUN penuh, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
+- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: pecahan pertumbuhan tenaga buruh, ketakpadanan WAP, tren gaji min lawan median, jadual parlimen/DUN penuh, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
 - **Belum diuji:** pembaca skrin, telefon sebenar, cetak/PDF (skrip: `docs/manual-test.md`); laluan commit bot dengan data DOSM baharu.
 
 ## Isu terbuka
@@ -18,6 +18,17 @@
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
+
+## 2026-12-21 — Halaman Eksport dan pekerjaan (`#/exports`)
+
+- **Halaman baharu (13 kini):** 6 kad + jadual tahunan, 4 KPI. Eksport vs output kilang, vs pekerjaan kilang, laluan indeks tahunan, ujian jeda, eksport domestik vs eksport semula, eksport 12 bulan terkini. Semua teks dari data; kekuatan hubungan ("negligible/weak/moderate/strong") dipilih mengikut nilai.
+- **Analisis baharu (`analysis/analyses.py`, bahagian C2):** `an_exports_annual`, `an_exports_mfg_path`, `an_exports_lag`; insight `trade.*` (CAGR, bahagian domestik, korelasi domestik, jeda terbaik, ujian kepekaan, ambang kebetulan). Semakan baharu **A21**: domestik + eksport semula = jumlah dan eksport - import = baki dalam semua 443 bulan; yoy yang dikira sepadan siri `growth_yoy` DOSM (beza maksimum 0.05 mata).
+- **Dapatan yang perlu dibaca berhati-hati (dipaparkan dengan kaveat di halaman):**
+  - Eksport vs output kilang kuat dan stabil (r 0.86; 0.92 tanpa tahun terkini).
+  - Eksport vs pekerjaan kilang **bergantung pada tempoh**: r 0.01 termasuk tahun terkini, 0.32 hingga tahun sebelumnya. Lonjakan eksport tahun terkini (+38% dalam 12 bulan; sama dengan siri DOSM sendiri) bersama pekerjaan hampir mendatar menenggelamkan hubungan.
+  - Jeda 4 suku tahun memberi r 0.57, tanda sama sebelum dan selepas COVID (0.48 dan 0.65). Tetapi jeda dipilih terbaik daripada 5, n kecil (26), korelasi output pada jeda sama negatif (-0.51, mungkin kitaran), dan ambang kebetulan kasar ~0.39. **Dilabel "petunjuk untuk diuji", bukan dapatan.**
+- **Had:** eksport harga semasa lawan output harga malar (hingar harga); unit nilai dagangan diandaikan RM (tidak disahkan); tiada deflator eksport. Audit: 13 halaman, 104 render, 26 PDF cetak, CLEAN.
+- **Belum:** tiada ujian formal kointegrasi/Granger (sengaja, sampel terlalu kecil); halaman masih "semakan automatik sahaja".
 
 ## 2026-12-21 — Cetak ke PDF diuji dan dibaiki
 

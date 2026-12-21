@@ -1777,6 +1777,105 @@ def activity_links(t, tables, I, add):
     ltd = max(x["date"] for x in tr)
     I("trade.balance.latest", "activity", next(x["balance"] for x in tr if x["date"] == ltd), "RM", ym(ltd), "trade_headline", note="Monthly trade balance (value unit as published; not verified).")
 
+    # ---------- C2. Exports and factory jobs in depth (annual path, domestic vs re-exports, lags)
+    S2 = "trade_headline,productivity_qtr"
+    by_year = {}
+    for x in tr:
+        by_year.setdefault(x["date"][:4], []).append(x)
+    ann = {}
+    for y, v in by_year.items():
+        if len(v) == 12 and int(y) >= 2010:
+            ann[int(y)] = {"exports": sum(z["exports"] for z in v), "domestic": sum(z["exports_domestic"] for z in v),
+                           "re_exports": sum(z["re_exports"] for z in v), "imports": sum(z["imports"] for z in v)}
+    mq = {}
+    for (sec, d), x in pq.items():
+        if sec == "p3":
+            mq.setdefault(int(d[:4]), []).append(x)
+    mann = {y: {"jobs": mean(z["employment"] for z in v), "output": sum(z["gdp"] for z in v)} for y, v in mq.items() if len(v) == 4}
+    arows = []
+    for y in sorted(ann):
+        a = ann[y]
+        arows.append({"year": y, "exports_bn": r(a["exports"] / 1e9, 1), "domestic_bn": r(a["domestic"] / 1e9, 1), "re_exports_bn": r(a["re_exports"] / 1e9, 1),
+                      "imports_bn": r(a["imports"] / 1e9, 1), "balance_bn": r((a["exports"] - a["imports"]) / 1e9, 1),
+                      "domestic_share_pct": r(100 * a["domestic"] / a["exports"], 1),
+                      "exports_yoy_pct": r(pct(ann[y - 1]["exports"], a["exports"]), 1) if y - 1 in ann else None})
+    tables["an_exports_annual"] = arows
+    ys = sorted(y for y in ann if y in mann and y >= 2015)
+    y0, y1 = ys[0], ys[-1]
+    prow = []
+    for y in ys:
+        prow.append({"year": y, "exports_index": r(100 * ann[y]["exports"] / ann[y0]["exports"], 1), "mfg_output_index": r(100 * mann[y]["output"] / mann[y0]["output"], 1),
+                     "mfg_jobs_index": r(100 * mann[y]["jobs"] / mann[y0]["jobs"], 1),
+                     "output_per_worker_index": r(100 * (mann[y]["output"] / mann[y]["jobs"]) / (mann[y0]["output"] / mann[y0]["jobs"]), 1)})
+    tables["an_exports_mfg_path"] = prow
+    n_y = y1 - y0
+    pp = f"{y0}..{y1}"
+    I("trade.exports.cagr", "activity", cagr(ann[y0]["exports"], ann[y1]["exports"], n_y), "%/yr", pp, "trade_headline", note="Nominal exports, calendar years (not adjusted for prices).")
+    I("trade.mfg_output.cagr", "activity", cagr(mann[y0]["output"], mann[y1]["output"], n_y), "%/yr", pp, "productivity_qtr", note="Real manufacturing value added, sum of four quarters.")
+    I("trade.mfg_jobs.cagr", "activity", cagr(mann[y0]["jobs"], mann[y1]["jobs"], n_y), "%/yr", pp, "productivity_qtr", note="Manufacturing employment, average of four quarters.")
+    I("trade.mfg_output_per_worker.cagr", "activity", cagr(mann[y0]["output"] / mann[y0]["jobs"], mann[y1]["output"] / mann[y1]["jobs"], n_y), "%/yr", pp, "productivity_qtr")
+    yl = max(ann)
+    y_first = min(ann)
+    I("trade.domestic_share.latest", "activity", 100 * ann[yl]["domestic"] / ann[yl]["exports"], "%", str(yl), "trade_headline", note="Domestic exports (made or processed in Malaysia) as a share of total exports; the rest is re-exports.")
+    I("trade.domestic_share.first", "activity", 100 * ann[y_first]["domestic"] / ann[y_first]["exports"], "%", str(y_first), "trade_headline")
+    last12 = sum(x["exports"] for x in sorted(tr, key=lambda z: z["date"])[-12:])
+    prev12 = sum(x["exports"] for x in sorted(tr, key=lambda z: z["date"])[-24:-12])
+    I("trade.exports.latest12_yoy", "activity", pct(prev12, last12), "%", f"12 months to {ym(ltd)}", "trade_headline", note="Latest 12 months of exports against the 12 months before.")
+    # domestic exports (quarterly) against factory output and jobs
+    dq = {}
+    for x in tr:
+        d = x["date"]
+        q = f"{d[:4]}-{3 * ((int(d[5:7]) - 1) // 3) + 1:02d}-01"
+        dq.setdefault(q, []).append(x["exports_domestic"])
+    dqs = {q: sum(v) for q, v in dq.items() if len(v) == 3}
+    drows = [{"date": x["date"], "dom": pct(dqs[add_year(x["date"], -1)], dqs[x["date"]]), "o": x["mfg_output_yoy_pct"], "j": x["mfg_employment_yoy_pct"]}
+             for x in tex if x["date"] in dqs and add_year(x["date"], -1) in dqs]
+    I("trade.domestic_vs_mfg_output.corr", "activity", pearson([x["dom"] for x in drows], [x["o"] for x in drows]), "r", "excl. 2020-21", S2, note=f"Domestic exports growth vs real manufacturing value added growth, n={len(drows)}.")
+    I("trade.domestic_vs_mfg_jobs.corr", "activity", pearson([x["dom"] for x in drows], [x["j"] for x in drows]), "r", "excl. 2020-21", S2, note=f"Domestic exports growth vs manufacturing employment growth, n={len(drows)}.")
+    # do jobs follow exports with a delay? exports growth at quarter q against job growth L quarters later
+    byq = {x["date"]: x for x in trows}
+    covid = lambda d: "2020-01-01" <= d <= "2022-01-01"
+    lag_rows = []
+    for L in range(0, 5):
+        pr = []
+        for d, x in byq.items():
+            d2 = add_months(d, 3 * L)
+            if d2 in byq and not covid(d) and not covid(d2):
+                pr.append((x["exports_yoy_pct"], byq[d2]["mfg_employment_yoy_pct"], byq[d2]["mfg_output_yoy_pct"]))
+        lag_rows.append({"lag_quarters": L, "corr_jobs": r(pearson([p[0] for p in pr], [p[1] for p in pr]), 3),
+                         "corr_output": r(pearson([p[0] for p in pr], [p[2] for p in pr]), 3), "n": len(pr)})
+    tables["an_exports_lag"] = lag_rows
+    bl = max(lag_rows, key=lambda z: abs(z["corr_jobs"]))
+    I("trade.exports_vs_mfg_jobs.best_lag", "activity", bl["lag_quarters"], "quarters", "excl. 2020-21", S2, note="Delay (in quarters) at which exports growth correlates most strongly with later manufacturing job growth, among 0 to 4.")
+    I("trade.exports_vs_mfg_jobs.best_lag_corr", "activity", bl["corr_jobs"], "r", "excl. 2020-21", S2, note=f"Correlation at that delay, n={bl['n']}.")
+    # sensitivity: does the link survive without the latest calendar year (a very large export jump) and in each half of the sample?
+    cut_year = int(max(byq)[:4])
+    old = [x for x in tex if int(x["date"][:4]) < cut_year]
+    I("trade.exports_vs_mfg_output.corr_before_latest_year", "activity", pearson([x["exports_yoy_pct"] for x in old], [x["mfg_output_yoy_pct"] for x in old]), "r",
+      f"excl. 2020-21, to {cut_year - 1}", S2, note=f"Same as the main output correlation without {cut_year}, n={len(old)}.")
+    I("trade.exports_vs_mfg_jobs.corr_before_latest_year", "activity", pearson([x["exports_yoy_pct"] for x in old], [x["mfg_employment_yoy_pct"] for x in old]), "r",
+      f"excl. 2020-21, to {cut_year - 1}", S2, note=f"Same as the main jobs correlation without {cut_year}, n={len(old)}.")
+    for tag, keep in (("pre_covid", lambda d: d < "2020-01-01"), ("post_covid", lambda d: d >= "2022-01-01")):
+        pr = [(byq[d]["exports_yoy_pct"], byq[add_months(d, 3 * bl["lag_quarters"])]["mfg_employment_yoy_pct"]) for d in byq
+              if keep(d) and add_months(d, 3 * bl["lag_quarters"]) in byq and not covid(d) and not covid(add_months(d, 3 * bl["lag_quarters"]))]
+        I(f"trade.exports_vs_mfg_jobs.best_lag_corr_{tag}", "activity", pearson([p[0] for p in pr], [p[1] for p in pr]), "r", "before 2020" if tag == "pre_covid" else "2022 onward", S2,
+          note=f"Same delay and correlation, using only export quarters in that part of the sample, n={len(pr)}.")
+    n_min = min(z["n"] for z in lag_rows)
+    t_c = 2.05  # approximate two-sided 5% critical t for 25 to 35 degrees of freedom
+    I("trade.corr.noise_floor", "activity", t_c / math.sqrt(n_min - 2 + t_c ** 2), "r", "excl. 2020-21", S2,
+      note=f"Approximate size of correlation that could arise by chance at about 5% (n={n_min}). Rough: assumes independent quarters, but growth rates overlap in time, so the true floor is higher.")
+    tg = {x["date"]: x["exports"] for x in t["trade_headline"] if x["series"] == "growth_yoy"}
+    tabs = {x["date"]: x["exports"] for x in tr}
+    gd = [abs(pct(tabs[add_year(d, -1)], tabs[d]) - tg[d]) for d in sorted(tg)[-24:] if d in tabs and add_year(d, -1) in tabs]
+    g_gap = max(gd) if gd else None
+    I("trade.exports_yoy.max_gap_to_dosm", "activity", g_gap, "pp", "last 24 months", "trade_headline", note="Largest difference between exports growth computed here and DOSM's own year-on-year series.")
+    mism = [x["date"][:7] for x in tr if abs(x["exports_domestic"] + x["re_exports"] - x["exports"]) > 2 or abs(x["exports"] - x["imports"] - x["balance"]) > 2]
+    add("A21", "analysis", "warning" if (mism or (g_gap or 0) > 0.2) else "info", "warn" if (mism or (g_gap or 0) > 0.2) else "pass", "Trade split adds up and joins with manufacturing quarterly data",
+        (f"{len(mism)} months where domestic plus re-exports differ from total exports, or exports minus imports differ from the balance (first {mism[0]}). " if mism else
+         f"Domestic plus re-exports equal total exports and exports minus imports equal the balance (within RM 2) in all {len(tr)} months. ")
+        + (f"Exports growth computed here is within {g_gap:.2f} points of DOSM's own year-on-year series over the last {len(gd)} months. " if g_gap is not None else "")
+        + f"Annual path covers {y0}-{y1} ({len(ys)} years), {len(trows)} quarters with year-on-year comparison, {len(drows)} excluding COVID.")
+
     # ---------- D. Producer prices vs consumer prices (cost pressure)
     ppiy = {x["date"]: x["index"] for x in t["ppi"] if x["series"] == "growth_yoy"}
     cp = {x["date"]: x["index"] for x in t["cpi_2d"] if x["division"] == "overall"}
