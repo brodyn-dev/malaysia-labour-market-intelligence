@@ -215,7 +215,7 @@
     const checks = window.CHECKS || [], n = (s) => checks.filter((c) => c.status === s).length;
     const foot = document.getElementById("foot");
     foot.replaceChildren(
-      h("p", {}, LM.t("Data: Department of Statistics Malaysia (DOSM), via OpenDOSM open data. Latest monthly labour data: ", "Data: Jabatan Perangkaan Malaysia (DOSM), melalui data terbuka OpenDOSM. Data buruh bulanan terkini: "), LM.date(LM.ms(window.DATA.meta._latest_monthly), "m"), "."),
+      h("p", {}, LM.t("Contains data from the Department of Statistics Malaysia (DOSM) via OpenDOSM, licensed CC BY 4.0. The data was changed: filtered, aggregated, combined and deflated. Latest monthly labour data: ", "Mengandungi data Jabatan Perangkaan Malaysia (DOSM) melalui OpenDOSM, dilesenkan CC BY 4.0. Data telah diubah: ditapis, diagregat, digabung dan dinyahflasi. Data buruh bulanan terkini: "), LM.date(LM.ms(window.DATA.meta._latest_monthly), "m"), "."),
       h("p", {}, LM.t(`Automated checks: ${n("pass")} pass, ${n("warn")} warnings, ${n("fail")} failures. Not yet independently audited.`, `Semakan automatik: ${n("pass")} lulus, ${n("warn")} amaran, ${n("fail")} gagal. Belum diaudit secara bebas.`)),
       h("p", {}, LM.t("This is an independent analysis, not an official DOSM product. Figures are computed from the published tables; estimates and unverified interpretations are labelled.", "Ini analisis bebas, bukan produk rasmi DOSM. Angka dikira daripada jadual terbitan; anggaran dan tafsiran yang belum disahkan ditandakan.")),
       h("p", {}, "BRODYN | Business Intelligence & Analytics"));

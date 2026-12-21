@@ -83,4 +83,5 @@ The earlier Power BI version (v1) of this project is kept for reference in `arch
 ## Licence and attribution
 
 Code: MIT ([LICENSE](LICENSE)). Report content and derived tables: CC BY 4.0 ([LICENSE-CONTENT.md](LICENSE-CONTENT.md)).
-Source data belongs to DOSM; see [NOTICE.md](NOTICE.md) for attribution.
+Source data: Department of Statistics Malaysia via OpenDOSM, CC BY 4.0, modified here. Attribution, the list of changes and what was
+not verified are in [NOTICE.md](NOTICE.md).
