@@ -132,6 +132,11 @@ me.wage.median,personal,3000.0,,RM,2026-06,"formal_wages_band,formal_wages_perce
 me.wage.knot_error,personal,2.3139,,pp,2026-06,"formal_wages_band,formal_wages_percentile","Largest gap between the share below a decile wage and the share found from the RM1,000 bands alone; used as the uncertainty of the estimated position."
 me.hh.year,personal,2024,,year,2024,"hies_state_percentile,hies_malaysia_percentile",
 me.hh.median,personal,6970.0,,RM,2024,hies_malaysia_percentile,
+me.seek.months,personal,12,,months,2025-07..2026-06,lfs_month_duration,
+me.seek.active_persons,personal,410.9,,k,2026-06,lfs_month_duration,
+me.seek.inactive_share,personal,20.645,,%,2026-06,lfs_month_duration,"Unemployed who are not actively looking: DOSM lists waiting for application results, illness and believing no work was available among the reasons."
+me.unemp.national,personal,3.0,,%,2026-07,"lfs_qtr,lfs_qtr_state",
+me.survey.median,personal,2940.0,,RM,2025,wages_certificate,Median monthly pay of all employees in DOSM's Salaries and Wages Survey.
 sector.agriculture.latest,sectors,8.9,,%,2025,employment_sector,
 sector.agriculture.change,sectors,-6.2,,pp,2001..2025,employment_sector,
 sector.industry.latest,sectors,26.1,,%,2025,employment_sector,

@@ -153,11 +153,11 @@ td.t, th.t { text-align: left; white-space: normal; }
 @media (min-width: 900px) { .me { grid-template-columns: 380px minmax(0, 1fr); } .me-form { position: sticky; top: 76px; } }
 .me [hidden] { display: none !important; }
 .me-out { display: grid; gap: 16px; }
-.seg { border: 0; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.seg { border: 0; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .seg legend { padding: 0; margin: 0 0 6px; font-size: 0.875rem; color: var(--muted); }
-.chip { position: relative; display: inline-flex; }
+.chip { position: relative; display: flex; }
 .chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); }
+.chip span { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); }
 .chip input:checked + span { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .chip input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
 .field { margin: 0 0 14px; }

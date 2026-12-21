@@ -732,6 +732,33 @@ def me_profile(t, tables, I, add):
         "Every state and Malaysia has about a hundred percentile points and income never falls from one percentile to the next." if not bad
         else "Missing or decreasing percentile incomes for: " + ", ".join(bad) + ". The household position on the personal page is hidden or less reliable for these.")
 
+    # --- looking for work: how long people have searched (average of the latest 12 months, a single month of a small sample can swing)
+    du = sorted(t["lfs_month_duration"], key=lambda x: x["date"])[-12:]
+    cols = (("3mo", "unemployed_active_3mo"), ("6mo", "unemployed_active_6mo"), ("12mo", "unemployed_active_12mo"), ("long", "unemployed_active_long"))
+    act = sum(x["unemployed_active"] for x in du)
+    tables["an_me_duration"] = [{"bucket": b, "order": i, "share_pct": r(100.0 * sum(x[c] for x in du) / act, 2)} for i, (b, c) in enumerate(cols)]
+    gap = max(abs(sum(x[c] for _, c in cols) / x["unemployed_active"] - 1) for x in du)
+    Sd = "lfs_month_duration"
+    last = du[-1]
+    I("me.seek.months", "personal", len(du), "months", f"{ym(du[0]['date'])}..{ym(last['date'])}", Sd)
+    I("me.seek.active_persons", "personal", last["unemployed_active"], "k", ym(last["date"]), Sd)
+    I("me.seek.inactive_share", "personal", 100.0 * last["unemployed_inactive"] / last["unemployed"], "%", ym(last["date"]), Sd,
+      note="Unemployed who are not actively looking: DOSM lists waiting for application results, illness and believing no work was available among the reasons.")
+    add("A30", "analysis", "info" if gap <= 0.01 else "warning", "pass" if gap <= 0.01 else "warn", "Job-search duration groups add up to the active unemployed",
+        (f"In each of the latest {len(du)} months the four duration groups equal the active unemployed within {gap * 100:.1f}%." if gap <= 0.01
+         else f"The four duration groups differ from the active unemployed by up to {gap * 100:.1f}% in one of the latest {len(du)} months; the shares on the personal page are less reliable."))
+
+    # --- unemployment where you live: latest quarter by state, with the national rate beside it
+    qd = max(x["date"] for x in t["lfs_qtr_state"])
+    st = [{"state": x["state"], "u_rate": x["u_rate"], "lf_k": x["lf"], "date": qd} for x in sorted(t["lfs_qtr_state"], key=lambda x: x["state"]) if x["date"] == qd]
+    nat = next(x for x in t["lfs_qtr"] if x["date"] == qd)
+    st.append({"state": "Malaysia", "u_rate": nat["u_rate"], "lf_k": nat["lf"], "date": qd})
+    tables["an_me_state_unemp"] = st
+    I("me.unemp.national", "personal", nat["u_rate"], "%", ym(qd), "lfs_qtr,lfs_qtr_state")
+    cw = [x for x in t["wages_certificate"] if x["certificate"] == "overall" and x["sex"] == "both"]
+    cl = max(cw, key=lambda x: x["date"])
+    I("me.survey.median", "personal", cl["wages_median"], "RM", cl["date"][:4], "wages_certificate", note="Median monthly pay of all employees in DOSM's Salaries and Wages Survey.")
+
 
 # ----------------------------------------------------------------------------- 8. sectors, shift-share, productivity
 def sectors_and_productivity(t, tables, I, add):

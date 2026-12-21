@@ -400,7 +400,7 @@ function fire(win, el, type) { el.dispatchEvent(new win.Event(type, {bubbles: tr
 function setField(doc, win, id, val, type) { var el = doc.getElementById(id); if (!el) { add("personal page: field missing", id); return null; } el.value = val; fire(win, el, type || "change"); return el; }
 function firstOption(doc, id) { var el = doc.getElementById(id); return el && el.options.length > 1 ? el.options[1].value : ""; }
 async function meScenario(doc, win, lang, w) {
-  var tag = lang + "/" + w, hash0 = win.location.hash;
+  var tag = lang + "/" + w, hash0 = win.location.hash, search0 = win.location.search;
   var pay = doc.querySelector('input[name="me-mode"][value="pay"]'), house = doc.querySelector('input[name="me-mode"][value="house"]');
   if (!pay || !house) { add("personal page: mode choice missing", tag); return; }
   pay.click();
@@ -421,9 +421,26 @@ async function meScenario(doc, win, lang, w) {
   if (cards < 3) add("personal page: household answer has too few cards", tag + " " + cards);
   layoutChecks(doc, win, "me-house-filled/" + tag);
   if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-house-filled/" + lang + "/light");
+  var seek = doc.querySelector('input[name="me-mode"][value="seek"]'), grad = doc.querySelector('input[name="me-mode"][value="grad"]');
+  if (!seek || !grad) { add("personal page: mode choice missing", tag); return; }
+  seek.click();
+  setField(doc, win, "me-sk-time", firstOption(doc, "me-sk-time")); setField(doc, win, "me-sk-age", firstOption(doc, "me-sk-age"));
+  setField(doc, win, "me-sk-state", firstOption(doc, "me-sk-state")); await wait(150);
+  setField(doc, win, "me-sk-district", firstOption(doc, "me-sk-district")); await wait(300);
+  cards = doc.querySelectorAll(".me-out section.card").length;
+  if (cards < 4) add("personal page: job-search answer has too few cards", tag + " " + cards);
+  layoutChecks(doc, win, "me-seek-filled/" + tag);
+  if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-seek-filled/" + lang + "/light");
+  grad.click();
+  setField(doc, win, "me-gr-cert", "degree"); setField(doc, win, "me-gr-age", firstOption(doc, "me-gr-age")); setField(doc, win, "me-gr-state", firstOption(doc, "me-gr-state")); await wait(300);
+  cards = doc.querySelectorAll(".me-out section.card").length;
+  if (cards < 5) add("personal page: graduate answer has too few cards", tag + " " + cards);
+  layoutChecks(doc, win, "me-grad-filled/" + tag);
+  if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-grad-filled/" + lang + "/light");
   var stored = ""; try { stored = JSON.stringify(win.localStorage); } catch (e) { /* storage blocked */ }
-  if (win.location.hash !== hash0 || /3000|8000/.test(win.location.hash + win.location.search + stored)) add("personal page: input reached the address or storage", tag);
+  if (win.location.hash !== hash0 || win.location.search !== search0 || /3000|8000/.test(win.location.hash + stored)) add("personal page: input reached the address or storage", tag);
   setField(doc, win, "me-hh", "", "input"); setField(doc, win, "me-hh-state", "");
+  ["me-sk-time", "me-sk-age", "me-sk-state", "me-gr-cert", "me-gr-age", "me-gr-state"].forEach(function (id) { setField(doc, win, id, ""); });
   pay.click(); setField(doc, win, "me-pay", "", "input");
   ["me-state", "me-age", "me-cert", "me-industry"].forEach(function (id) { setField(doc, win, id, ""); }); await wait(400);
 }

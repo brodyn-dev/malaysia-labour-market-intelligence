@@ -3,7 +3,7 @@
 ## Status semasa (kemas kini 2026-12-21)
 
 - **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 17 halaman: Ringkasan, Di mana kedudukan saya?, Pekerjaan, Gaji, Gaji terperinci, Gaji min lawan median, Harga, Negeri, Daerah, Parlimen dan DUN, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Penduduk dan tenaga buruh, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
-- Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 88 semakan data (0 gagal, 23 amaran).
+- Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 89 semakan data (0 gagal, 23 amaran).
 - Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
 - **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: tiada halaman penting ketinggalan; `data_geo.js` kekal tidak dimuat oleh laman, jadual parlimen/DUN kini ada dalam `data.js` sebagai `an_con_*`) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
 - **Belum diuji:** pembaca skrin, telefon sebenar, cetak/PDF (skrip: `docs/manual-test.md`); laluan commit bot dengan data DOSM baharu.
@@ -18,6 +18,15 @@
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
+
+## 2026-12-21 — Peringkat 2 halaman `#/me`: Mencari kerja dan Graduan
+
+- **Mencari kerja** (wajib: tempoh mencari): kadar pencari kerja aktif yang mencari selama sama, lebih lama atau lebih singkat (jadual `an_me_duration`, purata 12 bulan terkini supaya sampel bulanan kecil tidak melonjak); pilihan: umur (kad kadar pengangguran belia hanya untuk 15-24, kerana hanya itu ada mengikut umur), negeri (kadar suku tahun, `an_me_state_unemp`), daerah (kadar tahunan, `an_household_district`). Sempadan tempoh DISAHKAN daripada katalog OpenDOSM: kurang 3 bulan, 3 hingga 6, 6 hingga 12, lebih 12; penganggur tidak aktif (tunggu keputusan, sakit, percaya tiada kerja) dikecualikan dan dinyatakan.
+- **Graduan atau pelajar** (wajib: sijil tertinggi): gaji median ikut sijil (Tinjauan Gaji dan Upah 2025) berbanding median semua pekerja (insight `me.survey.median`), gaji awal kerjaya ikut kumpulan umur (formal), bekerja di bawah kelayakan ikut umur (kurang guna kemahiran: definisi DOSM disahkan: berpendidikan tinggi dalam pekerjaan separuh mahir atau berkemahiran rendah; penyebut ~5.6 juta tersirat sepadan), dan pengangguran negeri/belia. Untuk SPM/STPM kad itu dinyatakan sebagai tentang graduan, bukan sijil mereka.
+- **Semakan baharu A30:** empat kumpulan tempoh = penganggur aktif dalam 1% setiap bulan (12 bulan terkini): lulus (beza 0.0%). Audit kini memandu keempat-empat situasi (isi borang, jumlah kad, susun atur, kontras, privasi). Pilihan situasi disusun dua lajur supaya jawapan kelihatan pada skrin telefon.
+- **Pepijat audit sendiri dibaiki:** semakan "input bocor ke alamat" memadankan digit dalam `?query` rawak audit dan boleh gagal secara kebetulan; kini bandingkan query dengan nilai asal.
+- **Had:** BELUM diuji dengan orang sebenar; tiada data kekosongan jawatan atau tempoh pengambilan; tiada pengangguran graduan sendiri, bidang pengajian atau gaji permulaan (statistik graduan DOSM ialah keluaran berasingan, belum dimasukkan); kadar pengangguran mengikut umur hanya belia; kadar daerah tahunan dan daripada sampel lebih kecil; belum diuji pada Linux GitHub sebelum push (kegagalan lalu ialah ukuran teks).
+- **Seterusnya (belum diminta):** statistik graduan DOSM (jika jadual terbuka ada), peringkat 3 (kerja sendiri, luar tenaga buruh: data lemah), URL sebenar untuk SEO, halaman depan.
 
 ## 2026-12-21 — Arah baharu: halaman "Di mana kedudukan saya?" (`#/me`)
 
