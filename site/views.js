@@ -367,6 +367,57 @@
       ));
   }
 
+
+  // ------------------------------------------------------------------ households and poverty
+  const HH_VARS = { poverty_pct: ["Poverty rate", "Kadar kemiskinan"], income_median: ["Median household income", "Pendapatan isi rumah median"], gini: ["Gini coefficient", "Pekali Gini"], u_rate_avg_year: ["Unemployment rate", "Kadar pengangguran"], survey_wage_median: ["Median wage", "Gaji median"], spend_share_of_mean_income_pct: ["Spending share of income", "Bahagian perbelanjaan daripada pendapatan"] };
+
+  function households() {
+    const f = (d) => (x) => (x == null ? "—" : n(x, d));
+    const rm0 = (x) => n(x, 0);
+    const st = LM.rows("an_household_state");
+    const pcts = LM.rows("an_income_percentiles").filter((r) => [10, 25, 50, 75, 90].includes(Number(r.percentile))).map((r) => ({ ...r, label: t(`${r.percentile}th percentile`, `Persentil ke-${r.percentile}`) }));
+    const pl = (k) => String(LM.raw(k)?.label ?? "").replace("percentile", t("percentile", "persentil"));
+    const cors = LM.rows("an_household_state_correlations").map((r) => ({ ...r, a: t(...HH_VARS[r.var_a]), b: t(...HH_VARS[r.var_b]) }));
+    const span = LM.per("hh.pct10.real_change").replace("..", "-");
+    const since19 = since(Number(LM.per("poverty.absolute.2019")));
+    return page(t("Households and poverty", "Isi rumah dan kemiskinan"),
+      t(`Income, inequality and poverty from the household income survey (${LM.per("hh.income_median.latest")}). Income here is per household, not per worker, so it cannot be compared with individual pay. Real changes use the consumer price index.`, `Pendapatan, ketaksamaan dan kemiskinan daripada tinjauan pendapatan isi rumah (${LM.per("hh.income_median.latest")}). Pendapatan di sini ialah setiap isi rumah, bukan setiap pekerja, maka tidak boleh dibandingkan dengan gaji individu. Perubahan sebenar guna indeks harga pengguna.`),
+      h("div", { class: "kpis" },
+        kpi(t("Median household income", "Pendapatan isi rumah median"), `RM ${v("hh.income_median.latest", 0)}`, t(`${sgn(LM.val("hh.income_median.real_change_2019_latest"))}% after prices since ${LM.per("poverty.absolute.2019")}`, `${sgn(LM.val("hh.income_median.real_change_2019_latest"))}% selepas harga sejak ${LM.per("poverty.absolute.2019")}`)),
+        kpi(t("Gini coefficient", "Pekali Gini"), v("hh.gini.latest", 3), t(`${sgn(LM.val("hh.gini.change_2019_latest"), 3)} since ${LM.per("poverty.absolute.2019")}`, `${sgn(LM.val("hh.gini.change_2019_latest"), 3)} sejak ${LM.per("poverty.absolute.2019")}`)),
+        kpi(t("Top / bottom tenth", "Sepersepuluh atas / bawah"), `${v("hh.p90_over_p10.latest", 1)}x`, t(`${v("hh.p90_over_p10.2019", 1)}x in ${LM.per("hh.p90_over_p10.2019")}`, `${v("hh.p90_over_p10.2019", 1)}x pada ${LM.per("hh.p90_over_p10.2019")}`)),
+        kpi(t("Absolute poverty", "Kemiskinan mutlak"), `${v("poverty.absolute.latest", 1)}%`, t(`${v("poverty.absolute.2019", 1)}% in ${LM.per("poverty.absolute.2019")}`, `${v("poverty.absolute.2019", 1)}% pada ${LM.per("poverty.absolute.2019")}`))),
+      h("div", { class: "grid" },
+        card(t("Income change by income level", "Perubahan pendapatan mengikut tahap pendapatan"), t(`Change in household income after prices, ${span}, at selected points of the income distribution. Largest gain: ${pl("hh.pct.best_real_change")} (${sgn(LM.val("hh.pct.best_real_change"))}%); smallest: ${pl("hh.pct.worst_real_change")} (${sgn(LM.val("hh.pct.worst_real_change"))}%), among percentiles 5 to 95.`, `Perubahan pendapatan isi rumah selepas harga, ${span}, pada titik terpilih taburan pendapatan. Kenaikan terbesar: ${pl("hh.pct.best_real_change")} (${sgn(LM.val("hh.pct.best_real_change"))}%); terkecil: ${pl("hh.pct.worst_real_change")} (${sgn(LM.val("hh.pct.worst_real_change"))}%), antara persentil 5 hingga 95.`),
+          LM.bars(pcts.map((r) => ({ label: r.label, value: r.real_change_pct })), { unit: "%", fmt: (x) => n(x, 1), title: t("Change in household income after prices by percentile (%)", "Perubahan pendapatan isi rumah selepas harga mengikut persentil (%)") }),
+          t("Deflated with the national consumer price index, not with each household's own prices (spending weights are not published).", "Dinyahflasi dengan indeks harga pengguna kebangsaan, bukan harga setiap isi rumah (pemberat perbelanjaan tidak diterbitkan).")),
+        card(t("Household income by income level", "Pendapatan isi rumah mengikut tahap pendapatan"), t(`Monthly household income at selected percentiles (${LM.per("hh.income_median.latest")}). A household at the 90th percentile has ${v("hh.p90_over_p10.latest", 1)} times the income of one at the 10th.`, `Pendapatan bulanan isi rumah pada persentil terpilih (${LM.per("hh.income_median.latest")}). Isi rumah pada persentil ke-90 mempunyai ${v("hh.p90_over_p10.latest", 1)} kali ganda pendapatan isi rumah pada persentil ke-10.`),
+          LM.bars(pcts.map((r) => ({ label: r.label, value: r.income_latest })), { fmt: rm0, title: t("Monthly household income by percentile (RM)", "Pendapatan bulanan isi rumah mengikut persentil (RM)") })),
+        card(t("Inequality over time", "Ketaksamaan dari semasa ke semasa"), t(`Gini coefficient of household income; it peaked at ${v("hh.gini.peak", 3)} in ${LM.per("hh.gini.peak")}. Lower means more equal.`, `Pekali Gini pendapatan isi rumah; ia memuncak pada ${v("hh.gini.peak", 3)} pada ${LM.per("hh.gini.peak")}. Lebih rendah bermaksud lebih sama rata.`),
+          LM.line([ser("an_household_income_national", "year", "gini", t("Gini coefficient", "Pekali Gini"), 0)], { xKind: "y", fmt: (y) => n(y, 2), title: t("Gini coefficient of household income", "Pekali Gini pendapatan isi rumah") }),
+          t("Survey years are unevenly spaced, so points are joined across gaps.", "Tahun tinjauan tidak sekata jaraknya, maka titik disambung merentas jurang.")),
+        card(t("Poverty since the series break", "Kemiskinan sejak putus siri"), t("Absolute, hardcore and relative poverty from the first year after the break in the series. Absolute and hardcore use a poverty line; relative poverty is DOSM's own measure and is not reproduced here.", "Kemiskinan mutlak, termiskin dan relatif dari tahun pertama selepas putus siri. Mutlak dan termiskin guna garis kemiskinan; kemiskinan relatif ialah ukuran DOSM sendiri dan tidak dihasilkan semula di sini."),
+          LM.line([ser("an_poverty_national", "year", "absolute", t("Absolute", "Mutlak"), 0, since19), ser("an_poverty_national", "year", "hardcore", t("Hardcore", "Termiskin"), 1, since19), ser("an_poverty_national", "year", "relative", t("Relative", "Relatif"), 2, since19)], { xKind: "y", unit: "%", title: t("Poverty rates since the series break (%)", "Kadar kemiskinan sejak putus siri (%)") }),
+          t("Earlier years are on a different basis and are left out of this chart (see the caveat below).", "Tahun lebih awal berasaskan ukuran berbeza dan ditinggalkan daripada carta ini (lihat kaveat di bawah).")),
+        card(t("Poverty rate by state", "Kadar kemiskinan mengikut negeri"), t(`Share of households below the poverty line, ${LM.per("state.hh.poverty.highest")}.`, `Bahagian isi rumah di bawah garis kemiskinan, ${LM.per("state.hh.poverty.highest")}.`),
+          LM.bars([...st].sort((a, b) => b.poverty_pct - a.poverty_pct).map((r) => ({ label: r.state, value: r.poverty_pct })), { unit: "%", title: t("Poverty rate by state (%)", "Kadar kemiskinan mengikut negeri (%)") })),
+        card(t("Median household income by state", "Pendapatan isi rumah median mengikut negeri"), t(`Monthly, ${LM.per("state.hh.income_median.highest")}. Highest ${LM.raw("state.hh.income_median.highest")?.label}; lowest ${LM.raw("state.hh.income_median.lowest")?.label}.`, `Bulanan, ${LM.per("state.hh.income_median.highest")}. Tertinggi ${LM.raw("state.hh.income_median.highest")?.label}; terendah ${LM.raw("state.hh.income_median.lowest")?.label}.`),
+          LM.bars([...st].sort((a, b) => b.income_median - a.income_median).map((r) => ({ label: r.state, value: r.income_median })), { fmt: rm0, title: t("Median household income by state (RM)", "Pendapatan isi rumah median mengikut negeri (RM)") })),
+        card(t("Inequality by state", "Ketaksamaan mengikut negeri"), t(`Gini coefficient of household income, ${LM.per("state.hh.gini.highest")}. Highest ${LM.raw("state.hh.gini.highest")?.label}; lowest ${LM.raw("state.hh.gini.lowest")?.label}.`, `Pekali Gini pendapatan isi rumah, ${LM.per("state.hh.gini.highest")}. Tertinggi ${LM.raw("state.hh.gini.highest")?.label}; terendah ${LM.raw("state.hh.gini.lowest")?.label}.`),
+          LM.bars([...st].sort((a, b) => b.gini - a.gini).map((r) => ({ label: r.state, value: r.gini })), { fmt: (x) => n(x, 3), title: t("Gini coefficient by state", "Pekali Gini mengikut negeri") })),
+        card(t("Household income against individual pay", "Pendapatan isi rumah berbanding gaji individu"), t(`Median household income divided by median individual wage. It was ${v("hh.household_over_wage.latest", 2)} in ${LM.per("hh.household_over_wage.latest")}. The two come from different surveys and measure different units, so the ratio is descriptive only.`, `Pendapatan isi rumah median dibahagi gaji individu median. Ia ${v("hh.household_over_wage.latest", 2)} pada ${LM.per("hh.household_over_wage.latest")}. Kedua-duanya daripada tinjauan berbeza dan mengukur unit berbeza, maka nisbah ini deskriptif sahaja.`),
+          LM.line([ser("an_household_vs_wage", "year", "ratio_household_over_wage", t("Household income / individual wage", "Pendapatan isi rumah / gaji individu"), 0)], { xKind: "y", fmt: (y) => n(y, 2), title: t("Household median income divided by median wage", "Pendapatan isi rumah median dibahagi gaji median") })),
+        card(t("State table", "Jadual negeri"), t("Income, spending, inequality and poverty for every state. Monthly surplus is mean income minus mean spending; it is not a measure of savings.", "Pendapatan, perbelanjaan, ketaksamaan dan kemiskinan bagi setiap negeri. Lebihan bulanan ialah min pendapatan tolak min perbelanjaan; ia bukan ukuran simpanan."), LM.sortTable([
+          { key: "state", label: t("State", "Negeri") }, { key: "income_median", label: t("Median income RM", "Pendapatan median RM"), fmt: f(0) }, { key: "income_mean", label: t("Mean income RM", "Pendapatan min RM"), fmt: f(0) }, { key: "expenditure_mean", label: t("Mean spending RM", "Perbelanjaan min RM"), fmt: f(0) },
+          { key: "spend_share_of_mean_income_pct", label: t("Spending share %", "Bahagian perbelanjaan %"), fmt: f(1) }, { key: "monthly_surplus_rm", label: t("Monthly surplus RM", "Lebihan bulanan RM"), fmt: f(0) }, { key: "gini", label: t("Gini", "Gini"), fmt: f(3) }, { key: "poverty_pct", label: t("Poverty %", "Kemiskinan %"), fmt: f(1) },
+          { key: "income_median_real_change_2022_latest_pct", label: t("Real income change %", "Perubahan pendapatan sebenar %"), fmt: f(1) }], st, { label: t("State household table", "Jadual isi rumah negeri"), sort: "poverty_pct", dir: -1 }),
+          t(`Click a column heading to sort. The real income change is over ${LM.per("state.hh.real_income_change.highest").replace("..", "-")}.`, `Klik tajuk lajur untuk isih. Perubahan pendapatan sebenar sepanjang ${LM.per("state.hh.real_income_change.highest").replace("..", "-")}.`), true),
+        card(t("What goes with poverty across states", "Apa yang berkait dengan kemiskinan merentas negeri"), t(`Correlations between state indicators (${cors[0].n} states). Pearson measures straight-line association; Spearman uses ranks and is less affected by one extreme state. Association between states, not cause.`, `Korelasi antara penunjuk negeri (${cors[0].n} negeri). Pearson mengukur kaitan garis lurus; Spearman guna kedudukan dan kurang dipengaruhi satu negeri ekstrem. Kaitan antara negeri, bukan sebab.`), LM.sortTable([
+          { key: "a", label: t("Indicator A", "Penunjuk A") }, { key: "b", label: t("Indicator B", "Penunjuk B") }, { key: "pearson", label: "Pearson", fmt: f(2) }, { key: "spearman", label: "Spearman", fmt: f(2) }], cors, { label: t("State correlations", "Korelasi negeri"), sort: "spearman", dir: 1 }),
+          t("With only a few states, one unusual state can move a correlation a lot.", "Dengan bilangan negeri yang sedikit, satu negeri luar biasa boleh mengubah korelasi dengan banyak."), true)),
+      cav("W06"), cav("D32"));
+  }
+
   // ------------------------------------------------------------------ data quality
   function quality() {
     const checks = window.CHECKS || [], meta = window.DATA.meta;
@@ -402,6 +453,7 @@
     { id: "sectors", en: "Sector productivity", ms: "Produktiviti sektor", render: sectors },
     { id: "economy", en: "Economy", ms: "Ekonomi", render: economy },
     { id: "people", en: "People", ms: "Penduduk", render: people },
+    { id: "households", en: "Households and poverty", ms: "Isi rumah dan kemiskinan", render: households },
     { id: "quality", en: "Data quality", ms: "Kualiti data", render: quality });
   LM.start();
 })();
