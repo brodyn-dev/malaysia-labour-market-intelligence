@@ -1780,7 +1780,10 @@ def activity_links(t, tables, I, add):
     lf_, f1 = frows[-1], frows[0]
     I("fertility.tfr.latest", "demography", lf_["tfr"], "births per woman", str(lf_["year"]), S)
     I("fertility.tfr.first", "demography", f1["tfr"], "births per woman", str(f1["year"]), S)
-    below = next((x for x in frows if x["tfr"] < 2.1 and all(z["tfr"] < 2.1 for z in frows if z["year"] >= x["year"])), None)
+    REPLACEMENT = 2.1
+    I("fertility.replacement_level", "demography", REPLACEMENT, "births per woman", "", S,
+      note="Common replacement-level convention used as a threshold; not a DOSM figure.")
+    below = next((x for x in frows if x["tfr"] < REPLACEMENT and all(z["tfr"] < REPLACEMENT for z in frows if z["year"] >= x["year"])), None)
     if below:
         I("fertility.below_replacement_since", "demography", below["year"], "year", "", S,
           note="First year from which the TFR stays below 2.1, a common replacement-level convention (not a DOSM figure).")

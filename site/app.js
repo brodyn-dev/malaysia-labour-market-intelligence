@@ -29,7 +29,7 @@
   }
   LM.theme = store.get("lm.theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
-  // ---------- DOM helpers (no innerHTML)
+  // ---------- DOM helpers (text nodes only, so no HTML is ever parsed)
   LM.h = function h(tag, props, ...kids) {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(props || {})) {
@@ -92,7 +92,7 @@
     const xs = [...new Set(series.flatMap((s) => s.pts.map((p) => p[0])))].sort((a, b) => a - b);
     const draw = () => {
       const W = Math.max(240, holder.clientWidth || wrap.clientWidth || 320), H = opts.height || (W < 480 ? 240 : 300);
-      const m = { l: 46, r: 12, t: 10, b: 26 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+      const m = { l: 46, r: 18, t: 10, b: 26 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
       const ys = series.flatMap((s) => s.pts.map((p) => p[1]));
       let lo = Math.min(...ys), hi = Math.max(...ys);
       if (opts.zero) lo = Math.min(0, lo);
