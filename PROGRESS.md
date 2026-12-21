@@ -19,6 +19,11 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 (sambungan 2) — Workforce, Sectors, Mean vs median, Constituencies
+
+- Workforce: kawasan bertindan untuk tanggungan setiap 100 pekerja. Sectors: scatter KDNK lawan pekerjaan negeri. Mean vs median: dumbbell median/min mengikut negeri dan pekerjaan. Constituencies: scatter pengangguran kawasan parlimen awal lawan terkini. Audit penuh CLEAN.
+- **Wages (Pay detail) tidak diubah** (halaman jadual/garis terperinci). Semakan visual hanya pada Mean vs median; selebihnya hanya audit automatik. Telefon dan mod gelap belum disemak menyeluruh.
+
 ## 2026-12-22 (sambungan) — Prices, Households, Economy, Exports disusun semula
 
 - Prices: heatmap negeri x kategori COICOP (nama kategori dipendekkan kepada perkataan pertama). Households: peta petak untuk kemiskinan dan Gini negeri, scatter pendapatan lawan kemiskinan negeri, lajur untuk pendapatan mengikut persentil. Economy: sparkline pada tile. Exports: scatter eksport lawan pekerjaan kilang (tanpa 2020-21). Audit penuh CLEAN.
