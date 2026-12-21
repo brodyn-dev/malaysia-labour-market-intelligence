@@ -19,6 +19,11 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Merah mode gelap dilembutkan (user: menyakitkan mata)
+
+- Rujukan online: Material Design dark theme (warna tepu bergetar di atas latar gelap, guna nada lebih lembut/cerah) dan Smashing Magazine (kelabu gelap bukan hitam tulen, elak warna terlalu tepu). Perubahan token gelap sahaja: latar arang `#0f1115` (bukan `#00030c`), teks putih lembut `#ececf0`, aksen ros dinyahtepu `#e8808c`, kotak berisi bata `#b23a4e` (5.8:1 dengan putih), CTA/footer wain gelap `#4d1a26` (bukan crimson pekat). Siri carta dilembutkan sama.
+- Bukti kesan mata: sumber menyatakan manfaat dark mode untuk mata belum terbukti; alasan di sini ialah getaran warna tepu dan bayang teks, bukan dakwaan kesihatan. Audit penuh dan lint dijalankan; belum diuji di CI Linux.
+
 ## 2026-12-21 — Mode gelap ditukar ke palet FORMA (Behance), gantikan Pragma
 
 - User tak suka palet Pragma; rujukan baharu: "FORMA | Creative Studio Website Design" (Behance). Hanya token gelap dalam `site/tokens.css` ditukar: hitam `#00030c`, panel `#0b0f1a`, teks putih, aksen crimson `#ff3b61` (teks/garisan), `--color-fill` `#e60034` + putih (kotak stat, butang ditekan), CTA/footer crimson pekat `#c8002f`. Siri carta: crimson, putih, ambar, teal, ungu muda, kelabu (hue tambahan sebab palet FORMA terlalu sempit untuk 6 siri). Crimson FORMA tulen `#ff0a3d` dengan teks putih hanya 3.9:1, jadi bentuk berisi guna `#e60034` (4.7:1).
