@@ -94,8 +94,8 @@ main:focus { outline: none; }
 @media (min-width: 80rem) { .hero { grid-template-columns: minmax(0, 1fr) 18.75rem; align-items: start; } }
 .hero-chart { min-width: 0; background: var(--color-sheet); border-radius: var(--radius-card); padding: var(--space-lg) var(--space-lg) var(--space-sm); }
 .stats { display: grid; gap: var(--space-md); align-content: start; }
-.stats .stat:first-child { background: var(--color-accent); }
-.stats .stat:first-child .stat-l, .stats .stat:first-child .stat-v, .stats .stat:first-child .stat-d { color: var(--color-accent-ink); }
+.stats .stat:first-child { background: var(--color-fill); }
+.stats .stat:first-child .stat-l, .stats .stat:first-child .stat-v, .stats .stat:first-child .stat-d { color: var(--color-on-fill); }
 .cta { display: grid; gap: var(--space-sm) var(--space-lg); grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin: var(--space-xs) 0 var(--space-lg); padding: var(--space-xl); background: var(--color-deep); color: var(--color-on-deep-dim); border-radius: var(--radius-lg); }
 .cta-t { grid-column: 1; font-weight: 500; font-size: var(--text-3xl); line-height: 1.1; letter-spacing: var(--tracking-display); color: var(--color-on-deep); max-width: 22ch; margin: 0; }
 .cta-d { grid-column: 1; max-width: 62ch; color: var(--color-on-deep-dim); }
@@ -125,7 +125,7 @@ details.alt summary { font-size: var(--text-sm); }
 .filters button { min-height: 2.25rem; padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); color: var(--color-ink); border-radius: var(--radius-pill); font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
 .filters button:hover { background: var(--color-paper-3); }
 .filters button:active { background: var(--color-rule); }
-.filters button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
+.filters button[aria-pressed="true"] { background: var(--color-fill); color: var(--color-on-fill); border-color: var(--color-fill); }
 .filters button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ---------------------------------------------------------------- charts */
@@ -178,7 +178,7 @@ details.alt summary { font-size: var(--text-sm); }
 .chip span { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; min-height: 2.25rem; padding: var(--space-2xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper-2); color: var(--color-ink); font-size: var(--text-sm); transition: background-color var(--dur-micro) var(--ease-out); }
 .chip:hover span { background: var(--color-paper); border-color: var(--color-rule-2); }
 .chip input:active + span { background: var(--color-rule); }
-.chip input:checked + span { background: var(--color-accent); color: var(--color-accent-ink); border-color: var(--color-accent); }
+.chip input:checked + span { background: var(--color-fill); color: var(--color-on-fill); border-color: var(--color-fill); }
 .chip input:focus-visible + span { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .field { margin: 0 0 var(--space-md); }
 .field label { display: block; font-size: var(--text-sm); font-weight: 600; color: var(--color-ink); margin-bottom: var(--space-2xs); }

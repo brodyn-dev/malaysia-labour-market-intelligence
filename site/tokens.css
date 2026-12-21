@@ -12,6 +12,7 @@
   --color-ink: #16202d; --color-ink-2: #30496e; --color-muted: #556070; --color-dim: #7d858e;
   --color-rule: #dfe2e6; --color-rule-2: #c5cad0;
   --color-accent: #30496e; --color-accent-2: #16202d; --color-accent-ink: #fefefe; --color-focus: #30496e; --color-tint: #e6ebf2;
+  --color-fill: #30496e; --color-on-fill: #fefefe;
   --color-sheet: #fefefe; --color-deep: #16202d; --color-on-deep: #f1f2f4; --color-on-deep-dim: #9fa5ab;
   --color-error: #a3231b; --color-success: #1d6b3a; --color-warn: #8a4b00;
   --series-1: #30496e; --series-2: #d55e00; --series-3: #00836b; --series-4: #a8467c; --series-5: #8c6d00; --series-6: #5b6470;
@@ -23,13 +24,15 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-paper: #0e1621; --color-paper-2: #131d2a; --color-paper-3: #1b2736;
-  --color-ink: #e8eaed; --color-ink-2: #a9b8cf; --color-muted: #9aa5b1; --color-dim: #7f8a96;
-  --color-rule: #223044; --color-rule-2: #3a4b62;
-  --color-accent: #7690ae; --color-accent-2: #9fb4cf; --color-accent-ink: #0e1621; --color-focus: #9fb4cf; --color-tint: #1b2a3d;
-  --color-sheet: #16202d; --color-deep: #1c2a3a; --color-on-deep: #f1f2f4; --color-on-deep-dim: #9fa5ab;
-  --color-error: #ff8579; --color-success: #6cc581; --color-warn: #dcaf61;
-  --series-1: #7fa6d6; --series-2: #f08a3c; --series-3: #2fc4a0; --series-4: #e57fb0; --series-5: #d9b43a; --series-6: #9aa3ad;
+  /* Dark palette after the Pragma case study (Behance): ink-violet planes, lavender text, violet as the one accent, mint, sun and magenta as signals. */
+  --color-paper: #0e0728; --color-paper-2: #160c3d; --color-paper-3: #241660;
+  --color-ink: #f1eeff; --color-ink-2: #cdc3ff; --color-muted: #b3a9dc; --color-dim: #9a90c8;
+  --color-rule: #2a1d63; --color-rule-2: #54449c;
+  --color-accent: #9272f7; --color-accent-2: #b8a3ff; --color-accent-ink: #0e0728; --color-focus: #c4b2ff; --color-tint: #2a1b6e;
+  --color-fill: #5b27e3; --color-on-fill: #ffffff;
+  --color-sheet: #1a0f47; --color-deep: #2a1470; --color-on-deep: #f6f3ff; --color-on-deep-dim: #cbbfff;
+  --color-error: #ff8a9b; --color-success: #3be58a; --color-warn: #ffc61a;
+  --series-1: #9d80ff; --series-2: #ffc61a; --series-3: #3be58a; --series-4: #e45be0; --series-5: #c9bbff; --series-6: #8f86b8;
 }
 /* Print is always the light, plain paper version. */
 @media print {
@@ -37,6 +40,7 @@
     --color-paper: #fcfcfc; --color-paper-2: #fcfcfc; --color-paper-3: #eeeeee; --color-sheet: #fcfcfc;
     --color-ink: #0c0c0c; --color-ink-2: #111111; --color-muted: #444444; --color-dim: #555555; --color-rule: #bbbbbb; --color-rule-2: #333333;
     --color-accent: #30496e; --color-accent-2: #16202d; --color-accent-ink: #fcfcfc; --color-focus: #30496e; --color-tint: #e6ebf2;
+    --color-fill: #30496e; --color-on-fill: #fcfcfc;
     --color-deep: #fcfcfc; --color-on-deep: #0c0c0c; --color-on-deep-dim: #444444;
     --color-error: #a3231b; --color-success: #1d6b3a; --color-warn: #8a4b00;
     --series-1: #30496e; --series-2: #d55e00; --series-3: #00836b; --series-4: #a8467c; --series-5: #8c6d00; --series-6: #555555;
