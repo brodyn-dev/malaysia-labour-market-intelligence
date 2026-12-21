@@ -17,6 +17,13 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — README, lesen, konfigurasi hosting
+
+- Ditambah: `README.md`, `NOTICE.md`, `LICENSE` (MIT, kod), `LICENSE-CONTENT.md` (CC BY 4.0, laporan dan jadual terbitan; teks undang-undang penuh hanya dipautkan, tidak disalin), `vercel.json` (folder output `site`, header keselamatan, data tidak di-cache lama). Pemegang hak cipta ditulis "BRODYN | Business Intelligence & Analytics" (jenama sedia ada; user boleh tukar).
+- Keputusan user: hos awam di Vercel; lesen MIT + CC BY 4.0.
+- Lesen data asal DOSM BELUM disahkan (NOTICE.md menyatakan ini). Sahkan sebelum hos awam.
+- Deploy BELUM dibuat: tiada alat deploy untuk Vercel dalam sesi ini; user perlu import repo di dashboard Vercel.
+
 ## 2026-12-21 — Push pertama dan pengesahan CI
 
 - Push awal ditolak GitHub (GH007, emel peribadi). 13 commit lokal yang belum di-push ditulis semula kepada emel noreply (`335613517+brodyn-dev@users.noreply.github.com`, kandungan fail sama; sandaran branch `backup/pre-noreply-rewrite` kekal lokal), `user.email` repo-local ditukar, kemudian push biasa (tiada force). Commit lama di remote masih memakai emel peribadi: perlu ditangani SEBELUM repo dijadikan public.
