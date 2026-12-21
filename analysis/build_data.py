@@ -54,6 +54,8 @@ SPIKE_SERIES = [
     {"id": "wages_state.mean", "table": "wages_state", "where": {"state": "Malaysia", "sex": "both"}, "col": "wages_mean", "kind": "step", "limit": 20.0, "label": "annual mean wage, year on year"},
     {"id": "gdp_qtr_real_sa", "table": "gdp_qtr_real_sa", "where": {"series": "abs"}, "col": "value", "kind": "step", "limit": 4.0, "label": "real GDP (seasonally adjusted), quarter on quarter"},
 ]
+# R10: the monthly CPI tables are published together; a release that reaches only some of them (or only some divisions) would break the cost of living analyses.
+CPI_MONTHLY = ("cpi_2d", "cpi_2d_core", "cpi_2d_lowincome", "cpi_2d_state", "cpi_2d_strata")
 SPIKE_COVID = ("2020-01-01", "2021-12-01")  # window excluded when counting past breaches (annual series are dated January)
 
 SOURCES = """
@@ -447,6 +449,26 @@ def run_pipeline_checks(tables, cols_of, prev):
     else:
         add("R07", "pipeline", "info", "pass", "No source lost rows or its latest period since the last build",
             "Row counts and latest dates compared with the previously committed baseline (data/sources.csv).")
+
+    # R10 monthly CPI tables end in the same month, and the newest month is as complete as the one before it
+    ends, thin = {}, []
+    for n in CPI_MONTHLY:
+        per_date = {}
+        for r in tables[n]:
+            per_date[r["date"]] = per_date.get(r["date"], 0) + 1
+        ds = sorted(per_date)
+        ends[n] = ds[-1]
+        if len(ds) > 1 and per_date[ds[-1]] < per_date[ds[-2]]:
+            thin.append(f"{n}: {ds[-1][:7]} has {per_date[ds[-1]]} rows, {ds[-2][:7]} had {per_date[ds[-2]]}")
+    if len(set(ends.values())) > 1 or thin:
+        newest = max(ends.values())
+        behind = [f"{n} ends {d[:7]}" for n, d in ends.items() if d != newest]
+        add("R10", "pipeline", "error", "fail", "Monthly CPI tables are incomplete or end in different months",
+            "; ".join(([f"newest month {newest[:7]}, but " + ", ".join(behind)] if behind else []) + thin)
+            + ". Probably a partial DOSM release; the next scheduled run tries again.")
+    else:
+        add("R10", "pipeline", "info", "pass", "Monthly CPI tables end in the same month and the newest month is complete",
+            f"{len(CPI_MONTHLY)} tables, all ending {next(iter(ends.values()))[:7]}.")
 
     # R08 a new month must not jump from the previous one by more than the limits (a spike or a broken release stops the job for review)
     accepted, stopped, seen = accepted_spikes(), [], []
