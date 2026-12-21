@@ -12,6 +12,16 @@
   LM.lang = store.get("lm.lang") || ((navigator.language || "").toLowerCase().startsWith("ms") ? "ms" : "en");
   LM.t = (en, ms) => (LM.lang === "ms" && ms ? ms : en);
   const locale = () => (LM.lang === "ms" ? "ms-MY" : "en-GB");
+  // Printed pages carry an identifying footer through @page margin boxes. The sheet is built from script
+  // (constructed stylesheets are not blocked by the CSP) so the text follows the language.
+  const printSheet = new CSSStyleSheet();
+  const setPrintFooter = () => {
+    const q = (x) => '"' + x.replace(/["\\]/g, "") + '"';
+    const id = LM.t("Malaysia Labour Market Intelligence. Independent analysis, not an official DOSM product. Automated checks only, not yet audited. Contains DOSM data via OpenDOSM, CC BY 4.0, changed by this project.", "Perisikan Pasaran Buruh Malaysia. Analisis bebas, bukan produk rasmi DOSM. Semakan automatik sahaja, belum diaudit. Mengandungi data DOSM melalui OpenDOSM, CC BY 4.0, diubah oleh projek ini.");
+    const when = new Date().toLocaleDateString(locale(), { year: "numeric", month: "short", day: "numeric" });
+    printSheet.replaceSync("@page { @bottom-left { content: " + q(id) + "; font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; width: 80%; } @bottom-right { content: " + q(when + " | " + LM.t("Page ", "Halaman ")) + " counter(page) " + q(" / ") + " counter(pages); font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; } }");
+    if (!document.adoptedStyleSheets.includes(printSheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, printSheet];
+  };
   LM.n = (x, d = 1) => (x == null || Number.isNaN(x) ? "—" : new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(x));
   LM.date = (ms, kind) => {
     const dt = new Date(ms);
@@ -221,6 +231,7 @@
     if (skip) skip.textContent = LM.t("Skip to content", "Langkau ke kandungan");
     const cur = LM.current();
     document.getElementById("nav").replaceChildren(...LM.routes.map((r) => h("a", { href: "#/" + r.id, "aria-current": r.id === cur.id ? "page" : null }, LM.t(r.en, r.ms))));
+    setPrintFooter();
     const checks = window.CHECKS || [], n = (s) => checks.filter((c) => c.status === s).length;
     const foot = document.getElementById("foot");
     foot.replaceChildren(

@@ -56,8 +56,11 @@ With TalkBack or VoiceOver:
 
 ## D. Print
 
-Print the Overview page to PDF (A4). Check there are no blank pages, text is not cut off at the edges, and the navigation
-and buttons are hidden. (Print layout was written but never tested.)
+The print layout is checked automatically (see `analysis/audit.py`, "print to PDF": 12 pages x 2 languages through Edge,
+A4, footer and page number on every page, nothing outside the margins, the 162-row district table repeats its heading).
+That runs in Edge only. Please also print one long page (Districts or Pay detail) from Chrome, Firefox and Safari to PDF
+and from a real printer if you have one: check the footer line, that table headings repeat, and that charts are not cut.
+Print always uses the light theme, even if the screen is in dark mode.
 
 ## Known limits (documented, not defects)
 

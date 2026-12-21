@@ -19,6 +19,15 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Cetak ke PDF diuji dan dibaiki
+
+- **Diuji:** 12 halaman x 2 bahasa dicetak ke PDF (A4) dengan Edge tanpa kepala 159, dibaca dengan PyMuPDF. Susun atur cetak asal (ditulis tapi tak pernah diuji) bermasalah: halaman Daerah 9 halaman, 5 hingga 8 daripadanya kebanyakan kosong (carta dan kad satu per halaman dengan ruang kosong besar), tema gelap tercetak sebagai kad gelap dengan teks hitam (kontras rosak), halaman akhir hanya mengandungi baris jenama, jadual dalam kotak skrol terpotong, tiada nama laporan/status/nombor halaman.
+- **Pembaikan (`site/style.css` blok `@media print`, `site/app.js`):** A4 dengan margin; cetak sentiasa tema cerah; grid dua lajur untuk kad, kad `wide` ambil lebar penuh; jadual dicetak penuh (tiada kotak skrol), baris tidak dipecah; KPI empat lajur. Footer pada setiap halaman melalui kotak margin `@page` (nama laporan, "bukan produk rasmi DOSM", belum diaudit, atribusi CC BY 4.0, tarikh cetak, "Halaman x / y"); stylesheet dijana dari skrip (constructed stylesheet, patuh CSP) supaya ikut bahasa. Percubaan pertama guna `position: fixed` gagal (tidak berulang pada semua halaman), ditukar kepada kotak margin.
+- **Punca baris tajuk jadual tidak berulang:** `<button>` (tajuk boleh disusun) dalam `<th>` menghalang Edge mengulang `thead`. Disahkan dengan ujian minimum dan bisect; `th button { display: contents }` dalam cetak membetulkannya.
+- **Hasil:** halaman Daerah 9 ke 6 halaman, Pay detail 12 ke 5, Harga 10 ke 4, Overview 4 ke 2. Semua 24 PDF: footer dan nombor halaman pada setiap halaman, tiada halaman kosong, tiada teks di luar margin, jadual 162 daerah lengkap (162/162 nama) dengan tajuk berulang.
+- **Audit baharu `run_print`:** A4, tiada halaman hampir kosong, footer dan nombor halaman setiap halaman, tiada teks di luar margin, tajuk jadual daerah berulang. Dibuktikan boleh gagal (tanpa pembaikan butang: "tajuk jadual tidak berulang, ditemui pada 1"). Memerlukan PyMuPDF; **tiada dalam CI**, jadi di CI ia dilangkau dengan nota (hanya berjalan setempat). Menambah PyMuPDF ke CI ialah keputusan yang belum dibuat.
+- **Belum diuji:** Chrome, Firefox, Safari dan pencetak sebenar (hanya Edge); ujian manual dikemas kini dalam `docs/manual-test.md` bahagian D. Beberapa label sumber (contoh kategori pekerjaan) kekal Bahasa Inggeris pada versi BM; itu data sumber, bukan isu cetak.
+
 ## 2026-12-21 — Menu navigasi diganti dengan butang "Menu"
 
 - **Masalah (disahkan dengan ukuran):** dengan 12 halaman, menu 12 butang membungkus ke 5-6 baris pada telefon. Pengepala 357px (EN) dan 405px (BM) pada skrin 640px = 56-63% skrin. Pada tablet dan desktop pun 165-213px dan melekit (sticky), kerana butang bahasa/tema jatuh ke baris sendiri. Audit tidak pernah mengukur ketinggian pengepala, jadi tidak ditangkap.
