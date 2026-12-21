@@ -64,13 +64,11 @@
   // ------------------------------------------------------------------ overview
   function overview() {
     const mo = LM.pd("headline.u_rate.latest");
-    const emp = LM.val("headline.lf_employed.latest") / 1000, lf = LM.val("headline.lf.latest") / 1000;
+    const emp = LM.val("headline.lf_employed.latest") / 1000;
     const peakAt = ms(String(LM.raw("headline.u_rate.max").period).slice(0, 10)), peak = LM.val("headline.u_rate.max");
     return h("div", { class: "home" },
-      h("h1", { class: "hero-h" }, ...(LM.lang === "ms"
-        ? [`Pengangguran ${v("headline.u_rate.latest")}%,`, h("span", { class: "dim" }, ` turun daripada puncak COVID ${v("headline.u_rate.max")}%`)]
-        : [`Unemployment is ${v("headline.u_rate.latest")}%,`, h("span", { class: "dim" }, ` down from a COVID peak of ${v("headline.u_rate.max")}%`)])),
-      h("p", { class: "lede" }, t(`Latest monthly labour force survey: ${mo}. It took ${v("covid.u_rate.months_to_pre_covid", 0)} months to get back to the 2019 average of ${v("covid.u_rate.avg_2019")}%.`, `Tinjauan tenaga buruh bulanan terkini: ${mo}. Ia mengambil ${v("covid.u_rate.months_to_pre_covid", 0)} bulan untuk kembali ke purata 2019, ${v("covid.u_rate.avg_2019")}%.`)),
+      h("h1", { class: "hero-h" }, t("Malaysia's jobs, pay and prices, in official numbers", "Pekerjaan, gaji dan harga Malaysia, dalam angka rasmi")),
+      h("p", { class: "lede" }, t(`An independent look at open data from the Department of Statistics Malaysia. Latest labour force survey: ${mo}.`, `Tinjauan bebas data terbuka Jabatan Perangkaan Malaysia. Tinjauan tenaga buruh terkini: ${mo}.`)),
       h("div", { class: "cta" },
         h("div", { class: "cta-t", role: "heading", "aria-level": "2" }, t("Where do you stand?", "Di mana kedudukan anda?")),
         h("p", { class: "cta-d" }, t("Type your pay or household income, or say how long you have been looking for work, and see where you fall among Malaysians. Nothing you type leaves your browser.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sudah berapa lama mencari kerja, dan lihat kedudukan anda dalam kalangan rakyat Malaysia. Apa yang anda taip tidak keluar dari pelayar anda.")),
@@ -81,9 +79,10 @@
             { unit: "%", fmt: (y) => n(y, 1), height: 340, endValue: true, title: t("Unemployment rate, monthly", "Kadar pengangguran, bulanan"), notes: [{ x: peakAt, y: peak, text: t(`COVID peak ${v("headline.u_rate.max")}%`, `Puncak COVID ${v("headline.u_rate.max")}%`) }] }),
           h("p", { class: "note" }, t("Monthly series, not seasonally adjusted.", "Siri bulanan, tidak dilaraskan secara bermusim."))),
         h("div", { class: "stats" },
-          stat(t("Participation rate", "Kadar penyertaan"), `${v("headline.p_rate.latest")}%`, t("Labour force / population 15-64", "Tenaga buruh / penduduk 15-64"), LM.spark(tail("headline_monthly", "p_rate_calc", 72))),
+          stat(t("Unemployment rate", "Kadar pengangguran"), `${v("headline.u_rate.latest")}%`, t(`COVID peak ${v("headline.u_rate.max")}%; ${mo}`, `Puncak COVID ${v("headline.u_rate.max")}%; ${mo}`), LM.spark(tail("headline_monthly", "u_rate_calc", 72))),
           stat(t("Employed", "Bekerja"), `${n(emp, 2)} M`, t(`${pp("headline.employed.yoy_pct")}% vs a year earlier`, `${pp("headline.employed.yoy_pct")}% berbanding setahun lalu`), LM.spark(tail("lfs_month", "lf_employed", 72))),
-          stat(t("Labour force", "Tenaga buruh"), `${n(lf, 2)} M`, t(`Employment-to-population ${v("headline.ep_ratio.latest")}%`, `Nisbah pekerjaan-penduduk ${v("headline.ep_ratio.latest")}%`), LM.spark(tail("lfs_month", "lf", 72))))),
+          stat(t("Median monthly pay", "Gaji bulanan median"), `RM ${n(LM.val("wage.median.latest"), 0)}`, LM.per("wage.median.latest"), LM.spark(tail("an_real_wage_compare", "nominal_median", 16))),
+          stat(t("Consumer prices", "Harga pengguna"), `${v("cpi.overall.yoy_latest", 1)}%`, t(`Year on year, ${LM.pd("cpi.overall.yoy_latest")}`, `Tahun ke tahun, ${LM.pd("cpi.overall.yoy_latest")}`), LM.spark(tail("an_cpi_core_monthly", "headline_yoy_pct", 72))))),
       (() => {
         const st = LM.rows("an_status_shares").at(-1), sec = LM.rows("an_sector_share").at(-1);
         const g = h("div", { class: "grid" },
