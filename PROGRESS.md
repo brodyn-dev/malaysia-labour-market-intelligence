@@ -19,6 +19,11 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Mode gelap mengikut kajian kes Pragma (Behance)
+
+- Hanya token gelap dalam `site/tokens.css` ditukar (mode terang dan reka bentuk tidak disentuh): satah ungu-tinta (`#0e0728`/`#160c3d`/`#1a0f47`), teks lavender, aksen ungu cerah `#9272f7` untuk teks/garisan, dan satu pasang token baharu `--color-fill`/`--color-on-fill` (ungu Pragma `#5b27e3` + putih) untuk kotak stat pertama dan butang ditekan. Siri carta: ungu, kuning (sun), hijau (mint), magenta, lavender, kelabu-ungu. Mod terang: fill = aksen lama, jadi tiada perubahan. Cetak kekal kertas terang.
+- Tiada fon, aset, logo atau teks Pragma digunakan; hanya idea palet. Audit penuh CLEAN, sloplint 0 FAIL. Belum diuji: CI Linux, kontras dikira dengan audit sedia ada sahaja (bukan semakan 3:1 untuk sempadan input), gradien Pragma sengaja tidak dibawa.
+
 ## 2026-12-21 — 15 halaman kandungan disusun semula (hero + tajuk dua-ton)
 
 - `page()` dalam `views.js` kini menyusun semula secara automatik halaman yang ada baris angka utama (`.kpis`) dan grid kad: kad pertama jadi hero (carta besar) bersebelahan kotak stat (`.stat`, label atas, angka besar bawah, kotak pertama berwarna aksen); kad selebihnya dalam grid; kad terakhir dilebarkan bila bilangan ganjil. Empat stat = blok 2x2 (satu lajur di telefon).
