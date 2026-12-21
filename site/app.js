@@ -213,6 +213,7 @@
   function shell() {
     document.documentElement.lang = LM.lang === "ms" ? "ms" : "en";
     document.getElementById("brand-sub").textContent = LM.t("Labour market intelligence", "Perisikan pasaran buruh");
+    document.getElementById("btn-menu").textContent = LM.t("Menu", "Menu");
     document.getElementById("btn-lang").textContent = LM.lang === "ms" ? "EN" : "BM";
     document.getElementById("btn-lang").setAttribute("aria-label", LM.lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu");
     applyTheme(LM.theme);
@@ -241,8 +242,15 @@
     LM.flushMount();
   };
   LM.start = function () {
-    document.getElementById("btn-lang").addEventListener("click", () => { LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); LM.render(); LM.say(LM.lang === "ms" ? "Bahasa Melayu" : "English"); });
-    document.getElementById("btn-theme").addEventListener("click", () => { LM.theme = LM.theme === "dark" ? "light" : "dark"; store.set("lm.theme", LM.theme); applyTheme(LM.theme); LM.render(); LM.say(LM.theme === "dark" ? LM.t("Dark theme", "Tema gelap") : LM.t("Light theme", "Tema cerah")); });
+    // Page menu: a disclosure button. Escape and a click outside close it; picking a page closes it and the page heading takes focus.
+    const top = document.querySelector(".top"), mbtn = document.getElementById("btn-menu"), navEl = document.getElementById("nav");
+    const setMenu = (open, refocus) => { top.classList.toggle("menu-open", open); mbtn.setAttribute("aria-expanded", String(open)); if (!open && refocus) mbtn.focus(); };
+    mbtn.addEventListener("click", () => setMenu(!top.classList.contains("menu-open")));
+    navEl.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false, true); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && top.classList.contains("menu-open")) setMenu(false, true); });
+    document.addEventListener("click", (e) => { if (top.classList.contains("menu-open") && !top.contains(e.target)) setMenu(false); });
+    document.getElementById("btn-lang").addEventListener("click", () => { setMenu(false); LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); LM.render(); LM.say(LM.lang === "ms" ? "Bahasa Melayu" : "English"); });
+    document.getElementById("btn-theme").addEventListener("click", () => { setMenu(false); LM.theme = LM.theme === "dark" ? "light" : "dark"; store.set("lm.theme", LM.theme); applyTheme(LM.theme); LM.render(); LM.say(LM.theme === "dark" ? LM.t("Dark theme", "Tema gelap") : LM.t("Light theme", "Tema cerah")); });
     window.addEventListener("hashchange", () => { LM.render(); const h1 = document.querySelector("main h1"); (h1 || document.getElementById("main")).focus(); window.scrollTo(0, 0); });
     if (!window.DATA) { document.getElementById("main").replaceChildren(h("p", { class: "err", role: "alert" }, "data.js failed to load.")); return; }
     LM.render();

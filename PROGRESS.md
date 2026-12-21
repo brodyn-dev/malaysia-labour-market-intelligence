@@ -19,6 +19,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Menu navigasi diganti dengan butang "Menu"
+
+- **Masalah (disahkan dengan ukuran):** dengan 12 halaman, menu 12 butang membungkus ke 5-6 baris pada telefon. Pengepala 357px (EN) dan 405px (BM) pada skrin 640px = 56-63% skrin. Pada tablet dan desktop pun 165-213px dan melekit (sticky), kerana butang bahasa/tema jatuh ke baris sendiri. Audit tidak pernah mengukur ketinggian pengepala, jadi tidak ditangkap.
+- **Pembaikan:** menu kini butang "Menu" (disclosure: `aria-expanded`, `aria-controls`) pada SEMUA lebar; panel menyenaraikan 12 halaman (2 lajur pada telefon, 5 lajur pada desktop). Escape dan klik luar menutup; memilih halaman menutup panel dan fokus pergi ke tajuk halaman. Susunan DOM: jenama, Menu, nav, bahasa/tema, supaya Tab melalui pautan selepas butang. Pengepala kini 13% (320px) dan 8% (1280px).
+- Harga: pada desktop kini perlu satu klik tambahan untuk menukar halaman (sebelum ini menu sentiasa kelihatan). Pilihan lain yang tidak diambil: menu gulung mendatar (item tersembunyi), kumpulan menu menu-turun (lebih kompleks).
+- Audit baharu (`menuChecks`): pengepala tertutup <= 20% tinggi skrin, butang melapor `aria-expanded` betul, panel terbuka dalam skrin, 12 pautan, setiap pautan >= 44px, tepat satu halaman semasa, Escape menutup dan memulangkan fokus. Dibuktikan boleh gagal: pada tapak lama gagal ("menu hilang"), dan dengan ambang 5% gagal (13% > 5%). 96 render, CLEAN.
+- Belum diuji: telefon sebenar dan pembaca skrin (langkah ditambah dalam `docs/manual-test.md` bahagian C2).
+
 ## 2026-12-21 — Halaman Isi rumah dan kemiskinan
 
 - Halaman baharu `#/households` (10 kad, 4 KPI): perubahan pendapatan sebenar dan paras pendapatan mengikut persentil terpilih (10, 25, 50, 75, 90), Gini jangka panjang, kemiskinan sejak putus siri 2019, kemiskinan/pendapatan median/Gini mengikut negeri, nisbah pendapatan isi rumah lawan gaji individu, jadual negeri (termasuk perbelanjaan dan lebihan bulanan), jadual korelasi antara penunjuk negeri (Pearson dan Spearman, 16 negeri).

@@ -55,6 +55,9 @@ CONFIG = {
     "contrast_width": 390,
     "lang_selector": "#btn-lang",             # one toggle button: clicked only when the page is not already in {lang}
     "langs": ["en", "ms"],
+    "menu_button": "#btn-menu",               # disclosure button that opens the page menu
+    "menu_nav": "#nav",                       # the page menu
+    "max_header_pct": 20,                      # the closed header may take at most this share of the viewport height
     "theme_button": "#btn-theme",             # None = skip dark-theme contrast
     "nginx_conf": None,                       # path to check security headers, or None
     "nginx_needs": ["no-store", "noindex", "nosniff", "X-Frame-Options", "Referrer-Policy", "autoindex off"],
@@ -330,6 +333,28 @@ function layoutChecks(doc, win, tag) {
   doc.querySelectorAll("button, a[href], input, select").forEach(function (e) { if (!e.getBoundingClientRect().width) return; var n = (e.getAttribute("aria-label") || e.textContent || e.getAttribute("title") || "").trim() || (e.labels && e.labels[0] && e.labels[0].textContent.trim()); if (!n) add("control without a name", tag + " " + label(e) + "#" + e.id); });
   if (/undefined|NaN|\[object/.test(doc.querySelector("main").innerText)) add("undefined/NaN in text", tag);
 }
+function menuChecks(doc, win, tag) {
+  var top = doc.querySelector(".top"), btn = doc.querySelector(CFG.menuSel), nav = doc.querySelector(CFG.navSel);
+  if (!top || !btn || !nav) { add("page menu missing", tag); return; }
+  var hp = top.getBoundingClientRect().height / win.innerHeight * 100;
+  if (hp > CFG.maxHeaderPct) add("header takes too much of the screen (menu closed)", tag + " " + Math.round(hp) + "% > " + CFG.maxHeaderPct + "%");
+  if (btn.getAttribute("aria-expanded") !== "false") add("menu button not collapsed at start", tag);
+  var links = nav.querySelectorAll("a"); if (win.getComputedStyle(nav).display !== "none") add("menu visible while closed", tag);
+  btn.click();
+  if (btn.getAttribute("aria-expanded") !== "true") add("menu button does not report open", tag);
+  var r = nav.getBoundingClientRect(), cs = win.getComputedStyle(nav);
+  if (cs.display === "none" || !r.width) add("menu does not open", tag);
+  else {
+    if (r.left < -1 || r.right > win.innerWidth + 1) add("open menu leaves the screen sideways", tag + " " + Math.round(r.left) + ".." + Math.round(r.right));
+    if (links.length !== VIEWS.length) add("menu links differ from pages", tag + " " + links.length + " vs " + VIEWS.length);
+    links.forEach(function (a) { var b = a.getBoundingClientRect(); if (!b.width || b.height < 44) add("menu link under 44px tall", tag + " '" + a.textContent.trim().slice(0, 20) + "' " + Math.round(b.height)); });
+    if (nav.querySelectorAll("a[aria-current=page]").length !== 1) add("menu does not mark exactly one current page", tag);
+    var sh = nav.scrollHeight > nav.clientHeight + 1 ? "scrolls" : "fits"; if (r.bottom > win.innerHeight + 1 && sh === "fits") add("open menu runs below the screen", tag);
+  }
+  doc.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  if (btn.getAttribute("aria-expanded") !== "false") add("Escape does not close the menu", tag);
+  if (doc.activeElement !== btn) add("focus not returned to the menu button after Escape", tag);
+}
 function contrastChecks(doc, win, tag) {
   doc.querySelectorAll("main *, .top *, .foot *, .topbar *, .sidebar *, .bottom-nav *").forEach(function (e) {
     if (![].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) return;
@@ -347,6 +372,7 @@ async function run() {
     var win = document.getElementById("f").contentWindow, doc = win.document;
     for (var li = 0; li < CFG.langs.length; li++) {
       var lang = CFG.langs[li]; var lb = CFG.langSel ? doc.querySelector(CFG.langSel.replace("{lang}", lang)) : null; if (lb && doc.documentElement.lang !== lang) lb.click(); await wait(700);
+      menuChecks(doc, win, "menu/" + lang + "/" + w);
       for (var vi = 0; vi < VIEWS.length; vi++) {
         win.location.hash = "#/" + VIEWS[vi]; await wait(CFG.settle); res.n++;
         layoutChecks(doc, win, VIEWS[vi] + "/" + lang + "/" + w);
@@ -379,7 +405,7 @@ def run_browser(quick: bool) -> None:
         area("browser audit", [], ["no Edge/Chrome found, skipped"])
         return
     cfg = {"widths": CONFIG["widths"][:2] if quick else CONFIG["widths"], "contrastWidth": CONFIG["contrast_width"], "settle": 450,
-           "views": CONFIG["views"], "langs": CONFIG["langs"], "langSel": CONFIG["lang_selector"], "themeSel": CONFIG["theme_button"],
+           "views": CONFIG["views"], "langs": CONFIG["langs"], "langSel": CONFIG["lang_selector"], "themeSel": CONFIG["theme_button"], "menuSel": CONFIG["menu_button"], "navSel": CONFIG["menu_nav"], "maxHeaderPct": CONFIG["max_header_pct"],
            "site": CONFIG["site_dir"], "entry": CONFIG["entry"]}
     page = HARNESS.replace("__CFG__", json.dumps(cfg)).encode("utf-8")
 
