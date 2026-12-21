@@ -109,6 +109,24 @@ con.change.share_lower,constituencies,89.7436,,%,2021..2023,lfs_parlimen,
 con.copies.parliament_rows,constituencies,28,,rows,2021..2023,lfs_parlimen,
 con.copies.dun_rows,constituencies,48,,rows,2021..2023,lfs_dun,
 con.copies.states,constituencies,1,Kedah,states,2021..2023,"lfs_parlimen,lfs_dun,lfs_state_sex",
+geo.stability.district.small_change,constituencies,0.61,,pp,2018..2024,lfs_district,"Mean absolute year-to-year change in the unemployment rate, copied rows excluded; size = the smaller labour force of the two years."
+geo.stability.district.small_r,constituencies,0.931,,r,2018..2024,lfs_district,
+geo.stability.district.small_steps,constituencies,188,,steps,2018..2024,lfs_district,
+geo.stability.district.large_change,constituencies,0.51,,pp,2018..2024,lfs_district,"Mean absolute year-to-year change in the unemployment rate, copied rows excluded; size = the smaller labour force of the two years."
+geo.stability.district.large_r,constituencies,0.875,,r,2018..2024,lfs_district,
+geo.stability.district.large_steps,constituencies,222,,steps,2018..2024,lfs_district,
+geo.stability.parliament.small_change,constituencies,0.72,,pp,2021..2023,lfs_parlimen,"Mean absolute year-to-year change in the unemployment rate, copied rows excluded; size = the smaller labour force of the two years."
+geo.stability.parliament.small_r,constituencies,0.856,,r,2021..2023,lfs_parlimen,
+geo.stability.parliament.small_steps,constituencies,25,,steps,2021..2023,lfs_parlimen,
+geo.stability.parliament.large_change,constituencies,0.64,,pp,2021..2023,lfs_parlimen,"Mean absolute year-to-year change in the unemployment rate, copied rows excluded; size = the smaller labour force of the two years."
+geo.stability.parliament.large_r,constituencies,0.975,,r,2021..2023,lfs_parlimen,
+geo.stability.parliament.large_steps,constituencies,78,,steps,2021..2023,lfs_parlimen,
+geo.stability.dun.small_change,constituencies,0.63,,pp,2021..2023,lfs_dun,"Mean absolute year-to-year change in the unemployment rate, copied rows excluded; size = the smaller labour force of the two years."
+geo.stability.dun.small_r,constituencies,0.943,,r,2021..2023,lfs_dun,
+geo.stability.dun.small_steps,constituencies,722,,steps,2021..2023,lfs_dun,
+geo.stability.dun.large_change,constituencies,0.74,,pp,2021..2023,lfs_dun,"Mean absolute year-to-year change in the unemployment rate, copied rows excluded; size = the smaller labour force of the two years."
+geo.stability.dun.large_r,constituencies,0.97,,r,2021..2023,lfs_dun,
+geo.stability.dun.large_steps,constituencies,29,,steps,2021..2023,lfs_dun,
 sector.agriculture.latest,sectors,8.9,,%,2025,employment_sector,
 sector.agriculture.change,sectors,-6.2,,pp,2001..2025,employment_sector,
 sector.industry.latest,sectors,26.1,,%,2025,employment_sector,
