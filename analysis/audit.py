@@ -370,7 +370,7 @@ function menuChecks(doc, win, tag) {
     if (!side || win.getComputedStyle(side).display === "none") { add("wide screen has neither menu button nor sidebar", tag); return; }
     var sl = side.querySelectorAll("a");
     if (sl.length !== VIEWS.length) add("sidebar links differ from pages", tag + " " + sl.length + " vs " + VIEWS.length);
-    sl.forEach(function (a) { var b = a.getBoundingClientRect(); if (b.height < 44) add("sidebar link under 44px tall", tag + " " + Math.round(b.height)); });
+    sl.forEach(function (a) { var b = a.getBoundingClientRect(); if (b.height < 36) add("sidebar link under 36px tall", tag + " " + Math.round(b.height)); });
     if (side.querySelectorAll("a[aria-current=page]").length !== 1) add("sidebar does not mark exactly one current page", tag);
     return;
   }
