@@ -19,6 +19,22 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — Laluan commit bot diuji dengan data DOSM simulasi
+
+- **Kaedah:** klon terpencil + remote bare tempatan (repo/GitHub sebenar tidak disentuh), pelayan DOSM palsu tempatan (ETag/Last-Modified), kod muat turun sebenar `build_data.fetch` dijalankan dengan `BASE_URL` ditukar, dan tiga langkah `update-data.yml` ditiru dengan `bash -e`. Skrip di scratchpad, bukan dalam repo.
+- **Hasil (sebelum pembaikan):**
+  - Tiada data baharu (DOSM sebenar, baca sahaja): git bersih, tiada komit hingar (termasuk `sources.csv`, ETag/Last-Modified stabil).
+  - Bulan baharu + semakan semula bulan lalu: bina OK, audit statik OK, komit oleh `github-actions[bot]` ditolak ke remote, laporan tunjuk bulan baharu. **Laluan komit berfungsi hujung ke hujung (dalam simulasi).**
+  - Gagal dengan selamat (keluar 1, tiada komit): fail dipotong, lajur dinamakan semula, halaman HTML 200, fail kosong, 503 pada satu fail. **Tetapi empat daripadanya gagal sebagai traceback Python mentah (`KeyError`/`TypeError`)**, bukan diagnosis `R*`, kerana `main()` terus ke analisis selepas `R*` gagal dan `checks.csv` tidak ditulis.
+- **Pembaikan (`analysis/build_data.py`):** sumber tanpa baris atau kosong ditolak sebagai ralat parse `R01`; semakan **R07** baharu (sumber kehilangan >10% baris atau tempoh terkini berbanding binaan lalu = gagal); gagal-cepat selepas `R*` dengan mesej jelas ("R02 Source schema changed: lfs_month", "R07 ... 203 -> 101 rows", "R01 Parse failed ... no data rows"). Diuji semula dengan senario yang sama; laluan berjaya masih jalan (76 semakan).
+- **Dapatan yang BELUM dibaiki (keputusan perlu):**
+  1. **Tiada semakan kemunasabahan.** Bulan palsu konsisten dalaman dengan pengangguran 23.3% lulus pembinaan (0 gagal). Komit hanya dielakkan secara kebetulan: audit statik gagal kerana insight `covid.u_rate.months_to_pre_covid` hilang dan `views.js` merujuknya. Perubahan palsu yang lebih kecil akan diterbit.
+  2. **Data sebenar DOSM sudah ada lonjakan 2025-11** (pekerja 17,092.5 berbanding 16,717.0 bulan sebelum dan 16,764.3 selepas). Bila Nov 2026 diterbit, tajuk "berbanding setahun lalu" akan jadi -1.07% walaupun bulan itu sendiri biasa. Tiada semakan yang menandakan lonjakan bulanan.
+  3. **Amaran baharu dikomit senyap:** hanya `R*` menyekat komit; `D*` (konsistensi antara jadual, contoh D18 jadual status vs bulanan) hanya amaran. Keluaran separa DOSM (satu jadual dikemas kini dahulu) akan diterbit dengan amaran yang hanya kelihatan di halaman Kualiti data.
+  4. **Komit bot tidak mencetus workflow `Audit`** (peraturan GitHub: push dengan `GITHUB_TOKEN` tidak memulakan workflow lain; tidak diuji di sini, pengetahuan dokumentasi), jadi audit penuh (layout, kontras, cetak) tidak berjalan pada data baharu. Vercel dijangka tetap deploy (webhook push; tidak diuji).
+  5. **Perlumbaan push:** jika `main` bergerak semasa kerja berjalan, `git push` ditolak, kerja gagal, data tidak diterbit sehingga larian hari berikutnya. Disahkan dalam simulasi. Penyelesaian: `git pull --rebase` sebelum push.
+- **Belum diuji:** larian sebenar di GitHub Actions dengan data baharu sebenar (hanya simulasi tempatan, Python 3.14 bukan 3.12 runner), notifikasi emel bila kerja gagal, Vercel deploy daripada komit bot, `gh repo view` dalam langkah audit (di sini amaran "repo not checked").
+
 ## 2026-12-21 — Semakan carta bar dalam audit
 
 - **Sebab:** pepijat paksi carta garis bertahan lama kerana audit tidak mengukur data lawan kawasan plot. Carta bar (`LM.bars`) tidak diperiksa langsung, jadi aku tidak boleh menganggapnya selamat.
