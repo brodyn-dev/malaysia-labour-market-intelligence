@@ -235,6 +235,79 @@
       cav("A24"), cav("A05"));
   }
 
+  // ------------------------------------------------------------------ parliamentary seats and state seats (DUN)
+  function constituencies() {
+    const f1 = (x) => (x == null ? "—" : n(x, 1)), f2 = (x) => (x == null ? "—" : n(x, 2)), f0 = (x) => (x == null ? "—" : n(x, 0));
+    const P = LM.rows("an_con_parlimen"), D = LM.rows("an_con_dun"), bands = LM.rows("an_con_u_bands"), spread = LM.rows("an_con_state_spread"), sizes = LM.rows("an_con_size_bands");
+    const y1 = String(LM.val("con.year")), y0 = String(LM.val("con.first_year")), cut = n(Math.min(...sizes.filter((s) => s.lf_hi_k != null && s.lf_lo_k > 0).map((s) => s.lf_lo_k)), 0);
+    const bandLabel = (b) => (b.lo == null ? `${t("Under", "Bawah")} ${n(b.hi, 0)}%` : b.hi == null ? `${n(b.lo, 0)}% ${t("and over", "dan ke atas")}` : `${n(b.lo, 0)}-${n(b.hi, 0)}%`);
+    const sizeLabel = (s) => (s.lf_lo_k === 0 ? `${t("Under", "Bawah")} ${n(s.lf_hi_k, 0)}k` : s.lf_hi_k == null ? `${n(s.lf_lo_k, 0)}k ${t("and over", "dan ke atas")}` : `${n(s.lf_lo_k, 0)}-${n(s.lf_hi_k, 0)}k`);
+    const rk = P.filter((r) => r.ranked), moved = rk.filter((r) => r.change_pp != null);
+    const up = [...moved].sort((a, b) => b.change_pp - a.change_pp).slice(0, 8), down = [...moved].sort((a, b) => a.change_pp - b.change_pp).slice(0, 8);
+    const seat = (r) => `${r.area} (${r.state})`;
+    const pers = LM.val("con.persistence.ranked"), smallBand = sizes.find((s) => s.level === "parliament" && s.band === 0), bigBand = sizes.find((s) => s.level === "parliament" && s.band === 3);
+    const strong = (r) => (r >= 0.9 ? t("very strong", "sangat kuat") : r >= 0.7 ? t("strong", "kuat") : r >= 0.4 ? t("moderate", "sederhana") : t("weak", "lemah"));
+    const dirWord = LM.val("con.change.median_pp") < 0 ? t("fell", "turun") : t("rose", "naik");
+    const wide = (b) => ({ ...b, label: bandLabel(b) });
+    const ptab = P.map((r) => ({ ...r, copied_note: r.copied_first ? t("first year copied", "tahun pertama disalin") : "" }));
+    const dtab = D.map((r) => ({ ...r, copied_note: r.copied_first ? t("first year copied", "tahun pertama disalin") : "" }));
+    const seatCols = (isDun) => [
+      { key: "state", label: t("State", "Negeri") }, ...(isDun ? [{ key: "parliament", label: t("Parliamentary seat", "Kawasan parlimen") }] : []), { key: "area", label: isDun ? t("State seat", "Kawasan DUN") : t("Seat", "Kawasan") },
+      { key: "lf_k", label: t("Labour force, thousands", "Tenaga buruh, ribu"), fmt: f1 }, { key: "u_rate", label: t("Unemployment %", "Pengangguran %"), fmt: f1 }, { key: "p_rate", label: t("Participation %", "Penyertaan %"), fmt: f1 },
+      { key: "gap_vs_state_pp", label: t("Gap to state, points", "Jurang dengan negeri, mata"), fmt: f1 }, { key: "u_rate_first", label: t(`Unemployment ${y0} %`, `Pengangguran ${y0} %`), fmt: f1 },
+      { key: "change_pp", label: t("Change, points", "Perubahan, mata"), fmt: f1 }, { key: "copied_note", label: t("Note", "Catatan") }];
+    return page(t("Parliament and state seats", "Parlimen dan kawasan DUN"),
+      t(`Labour force survey estimates for ${v("con.parliament.n", 0)} parliamentary seats and ${v("con.dun.n", 0)} state seats (DUN, ${v("con.dun.n_states", 0)} states), ${y1} with ${y0} for comparison. These are the most local figures in the report. Seats with a labour force under ${cut} thousand are listed but not ranked, and rows that look copied are left out of trends (see the notes at the bottom).`,
+        `Anggaran tinjauan tenaga buruh bagi ${v("con.parliament.n", 0)} kawasan parlimen dan ${v("con.dun.n", 0)} kawasan DUN (${v("con.dun.n_states", 0)} negeri), ${y1} dengan ${y0} sebagai perbandingan. Ini angka paling setempat dalam laporan. Kawasan dengan tenaga buruh di bawah ${cut} ribu disenaraikan tetapi tidak disusun, dan baris yang kelihatan disalin ditinggalkan daripada trend (lihat nota di bahagian bawah).`),
+      h("div", { class: "kpis" },
+        kpi(t("Parliamentary seats", "Kawasan parlimen"), v("con.parliament.n", 0), t(`${v("con.parliament.n_states", 0)} states and territories; ${v("con.parliament.n_ranked", 0)} ranked`, `${v("con.parliament.n_states", 0)} negeri dan wilayah; ${v("con.parliament.n_ranked", 0)} disusun`)),
+        kpi(t("State seats (DUN)", "Kawasan DUN"), v("con.dun.n", 0), t(`${v("con.dun.small_share", 0)}% have a labour force under ${cut} thousand`, `${v("con.dun.small_share", 0)}% mempunyai tenaga buruh bawah ${cut} ribu`)),
+        kpi(t("Highest unemployment", "Pengangguran tertinggi"), `${v("con.parliament.u_highest")}%`, LM.raw("con.parliament.u_highest")?.label),
+        kpi(t("Lowest unemployment", "Pengangguran terendah"), `${v("con.parliament.u_lowest")}%`, LM.raw("con.parliament.u_lowest")?.label)),
+      h("div", { class: "grid" },
+        card(t("Parliamentary seats by unemployment rate", "Kawasan parlimen mengikut kadar pengangguran"),
+          t(`Among the ${v("con.parliament.n_ranked", 0)} ranked seats the median rate is ${v("con.parliament.u_median")}% and the standard deviation ${v("con.parliament.u_sd")} points; ${v("con.parliament.above_state_share", 0)}% of seats are above their own state's rate.`,
+            `Antara ${v("con.parliament.n_ranked", 0)} kawasan yang disusun, kadar median ${v("con.parliament.u_median")}% dan sisihan piawai ${v("con.parliament.u_sd")} mata; ${v("con.parliament.above_state_share", 0)}% kawasan melebihi kadar negeri masing-masing.`),
+          LM.bars(bands.map((b) => ({ label: bandLabel(b), value: b.parliament })), { fmt: f0, title: t("Number of seats by unemployment rate", "Bilangan kawasan mengikut kadar pengangguran") }),
+          t(`Seats with a labour force of at least ${cut} thousand, ${y1}.`, `Kawasan dengan tenaga buruh sekurang-kurangnya ${cut} ribu, ${y1}.`)),
+        card(t("State seats (DUN) by unemployment rate", "Kawasan DUN mengikut kadar pengangguran"),
+          t(`Only ${v("con.dun.n_ranked", 0)} of ${v("con.dun.n", 0)} state seats reach the ${cut} thousand cut-off. Among them the median rate is ${v("con.dun.u_median")}%, from ${v("con.dun.u_lowest")}% at ${LM.raw("con.dun.u_lowest")?.label} to ${v("con.dun.u_highest")}% at ${LM.raw("con.dun.u_highest")?.label}.`,
+            `Hanya ${v("con.dun.n_ranked", 0)} daripada ${v("con.dun.n", 0)} kawasan DUN mencapai had ${cut} ribu. Antaranya kadar median ${v("con.dun.u_median")}%, daripada ${v("con.dun.u_lowest")}% di ${LM.raw("con.dun.u_lowest")?.label} kepada ${v("con.dun.u_highest")}% di ${LM.raw("con.dun.u_highest")?.label}.`),
+          LM.bars(bands.map((b) => ({ label: bandLabel(b), value: b.dun })), { fmt: f0, title: t("Number of state seats by unemployment rate", "Bilangan kawasan DUN mengikut kadar pengangguran") }),
+          t(`DUN exist in ${v("con.dun.n_states", 0)} states only; the full list is in the table at the bottom.`, `DUN wujud di ${v("con.dun.n_states", 0)} negeri sahaja; senarai penuh ada dalam jadual di bawah.`)),
+        card(t("Differences inside each state", "Perbezaan dalam setiap negeri"),
+          t(`The gap between the highest and lowest ranked seat is widest in ${LM.raw("con.spread.widest")?.label} (${v("con.spread.widest")} points) and narrowest in ${LM.raw("con.spread.narrowest")?.label} (${v("con.spread.narrowest")} points). ${v("con.spread.states", 0)} states have enough ranked seats to compare.`,
+            `Jurang antara kawasan tertinggi dan terendah yang disusun paling lebar di ${LM.raw("con.spread.widest")?.label} (${v("con.spread.widest")} mata) dan paling sempit di ${LM.raw("con.spread.narrowest")?.label} (${v("con.spread.narrowest")} mata). ${v("con.spread.states", 0)} negeri mempunyai cukup kawasan disusun untuk dibandingkan.`),
+          LM.bars(spread.map((r) => ({ label: r.state, value: r.range_pp })), { fmt: f1, title: t("Highest minus lowest seat rate, points", "Kadar kawasan tertinggi tolak terendah, mata") }),
+          t("A wide gap can reflect real local differences, a city and its outskirts, or estimation error; the data cannot tell which.", "Jurang lebar boleh mencerminkan perbezaan setempat sebenar, bandar dan pinggirnya, atau ralat anggaran; data tidak dapat membezakannya.")),
+        card(t("Change since the first year", "Perubahan sejak tahun pertama"),
+          t(`Between ${y0} and ${y1} the median seat's rate ${dirWord} by ${n(Math.abs(LM.val("con.change.median_pp")), 1)} points, and ${v("con.change.share_lower", 0)}% of seats are lower than before (${v("con.persistence.n", 0)} ranked seats with usable figures in both years). A move shared by most seats mostly follows the national trend.`,
+            `Antara ${y0} dan ${y1} kadar kawasan median ${dirWord} sebanyak ${n(Math.abs(LM.val("con.change.median_pp")), 1)} mata, dan ${v("con.change.share_lower", 0)}% kawasan lebih rendah daripada sebelum ini (${v("con.persistence.n", 0)} kawasan disusun dengan angka boleh guna dalam kedua-dua tahun). Perubahan yang dikongsi kebanyakan kawasan lazimnya mengikut trend kebangsaan.`),
+          LM.bars(down.map((r) => ({ label: seat(r), value: r.change_pp })), { fmt: f1, title: t("Largest falls in unemployment rate, points", "Penurunan terbesar kadar pengangguran, mata") }),
+          t("Rows copied in the first year are left out (see the notes at the bottom).", "Baris yang disalin pada tahun pertama ditinggalkan (lihat nota di bahagian bawah).")),
+        card(t("Largest rises since the first year", "Kenaikan terbesar sejak tahun pertama"), "",
+          LM.bars(up.map((r) => ({ label: seat(r), value: r.change_pp })), { fmt: f1, title: t("Largest rises in unemployment rate, points", "Kenaikan terbesar kadar pengangguran, mata") }),
+          t("Ranked seats only. A large move can be a real change or a difference in how the two years were estimated.", "Kawasan yang disusun sahaja. Perubahan besar boleh ialah perubahan sebenar atau perbezaan cara kedua-dua tahun dianggarkan.")),
+        card(t("How stable are seat rates?", "Sejauh mana kadar kawasan stabil?"),
+          t(`A seat's rate in ${y0} is a ${strong(pers)} guide to its rate in ${y1} (correlation ${v("con.persistence.ranked", 2)} across ${v("con.persistence.n", 0)} ranked seats). The link is ${strong(smallBand.persistence_r)} even for the smallest seats (${sizeLabel(smallBand)} ${n(smallBand.persistence_r, 2)}) and ${strong(bigBand.persistence_r)} for the largest (${sizeLabel(bigBand)}, ${n(bigBand.persistence_r, 2)}). Persistence this high does not show survey noise, but it also does not show how the small-area figures are built, which the file does not document.`,
+            `Kadar sesebuah kawasan pada ${y0} ialah panduan yang ${strong(pers)} bagi kadarnya pada ${y1} (korelasi ${v("con.persistence.ranked", 2)} merentas ${v("con.persistence.n", 0)} kawasan disusun). Kaitan itu ${strong(smallBand.persistence_r)} walaupun bagi kawasan terkecil (${sizeLabel(smallBand)}, ${n(smallBand.persistence_r, 2)}) dan ${strong(bigBand.persistence_r)} bagi yang terbesar (${sizeLabel(bigBand)}, ${n(bigBand.persistence_r, 2)}). Kestabilan setinggi ini tidak menunjukkan hingar tinjauan, tetapi ia juga tidak menunjukkan bagaimana angka kawasan kecil dibina, yang tidak didokumenkan dalam fail.`),
+          LM.sortTable([{ key: "level_label", label: t("Level", "Peringkat") }, { key: "size", label: t("Labour force", "Tenaga buruh") }, { key: "seats", label: t("Seats", "Kawasan"), fmt: f0 }, { key: "u_sd", label: t("Spread of rates, points", "Sebaran kadar, mata"), fmt: f2 },
+            { key: "persistence_r", label: t(`Correlation ${y0} to ${y1}`, `Korelasi ${y0} ke ${y1}`), fmt: f2 }], sizes.map((s) => ({ ...s, level_label: s.level === "dun" ? t("State seats", "Kawasan DUN") : t("Parliament", "Parlimen"), size: sizeLabel(s) })), { label: t("Seat size, spread and stability", "Saiz kawasan, sebaran dan kestabilan"), sort: "level_label", dir: 1 }),
+          t("Spread mixes real differences between places with estimation error, so a larger spread does not mean worse data.", "Sebaran mencampurkan perbezaan sebenar antara tempat dengan ralat anggaran, jadi sebaran lebih besar tidak bermakna data lebih buruk.")),
+        card(t("Seats within each state", "Kawasan dalam setiap negeri"), t("Ranked parliamentary seats only.", "Kawasan parlimen yang disusun sahaja."),
+          LM.sortTable([{ key: "state", label: t("State", "Negeri") }, { key: "seats_ranked", label: t("Ranked seats", "Kawasan disusun"), fmt: f0 }, { key: "seats_total", label: t("All seats", "Semua kawasan"), fmt: f0 }, { key: "state_u_rate", label: t("State rate %", "Kadar negeri %"), fmt: f1 },
+            { key: "lowest_seat", label: t("Lowest seat", "Kawasan terendah") }, { key: "u_min", label: t("Lowest %", "Terendah %"), fmt: f1 }, { key: "highest_seat", label: t("Highest seat", "Kawasan tertinggi") }, { key: "u_max", label: t("Highest %", "Tertinggi %"), fmt: f1 }, { key: "range_pp", label: t("Range, points", "Julat, mata"), fmt: f1 }],
+            spread, { label: t("Seats within each state", "Kawasan dalam setiap negeri"), sort: "range_pp", dir: -1 }),
+          t("Click a column heading to sort.", "Klik tajuk lajur untuk isih."), true),
+        card(t("All parliamentary seats", "Semua kawasan parlimen"), t(`${v("con.parliament.n", 0)} seats, ${y1}. The unemployment rate ${y0} and the change are blank where the first-year row is copied or missing.`, `${v("con.parliament.n", 0)} kawasan, ${y1}. Kadar pengangguran ${y0} dan perubahan dibiarkan kosong jika baris tahun pertama disalin atau tiada.`),
+          LM.sortTable(seatCols(false), ptab, { label: t("All parliamentary seats", "Semua kawasan parlimen"), sort: "state", dir: 1 }),
+          t("Click a column heading to sort. Unranked seats (labour force under the cut-off) are included here.", "Klik tajuk lajur untuk isih. Kawasan tidak disusun (tenaga buruh di bawah had) disertakan di sini."), true),
+        card(t("All state seats (DUN)", "Semua kawasan DUN"), t(`${v("con.dun.n", 0)} seats in ${v("con.dun.n_states", 0)} states, ${y1}.`, `${v("con.dun.n", 0)} kawasan di ${v("con.dun.n_states", 0)} negeri, ${y1}.`),
+          LM.sortTable(seatCols(true), dtab, { label: t("All state seats (DUN)", "Semua kawasan DUN"), sort: "state", dir: 1 }),
+          t("Click a column heading to sort. Most state seats are small, so read single figures with care.", "Klik tajuk lajur untuk isih. Kebanyakan kawasan DUN kecil, maka baca angka tunggal dengan berhati-hati."), true)),
+      cav("A25"), cav("A26"), cav("A27"));
+  }
+
   // ------------------------------------------------------------------ prices
   function prices() {
     const div = LM.rows("an_coicop_inflation").filter((r) => r.division !== "overall");
@@ -616,6 +689,7 @@
     { id: "prices", en: "Prices", ms: "Harga", render: prices },
     { id: "states", en: "States", ms: "Negeri", render: states },
     { id: "districts", en: "Districts", ms: "Daerah", render: districts },
+    { id: "constituencies", en: "Parliament and DUN", ms: "Parlimen dan DUN", render: constituencies },
     { id: "sectors", en: "Sector productivity", ms: "Produktiviti sektor", render: sectors },
     { id: "economy", en: "Economy", ms: "Ekonomi", render: economy },
     { id: "exports", en: "Exports and jobs", ms: "Eksport dan pekerjaan", render: exportsPage },

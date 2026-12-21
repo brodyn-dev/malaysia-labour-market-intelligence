@@ -19,6 +19,7 @@ survey with wages, consumer prices, household income, GDP, population and sector
 | Prices | Cost of living by category against wages |
 | States | State comparison of unemployment, wages and growth |
 | Districts | District-level unemployment and household income |
+| Parliament and DUN | Unemployment, participation and labour force for 222 parliamentary seats and 600 state seats, with within-state gaps and change since 2021 |
 | Sector productivity | Output per worker and per hour by sector |
 | Economy | GDP vs jobs, factory output, services activity, leading indicators |
 | Population and labour force | Where labour force growth came from (men, women, population, participation), people supported per worker, population estimate vs survey |
