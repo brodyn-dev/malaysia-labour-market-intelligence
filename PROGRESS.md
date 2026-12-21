@@ -17,14 +17,19 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
-## 2026-12-21 — Fasa 5: auto-update (workflow ditulis, BELUM dijalankan)
+## 2026-12-21 — Push pertama dan pengesahan CI
+
+- Push awal ditolak GitHub (GH007, emel peribadi). 13 commit lokal yang belum di-push ditulis semula kepada emel noreply (`335613517+brodyn-dev@users.noreply.github.com`, kandungan fail sama; sandaran branch `backup/pre-noreply-rewrite` kekal lokal), `user.email` repo-local ditukar, kemudian push biasa (tiada force). Commit lama di remote masih memakai emel peribadi: perlu ditangani SEBELUM repo dijadikan public.
+- Audit CI (Linux, Chrome headless): CLEAN termasuk bahagian pelayar. Update data (cetus manual): berjaya, binaan Linux menghasilkan bait SAMA seperti Windows (tiada commit palsu, "No new data"). Amaran sahaja: Node 20 pada `actions/checkout@v4` dan `setup-python@v5` akan ditamatkan.
+- Belum terbukti: laluan commit bot apabila data benar-benar berubah (belum ada data baru untuk diuji).
+
+## 2026-12-21 — Fasa 5: auto-update (workflow ditulis)
 
 - `.github/workflows/update-data.yml`: setiap hari 02:17 UTC (+ manual) bina data dari OpenDOSM, jalankan audit statik, commit `data/` dan `site/` hanya jika ada perubahan (binaan deterministik, jadi sumber sama = tiada commit). Jika semakan R* gagal, binaan keluar 1 dan tiada apa di-commit. Commit oleh `github-actions[bot]` (emel noreply).
 - `.github/workflows/audit.yml`: audit penuh (termasuk pelayar) pada setiap push ke main dan PR.
 - `audit.py`: tambah `--no-sandbox` Chrome bila `CI` ditetapkan.
-- BELUM diuji: kedua-dua workflow tidak pernah dijalankan (sintaks YAML tidak disahkan secara automatik, tiada pengesah dipasang); binaan Linux belum dibuktikan menghasilkan bait sama seperti Windows (fail ditulis LF; jika commit palsu muncul pada larian pertama, ini puncanya); audit pelayar pada runner belum dibuktikan jalan.
+- Lihat entri "Push pertama" di atas untuk hasil ujian sebenar.
 - BELUM putus: hosting/deploy (tiada langkah deploy lagi; Vercel disebut sebagai pilihan). Komit botol ke `main` memerlukan `main` tidak dilindungi.
-- Tiada push dibuat. Push pertama akan menghidupkan workflow.
 
 ## 2026-12-21 — Fasa 6: audit automatik (CLEAN)
 
