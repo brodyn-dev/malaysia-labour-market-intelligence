@@ -759,6 +759,26 @@ def me_profile(t, tables, I, add):
     cl = max(cw, key=lambda x: x["date"])
     I("me.survey.median", "personal", cl["wages_median"], "RM", cl["date"][:4], "wages_certificate", note="Median monthly pay of all employees in DOSM's Salaries and Wages Survey.")
 
+    # --- self-employed: employment status of the employed (national only; no pay, state or age split exists in these tables)
+    sh = sorted((x for x in t["lfs_month_status"] if x["variable"] == "share"), key=lambda x: x["date"])
+    pe = {x["date"]: x for x in t["lfs_month_status"] if x["variable"] == "persons"}
+    grp = (("employer", "employed_employer"), ("employee", "employed_employee"), ("own_account", "employed_own_account"), ("unpaid_family", "employed_unpaid_family"))
+    last12, Ss = sh[-12:], "lfs_month_status"
+    tables["an_me_status"] = [{"group": g, "order": i, "share_pct": r(sum(x[c] for x in last12) / len(last12), 2), "persons_k": pe[last12[-1]["date"]][c]} for i, (g, c) in enumerate(grp)]
+    years = sorted({x["date"][:4] for x in sh})
+    byyear = []
+    for yv in years:
+        ms = [x for x in sh if x["date"][:4] == yv]
+        if len(ms) == 12:
+            byyear.append({"year": yv, **{g: r(sum(x[c] for x in ms) / 12, 2) for g, c in grp}})
+    tables["an_me_status_year"] = byyear
+    I("me.status.months", "personal", len(last12), "months", f"{ym(last12[0]['date'])}..{ym(last12[-1]['date'])}", Ss)
+    I("me.status.employed_persons", "personal", pe[last12[-1]["date"]]["employed"], "k", ym(last12[-1]["date"]), Ss)
+    sgap = max(max(abs(sum(x[c] for _, c in grp) - 100.0) for x in last12), max(abs(sum(pe[x["date"]][c] for _, c in grp) / pe[x["date"]]["employed"] * 100.0 - 100.0) for x in last12))
+    add("A31", "analysis", "info" if sgap <= 0.2 else "warning", "pass" if sgap <= 0.2 else "warn", "Employment status groups add up to all employed",
+        (f"In each of the latest {len(last12)} months the four status shares, and the four counts, add up to the total employed within {sgap:.2f} points." if sgap <= 0.2
+         else f"The four employment status groups differ from the total by up to {sgap:.2f} points in one of the latest {len(last12)} months; the shares on the personal page are less reliable."))
+
 
 # ----------------------------------------------------------------------------- 8. sectors, shift-share, productivity
 def sectors_and_productivity(t, tables, I, add):
