@@ -19,6 +19,18 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-22 — Bab analis data: lebih banyak jenis visual, susun atur PC lebih luas
+
+**Rujukan online (amalan analis profesional):** tentukan soalan dulu; semakan kualiti data; boleh diulang (versi); dokumentasi; storytelling. Susun atur dashboard: KPI di atas, trend, pecahan, jadual terperinci di bawah; guna lebar penuh; 3-7 KPI. Pilih carta ikut soalan: bar = kategori, garis = masa, donut hanya untuk beberapa bahagian, scatter = dua pemboleh ubah, heatmap = grid dua hala. (Sumber dalam mesej sesi; tiada sumber ditemui untuk small multiples/slope/sparkline, jadi tidak diklaim.)
+
+- `site/charts.js` baharu: lajur, donut, bar bertindan 100%, scatter + garis trend, heatmap, dumbbell, kawasan bertindan, sparkline, waffle, peta petak negeri (skematik, bukan peta sempadan).
+- Susun atur PC: grid 6 lajur (3 kad sebaris ≥100rem), h1 dan lede bersebelahan, tiada kad yatim; bar dan dumbbell letak label di kiri pada carta lebar (baris lebih rapat).
+- Teks: penerangan kad = satu ayat; selebihnya dan nota panjang dilipat di bawah "Notes"; lede halaman = ayat pertama.
+- Halaman disusun semula: Jobs, Pay, Overview, States, Districts (2 scatter), People (kawasan umur). Audit penuh CLEAN (136 render); sloplint 0 FAIL.
+- Audit: svg hiasan `aria-hidden` (sparkline) dikecualikan daripada syarat jadual data.
+
+**Belum dibuat:** Prices (heatmap negeri x kategori), Households, Economy, Exports, Workforce, Sectors, MeanMedian, Constituencies, Wages masih garis/bar lama. Susun atur telefon belum disemak semula. Dark mode halaman baharu belum dilihat. Tiada ujian pembaca skrin.
+
 ## 2026-12-21 — Merah mode gelap dilembutkan (user: menyakitkan mata)
 
 - Rujukan online: Material Design dark theme (warna tepu bergetar di atas latar gelap, guna nada lebih lembut/cerah) dan Smashing Magazine (kelabu gelap bukan hitam tulen, elak warna terlalu tepu). Perubahan token gelap sahaja: latar arang `#0f1115` (bukan `#00030c`), teks putih lembut `#ececf0`, aksen ros dinyahtepu `#e8808c`, kotak berisi bata `#b23a4e` (5.8:1 dengan putih), CTA/footer wain gelap `#4d1a26` (bukan crimson pekat). Siri carta dilembutkan sama.

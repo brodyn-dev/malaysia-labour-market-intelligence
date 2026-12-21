@@ -8,27 +8,53 @@
     label, cls, pts: LM.rows(table).filter((r) => !filter || filter(r)).map((r) => [ms(r[xKey]), r[yKey]]),
   });
   const since = (year) => (r) => ms(r.date ?? r.year) >= Date.UTC(year, 0, 1);
-  const card = (title, desc, body, note, wide) => h("section", { class: "card" + (wide ? " wide" : "") }, h("h2", {}, title), desc ? h("p", {}, desc) : "", body, note ? h("p", { class: "note" }, note) : "");
-  const kpi = (label, value, detail) => h("div", { class: "kpi" }, h("div", { class: "l" }, label), h("div", { class: "v" }, value), h("div", { class: "d" }, detail || "\u00a0"));
-  // A stat tile: label on top, the figure big at the bottom, a short note under it.
-  const stat = (label, value, detail) => h("div", { class: "stat" }, h("div", { class: "stat-l" }, label), h("div", { class: "stat-v" }, value), h("div", { class: "stat-d" }, detail || "\u00a0"));
+  // Long prose stays available but folded away: the first sentence of a description stays visible, the rest and any long note sit under "Notes".
+  const firstSentence = (s, max) => { const m = /^(.+?[.!?])(\s|$)/.exec(s || ""); return m && s.length > max ? [m[1], s.slice(m[0].length).trim()] : [s || "", ""]; };
+  const more = (parts) => { const ps = parts.filter(Boolean); return ps.length ? h("details", { class: "more" }, h("summary", {}, t("Notes", "Nota")), ps.map((x) => h("p", { class: "note" }, x))) : ""; };
+  const card = (title, desc, body, note, wide) => {
+    const [head, rest] = firstSentence(desc, 110), shortNote = note && note.length <= 64;
+    return h("section", { class: "card" + (wide ? " wide" : "") }, h("h2", {}, title), head ? h("p", { class: "note lead" }, head) : "", body, shortNote ? h("p", { class: "note" }, note) : "", more([rest, shortNote ? "" : note]));
+  };
+  // spark: optional array of numbers for a tiny trend line inside the tile.
+  const kpi = (label, value, detail, spark) => h("div", { class: "kpi" }, h("div", { class: "l" }, label), h("div", { class: "v" }, value), h("div", { class: "d" }, detail || "\u00a0"), spark ? LM.spark(spark) : "");
+  // A stat tile: label on top, the figure big at the bottom, a short note under it, optionally a trend line.
+  const stat = (label, value, detail, spark) => h("div", { class: "stat" }, h("div", { class: "stat-l" }, label), h("div", { class: "stat-v" }, value), h("div", { class: "stat-d" }, detail || "\u00a0"), spark || "");
+  // Lay a grid of cards out on a six-column track: three to a row on a wide screen, never a lone card on the last row. Cards flagged wide stay full width.
+  function spread(grid) {
+    const cards = [...grid.children];
+    if (!cards.length) return;
+    grid.classList.add("wide-grid");
+    let run = [];
+    const flush = () => {
+      const k = run.length, rem = k % 3, full = k === 1 ? 0 : rem === 0 ? k : rem === 2 ? k - 2 : Math.max(0, k - 4), sp = [];
+      for (let i = 0; i < full; i++) sp.push(2);
+      if (k === 1) sp.push(6); else if (rem === 2) sp.push(3, 3); else if (rem === 1 && k > 1) sp.push(3, 3, 3, 3);
+      run.forEach((c, i) => c.classList.add("span-" + sp[i]));
+      if (k % 2 === 1) run[k - 1].classList.add("wide");
+      run = [];
+    };
+    cards.forEach((c) => { if (c.classList.contains("wide")) { flush(); c.classList.add("span-6"); } else run.push(c); });
+    flush();
+  }
   // Most pages are a row of key figures plus a grid of charts. Lay that out as one hero (the first chart beside the figures) and a grid for the rest.
   function toHero(kids) {
     const ki = kids.findIndex((k) => k && k.classList && k.classList.contains("kpis")), gi = kids.findIndex((k) => k && k.classList && k.classList.contains("grid"));
-    if (ki < 0 || gi < 0) return kids;
-    const grid = kids[gi], first = grid.querySelector(":scope > section.card");
-    if (!first) return kids;
-    first.className = "hero-chart";
-    const tiles = [...kids[ki].children].map((k) => stat(k.querySelector(".l").textContent, k.querySelector(".v").textContent, k.querySelector(".d").textContent.trim()));
-    const out = kids.slice();
-    out[ki] = h("div", { class: "hero" }, first, h("div", { class: "stats" + (tiles.length === 4 ? " four" : "") }, ...tiles));
-    const rest = [...grid.children];
-    if (rest.length % 2 === 1) rest[rest.length - 1].classList.add("wide");
-    if (!rest.length) out.splice(gi, 1);
+    if (gi < 0) return kids;
+    const grid = kids[gi], out = kids.slice();
+    if (ki >= 0) {
+      const first = grid.querySelector(":scope > section.card");
+      if (first) {
+        first.className = "hero-chart";
+        const tiles = [...kids[ki].children].map((k) => stat(k.querySelector(".l").textContent, k.querySelector(".v").textContent, k.querySelector(".d").textContent.trim(), k.querySelector("svg.spark")));
+        out[ki] = h("div", { class: "hero" }, first, h("div", { class: "stats" + (tiles.length === 4 ? " four" : "") }, ...tiles));
+      }
+    }
+    spread(grid);
+    if (!grid.children.length) out.splice(gi, 1);
     return out;
   }
   // title: a plain string, or { a, b } for the two-tone headline (a in ink, b dimmed) written from the data.
-  const page = (title, lede, ...kids) => h("div", { class: "page" }, typeof title === "string" ? h("h1", {}, title) : h("h1", { class: "hero-h" }, title.a, h("span", { class: "dim" }, title.b)), h("p", { class: "lede" }, lede), ...toHero(kids), h("p", { class: "status" }, t("Automated checks only, not yet audited", "Semakan automatik sahaja, belum diaudit")));
+  const page = (title, lede, ...kids) => h("div", { class: "page" }, h("div", { class: "page-head" }, typeof title === "string" ? h("h1", {}, title) : h("h1", { class: "hero-h" }, title.a, h("span", { class: "dim" }, title.b)), h("p", { class: "lede" }, firstSentence(lede, 150)[0])), (firstSentence(lede, 150)[1] ? more([firstSentence(lede, 150)[1]]) : ""), ...toHero(kids), h("p", { class: "status" }, t("Automated checks only, not yet audited", "Semakan automatik sahaja, belum diaudit")));
   const chk = (id) => (window.CHECKS || []).find((c) => c.id === id);
   const cav = (id) => { const c = chk(id); return c ? h("p", { class: "cav" }, h("strong", {}, t("Caveat: ", "Kaveat: ")), c.title + ". " + c.detail) : ""; };
   const sgn = (x, d = 1) => (x > 0 ? "+" : "") + n(x, d);
@@ -52,44 +78,57 @@
             { unit: "%", fmt: (y) => n(y, 1), height: 340, endValue: true, title: t("Unemployment rate, monthly", "Kadar pengangguran, bulanan"), notes: [{ x: peakAt, y: peak, text: t(`COVID peak ${v("headline.u_rate.max")}%`, `Puncak COVID ${v("headline.u_rate.max")}%`) }] }),
           h("p", { class: "note" }, t("Monthly series, not seasonally adjusted.", "Siri bulanan, tidak dilaraskan secara bermusim."))),
         h("div", { class: "stats" },
-          stat(t("Participation rate", "Kadar penyertaan"), `${v("headline.p_rate.latest")}%`, t("Labour force / population 15-64", "Tenaga buruh / penduduk 15-64")),
-          stat(t("Employed", "Bekerja"), `${n(emp, 2)} M`, t(`${pp("headline.employed.yoy_pct")}% vs a year earlier`, `${pp("headline.employed.yoy_pct")}% berbanding setahun lalu`)),
-          stat(t("Labour force", "Tenaga buruh"), `${n(lf, 2)} M`, t(`Employment-to-population ${v("headline.ep_ratio.latest")}%`, `Nisbah pekerjaan-penduduk ${v("headline.ep_ratio.latest")}%`)))),
+          stat(t("Participation rate", "Kadar penyertaan"), `${v("headline.p_rate.latest")}%`, t("Labour force / population 15-64", "Tenaga buruh / penduduk 15-64"), LM.spark(tail("headline_monthly", "p_rate_calc", 72))),
+          stat(t("Employed", "Bekerja"), `${n(emp, 2)} M`, t(`${pp("headline.employed.yoy_pct")}% vs a year earlier`, `${pp("headline.employed.yoy_pct")}% berbanding setahun lalu`), LM.spark(tail("lfs_month", "lf_employed", 72))),
+          stat(t("Labour force", "Tenaga buruh"), `${n(lf, 2)} M`, t(`Employment-to-population ${v("headline.ep_ratio.latest")}%`, `Nisbah pekerjaan-penduduk ${v("headline.ep_ratio.latest")}%`), LM.spark(tail("lfs_month", "lf", 72))))),
       h("div", { class: "cta" },
         h("div", { class: "cta-t", role: "heading", "aria-level": "2" }, t("Where do you stand?", "Di mana kedudukan anda?")),
         h("p", { class: "cta-d" }, t("Type your pay or household income, or say how long you have been looking for work, and see where you fall among Malaysians. Nothing you type leaves your browser.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sudah berapa lama mencari kerja, dan lihat kedudukan anda dalam kalangan rakyat Malaysia. Apa yang anda taip tidak keluar dari pelayar anda.")),
         h("a", { class: "cta-go", href: "#/me" }, t("Try it", "Cuba"))),
-      h("div", { class: "grid" },
-        card(t("Participation and employment ratio", "Penyertaan dan nisbah pekerjaan"), "",
-          LM.line([ser("headline_monthly", "date", "p_rate_calc", t("Participation rate", "Kadar penyertaan"), 0), ser("headline_monthly", "date", "ep_ratio_calc", t("Employment / population", "Pekerjaan / penduduk"), 2)], { unit: "%", title: t("Participation and employment ratio", "Penyertaan dan nisbah pekerjaan") })),
-        card(t("Where people work", "Tempat orang bekerja"), t(`Services employ ${n(LM.rows("an_sector_share").at(-1).services, 1)}% of workers in ${LM.dstr(LM.rows("an_sector_share").at(-1).date, "y")}.`, `Perkhidmatan menggaji ${n(LM.rows("an_sector_share").at(-1).services, 1)}% pekerja pada ${LM.dstr(LM.rows("an_sector_share").at(-1).date, "y")}.`),
-          LM.line([ser("an_sector_share", "date", "services", t("Services", "Perkhidmatan"), 0), ser("an_sector_share", "date", "industry", t("Industry", "Industri"), 1), ser("an_sector_share", "date", "agriculture", t("Agriculture", "Pertanian"), 2)], { unit: "%", xKind: "y", title: t("Share of employment by broad sector", "Bahagian pekerjaan mengikut sektor") }),
-          t("Annual series.", "Siri tahunan."))),
+      (() => {
+        const st = LM.rows("an_status_shares").at(-1), sec = LM.rows("an_sector_share").at(-1);
+        const g = h("div", { class: "grid" },
+          card(t("Where people work", "Tempat orang bekerja"), t(`Services employ ${n(sec.services, 1)}% of workers (${LM.dstr(sec.date, "y")}).`, `Perkhidmatan menggaji ${n(sec.services, 1)}% pekerja (${LM.dstr(sec.date, "y")}).`),
+            LM.areas([ser("an_sector_share", "date", "agriculture", t("Agriculture", "Pertanian"), 2), ser("an_sector_share", "date", "industry", t("Industry", "Industri"), 1), ser("an_sector_share", "date", "services", t("Services", "Perkhidmatan"), 0)], { unit: "%", max: 100, xKind: "y", title: t("Share of employment by broad sector", "Bahagian pekerjaan mengikut sektor") }), t("Annual series.", "Siri tahunan.")),
+          card(t("What kind of job", "Jenis pekerjaan"), t(`Employees are ${n(st.employee, 0)}% of workers (${LM.dstr(st.date)}).`, `Pekerja bergaji ${n(st.employee, 0)}% daripada pekerja (${LM.dstr(st.date)}).`),
+            LM.donut([{ label: t("Employees", "Pekerja bergaji"), value: st.employee }, { label: t("Own account", "Bekerja sendiri"), value: st.own_account }, { label: t("Employers", "Majikan"), value: st.employer }, { label: t("Unpaid family", "Pekerja keluarga tanpa gaji"), value: st.unpaid_family }], { unit: "%", center: { value: `${n(st.employee, 0)}%`, label: t("employees", "bergaji") }, title: t("Employment by status", "Pekerjaan mengikut status") })),
+          card(t("Participation and employment ratio", "Penyertaan dan nisbah pekerjaan"), "",
+            LM.line([ser("headline_monthly", "date", "p_rate_calc", t("Participation rate", "Kadar penyertaan"), 0), ser("headline_monthly", "date", "ep_ratio_calc", t("Employment / population", "Pekerjaan / penduduk"), 2)], { unit: "%", title: t("Participation and employment ratio", "Penyertaan dan nisbah pekerjaan") })));
+        spread(g);
+        return g;
+      })(),
       h("details", { class: "card limits" }, h("summary", {}, t("Read this first", "Baca ini dahulu")), cav("A16"), cav("W03"),
         h("p", {}, t("Open the sections in the menu for jobs, pay, prices, states, the wider economy, demography and the data checks.", "Buka bahagian dalam menu untuk pekerjaan, gaji, harga, negeri, ekonomi, demografi dan semakan data."))),
       h("p", { class: "status" }, t("Automated checks only, not yet audited", "Semakan automatik sahaja, belum diaudit")));
   }
 
   // ------------------------------------------------------------------ jobs
+  const tail = (table, key, k = 60) => LM.rows(table).slice(-k).map((r) => r[key]);
+  const month = (m, style = "long") => new Intl.DateTimeFormat(LM.lang === "ms" ? "ms-MY" : "en-GB", { month: style, timeZone: "UTC" }).format(Date.UTC(2000, m - 1, 1));
   function jobs() {
-    const y = LM.rows("an_youth");
+    const dur = LM.rows("an_duration_mix").at(-1);
     return page({ a: t(`Youth unemployment is ${v("youth.u_rate_15_24.latest")}%,`, `Pengangguran belia ${v("youth.u_rate_15_24.latest")}%,`), b: t(` ${v("youth.ratio.latest")} times the overall rate`, ` ${v("youth.ratio.latest")} kali kadar keseluruhan`) },
-      t("Who is out of work, for how long, and who is working fewer hours than they want.", "Siapa yang menganggur, berapa lama, dan siapa yang bekerja kurang jam daripada yang diingini."),
+      t("Who is out of work, for how long, and who works fewer hours than they want.", "Siapa menganggur, berapa lama, dan siapa bekerja kurang jam."),
       h("div", { class: "kpis" },
-        kpi(t("Youth unemployment (15-24)", "Pengangguran belia (15-24)"), `${v("youth.u_rate_15_24.latest")}%`, t(`${v("youth.ratio.latest")}x the overall rate, ${LM.pd("youth.u_rate_15_24.latest")}`, `${v("youth.ratio.latest")}x kadar keseluruhan, ${LM.pd("youth.u_rate_15_24.latest")}`)),
-        kpi(t("Share of unemployed aged 15-24", "Bahagian penganggur berumur 15-24"), `${v("youth.share_of_unemployed.latest")}%`, ""),
-        kpi(t("Time-related underemployment", "Bekerja kurang jam (TRU)"), `${v("underemp.tru.rate_latest")}%`, LM.pd("underemp.tru.rate_latest")),
-        kpi(t("Skill-related underemployment", "Tidak guna kemahiran (SRU)"), `${v("underemp.sru.rate_latest")}%`, t("Definition not verified", "Takrif belum disahkan"))),
+        kpi(t("Youth unemployment (15-24)", "Pengangguran belia (15-24)"), `${v("youth.u_rate_15_24.latest")}%`, t(`${v("youth.ratio.latest")}x overall, ${LM.pd("youth.u_rate_15_24.latest")}`, `${v("youth.ratio.latest")}x keseluruhan, ${LM.pd("youth.u_rate_15_24.latest")}`), tail("an_youth", "u_rate_15_24")),
+        kpi(t("Unemployed aged 15-24", "Penganggur berumur 15-24"), `${v("youth.share_of_unemployed.latest")}%`, t("of all unemployed", "daripada semua penganggur"), tail("youth_vs_total", "youth_15_24_share_of_unemployed")),
+        kpi(t("Time-related underemployment", "Bekerja kurang jam (TRU)"), `${v("underemp.tru.rate_latest")}%`, LM.pd("underemp.tru.rate_latest"), tail("an_underemployment_qtr", "tru_rate_overall", 40)),
+        kpi(t("Skill-related underemployment", "Tidak guna kemahiran (SRU)"), `${v("underemp.sru.rate_latest")}%`, t("Definition not verified", "Takrif belum disahkan"), tail("an_underemployment_qtr", "sru_rate_overall", 40))),
       h("div", { class: "grid" },
-        card(t("Youth vs overall unemployment", "Pengangguran belia berbanding keseluruhan"), t(`The youth rate peaked at ${v("youth.u_rate_15_24.max")}% (${LM.pd("youth.u_rate_15_24.max")}).`, `Kadar belia memuncak pada ${v("youth.u_rate_15_24.max")}% (${LM.pd("youth.u_rate_15_24.max")}).`),
-          LM.line([ser("an_youth", "date", "u_rate_15_24", t("Age 15-24", "Umur 15-24"), 1), ser("an_youth", "date", "u_rate_total", t("All ages", "Semua umur"), 0)], { unit: "%", title: t("Unemployment rate, youth and total", "Kadar pengangguran, belia dan keseluruhan") })),
-        card(t("How long people stay unemployed", "Tempoh menganggur"), t(`Long-term unemployment (over 12 months) is now ${n(LM.rows("an_duration_mix").at(-1).long_term, 1)}% of the unemployed who are actively looking.`, `Pengangguran jangka panjang (lebih 12 bulan) kini ${n(LM.rows("an_duration_mix").at(-1).long_term, 1)}% daripada penganggur yang aktif mencari kerja.`),
-          LM.line([ser("an_duration_mix", "date", "short_3mo", t("Up to 3 months", "Sehingga 3 bulan"), 2), ser("an_duration_mix", "date", "mid_4_6mo", "4-6", 0), ser("an_duration_mix", "date", "mid_7_12mo", "7-12", 4), ser("an_duration_mix", "date", "long_term", t("Over 12 months", "Lebih 12 bulan"), 1)], { unit: "%", title: t("Unemployment duration mix", "Campuran tempoh pengangguran") }),
-          t("Bucket boundaries as published; not independently verified.", "Sempadan kategori mengikut terbitan; belum disahkan secara bebas.")),
-        card(t("Women and men in the labour force", "Wanita dan lelaki dalam tenaga buruh"), t(`The participation gap narrowed from ${v("gender.p_gap.first")} to ${v("gender.p_gap.min")} points (${LM.per("gender.p_gap.min")}), then widened to ${v("gender.p_gap.latest")} (${LM.per("gender.p_gap.latest")}).`, `Jurang penyertaan mengecil daripada ${v("gender.p_gap.first")} kepada ${v("gender.p_gap.min")} mata (${LM.per("gender.p_gap.min")}), kemudian melebar kepada ${v("gender.p_gap.latest")} (${LM.per("gender.p_gap.latest")}).`),
+        card(t("Youth vs overall unemployment", "Pengangguran belia berbanding keseluruhan"), t(`Youth peaked at ${v("youth.u_rate_15_24.max")}% (${LM.pd("youth.u_rate_15_24.max")}).`, `Belia memuncak ${v("youth.u_rate_15_24.max")}% (${LM.pd("youth.u_rate_15_24.max")}).`),
+          LM.line([ser("an_youth", "date", "u_rate_15_24", t("Age 15-24", "Umur 15-24"), 1), ser("an_youth", "date", "u_rate_total", t("All ages", "Semua umur"), 0)], { unit: "%", height: 320, title: t("Unemployment rate, youth and total", "Kadar pengangguran, belia dan keseluruhan") })),
+        card(t("How long people stay unemployed", "Tempoh menganggur"), t(`Over 12 months: ${n(dur.long_term, 1)}% of active jobseekers.`, `Lebih 12 bulan: ${n(dur.long_term, 1)}% pencari kerja aktif.`),
+          LM.areas([ser("an_duration_mix", "date", "short_3mo", t("Up to 3 months", "Hingga 3 bulan"), 2), ser("an_duration_mix", "date", "mid_4_6mo", t("4 to 6", "4 hingga 6"), 0), ser("an_duration_mix", "date", "mid_7_12mo", t("7 to 12", "7 hingga 12"), 4), ser("an_duration_mix", "date", "long_term", t("Over 12 months", "Lebih 12 bulan"), 1)], { unit: "%", max: 100, title: t("Unemployment duration mix", "Campuran tempoh pengangguran") }),
+          t("Bucket boundaries as published; not independently verified.", "Sempadan kategori mengikut terbitan; belum disahkan.")),
+        card(t("Long-term unemployed", "Penganggur jangka panjang"), t("Each square is one percent of active jobseekers.", "Setiap petak ialah satu peratus pencari kerja aktif."),
+          h("div", { class: "wf-row" }, LM.waffle(dur.long_term, { label: t("Looking for over 12 months", "Mencari lebih 12 bulan"), title: t("Share of jobseekers unemployed over 12 months", "Bahagian pencari kerja menganggur lebih 12 bulan") }),
+            h("p", { class: "note lead" }, t(`${n(dur.long_term, 1)}% have looked for over a year (${LM.dstr(dur.date)}).`, `${n(dur.long_term, 1)}% mencari lebih setahun (${LM.dstr(dur.date)}).`)))),
+        card(t("Women and men in the labour force", "Wanita dan lelaki dalam tenaga buruh"), t(`Gap ${v("gender.p_gap.latest")} points (${LM.per("gender.p_gap.latest")}), from ${v("gender.p_gap.min")} (${LM.per("gender.p_gap.min")}).`, `Jurang ${v("gender.p_gap.latest")} mata (${LM.per("gender.p_gap.latest")}), daripada ${v("gender.p_gap.min")} (${LM.per("gender.p_gap.min")}).`),
           LM.line([ser("an_gender_year", "date", "p_rate_male", t("Men", "Lelaki"), 0), ser("an_gender_year", "date", "p_rate_female", t("Women", "Wanita"), 3)], { unit: "%", xKind: "y", title: t("Participation rate by sex", "Kadar penyertaan mengikut jantina") }), t("Annual series.", "Siri tahunan.")),
-        card(t("Seasonality", "Musim"), t("Gap between the raw and seasonally adjusted unemployment rate, by calendar month.", "Beza antara kadar mentah dan pelarasan bermusim mengikut bulan kalendar."),
-          LM.bars(LM.rows("an_seasonality").map((r) => ({ label: new Intl.DateTimeFormat(LM.lang === "ms" ? "ms-MY" : "en-GB", { month: "long", timeZone: "UTC" }).format(Date.UTC(2000, r.month - 1, 1)), value: r.avg_nsa_minus_sa_pp })), { fmt: (x) => n(x, 2), unit: " pp", title: t("Average seasonal gap", "Purata beza bermusim") }))));
+        card(t("Skills not used, by age", "Kemahiran tidak digunakan, ikut umur"), t(`Skill-related underemployment, ${LM.pd("underemp.sru.rate_latest")}.`, `Tidak guna kemahiran (SRU), ${LM.pd("underemp.sru.rate_latest")}.`),
+          LM.bars(LM.rows("an_underemployment_age_latest").filter((r) => r.metric === "sru").map((r) => ({ label: r.age === "overall" ? t("All ages", "Semua umur") : r.age, value: r.rate })), { fmt: (x) => n(x, 1), unit: "%", title: t("Skill-related underemployment by age", "Tidak guna kemahiran mengikut umur") })),
+        card(t("Seasonality", "Musim"), t("Raw minus seasonally adjusted rate, by month.", "Kadar mentah tolak kadar pelarasan bermusim, ikut bulan."),
+          LM.cols(LM.rows("an_seasonality").map((r) => ({ label: month(r.month, "short"), value: r.avg_nsa_minus_sa_pp })), { fmt: (x) => n(x, 2), unit: " pp", title: t("Average seasonal gap", "Purata beza bermusim") }))));
   }
 
   // ------------------------------------------------------------------ pay
@@ -98,10 +137,10 @@
     return page({ a: t(`Median pay is RM ${n(LM.val("wage.median.latest"), 0)},`, `Gaji median RM ${n(LM.val("wage.median.latest"), 0)},`), b: t(` growing ${v("wage.real_median.cagr_cpi_2015")}% a year after prices`, ` tumbuh ${v("wage.real_median.cagr_cpi_2015")}% setahun selepas harga`) },
       t(`Median monthly pay from the household survey. Real pay here is deflated with the consumer price index (base 2010), not DOSM's own real series (they differ; see the note).`, `Gaji bulanan median daripada tinjauan isi rumah. Gaji sebenar di sini dinyahflasi dengan indeks harga pengguna (asas 2010), bukan siri sebenar DOSM sendiri (ia berbeza; lihat nota).`),
       h("div", { class: "kpis" },
-        kpi(t("Median monthly wage", "Gaji bulanan median"), `RM ${n(LM.val("wage.median.latest"), 0)}`, LM.per("wage.median.latest")),
-        kpi(t("Real growth, 2015-2025", "Pertumbuhan sebenar, 2015-2025"), `${v("wage.real_median.cagr_cpi_2015")}${t("%/yr", "%/thn")}`, t("CPI-deflated median", "Median dinyahflasi IHP")),
-        kpi(t("Mean / median", "Min / median"), `${v("wage.mean_over_median.latest", 2)}x`, t("Higher = more skewed to top earners", "Lebih tinggi = condong kepada berpendapatan tinggi")),
-        kpi(t("Women / men median pay", "Gaji median wanita / lelaki"), `${v("gender.wage_ratio.latest", 3)}`, LM.per("gender.wage_ratio.latest"))),
+        kpi(t("Median monthly wage", "Gaji bulanan median"), `RM ${n(LM.val("wage.median.latest"), 0)}`, LM.per("wage.median.latest"), tail("an_real_wage_compare", "nominal_median", 16)),
+        kpi(t("Real growth, 2015-2025", "Pertumbuhan sebenar, 2015-2025"), `${v("wage.real_median.cagr_cpi_2015")}${t("%/yr", "%/thn")}`, t("CPI-deflated median", "Median dinyahflasi IHP"), tail("an_real_wage_compare", "real_median_cpi_2010rm", 16)),
+        kpi(t("Mean / median", "Min / median"), `${v("wage.mean_over_median.latest", 2)}x`, t("Higher = more skewed to top earners", "Lebih tinggi = condong kepada berpendapatan tinggi"), tail("an_wage_trend", "mean_over_median", 16)),
+        kpi(t("Women / men median pay", "Gaji median wanita / lelaki"), `${v("gender.wage_ratio.latest", 3)}`, LM.per("gender.wage_ratio.latest"), tail("an_gender_year", "wage_median_ratio_f_over_m", 16))),
       h("div", { class: "grid" },
         card(t("Nominal and real median wage", "Gaji median nominal dan sebenar"), t(`Real median pay grew ${v("wage.real_median.cagr_cpi")}% a year since ${LM.per("wage.real_median.cagr_cpi").slice(0, 4)}.`, `Gaji median sebenar tumbuh ${v("wage.real_median.cagr_cpi")}% setahun sejak ${LM.per("wage.real_median.cagr_cpi").slice(0, 4)}.`),
           LM.line([ser("an_real_wage_compare", "date", "nominal_median", t("Nominal (RM)", "Nominal (RM)"), 0), ser("an_real_wage_compare", "date", "real_median_cpi_2010rm", t("Real, CPI-deflated (2010 RM)", "Sebenar, nyahflasi IHP (RM 2010)"), 2), ser("an_real_wage_compare", "date", "real_median_dosm", t("Real, DOSM series", "Sebenar, siri DOSM"), 1)], { xKind: "y", fmt: (y) => n(y, 0), title: t("Median monthly wage", "Gaji bulanan median") }),
@@ -110,9 +149,11 @@
           LM.line([ser("an_productivity_vs_wages", "date", "output_per_worker_idx", t("Output per worker", "Output setiap pekerja"), 0), ser("an_productivity_vs_wages", "date", "real_median_wage_idx", t("Real median wage", "Gaji median sebenar"), 2), ser("an_productivity_vs_wages", "date", "employment_idx", t("Employment", "Pekerjaan"), 5)], { xKind: "y", ref: 100, title: t("Index, 2015 = 100", "Indeks, 2015 = 100") }), t("Index, 2015 = 100.", "Indeks, 2015 = 100.")),
         card(t("Pay by education", "Gaji mengikut pendidikan"), t(`Degree holders earn ${v("wage.tertiary.median_latest", 0)} vs ${v("wage.secondary.median_latest", 0)} RM for secondary (median, ${LM.per("wage.tertiary.median_latest")}).`, `Pemegang ijazah memperoleh RM ${v("wage.tertiary.median_latest", 0)} berbanding RM ${v("wage.secondary.median_latest", 0)} untuk menengah (median, ${LM.per("wage.tertiary.median_latest")}).`),
           LM.line([ser("an_education_premium", "date", "tertiary", t("Tertiary", "Tertiari"), 0), ser("an_education_premium", "date", "secondary", t("Secondary", "Menengah"), 1), ser("an_education_premium", "date", "primary", t("Primary", "Rendah"), 2), ser("an_education_premium", "date", "none", t("No formal education", "Tiada pendidikan"), 3)], { xKind: "y", fmt: (y) => n(y, 0), title: t("Median monthly wage by education (RM)", "Gaji median bulanan mengikut pendidikan (RM)") })),
-        card(t("Share of income to employees", "Bahagian pendapatan kepada pekerja"), t(`Compensation of employees was ${v("labour_share.latest")}% of GDP in ${LM.per("labour_share.latest")} (peak ${v("labour_share.peak")}% in ${LM.per("labour_share.peak")}).`, `Pampasan pekerja ${v("labour_share.latest")}% daripada KDNK pada ${LM.per("labour_share.latest")} (puncak ${v("labour_share.peak")}% pada ${LM.per("labour_share.peak")}).`),
-          LM.line([ser("an_labour_share", "year", "labour_share_pct", t("Employees (compensation)", "Pekerja (pampasan)"), 0), ser("an_labour_share", "year", "operating_surplus_share_pct", t("Operating surplus", "Lebihan operasi"), 1)], { unit: "%", xKind: "y", title: t("Share of GDP", "Bahagian KDNK") }),
-          t("Self-employed income sits in operating surplus, so the employee share is understated (not verified in DOSM notes).", "Pendapatan bekerja sendiri berada dalam lebihan operasi, maka bahagian pekerja dianggar rendah (tidak disahkan dalam nota DOSM)."))));
+        card(t("Who gets the income", "Siapa mendapat pendapatan"), t(`Employees ${v("labour_share.latest")}% of GDP (${LM.per("labour_share.latest")}); peak ${v("labour_share.peak")}% (${LM.per("labour_share.peak")}).`, `Pekerja ${v("labour_share.latest")}% daripada KDNK (${LM.per("labour_share.latest")}); puncak ${v("labour_share.peak")}% (${LM.per("labour_share.peak")}).`),
+          LM.areas([ser("an_labour_share", "year", "labour_share_pct", t("Employees (compensation)", "Pekerja (pampasan)"), 0), ser("an_labour_share", "year", "operating_surplus_share_pct", t("Operating surplus", "Lebihan operasi"), 1), ser("an_labour_share", "year", "net_taxes_share_pct", t("Net taxes", "Cukai bersih"), 4)], { unit: "%", max: 100, xKind: "y", title: t("Shares of GDP", "Bahagian KDNK") }),
+          t("Self-employed income sits in operating surplus, so the employee share is understated (not verified in DOSM notes).", "Pendapatan bekerja sendiri berada dalam lebihan operasi, maka bahagian pekerja dianggar rendah (tidak disahkan dalam nota DOSM).")),
+        card(t("Women and men, pay by age", "Wanita dan lelaki, gaji mengikut umur"), t(`Median monthly pay, ${LM.per("gender.wage_ratio.latest")}.`, `Gaji median bulanan, ${LM.per("gender.wage_ratio.latest")}.`),
+          LM.dumbbell(LM.rows("an_gender_pay_latest").filter((r) => r.dimension === "age").map((r) => ({ label: r.category, a: r.female_median, b: r.male_median })), { aLabel: t("Women", "Wanita"), bLabel: t("Men", "Lelaki"), fmt: (x) => n(x, 0), title: t("Median pay by age, women and men", "Gaji median mengikut umur, wanita dan lelaki") }))));
   }
 
 
@@ -734,17 +775,32 @@
 
   // ------------------------------------------------------------------ states
   function states() {
-    const rows = LM.rows("an_state_latest");
-    const f = (d) => (x) => (x == null ? "—" : n(x, d));
-    return page(t("States", "Negeri"), t("Latest quarter by state. State price indices are each based on 2010 = 100, so only growth, not levels, is comparable between states.", "Suku tahun terkini mengikut negeri. Indeks harga negeri masing-masing berasaskan 2010 = 100, maka hanya pertumbuhan, bukan paras, boleh dibandingkan antara negeri."),
+    const rows = LM.rows("an_state_latest"), f = (d) => (x) => (x == null ? "—" : n(x, d)), short = (s) => s.replace("W.P. ", "");
+    const by = (key, dir = 1) => [...rows].filter((r) => r[key] != null).sort((a, b) => dir * (b[key] - a[key]))[0];
+    const hiU = by("u_rate"), loU = by("u_rate", -1), hiW = by("survey_wage_median"), hiG = by("state_real_median_cagr_robust_pct"), when = LM.dstr(rows[0].date);
+    return page({ a: t(`${short(hiU.state)} has the highest unemployment, ${n(hiU.u_rate, 1)}%,`, `${short(hiU.state)} mempunyai pengangguran tertinggi, ${n(hiU.u_rate, 1)}%,`), b: t(` and ${short(loU.state)} the lowest, ${n(loU.u_rate, 1)}%`, ` dan ${short(loU.state)} terendah, ${n(loU.u_rate, 1)}%`) },
+      t("Latest quarter by state. Each state's price index starts at 2010 = 100, so only growth, not levels, is comparable between states.", "Suku tahun terkini mengikut negeri. Indeks harga setiap negeri bermula pada 2010 = 100, maka hanya pertumbuhan, bukan paras, boleh dibandingkan."),
+      h("div", { class: "kpis" },
+        kpi(t("Highest unemployment", "Pengangguran tertinggi"), `${n(hiU.u_rate, 1)}%`, `${short(hiU.state)}, ${when}`),
+        kpi(t("Lowest unemployment", "Pengangguran terendah"), `${n(loU.u_rate, 1)}%`, `${short(loU.state)}, ${when}`),
+        kpi(t("Highest median wage", "Gaji median tertinggi"), `RM ${n(hiW.survey_wage_median, 0)}`, short(hiW.state)),
+        kpi(t("Fastest real wage growth", "Pertumbuhan gaji sebenar terpantas"), `${n(hiG.state_real_median_cagr_robust_pct, 1)}${t("%/yr", "%/thn")}`, short(hiG.state))),
       h("div", { class: "grid" },
-        card(t("Unemployment rate", "Kadar pengangguran"), "", LM.bars([...rows].sort((a, b) => b.u_rate - a.u_rate).map((r) => ({ label: r.state, value: r.u_rate })), { unit: "%", title: t("Unemployment rate by state", "Kadar pengangguran mengikut negeri") })),
-        card(t("Real wage growth, 2015-2025 (3-year-average ends)", "Pertumbuhan gaji sebenar, 2015-2025 (hujung purata 3 tahun)"), t("Annual growth in the CPI-deflated median wage. State medians are rounded survey figures, so ends are averaged over three years.", "Pertumbuhan tahunan gaji median dinyahflasi IHP. Median negeri ialah angka tinjauan dibundarkan, maka hujung dipuratakan tiga tahun."),
-          LM.bars([...rows].filter((r) => r.state_real_median_cagr_robust_pct != null).sort((a, b) => b.state_real_median_cagr_robust_pct - a.state_real_median_cagr_robust_pct).map((r) => ({ label: r.state, value: r.state_real_median_cagr_robust_pct })), { unit: t("%/yr", "%/thn"), title: t("Real wage growth by state", "Pertumbuhan gaji sebenar mengikut negeri") })),
+        card(t("Unemployment rate by state", "Kadar pengangguran mengikut negeri"), t(`Each square is a state or territory, placed roughly where it lies (${when}).`, `Setiap petak ialah negeri atau wilayah, diletakkan menghampiri kedudukannya (${when}).`),
+          LM.tilemap(rows.map((r) => ({ state: r.state, value: r.u_rate })), { unit: "%", valueLabel: t("Unemployment rate", "Kadar pengangguran"), title: t("Unemployment rate by state, tile map", "Kadar pengangguran mengikut negeri, peta petak") }),
+          t("Schematic tile map: not to scale and not a boundary map.", "Peta petak skematik: bukan berskala dan bukan peta sempadan.")),
+        card(t("Unemployment, 2019 and now", "Pengangguran, 2019 dan kini"), t("Change in the unemployment rate since 2019.", "Perubahan kadar pengangguran sejak 2019."),
+          LM.dumbbell([...rows].sort((a, b) => b.u_rate - a.u_rate).map((r) => ({ label: short(r.state), a: r.u_rate_2019, b: r.u_rate })), { aLabel: "2019", bLabel: when, unit: "%", title: t("Unemployment rate by state, 2019 and latest", "Kadar pengangguran mengikut negeri, 2019 dan terkini") })),
+        card(t("Output per worker and pay", "Output setiap pekerja dan gaji"), t("States that produce more per worker tend to pay more, with exceptions.", "Negeri yang menghasilkan lebih setiap pekerja cenderung membayar lebih, dengan pengecualian."),
+          LM.scatter(rows.map((r) => ({ x: r.output_per_worker_rm / 1000, y: r.survey_wage_median, label: short(r.state) })), { xLabel: t("Output per worker, RM thousand", "Output setiap pekerja, RM ribu"), yLabel: t("Median monthly wage, RM", "Gaji bulanan median, RM"), fmtX: (x) => n(x, 0), fmtY: (x) => n(x, 0), trend: true, labelN: 5, title: t("Output per worker against median wage, by state", "Output setiap pekerja berbanding gaji median, mengikut negeri") }),
+          t("Output per worker uses the latest year available for each state. Correlation, not cause.", "Output setiap pekerja guna tahun terkini bagi setiap negeri. Korelasi, bukan sebab.")),
+        card(t("Real wage growth, 2015-2025", "Pertumbuhan gaji sebenar, 2015-2025"), t("Annual growth in the CPI-deflated median wage.", "Pertumbuhan tahunan gaji median dinyahflasi IHP."),
+          LM.bars([...rows].filter((r) => r.state_real_median_cagr_robust_pct != null).sort((a, b) => b.state_real_median_cagr_robust_pct - a.state_real_median_cagr_robust_pct).map((r) => ({ label: short(r.state), value: r.state_real_median_cagr_robust_pct })), { unit: t("%/yr", "%/thn"), title: t("Real wage growth by state", "Pertumbuhan gaji sebenar mengikut negeri") }),
+          t("State medians are rounded survey figures, so the two ends are averaged over three years.", "Median negeri ialah angka tinjauan dibundarkan, maka kedua-dua hujung dipuratakan tiga tahun.")),
         card(t("State table", "Jadual negeri"), "", LM.sortTable([
           { key: "state", label: t("State", "Negeri") }, { key: "u_rate", label: t("Unemployment %", "Pengangguran %"), fmt: f(1) }, { key: "p_rate", label: t("Participation %", "Penyertaan %"), fmt: f(1) },
           { key: "survey_wage_median", label: t("Median wage RM", "Gaji median RM"), fmt: f(0) }, { key: "output_per_worker_rm", label: t("Output / worker RM", "Output / pekerja RM"), fmt: f(0) },
-          { key: "state_real_median_cagr_robust_pct", label: t("Real wage growth %/yr", "Pertumbuhan gaji sebenar %/thn"), fmt: f(1) }], rows, { label: t("State table", "Jadual negeri") }), t("Click a column heading to sort. Output per worker uses the latest year available for that state.", "Klik tajuk lajur untuk isih. Output setiap pekerja guna tahun terkini yang ada bagi negeri itu."), true)));
+          { key: "state_real_median_cagr_robust_pct", label: t("Real wage growth %/yr", "Pertumbuhan gaji sebenar %/thn"), fmt: f(1) }], rows, { label: t("State table", "Jadual negeri") }), t("Click a column heading to sort.", "Klik tajuk lajur untuk isih."), true)));
   }
 
 
@@ -773,6 +829,11 @@
       h("p", { class: "lede" }, t(`Across districts, ${lead("district.corr.poverty_vs_unemployment", "higher", "lower")} poverty goes with ${lead("district.corr.poverty_vs_unemployment", "higher", "lower")} unemployment (r = ${v("district.corr.poverty_vs_unemployment", 2)}) and higher median income goes with ${lead("district.corr.income_vs_unemployment", "higher", "lower")} unemployment (r = ${v("district.corr.income_vs_unemployment", 2)}). This is an association between areas, not proof that one causes the other.`,
         `Merentas daerah, kemiskinan yang ${lead("district.corr.poverty_vs_unemployment", "lebih tinggi", "lebih rendah")} berkait dengan pengangguran yang ${lead("district.corr.poverty_vs_unemployment", "lebih tinggi", "lebih rendah")} (r = ${v("district.corr.poverty_vs_unemployment", 2)}) dan pendapatan median yang lebih tinggi berkait dengan pengangguran yang ${lead("district.corr.income_vs_unemployment", "lebih tinggi", "lebih rendah")} (r = ${v("district.corr.income_vs_unemployment", 2)}). Ini perkaitan antara kawasan, bukan bukti satu menyebabkan yang lain.`)),
       h("div", { class: "grid" },
+        card(t("Poverty and unemployment", "Kemiskinan dan pengangguran"), t("Each dot is one district.", "Setiap titik ialah satu daerah."),
+          LM.scatter(hh.filter((r) => r.poverty_pct != null && r.u_rate != null).map((r) => ({ x: r.poverty_pct, y: r.u_rate, label: r.district })), { xLabel: t("Poverty rate, %", "Kadar kemiskinan, %"), yLabel: t("Unemployment rate, %", "Kadar pengangguran, %"), fmtX: (x) => n(x, 1), fmtY: (x) => n(x, 1), trend: true, labelN: 4, title: t("Poverty against unemployment, by district", "Kemiskinan berbanding pengangguran, mengikut daerah") }),
+          t("Two different surveys, so the link is loose. Correlation, not cause.", "Dua tinjauan berbeza, maka kaitan longgar. Korelasi, bukan sebab.")),
+        card(t("Income and poverty", "Pendapatan dan kemiskinan"), t("Each dot is one district.", "Setiap titik ialah satu daerah."),
+          LM.scatter(hh.filter((r) => r.poverty_pct != null && r.income_median != null).map((r) => ({ x: r.income_median, y: r.poverty_pct, label: r.district })), { xLabel: t("Median household income, RM", "Pendapatan median isi rumah, RM"), yLabel: t("Poverty rate, %", "Kadar kemiskinan, %"), fmtX: (x) => n(x, 0), fmtY: (x) => n(x, 1), trend: true, labelN: 4, title: t("Income against poverty, by district", "Pendapatan berbanding kemiskinan, mengikut daerah") })),
         card(t("Highest poverty rate", "Kadar kemiskinan tertinggi"), t(`The ${nRank(poor)} districts with the highest share of households in poverty.`, `${nRank(poor)} daerah dengan bahagian isi rumah miskin tertinggi.`), bars(poor, "district", "poverty_pct", "%", t("Highest poverty rate by district", "Kadar kemiskinan tertinggi mengikut daerah"))),
         card(t("Lowest median household income", "Pendapatan median isi rumah terendah"), t("Monthly household income, not individual pay.", "Pendapatan bulanan isi rumah, bukan gaji individu."), bars(low, "district", "income_median", "", t("Lowest median household income by district (RM)", "Pendapatan median isi rumah terendah mengikut daerah (RM)"), (x) => n(x, 0))),
         card(t("Highest median household income", "Pendapatan median isi rumah tertinggi"), t("Monthly household income, not individual pay.", "Pendapatan bulanan isi rumah, bukan gaji individu."), bars(rich, "district", "income_median", "", t("Highest median household income by district (RM)", "Pendapatan median isi rumah tertinggi mengikut daerah (RM)"), (x) => n(x, 0))),
@@ -969,7 +1030,7 @@
         kpi(t("Absolute poverty", "Kemiskinan mutlak"), `${n(pr.absolute, 1)}%`, String(pr.year))),
       h("div", { class: "grid" },
         card(t("Age structure", "Struktur umur"), t(`${v("pop.lf_growth.from_population_pct", 0)}% of labour force growth in 2010-2024 came from more working-age people; the rest from higher participation.`, `${v("pop.lf_growth.from_population_pct", 0)}% pertumbuhan tenaga buruh 2010-2024 datang daripada lebih ramai penduduk umur bekerja; selebihnya daripada penyertaan lebih tinggi.`),
-          LM.line([ser("an_population_structure", "year", "share_15_64_pct", "15-64", 0), ser("an_population_structure", "year", "share_0_14_pct", "0-14", 2), ser("an_population_structure", "year", "share_65_plus_pct", "65+", 1)], { unit: "%", xKind: "y", title: t("Share of population by age group", "Bahagian penduduk mengikut kumpulan umur") })),
+          LM.areas([ser("an_population_structure", "year", "share_0_14_pct", "0-14", 2), ser("an_population_structure", "year", "share_15_64_pct", "15-64", 0), ser("an_population_structure", "year", "share_65_plus_pct", "65+", 1)], { unit: "%", max: 100, xKind: "y", title: t("Share of population by age group", "Bahagian penduduk mengikut kumpulan umur") })),
         card(t("Births and life expectancy", "Kelahiran dan jangka hayat"), t(`Life expectancy at birth is ${v("life_expectancy.both.latest")} years (women ${v("life_expectancy.female_minus_male.latest")} years longer than men).`, `Jangka hayat semasa lahir ${v("life_expectancy.both.latest")} tahun (wanita ${v("life_expectancy.female_minus_male.latest")} tahun lebih panjang daripada lelaki).`),
           LM.line([ser("an_life_expectancy", "year", "both", t("Life expectancy (years)", "Jangka hayat (tahun)"), 0), ser("an_fertility", "year", "tfr", t("Births per woman", "Kelahiran setiap wanita"), 1)], { xKind: "y", title: t("Life expectancy and fertility", "Jangka hayat dan kesuburan") }), t("Two different units on one axis for orientation; read exact values in the data table.", "Dua unit berbeza pada satu paksi untuk orientasi; baca nilai tepat dalam jadual data.")),
         card(t("Household income", "Pendapatan isi rumah"), t(`Median household income, in 2010 ringgit, and the Gini coefficient (${v("hh.gini.latest", 3)}). Income here is per household, not per worker.`, `Pendapatan isi rumah median, dalam ringgit 2010, dan pekali Gini (${v("hh.gini.latest", 3)}). Pendapatan di sini per isi rumah, bukan per pekerja.`),
