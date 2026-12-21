@@ -2,9 +2,11 @@
 
 ## Status semasa (kemas kini 2026-12-21)
 
-- **Rebuild v2 sedang jalan.** Fasa 1 (pipeline), 2 (semakan) dan 3 (analisis) siap. Fasa 4-6 (laporan web, auto-update, audit) belum mula.
-- Data terkini dalam repo: lfs_month sampai **Oct 2026** (OpenDOSM kemas kini 11 Dec 2026).
-- Power BI v1.0 kekal sebagai legacy; belum dipindah ke `archive/` (tunggu user setuju).
+- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 9 halaman: Ringkasan, Pekerjaan, Gaji, Harga, Negeri, Daerah, Ekonomi, Penduduk, Kualiti data. Repo GitHub kekal PRIVATE.
+- Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 73 semakan data (0 gagal, 18 amaran).
+- Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
+- **Jurang utama:** 21 daripada 58 jadual analisis dipaparkan; baki (gaji formal terperinci, shift-share produktiviti, CPI berpendapatan rendah/bandar-luar bandar, persentil, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
+- **Belum diuji:** pembaca skrin, telefon sebenar, cetak/PDF (skrip: `docs/manual-test.md`); laluan commit bot dengan data DOSM baharu.
 
 ## Isu terbuka
 
@@ -15,7 +17,15 @@
 - D13: jumlah negeri 1984-1990 kurang ~14-17k berbanding nasional. D14/D16/D17: ketakpadanan kecil pada beberapa bulan. Semua direkod dalam `data/checks.csv`.
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
-- Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
+- Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
+
+## 2026-12-21 — Halaman Daerah
+
+- Halaman baharu `#/districts` (Daerah): 162 daerah HIES (pendapatan median, perbelanjaan, Gini, kemiskinan) disambung ke pengangguran daerah LFS; 4 KPI, 7 carta bar (kemiskinan tertinggi, pendapatan terendah/tertinggi, pengangguran tertinggi/terendah untuk daerah dan kawasan parlimen), jadual 162 baris boleh diisih, korelasi kemiskinan-pengangguran dan pendapatan-pengangguran. Semua angka dari jadual terbitan dan insight, tiada angka ditaip.
+- Guna `an_household_district`, `an_household_district_extremes`, `an_geo_extremes` yang sudah ada dalam `data.js`; `data_geo.js` (1.4 MB) TIDAK dimuat, jadi laman kekal ringan. Jadual parlimen/DUN penuh dan kes tiada-data tidak dipaparkan (hanya 10 tertinggi/terendah).
+- Tahun berbeza: daerah 2024, parlimen 2023 (dinyatakan di kad). Pengangguran daerah hanya untuk daerah dengan tenaga buruh cukup besar (A11).
+- Audit: senarai halaman dalam `analysis/audit.py` kini dibaca dari router `views.js` (sebelum ini ditaip tangan, halaman baharu akan terlepas senyap). 72 render, CLEAN.
+- Kaveat daerah (A11, W05) dipaparkan dalam bahasa Inggeris sahaja (teks semakan data; corak sedia ada). W05: daerah/parlimen/DUN belum disemak silang dengan jumlah negeri.
 
 ## 2026-12-21 — Aksesibiliti: semakan automatik/emulasi, BUKAN pembaca skrin atau telefon sebenar
 

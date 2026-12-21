@@ -123,6 +123,45 @@
           { key: "state_real_median_cagr_robust_pct", label: t("Real wage growth %/yr", "Pertumbuhan gaji sebenar %/thn"), fmt: f(1) }], rows, { label: t("State table", "Jadual negeri") }), t("Click a column heading to sort. Output per worker uses the latest year available for that state.", "Klik tajuk lajur untuk isih. Output setiap pekerja guna tahun terkini yang ada bagi negeri itu."), true)));
   }
 
+
+  // ------------------------------------------------------------------ districts
+  function districts() {
+    const f = (d) => (x) => (x == null ? "—" : n(x, d));
+    const nm = (r, k) => `${r[k]} (${r.state})`;
+    const hh = LM.rows("an_household_district"), hx = LM.rows("an_household_district_extremes"), gx = LM.rows("an_geo_extremes");
+    const pick = (rows, test) => rows.filter(test).sort((a, b) => a.rank - b.rank);
+    const lead = (key, hi, lo) => (LM.val(key) > 0 ? hi : lo);
+    const bars = (rows, labelKey, valueKey, unit, title, fmt) => LM.bars(rows.map((r) => ({ label: nm(r, labelKey), value: r[valueKey] })), { unit, title, fmt });
+    const nRank = (rows) => rows.length;
+    const poor = pick(hx, (r) => r.kind === "poorest"), low = pick(hx, (r) => r.kind === "lowest_income"), rich = pick(hx, (r) => r.kind === "richest");
+    const dHi = pick(gx, (r) => r.level === "district" && r.kind === "highest"), dLo = pick(gx, (r) => r.level === "district" && r.kind === "lowest");
+    const pHi = pick(gx, (r) => r.level === "parliament" && r.kind === "highest"), pLo = pick(gx, (r) => r.level === "parliament" && r.kind === "lowest");
+    return page(t("Districts", "Daerah"),
+      t(`Household income and poverty for ${v("district.count", 0)} districts (${LM.per("district.count")}), with district and parliamentary-constituency unemployment from the labour force survey. These are the most local figures in the report; small areas are noisy, so only areas with a large enough labour force are ranked.`,
+        `Pendapatan dan kemiskinan isi rumah bagi ${v("district.count", 0)} daerah (${LM.per("district.count")}), serta pengangguran daerah dan kawasan parlimen daripada tinjauan tenaga buruh. Ini angka paling setempat dalam laporan; kawasan kecil bergelora, maka hanya kawasan dengan tenaga buruh cukup besar disusun.`),
+      h("div", { class: "kpis" },
+        kpi(t("Highest poverty rate", "Kadar kemiskinan tertinggi"), `${v("district.poverty.highest")}%`, LM.raw("district.poverty.highest")?.label),
+        kpi(t("Lowest median income", "Pendapatan median terendah"), `RM ${v("district.income_median.lowest", 0)}`, LM.raw("district.income_median.lowest")?.label),
+        kpi(t("Highest median income", "Pendapatan median tertinggi"), `RM ${v("district.income_median.highest", 0)}`, LM.raw("district.income_median.highest")?.label),
+        kpi(t("Poverty vs unemployment", "Kemiskinan lawan pengangguran"), `r = ${v("district.corr.poverty_vs_unemployment", 2)}`, t("Correlation across districts", "Korelasi merentas daerah"))),
+      h("p", { class: "lede" }, t(`Across districts, ${lead("district.corr.poverty_vs_unemployment", "higher", "lower")} poverty goes with ${lead("district.corr.poverty_vs_unemployment", "higher", "lower")} unemployment (r = ${v("district.corr.poverty_vs_unemployment", 2)}) and higher median income goes with ${lead("district.corr.income_vs_unemployment", "higher", "lower")} unemployment (r = ${v("district.corr.income_vs_unemployment", 2)}). This is an association between areas, not proof that one causes the other.`,
+        `Merentas daerah, kemiskinan yang ${lead("district.corr.poverty_vs_unemployment", "lebih tinggi", "lebih rendah")} berkait dengan pengangguran yang ${lead("district.corr.poverty_vs_unemployment", "lebih tinggi", "lebih rendah")} (r = ${v("district.corr.poverty_vs_unemployment", 2)}) dan pendapatan median yang lebih tinggi berkait dengan pengangguran yang ${lead("district.corr.income_vs_unemployment", "lebih tinggi", "lebih rendah")} (r = ${v("district.corr.income_vs_unemployment", 2)}). Ini perkaitan antara kawasan, bukan bukti satu menyebabkan yang lain.`)),
+      h("div", { class: "grid" },
+        card(t("Highest poverty rate", "Kadar kemiskinan tertinggi"), t(`The ${nRank(poor)} districts with the highest share of households in poverty.`, `${nRank(poor)} daerah dengan bahagian isi rumah miskin tertinggi.`), bars(poor, "district", "poverty_pct", "%", t("Highest poverty rate by district", "Kadar kemiskinan tertinggi mengikut daerah"))),
+        card(t("Lowest median household income", "Pendapatan median isi rumah terendah"), t("Monthly household income, not individual pay.", "Pendapatan bulanan isi rumah, bukan gaji individu."), bars(low, "district", "income_median", "", t("Lowest median household income by district (RM)", "Pendapatan median isi rumah terendah mengikut daerah (RM)"), (x) => n(x, 0))),
+        card(t("Highest median household income", "Pendapatan median isi rumah tertinggi"), t("Monthly household income, not individual pay.", "Pendapatan bulanan isi rumah, bukan gaji individu."), bars(rich, "district", "income_median", "", t("Highest median household income by district (RM)", "Pendapatan median isi rumah tertinggi mengikut daerah (RM)"), (x) => n(x, 0))),
+        card(t("Highest unemployment, districts", "Pengangguran tertinggi, daerah"), t(`Districts with the highest unemployment rate (${LM.per("geo.district.u_rate_highest")}); only districts with a large enough labour force are ranked (see the coverage note below).`, `Daerah dengan kadar pengangguran tertinggi (${LM.per("geo.district.u_rate_highest")}); hanya daerah dengan tenaga buruh cukup besar disusun (lihat nota liputan di bawah).`), bars(dHi, "area", "u_rate", "%", t("Highest unemployment by district", "Pengangguran tertinggi mengikut daerah"))),
+        card(t("Lowest unemployment, districts", "Pengangguran terendah, daerah"), "", bars(dLo, "area", "u_rate", "%", t("Lowest unemployment by district", "Pengangguran terendah mengikut daerah"))),
+        card(t("Highest unemployment, constituencies", "Pengangguran tertinggi, kawasan parlimen"), t(`Parliamentary constituencies, ${LM.per("geo.parliament.u_rate_highest")}. The constituency data is a different year from the district data.`, `Kawasan parlimen, ${LM.per("geo.parliament.u_rate_highest")}. Data parlimen berbeza tahun daripada data daerah.`), bars(pHi, "area", "u_rate", "%", t("Highest unemployment by constituency", "Pengangguran tertinggi mengikut kawasan parlimen"))),
+        card(t("Lowest unemployment, constituencies", "Pengangguran terendah, kawasan parlimen"), "", bars(pLo, "area", "u_rate", "%", t("Lowest unemployment by constituency", "Pengangguran terendah mengikut kawasan parlimen"))),
+        card(t("District table", "Jadual daerah"), t(`All ${hh.length} districts. A dash means the value is not published or the district is below the labour-force cut-off.`, `Semua ${hh.length} daerah. Tanda — bermaksud nilai tidak diterbitkan atau daerah di bawah had tenaga buruh.`), LM.sortTable([
+          { key: "district", label: t("District", "Daerah") }, { key: "state", label: t("State", "Negeri") }, { key: "income_median", label: t("Median income RM", "Pendapatan median RM"), fmt: f(0) },
+          { key: "expenditure_mean", label: t("Mean spending RM", "Min perbelanjaan RM"), fmt: f(0) }, { key: "gini", label: t("Gini", "Gini"), fmt: f(2) }, { key: "poverty_pct", label: t("Poverty %", "Kemiskinan %"), fmt: f(1) },
+          { key: "u_rate", label: t("Unemployment %", "Pengangguran %"), fmt: f(1) }, { key: "lf_k", label: t("Labour force, thousands", "Tenaga buruh, ribu"), fmt: f(1) }], hh, { label: t("District table", "Jadual daerah"), sort: "poverty_pct", dir: -1 }),
+          t("Click a column heading to sort. Income and poverty come from the household income survey; unemployment and labour force from the labour force survey, so the two surveys use different samples.", "Klik tajuk lajur untuk isih. Pendapatan dan kemiskinan daripada tinjauan pendapatan isi rumah; pengangguran dan tenaga buruh daripada tinjauan tenaga buruh, maka kedua-dua tinjauan guna sampel berbeza."), true)),
+      cav("A11"), cav("W05"));
+  }
+
   // ------------------------------------------------------------------ economy
   function economy() {
     return page(t("Economy and jobs", "Ekonomi dan pekerjaan"), t("How growth, trade and industrial activity relate to employment. Correlations are descriptive, not causal.", "Hubungan pertumbuhan, perdagangan dan aktiviti perindustrian dengan pekerjaan. Korelasi bersifat deskriptif, bukan sebab-akibat."),
@@ -193,6 +232,7 @@
     { id: "pay", en: "Pay", ms: "Gaji", render: pay },
     { id: "prices", en: "Prices", ms: "Harga", render: prices },
     { id: "states", en: "States", ms: "Negeri", render: states },
+    { id: "districts", en: "Districts", ms: "Daerah", render: districts },
     { id: "economy", en: "Economy", ms: "Ekonomi", render: economy },
     { id: "people", en: "People", ms: "Penduduk", render: people },
     { id: "quality", en: "Data quality", ms: "Kualiti data", render: quality });

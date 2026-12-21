@@ -49,7 +49,8 @@ CONFIG = {
     "allowed_figures": [2010],                    # RM amounts that are rules, not client data (statutory limits, units)
     "currency_regex": r"RM ?(\d(?:[\d,]*\d)?)(?:\.\d+)?",
     "forbidden_words": r"",                   # regex for words that must not appear in site files, e.g. a banned phrase
-    "views": ["overview", "jobs", "pay", "prices", "states", "economy", "people", "quality"],
+    # Read from the router so a new page can never be left out of the audit.
+    "views": __import__("re").findall(r'\{ id: "([a-z]+)", en:', open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "site", "views.js"), encoding="utf-8").read()),
     "widths": [320, 390, 768, 1280],
     "contrast_width": 390,
     "lang_selector": "#btn-lang",             # one toggle button: clicked only when the page is not already in {lang}
