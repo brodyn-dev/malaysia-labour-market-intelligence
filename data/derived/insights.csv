@@ -78,6 +78,37 @@ geo.district.u_rate_lowest,geography,0.9,Barat Daya (Pulau Pinang),%,2024,lfs_di
 geo.parliament.count_used,geography,209,,areas,2023,lfs_parlimen,"222 areas published, 0 with suppressed values, 13 below the 20k labour-force cut-off (analyst choice)."
 geo.parliament.u_rate_highest,geography,9.8,P.187 Kinabatangan (Sabah),%,2023,lfs_parlimen,
 geo.parliament.u_rate_lowest,geography,0.7,P.078 Cameron Highlands (Pahang),%,2023,lfs_parlimen,
+con.year,constituencies,2023,,year,2023,"lfs_parlimen,lfs_dun,lfs_state_sex",
+con.first_year,constituencies,2021,,year,2021,"lfs_parlimen,lfs_dun,lfs_state_sex",
+con.parliament.n,constituencies,222,,seats,2023,lfs_parlimen,
+con.parliament.n_ranked,constituencies,209,,seats,2023,lfs_parlimen,Seats with at least 20 thousand in the labour force (analyst cut-off).
+con.dun.n,constituencies,600,,seats,2023,lfs_dun,
+con.dun.n_ranked,constituencies,234,,seats,2023,lfs_dun,
+con.dun.n_states,constituencies,13,,states,2023,lfs_dun,
+con.parliament.n_states,constituencies,16,,states,2023,lfs_parlimen,
+con.parliament.small_share,constituencies,5.8559,,%,2023,lfs_parlimen,
+con.dun.small_share,constituencies,61.0,,%,2023,lfs_dun,
+con.parliament.u_highest,constituencies,9.8,P.187 Kinabatangan (Sabah),%,2023,lfs_parlimen,
+con.parliament.u_lowest,constituencies,0.7,P.078 Cameron Highlands (Pahang),%,2023,lfs_parlimen,
+con.parliament.u_median,constituencies,3.2,,%,2023,lfs_parlimen,
+con.parliament.above_state_share,constituencies,48.3254,,%,2023,lfs_parlimen,Share of ranked seats whose unemployment rate is above their state's rate.
+con.dun.u_highest,constituencies,12.1,N.71 Tanjung Batu (Sabah),%,2023,lfs_dun,
+con.dun.u_lowest,constituencies,0.5,N.01 Tanah Rata (Pahang),%,2023,lfs_dun,
+con.dun.u_median,constituencies,3.0,,%,2023,lfs_dun,
+con.dun.above_state_share,constituencies,44.8718,,%,2023,lfs_dun,Share of ranked seats whose unemployment rate is above their state's rate.
+con.parliament.u_sd,constituencies,1.8028,,pp,2023,lfs_parlimen,
+con.spread.widest,constituencies,5.6,W.P. Kuala Lumpur,pp,2023,lfs_parlimen,Highest minus lowest unemployment rate among ranked seats in the state.
+con.spread.narrowest,constituencies,0.9,Melaka,pp,2023,lfs_parlimen,
+con.spread.states,constituencies,14,,states,2023,lfs_parlimen,
+con.noise.sd_small,constituencies,1.17,,pp,2023,lfs_parlimen,Standard deviation of the rate among seats under the cut-off.
+con.noise.sd_large,constituencies,1.7,,pp,2023,lfs_parlimen,Standard deviation among the largest seats.
+con.persistence.ranked,constituencies,0.922,,r,2021..2023,lfs_parlimen,"Correlation of each ranked seat's rate between the first and latest year, copied rows excluded. A weak link would mean the rate mostly reflects survey noise."
+con.persistence.n,constituencies,195,,seats,2021..2023,lfs_parlimen,
+con.change.median_pp,constituencies,-0.9,,pp,2021..2023,lfs_parlimen,"Median change in the unemployment rate of ranked seats, copied rows excluded."
+con.change.share_lower,constituencies,89.7436,,%,2021..2023,lfs_parlimen,
+con.copies.parliament_rows,constituencies,28,,rows,2021..2023,lfs_parlimen,
+con.copies.dun_rows,constituencies,48,,rows,2021..2023,lfs_dun,
+con.copies.states,constituencies,1,Kedah,states,2021..2023,"lfs_parlimen,lfs_dun,lfs_state_sex",
 sector.agriculture.latest,sectors,8.9,,%,2025,employment_sector,
 sector.agriculture.change,sectors,-6.2,,pp,2001..2025,employment_sector,
 sector.industry.latest,sectors,26.1,,%,2025,employment_sector,

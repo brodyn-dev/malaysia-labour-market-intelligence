@@ -2,10 +2,10 @@
 
 ## Status semasa (kemas kini 2026-12-21)
 
-- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 15 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Gaji min lawan median, Harga, Negeri, Daerah, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Penduduk dan tenaga buruh, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
-- Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 83 semakan data (0 gagal, 20 amaran).
+- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 16 halaman: Ringkasan, Pekerjaan, Gaji, Gaji terperinci, Gaji min lawan median, Harga, Negeri, Daerah, Parlimen dan DUN, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Penduduk dan tenaga buruh, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
+- Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 86 semakan data (0 gagal, 23 amaran).
 - Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
-- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: jadual parlimen/DUN penuh, dll.) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
+- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: tiada halaman penting ketinggalan; `data_geo.js` kekal tidak dimuat oleh laman, jadual parlimen/DUN kini ada dalam `data.js` sebagai `an_con_*`) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
 - **Belum diuji:** pembaca skrin, telefon sebenar, cetak/PDF (skrip: `docs/manual-test.md`); laluan commit bot dengan data DOSM baharu.
 
 ## Isu terbuka
@@ -18,6 +18,17 @@
 - W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
+
+## 2026-12-21 — Halaman Parlimen dan DUN
+
+- Halaman baharu `#/constituencies` (16 halaman kini): 4 KPI, 6 kad carta (taburan kadar pengangguran bagi parlimen dan DUN, perbezaan dalam setiap negeri, perubahan sejak 2021 naik dan turun, kestabilan mengikut saiz), jadual jurang dalam negeri, dan jadual penuh **222 kawasan parlimen** dan **600 kawasan DUN** (boleh isih). Analisis `constituencies` dalam `analyses.py` (jadual `an_con_parlimen`, `an_con_dun`, `an_con_u_bands`, `an_con_state_spread`, `an_con_size_bands`; insight `con.*`). Kawasan di bawah 20k tenaga buruh disenaraikan tetapi tidak disusun (had pilihan analis, sama dengan halaman Daerah).
+- **Dapatan data (semua tidak berpunca dari kod kita; punca TIDAK disahkan):**
+  - **A27:** di Kedah, 14 daripada 15 kawasan parlimen mempunyai angka SAMA (tenaga buruh, bekerja, menganggur, luar tenaga buruh) pada 2021 (48.6k) dan 14 pada 2022 (28.2k); 24 daripada 36 DUN Kedah sama pada kedua-dua tahun. Kelihatan disalin, bukan dianggar. Baris ditanda dan ditinggalkan daripada trend; 2023 tiada.
+  - **A25:** jumlah kawasan parlimen tidak sepadan jumlah negeri pada 2021 (12 daripada 16 negeri lebih 2% beza, terburuk Sabah +26%) dan 2022 (Kedah -52%), tetapi 2023 sepadan dalam 0.02% untuk semua negeri. Kerana itu paras dan susunan hanya guna 2023.
+  - **A26:** jumlah DUN dalam kawasan parlimen: 2023 hanya 2 daripada 209 kawasan beza lebih 5% (Kemaman -27%, Gua Musang +18%); 2021 (18) dan 2022 (14) lebih banyak.
+- **Hasil:** kadar median kawasan parlimen 3.2% (2023), tertinggi P.187 Kinabatangan 9.8%, terendah P.078 Cameron Highlands 0.7%; jurang dalam negeri terlebar di W.P. Kuala Lumpur (5.6 mata) dan tersempit di Melaka (0.9); median kadar turun 0.9 mata sejak 2021 (90% kawasan lebih rendah), selaras dengan trend kebangsaan. Korelasi kadar 2021 ke 2023 sangat kuat (0.92; 0.89 untuk kawasan terkecil).
+- **Hipotesis ditolak oleh data:** andaian "kawasan kecil lebih bergelora" (halaman Daerah) TIDAK disokong oleh sebaran atau kestabilan: kawasan kecil tidak lebih tidak stabil. Halaman ini tidak mendakwa hingar; ia menyatakan kaedah angka kawasan kecil tidak didokumenkan. Teks halaman Daerah tentang "kawasan kecil bergelora" belum disemak semula (cadangan: semak).
+- **Had:** hanya kadar dan paras LFS (tiada gaji atau pendapatan pada peringkat ini); DUN di 13 negeri sahaja; tiga tahun sahaja (2021 hingga 2023); jadual penuh panjang (600 baris) pada cetakan; belum di GitHub Actions. Soalan untuk DOSM belum ditambah ke `docs/dosm-questions.md` (baris disalin, jumlah tidak sepadan 2021-22).
 
 ## 2026-12-21 — PyMuPDF dalam CI
 

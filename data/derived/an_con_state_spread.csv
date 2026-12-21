@@ -1,0 +1,15 @@
+state,seats_ranked,seats_total,u_min,u_max,range_pp,u_median,state_u_rate,highest_seat,lowest_seat
+W.P. Kuala Lumpur,11,11,0.9,6.5,5.6,3.2,3.0,P.124 Bandar Tun Razak,P.120 Bukit Bintang
+Sabah,25,25,5.4,9.8,4.4,7.1,7.5,P.187 Kinabatangan,P.171 Sepanggar
+Kedah,15,15,1.6,5.5,3.9,2.9,2.9,P.004 Langkawi,P.018 Kulim-Bandar Baharu
+Kelantan,14,14,1.7,5.0,3.3,3.75,3.5,P.029 Machang,P.027 Tanah Merah
+Selangor,22,22,1.1,3.9,2.8,2.45,2.7,P.099 Ampang,P.094 Hulu Selangor
+Johor,26,26,1.1,3.8,2.7,2.55,2.6,P.152 Kluang,P.150 Batu Pahat
+Perlis,3,3,2.9,5.6,2.7,4.7,4.4,P.003 Arau,P.002 Kangar
+Perak,22,24,2.9,5.3,2.4,3.9,3.9,P.056 Larut,P.058 Bagan Serai
+Sarawak,21,31,2.3,4.7,2.4,3.6,3.4,P.198 Puncak Borneo,P.219 Miri
+Negeri Sembilan,8,8,1.9,4.2,2.3,3.35,3.2,P.129 Kuala Pilah,P.126 Jelebu
+Pahang,14,14,0.7,3.0,2.3,2.0,2.0,P.087 Kuala Krau,P.078 Cameron Highlands
+Pulau Pinang,12,13,1.5,3.5,2.0,2.2,2.2,P.044 Permatang Pauh,P.043 Bagan
+Terengganu,8,8,2.6,4.5,1.9,3.5,3.4,P.035 Kuala Nerus,P.037 Marang
+Melaka,6,6,1.1,2.0,0.9,1.75,1.6,P.134 Masjid Tanah,P.136 Tangga Batu

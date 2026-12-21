@@ -108,6 +108,7 @@ def run(t, add):
     underemployment(t, tables, I)
     gender(t, tables, I, add)
     geography(t, tables, I, add)
+    constituencies(t, tables, I, add)
     sectors_and_productivity(t, tables, I, add)
     wages(t, tables, I, add)
     real_wages(t, tables, I, add)
@@ -449,6 +450,188 @@ def geography(t, tables, I, add):
         I(f"geo.{level}.u_rate_highest", "geography", ok[-1]["u_rate"], "%", d[:4], name, label=f"{ok[-1][area_col]} ({ok[-1]['state']})")
         I(f"geo.{level}.u_rate_lowest", "geography", ok[0]["u_rate"], "%", d[:4], name, label=f"{ok[0][area_col]} ({ok[0]['state']})")
     tables["an_geo_extremes"] = ext
+
+
+# ----------------------------------------------------------------------------- 8c. parliamentary constituencies and state seats (DUN)
+SIZE_BANDS = ((0.0, MIN_LF_K), (MIN_LF_K, 50.0), (50.0, 100.0), (100.0, None))  # labour force, thousands; the first band is below the analysis cut-off
+COPY_MIN = 3  # identical level rows in one state and year: three or more is treated as copied values, not coincidence
+
+
+def _median(xs):
+    xs = sorted(xs)
+    n = len(xs)
+    return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
+
+
+def _copied(rows, area_col):
+    """{(year, state, area)} for rows whose four level figures are identical to at least COPY_MIN-1 other rows of the same state and year."""
+    groups = {}
+    for x in rows:
+        groups.setdefault((x["date"][:4], x["state"], x["lf"], x["lf_employed"], x["lf_unemployed"], x["lf_outside"]), []).append(x)
+    return {(k[0], k[1], x[area_col]) for k, g in groups.items() if len(g) >= COPY_MIN for x in g}
+
+
+def _band(lf):
+    for i, (lo, hi) in enumerate(SIZE_BANDS):
+        if lf >= lo and (hi is None or lf < hi):
+            return i
+    return None
+
+
+def constituencies(t, tables, I, add):
+    """Unemployment, participation and labour force for 222 parliamentary seats and 600 state seats (DUN in 13 states), 2021 to 2023.
+    Rates for small areas are noisy: seats under the analysis cut-off are shown but not ranked. Copied rows are kept visible and left out of trends."""
+    levels = (("parliament", "lfs_parlimen", "parlimen"), ("dun", "lfs_dun", "dun"))
+    years = sorted({x["date"][:4] for x in t["lfs_parlimen"]})
+    y0, y1 = years[0], years[-1]
+    st_lf = {(x["date"][:4], x["state"]): x for x in t["lfs_state_sex"] if x["sex"] == "both"}
+    copies = {name: _copied(t[name], col) for _, name, col in levels}
+    out, per = {}, {}
+    for level, name, col in levels:
+        rows = [x for x in t[name]]
+        by = {}
+        for x in rows:
+            by.setdefault((x["state"], x["parlimen"] if level == "dun" else "", x[col]), {})[x["date"][:4]] = x
+        table = []
+        for key, ys in sorted(by.items()):
+            cur = ys.get(y1)
+            if not cur:
+                continue
+            first = ys.get(y0)
+            cp1 = (y1, key[0], key[2]) in copies[name]
+            cp0 = (y0, key[0], key[2]) in copies[name]
+            sl = st_lf.get((y1, key[0]))
+            row = {"state": key[0], "area": key[2], "date": cur["date"], "lf_k": cur["lf"], "employed_k": cur["lf_employed"], "unemployed_k": cur["lf_unemployed"],
+                   "u_rate": cur["u_rate"], "p_rate": cur["p_rate"], "ep_ratio": cur["ep_ratio"], "size_band": _band(cur["lf"]),
+                   "ranked": cur["lf"] >= MIN_LF_K, "copied_latest": cp1,
+                   "state_u_rate": sl["u_rate"] if sl else None,
+                   "gap_vs_state_pp": r(cur["u_rate"] - sl["u_rate"], 2) if sl else None,
+                   "first_year": int(y0), "u_rate_first": first["u_rate"] if first and not cp0 else None, "copied_first": cp0}
+            if level == "dun":
+                row["parliament"] = key[1]
+            row["change_pp"] = r(cur["u_rate"] - first["u_rate"], 2) if first and not cp0 and not cp1 else None
+            table.append(row)
+        out[level] = table
+        tables["an_con_" + ("parlimen" if level == "parliament" else "dun")] = table
+        per[level] = {"rows": rows, "copied_rows": sum(1 for x in rows if (x["date"][:4], x["state"], x[col]) in copies[name]),
+                      "copied_states": sorted({k[1] for k in copies[name]})}
+    P, D = out["parliament"], out["dun"]
+    rk = [x for x in P if x["ranked"]]
+    rkd = [x for x in D if x["ranked"]]
+
+    # --- distribution of rates among ranked seats
+    edges = (2.0, 3.0, 4.0, 5.0, 6.0)
+    bands = []
+    for i in range(len(edges) + 1):
+        lo = edges[i - 1] if i else None
+        hi = edges[i] if i < len(edges) else None
+        pick = lambda xs: sum(1 for x in xs if (lo is None or x["u_rate"] >= lo) and (hi is None or x["u_rate"] < hi))
+        bands.append({"lo": lo, "hi": hi, "parliament": pick(rk), "dun": pick(rkd)})
+    tables["an_con_u_bands"] = bands
+
+    # --- spread inside each state (parliamentary seats)
+    spread = []
+    for s in sorted({x["state"] for x in P}):
+        xs = [x for x in rk if x["state"] == s]
+        if len(xs) >= 3:
+            us = [x["u_rate"] for x in xs]
+            hi_, lo_ = max(xs, key=lambda x: x["u_rate"]), min(xs, key=lambda x: x["u_rate"])
+            spread.append({"state": s, "seats_ranked": len(xs), "seats_total": sum(1 for x in P if x["state"] == s), "u_min": min(us), "u_max": max(us),
+                           "range_pp": r(max(us) - min(us), 2), "u_median": r(_median(us), 2), "state_u_rate": xs[0]["state_u_rate"],
+                           "highest_seat": hi_["area"], "lowest_seat": lo_["area"]})
+    spread.sort(key=lambda x: -x["range_pp"])
+    tables["an_con_state_spread"] = spread
+
+    # --- noise by size, and how persistent rates are from the first to the latest year
+    sizes = []
+    for level, rows_ in (("parliament", P), ("dun", D)):
+        for i, (lo, hi) in enumerate(SIZE_BANDS):
+            xs = [x for x in rows_ if x["size_band"] == i]
+            both = [x for x in xs if x["u_rate_first"] is not None]
+            sizes.append({"level": level, "band": i, "lf_lo_k": lo, "lf_hi_k": hi, "seats": len(xs),
+                          "u_sd": r(sd([x["u_rate"] for x in xs]), 2) if len(xs) > 2 else None,
+                          "u_min": min((x["u_rate"] for x in xs), default=None), "u_max": max((x["u_rate"] for x in xs), default=None),
+                          "seats_with_first_year": len(both),
+                          "persistence_r": r(pearson([x["u_rate_first"] for x in both], [x["u_rate"] for x in both]), 3) if len(both) > 4 else None})
+    tables["an_con_size_bands"] = sizes
+
+    # --- insights
+    S = "lfs_parlimen,lfs_dun,lfs_state_sex"
+    I("con.year", "constituencies", int(y1), "year", y1, S)
+    I("con.first_year", "constituencies", int(y0), "year", y0, S)
+    I("con.parliament.n", "constituencies", len(P), "seats", y1, "lfs_parlimen")
+    I("con.parliament.n_ranked", "constituencies", len(rk), "seats", y1, "lfs_parlimen", note=f"Seats with at least {MIN_LF_K:.0f} thousand in the labour force (analyst cut-off).")
+    I("con.dun.n", "constituencies", len(D), "seats", y1, "lfs_dun")
+    I("con.dun.n_ranked", "constituencies", len(rkd), "seats", y1, "lfs_dun")
+    I("con.dun.n_states", "constituencies", len({x["state"] for x in D}), "states", y1, "lfs_dun")
+    I("con.parliament.n_states", "constituencies", len({x["state"] for x in P}), "states", y1, "lfs_parlimen")
+    I("con.parliament.small_share", "constituencies", 100 * (len(P) - len(rk)) / len(P), "%", y1, "lfs_parlimen")
+    I("con.dun.small_share", "constituencies", 100 * (len(D) - len(rkd)) / len(D), "%", y1, "lfs_dun")
+    for key, rows_, tab in (("parliament", rk, "lfs_parlimen"), ("dun", rkd, "lfs_dun")):
+        hi_, lo_ = max(rows_, key=lambda x: (x["u_rate"], x["area"])), min(rows_, key=lambda x: (x["u_rate"], x["area"]))
+        I(f"con.{key}.u_highest", "constituencies", hi_["u_rate"], "%", y1, tab, label=f"{hi_['area']} ({hi_['state']})")
+        I(f"con.{key}.u_lowest", "constituencies", lo_["u_rate"], "%", y1, tab, label=f"{lo_['area']} ({lo_['state']})")
+        I(f"con.{key}.u_median", "constituencies", _median([x["u_rate"] for x in rows_]), "%", y1, tab)
+        I(f"con.{key}.above_state_share", "constituencies", 100 * sum(1 for x in rows_ if x["gap_vs_state_pp"] is not None and x["gap_vs_state_pp"] > 0) / len(rows_), "%", y1, tab,
+          note="Share of ranked seats whose unemployment rate is above their state's rate.")
+    I("con.parliament.u_sd", "constituencies", sd([x["u_rate"] for x in rk]), "pp", y1, "lfs_parlimen")
+    w = spread[0]
+    I("con.spread.widest", "constituencies", w["range_pp"], "pp", y1, "lfs_parlimen", label=w["state"], note="Highest minus lowest unemployment rate among ranked seats in the state.")
+    n_ = min(spread, key=lambda x: x["range_pp"])
+    I("con.spread.narrowest", "constituencies", n_["range_pp"], "pp", y1, "lfs_parlimen", label=n_["state"])
+    I("con.spread.states", "constituencies", len(spread), "states", y1, "lfs_parlimen")
+    sz = {(x["level"], x["band"]): x for x in sizes}
+    I("con.noise.sd_small", "constituencies", sz[("parliament", 0)]["u_sd"], "pp", y1, "lfs_parlimen", note="Standard deviation of the rate among seats under the cut-off.")
+    I("con.noise.sd_large", "constituencies", sz[("parliament", 3)]["u_sd"], "pp", y1, "lfs_parlimen", note="Standard deviation among the largest seats.")
+    both = [x for x in rk if x["u_rate_first"] is not None]
+    I("con.persistence.ranked", "constituencies", pearson([x["u_rate_first"] for x in both], [x["u_rate"] for x in both]), "r", f"{y0}..{y1}", "lfs_parlimen",
+      note="Correlation of each ranked seat's rate between the first and latest year, copied rows excluded. A weak link would mean the rate mostly reflects survey noise.")
+    I("con.persistence.n", "constituencies", len(both), "seats", f"{y0}..{y1}", "lfs_parlimen")
+    ch = [x["change_pp"] for x in both if x["change_pp"] is not None]
+    I("con.change.median_pp", "constituencies", _median(ch), "pp", f"{y0}..{y1}", "lfs_parlimen", note="Median change in the unemployment rate of ranked seats, copied rows excluded.")
+    I("con.change.share_lower", "constituencies", 100 * sum(1 for c in ch if c < 0) / len(ch), "%", f"{y0}..{y1}", "lfs_parlimen")
+    I("con.copies.parliament_rows", "constituencies", per["parliament"]["copied_rows"], "rows", f"{y0}..{y1}", "lfs_parlimen")
+    I("con.copies.dun_rows", "constituencies", per["dun"]["copied_rows"], "rows", f"{y0}..{y1}", "lfs_dun")
+    I("con.copies.states", "constituencies", len(set(per["parliament"]["copied_states"]) | set(per["dun"]["copied_states"])), "states", f"{y0}..{y1}", S,
+      label=", ".join(sorted(set(per["parliament"]["copied_states"]) | set(per["dun"]["copied_states"]))))
+
+    # --- checks
+    tol_state, tol_dun = 0.02, 0.05
+    bad_years, worst = [], {}
+    for y in years:
+        ps = {}
+        for x in t["lfs_parlimen"]:
+            if x["date"][:4] == y:
+                ps[x["state"]] = ps.get(x["state"], 0) + x["lf"]
+        diffs = {s: ps[s] / st_lf[(y, s)]["lf"] - 1 for s in ps if (y, s) in st_lf}
+        off = [s for s, d in diffs.items() if abs(d) > tol_state]
+        if off:
+            wst = max(off, key=lambda s: abs(diffs[s]))
+            bad_years.append(f"{y}: {len(off)} of {len(diffs)} states off by more than {tol_state * 100:.0f}% (worst {wst}, {diffs[wst] * 100:+.0f}%)")
+    add("A25", "analysis", "warning" if bad_years else "info", "warn" if bad_years else "pass",
+        "Parliamentary seats add up to the state labour force",
+        ("; ".join(bad_years) + ". Only years that add up are used for levels and rankings; earlier-year rates are used for trends with care.") if bad_years
+        else f"All years within {tol_state * 100:.0f}% for every state.")
+    msgs = []
+    for y in years:
+        dn = {}
+        for x in t["lfs_dun"]:
+            if x["date"][:4] == y:
+                dn[(x["state"], x["parlimen"])] = dn.get((x["state"], x["parlimen"]), 0) + x["lf"]
+        pp = {(x["state"], x["parlimen"]): x["lf"] for x in t["lfs_parlimen"] if x["date"][:4] == y}
+        d = {k: dn[k] / pp[k] - 1 for k in dn if k in pp and pp[k]}
+        off = [k for k, v in d.items() if abs(v) > tol_dun]
+        if off:
+            wk = max(off, key=lambda k: abs(d[k]))
+            msgs.append(f"{y}: {len(off)} of {len(d)} seats off by more than {tol_dun * 100:.0f}% (worst {wk[1]}, {d[wk] * 100:+.0f}%)")
+    add("A26", "analysis", "warning" if msgs else "info", "warn" if msgs else "pass",
+        "State seats (DUN) add up to their parliamentary seat",
+        ("; ".join(msgs) + ". The cause is not established.") if msgs else f"All years within {tol_dun * 100:.0f}% for every seat.")
+    cp = [f"{name}: {per[lv]['copied_rows']} rows in {', '.join(per[lv]['copied_states'])}" for lv, name, _ in (("parliament", "lfs_parlimen", 0), ("dun", "lfs_dun", 0)) if per[lv]["copied_rows"]]
+    add("A27", "analysis", "warning" if cp else "info", "warn" if cp else "pass",
+        "Constituency rows with identical values (likely copied, not estimated)",
+        (f"{COPY_MIN} or more rows of one state and year with the same labour force, employed, unemployed and outside-labour-force figures: " + "; ".join(cp)
+         + ". These rows are shown but left out of trends and rankings. The cause is not established.") if cp else "No state-year has identical rows.")
 
 
 # ----------------------------------------------------------------------------- 8. sectors, shift-share, productivity
