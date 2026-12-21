@@ -12,7 +12,7 @@ Dataset names are the file names under `https://storage.dosm.gov.my/` (folders `
 
 ## Draft message
 
-Subject: Questions on OpenDOSM labour and wage datasets (levels, real wages, one outlier month)
+Subject: Questions on OpenDOSM labour and wage datasets (levels, real wages, one outlier month, constituency tables)
 
 Dear DOSM Data Team,
 
@@ -64,7 +64,25 @@ and would be grateful for clarification, so that we describe the data correctly.
 
 ## Medium priority (interpretation)
 
-### 4. Ethnicity wage table: the `overall` row differs from the national figure (`wages_ethnicity`)
+### 4. Constituency labour force tables: copied rows and totals that do not add up (`lfs_parlimen`, `lfs_dun`)
+
+- **Observation (identical rows):** in Kedah, 14 of the 15 parliamentary seats have exactly the same labour force, employed,
+  unemployed and outside-labour-force figures in 2021 (48.6, 45.9, 2.7 and 19.1 thousand) and 14 of 15 in 2022 (28.2, 27.5, 0.7
+  and 15.8 thousand); only P.004 Langkawi differs. In `lfs_dun`, 24 of the 36 Kedah state seats are identical in 2021
+  (25.7, 24.3, 1.5 and 9.9 thousand) and in 2022 (14.1, 13.6, 0.5 and 7.8 thousand). No other state has three or more identical
+  rows in any year, and 2023 has none.
+- **Observation (totals):** the parliamentary seats add up to the state labour force in `lfs_state_sex` within 0.02% for every
+  state in 2023, but not in 2021 (12 of 16 states differ by more than 2%, worst Sabah +26%) or 2022 (12 of 16, worst Kedah -52%).
+  In `lfs_dun`, 207 of 209 parliamentary seats are matched by their state seats within 5% in 2023 (exceptions: P.040 Kemaman
+  -27% and P.032 Gua Musang +18%); in 2021 18 seats and in 2022 14 seats differ by more than 5% (worst P.021 Kota Bharu +242% and
+  P.019 Tumpat +266%).
+- **Questions:** (a) Are the identical Kedah rows placeholders, a state-level value repeated, or genuine estimates? (b) Why do the
+  2021 and 2022 constituency tables not add up to the state totals while 2023 does (different weights, a boundary change, a
+  preliminary release)? (c) Will 2021 and 2022 be corrected or re-issued, or should only 2023 be used for levels?
+- **Why it matters:** rankings and changes between years for individual seats depend on these rows. Our report shows the rows
+  but leaves the identical ones out of trends and uses only 2023 for levels and rankings.
+
+### 5. Ethnicity wage table: the `overall` row differs from the national figure (`wages_ethnicity`)
 
 - **Observation:** in all 16 years (2010 to 2025), for both sexes, the `overall` median in `wages_ethnicity` is lower than
   the national median in `wages_state` (state "Malaysia") by RM 116 to RM 342 (2025: 2,663 against 2,940 for the median;
@@ -73,19 +91,19 @@ and would be grateful for clarification, so that we describe the data correctly.
 - **Questions:** which population does the ethnicity table cover (for example citizens only), and is that stated in
   the metadata? Should its `overall` row be compared with the national figure?
 
-### 5. Absolute poverty series between 2016 and 2019 (`hh_poverty`, `hh_poverty_state`)
+### 6. Absolute poverty series between 2016 and 2019 (`hh_poverty`, `hh_poverty_state`)
 
 - **Observation:** absolute poverty is 0.4% in 2016 and 5.6% in 2019 while median income rose.
 - **Question:** is this a change in methodology or poverty line? If so, from which year is the series comparable, and is
   a back-cast available?
 
-### 6. Census base of the labour force estimates
+### 7. Census base of the labour force estimates
 
 - **Observation (from the earlier dashboard note, not verified against DOSM metadata):** estimates before 2025 use the 2010
   Census population base and 2025 onward use the 2020 Census base.
 - **Questions:** please confirm the break year and whether earlier years will be revised to the new base.
 
-### 7. Units and licence of two tables
+### 8. Units and licence of two tables
 
 - `trade_headline`: monthly trade values appear to be in RM (domestic exports plus re-exports equal total exports and
   exports minus imports equal the balance in all 443 months, within RM 2), but the unit is not stated in the file.
@@ -98,12 +116,12 @@ and would be grateful for clarification, so that we describe the data correctly.
 
 ## Low priority (small inconsistencies)
 
-### 8. State labour force 1984 to 1990 (`lfs_state_sex`)
+### 9. State labour force 1984 to 1990 (`lfs_state_sex`)
 
 The sum of states is 14 to 17 thousand below the national annual labour force in 1984 to 1990 (worst 17.2 thousand, 1984).
 We suspect a region missing from the early state tables (not confirmed).
 
-### 9. Small mismatches in recent months
+### 10. Small mismatches in recent months
 
 - Unemployed versus active plus inactive: one month differs by 7.6 thousand (June 2021).
 - Duration table total versus monthly unemployed: four months differ by up to 6.0 thousand (latest October 2025,
@@ -112,12 +130,12 @@ We suspect a region missing from the early state tables (not confirmed).
 - Seasonally adjusted labour force does not equal seasonally adjusted employed plus unemployed in 195 of 202 months
   (worst 29.5 thousand, August 2019); we assume the components are adjusted independently.
 
-### 10. State GDP (`gdp_state_real_supply`)
+### 11. State GDP (`gdp_state_real_supply`)
 
 - W.P. Putrajaya has no GDP before 2023; is its output inside another state before then?
 - The sum of states (and Supra) differs from national real GDP in one year by RM 2,363 million (2022).
 
-### 11. Mean wage below median wage in some groups (`wages_*`)
+### 12. Mean wage below median wage in some groups (`wages_*`)
 
 31 of 3,312 group-year rows have a mean below the median (for example `wages_age`, both sexes, age 15 to 19, 2014:
 median 900, mean 898). We understand this can occur in skewed or rounded data; please confirm the median is rounded or
