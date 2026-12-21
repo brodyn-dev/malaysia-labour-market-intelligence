@@ -49,14 +49,14 @@ With TalkBack or VoiceOver:
 ## C2. Page menu (phone, tablet, computer)
 
 1. The header is one short bar with a "Menu" button, "BM"/"EN" and the theme button; it should not fill the screen.
-2. Tap "Menu": a panel lists all 14 pages in two columns on a phone (more on wider screens), with the current page highlighted.
+2. Tap "Menu": a panel lists all 15 pages in two columns on a phone (more on wider screens), with the current page highlighted.
 3. Tap a page: the panel closes and the new page opens. Tap outside the panel, or press `Escape` on a keyboard: it closes.
 4. With a screen reader: the button is announced as "Menu" with "collapsed" or "expanded"; after you choose a page you hear the page heading.
 5. With the keyboard only: `Tab` to "Menu", `Enter` opens it, `Tab` moves through the page links, `Escape` closes it and puts focus back on "Menu".
 
 ## D. Print
 
-The print layout is checked automatically (see `analysis/audit.py`, "print to PDF": 14 pages x 2 languages through Edge,
+The print layout is checked automatically (see `analysis/audit.py`, "print to PDF": 15 pages x 2 languages through Edge,
 A4, footer and page number on every page, nothing outside the margins, the 162-row district table repeats its heading).
 That runs in Edge only. Please also print one long page (Districts or Pay detail) from Chrome, Firefox and Safari to PDF
 and from a real printer if you have one: check the footer line, that table headings repeat, and that charts are not cut.

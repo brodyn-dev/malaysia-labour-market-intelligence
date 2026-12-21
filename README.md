@@ -14,12 +14,17 @@ survey with wages, consumer prices, household income, GDP, population and sector
 | Overview | Headline rates, unemployment and participation history |
 | Jobs | Youth, duration of unemployment, gender, underemployment, seasonality |
 | Pay | Nominal and real wages, productivity vs pay, education, labour share of GDP |
+| Pay detail | Pay by occupation, education, age and industry; formal-sector pay percentiles and bands; women's pay relative to men's |
+| Mean vs median pay | How far the mean sits above the median over time, by group, by state and by sex |
 | Prices | Cost of living by category against wages |
 | States | State comparison of unemployment, wages and growth |
+| Districts | District-level unemployment and household income |
+| Sector productivity | Output per worker and per hour by sector |
 | Economy | GDP vs jobs, factory output, services activity, leading indicators |
 | Population and labour force | Where labour force growth came from (men, women, population, participation), people supported per worker, population estimate vs survey |
 | Exports and jobs | Exports vs factory output and factory jobs, delay test, domestic vs re-exports |
 | People | Age structure, fertility, life expectancy, household income, poverty |
+| Households and poverty | Household income, poverty and inequality |
 | Data quality | Every automated check with its result, and the list of source tables |
 
 Live: https://malaysia-labour-market.vercel.app
