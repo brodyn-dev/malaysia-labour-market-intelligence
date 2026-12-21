@@ -113,10 +113,37 @@ td.t, th.t { text-align: left; white-space: normal; }
   .card { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+@page { size: A4; margin: 14mm 12mm 20mm; }
 @media print {
-  .top .tools, .top .menu-btn, nav, .top.menu-open nav, .skip, .filters { display: none; }
-  .top { position: static; border: 0; }
-  .card, .kpi { break-inside: avoid; }
-  body { background: #fff; color: #000; }
+  /* Always print in the light theme, whatever the screen theme is. */
+  :root, :root[data-theme="dark"] {
+    --bg: #ffffff; --card: #ffffff; --fg: #111111; --muted: #444444; --line: #bbbbbb; --accent: #0b5c8a; --accent-fg: #ffffff;
+    --grid: #dddddd; --warn: #8a4b00; --ok: #1d6b3a; --bad: #a3231b;
+    --c0: #0072b2; --c1: #d55e00; --c2: #00836b; --c3: #a8467c; --c4: #8c6d00; --c5: #5b6470;
+  }
+  body { background: #fff; color: #000; font-size: 11pt; line-height: 1.4; }
+  .top .tools, .top .menu-btn, nav, .top.menu-open nav, .skip, .filters, noscript { display: none; }
+  .top { position: static; border: 0; border-bottom: 1px solid var(--line); }
+  .top-in { padding: 0 0 6px; }
+  .brand { min-height: 0; }
+  main { padding: 8px 0 0; }
+  h1 { font-size: 1.5rem; break-after: avoid; }
+  h2 { break-after: avoid; }
+  .kpis { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi .v { font-size: 1.4rem; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card.wide { grid-column: 1 / -1; }
+  .card, .kpi, .cav { break-inside: avoid; }
+  .card.wide { break-inside: auto; }
+  /* Tables print in full (no scroll box), repeat their heading row on each page and never split a row. */
+  .tablewrap { max-height: none; overflow: visible; border: 0; }
+  thead { display: table-header-group; }
+  thead th { position: static; }
+  tr { break-inside: avoid; }
+  td, th { font-size: 9pt; padding: 3px 6px; }
+  /* A real <button> inside <th> stops Edge repeating the heading row on later pages; display: contents avoids that. */
+  th button { display: contents; font: inherit; color: inherit; }
   details.alt { display: none; }
+  .readout, .legend + .readout { display: none; }
+  .foot { break-inside: avoid; }
 }

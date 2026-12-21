@@ -464,6 +464,78 @@ def run_browser(quick: bool) -> None:
     area("script errors", errs[:3])
 
 
+def run_print(quick: bool) -> None:
+    """Print every page to PDF in both languages and inspect the PDF (needs PyMuPDF; skipped when it is missing)."""
+    try:
+        import pymupdf
+    except ImportError:
+        try:
+            import fitz as pymupdf  # older name of the same package
+        except ImportError:
+            area("print to PDF", [], ["PyMuPDF not installed, print check skipped"])
+            return
+    exe = find_browser()
+    if not exe:
+        area("print to PDF", [], ["no Edge/Chrome found, skipped"])
+        return
+    views = CONFIG["views"][:2] if quick else CONFIG["views"]
+    bad: list[str] = []
+
+    class H(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *a, **k):
+            super().__init__(*a, directory=str(ROOT), **k)
+
+        def log_message(self, *a):
+            pass
+
+    n = 0
+    with socketserver.TCPServer(("127.0.0.1", 0), H) as srv:
+        port = srv.server_address[1]
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            for lang, locale in (("en", "en-GB"), ("ms", "ms-MY")):
+                for v in views:
+                    tmp = tempfile.mkdtemp(prefix="report-print-")
+                    pdf = Path(tmp) / "p.pdf"
+                    extra = ["--no-sandbox"] if os.environ.get("CI") else []
+                    try:
+                        subprocess.run([exe, *extra, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp}/prof", f"--lang={locale}",
+                                        "--no-pdf-header-footer", "--virtual-time-budget=8000", f"--print-to-pdf={pdf}",
+                                        f"http://127.0.0.1:{port}/{CONFIG['site_dir']}/{CONFIG['entry']}#/{v}"], capture_output=True, timeout=90)
+                        if not pdf.exists():
+                            bad.append(f"{v}/{lang}: no PDF produced")
+                            continue
+                        doc = pymupdf.open(str(pdf))
+                    except subprocess.TimeoutExpired:
+                        bad.append(f"{v}/{lang}: print timed out")
+                        continue
+                    finally:
+                        shutil.rmtree(tmp, ignore_errors=True)
+                    n += 1
+                    w, h_ = doc[0].rect.width, doc[0].rect.height
+                    if not 590 < w < 600:
+                        bad.append(f"{v}/{lang}: page is not A4 ({round(w)}pt wide)")
+                    for i, page in enumerate(doc):
+                        words = page.get_text("words")
+                        text = page.get_text()
+                        if len(words) < 25:
+                            bad.append(f"{v}/{lang}: page {i + 1} is nearly empty ({len(words)} words)")
+                        if "DOSM" not in text or ("not an official" not in text and "bukan produk rasmi" not in text):
+                            bad.append(f"{v}/{lang}: page {i + 1} has no identifying footer")
+                        if "/ " + str(len(doc)) not in text:
+                            bad.append(f"{v}/{lang}: page {i + 1} has no page number")
+                        if any(x[2] > w - 8 or x[0] < 8 or x[3] > h_ - 8 for x in words):
+                            bad.append(f"{v}/{lang}: page {i + 1} has text outside the margins")
+                    if v == "districts" and lang == "en":
+                        # The 162-row table must repeat its heading row on every page it spans.
+                        with_head = [i for i, p in enumerate(doc) if any(x[4] == "District" and x[1] < 70 for x in p.get_text("words"))]
+                        if len(with_head) < 3:
+                            bad.append(f"districts/en: table heading row not repeated across pages (found on {len(with_head)})")
+        finally:
+            srv.shutdown()
+    area("print to PDF", bad[:6] + ([f"... {len(bad) - 6} more"] if len(bad) > 6 else []), note=f"{n} PDFs, A4")
+
+
 def main() -> int:
     static_only, quick = "--static" in sys.argv, "--quick" in sys.argv
     for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_i18n, check_privacy, check_deploy_config):
@@ -473,6 +545,7 @@ def main() -> int:
             area(fn.__name__, [f"check crashed: {e}"])
     if not static_only:
         run_browser(quick)
+        run_print(quick)
     print("\n".join(LINES))
     for w in WARNS:
         print("  warn:", w)
