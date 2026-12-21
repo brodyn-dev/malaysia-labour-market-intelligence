@@ -55,6 +55,7 @@ Requires Python 3.10 or newer. No packages to install.
 python -I analysis/build_data.py            # download and rebuild
 python -I analysis/build_data.py --offline  # rebuild from data/raw/ without network
 python -m http.server 8765 --directory site # then open http://localhost:8765
+python -m pip install -r analysis/requirements-audit.txt   # once, for the print-to-PDF checks (optional)
 python -I analysis/audit.py                 # full audit (needs Edge or Chrome for the browser part)
 python -I analysis/audit.py --static        # audit without the browser part
 ```

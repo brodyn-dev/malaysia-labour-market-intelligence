@@ -30,3 +30,11 @@ This project is independent and is not endorsed by, or an official product of, D
 ## Software
 
 The site uses no third-party libraries, fonts or CDN assets. Charts are hand-written SVG.
+
+### Audit-only dependency: PyMuPDF
+
+`analysis/audit.py` uses [PyMuPDF](https://pymupdf.readthedocs.io) (pinned in `analysis/requirements-audit.txt`) to inspect the
+PDFs that the print check produces. Its package metadata states a dual licence: GNU AGPL 3.0 or an Artifex commercial
+licence. It is installed only on the machines and CI runners that run the audit; it is **not** part of the served site, the
+data build (standard library only) or anything published from this repository. If you redistribute a bundle that includes
+PyMuPDF, check the AGPL terms or the commercial licence yourself. This note is not legal advice.

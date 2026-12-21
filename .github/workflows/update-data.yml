@@ -39,6 +39,11 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # Only needed by the print-to-PDF part of the full audit; skipped on days without new data.
+      - name: Install audit dependency
+        if: steps.changes.outputs.changed == 'true'
+        run: python -m pip install --disable-pip-version-check -r analysis/requirements-audit.txt
+
       # A push made with GITHUB_TOKEN does not start the Audit workflow, so the full audit
       # (static checks plus headless browser layout, contrast, chart and print checks) runs here,
       # on the new data and before anything is committed. A failure stops the job.
