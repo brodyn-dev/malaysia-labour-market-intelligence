@@ -19,6 +19,12 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: bila repo jadi public (sejarah lama mungkin masih boleh dicapai di GitHub sehingga GC).
 
+## 2026-12-21 — 15 halaman kandungan disusun semula (hero + tajuk dua-ton)
+
+- `page()` dalam `views.js` kini menyusun semula secara automatik halaman yang ada baris angka utama (`.kpis`) dan grid kad: kad pertama jadi hero (carta besar) bersebelahan kotak stat (`.stat`, label atas, angka besar bawah, kotak pertama berwarna aksen); kad selebihnya dalam grid; kad terakhir dilebarkan bila bilangan ganjil. Empat stat = blok 2x2 (satu lajur di telefon).
+- Tajuk h1 ialah ayat tindakan dua-ton yang ditulis daripada data (a gelap, b kelabu), semua nombor dari `v()`/`LM.val`: Pekerjaan, Gaji, Gaji terperinci, Gaji min lawan median, Parlimen, Harga, Daerah, Produktiviti sektor, Ekonomi, Eksport, Penduduk dan tenaga buruh, Penduduk dan isi rumah, Isi rumah dan kemiskinan. Negeri dan Kualiti data kekal tajuk biasa (tiada angka utama); halaman "Di mana kedudukan saya?" tidak disentuh.
+- Audit penuh CLEAN, sloplint 0 FAIL. Belum disahkan di CI Linux. Belum dibuat (fasa analis data nanti): lebih banyak jenis visualisasi (kini hampir semua carta garisan dan bar), pembahagi seksyen, Details/akordion.
+
 ## 2026-12-21 — Identiti visual dari rujukan Behance (Galea)
 
 - User beri satu kajian kes Behance (tapak tenaga angin "Galea" oleh Felipe Tardiolli) sebagai rujukan warna, tema, huruf, saiz, layout, hero, kad. Arahan: tiru bahasa visualnya untuk bina identiti sendiri. Aset TIDAK diguna: tiada logo, foto, teks atau nama Galea; hanya bahasa visual (palet, jenis huruf, bentuk, irama).
