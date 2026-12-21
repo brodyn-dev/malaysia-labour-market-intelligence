@@ -233,3 +233,58 @@ state.cpi.housing.spread_pp,cost_of_living,2.1545,,pp/yr,2015..2025,cpi_2d_state
 state.cpi.transport.highest,cost_of_living,2.2317,W.P. Putrajaya,%/yr,2015..2025,cpi_2d_state,
 state.cpi.transport.lowest,cost_of_living,0.6535,Perlis,%/yr,2015..2025,cpi_2d_state,
 state.cpi.transport.spread_pp,cost_of_living,1.5783,,pp/yr,2015..2025,cpi_2d_state,"Highest minus lowest state price growth. State indices are each 2010=100: growth is comparable, levels are not."
+hh.income_median.latest,households,7017.0,,RM/month,2024,hh_income,
+hh.income_mean.latest,households,9155.0,,RM/month,2024,hh_income,
+hh.income_median.cagr_long,households,7.1795,,%/yr,1970..2024,hh_income,Nominal; includes decades of inflation.
+hh.income_median.change_2019_2020,households,-11.306,,%,2019..2020,hh_income,COVID-year change in median household income.
+hh.income_median.recovered_year,households,2022,,year,2022,hh_income,First survey year median household income was back above 2019 (nominal).
+hh.income_median.real_change_2019_latest,households,9.3138,,%,2019..2024,"hh_income,cpi_2d_annual",Median household income deflated by overall CPI (2010 prices).
+hh.income_median.real_cagr_2019_latest,households,1.797,,%/yr,2019..2024,"hh_income,cpi_2d_annual",
+hh.income_median.real_cagr_2014_latest,households,2.4467,,%/yr,2014..2024,"hh_income,cpi_2d_annual",
+hh.gini.latest,households,0.39,,index,2024,hh_inequality,
+hh.gini.peak,households,0.557,,index,1976,hh_inequality,
+hh.gini.change_2019_latest,households,-0.017,,index pts,2019..2024,hh_inequality,
+hh.mean_over_median.latest,households,1.305,,x,2024,hh_income,Higher = more right-skewed household income.
+hh.household_over_wage.latest,households,2.512,,x,2024,"hh_income,wages_state","Median household income / median individual wage. Households include several earners and non-wage income, so this is not 'earners per household'."
+hh.household_over_wage.first,households,2.315,,x,2012,"hh_income,wages_state",
+hh.pct10.income_latest,households,2835.0,,RM/month,2024,hies_malaysia_percentile,
+hh.pct10.real_change,households,6.0,,%,2019..2024,"hies_malaysia_percentile,cpi_2d_annual",Real change in income at this percentile of the household distribution (CPI-deflated).
+hh.pct25.income_latest,households,4272.0,,RM/month,2024,hies_malaysia_percentile,
+hh.pct25.real_change,households,11.1,,%,2019..2024,"hies_malaysia_percentile,cpi_2d_annual",Real change in income at this percentile of the household distribution (CPI-deflated).
+hh.pct50.income_latest,households,6970.0,,RM/month,2024,hies_malaysia_percentile,
+hh.pct50.real_change,households,9.5,,%,2019..2024,"hies_malaysia_percentile,cpi_2d_annual",Real change in income at this percentile of the household distribution (CPI-deflated).
+hh.pct75.income_latest,households,11072.0,,RM/month,2024,hies_malaysia_percentile,
+hh.pct75.real_change,households,5.7,,%,2019..2024,"hies_malaysia_percentile,cpi_2d_annual",Real change in income at this percentile of the household distribution (CPI-deflated).
+hh.pct90.income_latest,households,16202.0,,RM/month,2024,hies_malaysia_percentile,
+hh.pct90.real_change,households,0.6,,%,2019..2024,"hies_malaysia_percentile,cpi_2d_annual",Real change in income at this percentile of the household distribution (CPI-deflated).
+hh.p90_over_p10.latest,households,5.715,,x,2024,hies_malaysia_percentile,
+hh.p90_over_p10.2019,households,6.0188,,x,2019,hies_malaysia_percentile,
+hh.p50_over_p10.latest,households,2.4586,,x,2024,hies_malaysia_percentile,
+hh.pct.best_real_change,households,11.8,percentile 32,%,2019..2024,hies_malaysia_percentile,
+hh.pct.worst_real_change,households,-0.6,percentile 95,%,2019..2024,hies_malaysia_percentile,
+poverty.absolute.latest,households,5.1,,% households,2024,hh_poverty,
+poverty.hardcore.latest,households,0.09,,% households,2024,hh_poverty,
+poverty.relative.latest,households,16.7,,% households,2024,hh_poverty,
+poverty.absolute.2020,households,8.4,,% households,2020,hh_poverty,
+poverty.absolute.2019,households,5.6,,% households,2019,hh_poverty,
+poverty.absolute.2016,households,0.4,,% households,2016,hh_poverty,
+state.hh.income_median.highest,households,10802.0,W.P. Kuala Lumpur,RM/month,2024,hies_state,
+state.hh.income_median.lowest,households,4083.0,Kelantan,RM/month,2024,hies_state,
+state.hh.poverty.highest,households,17.7,Sabah,% households,2024,hies_state,
+state.hh.poverty.lowest,households,0.2,W.P. Putrajaya,% households,2024,hies_state,
+state.hh.gini.highest,households,0.405,Sabah,index,2024,hies_state,
+state.hh.gini.lowest,households,0.263,Terengganu,index,2024,hies_state,
+state.hh.spend_share.highest,households,72.6,Kelantan,% of mean income,2024,hies_state,
+state.hh.spend_share.lowest,households,52.6,W.P. Labuan,% of mean income,2024,hies_state,
+state.hh.real_income_change.highest,households,10.0,Kelantan,%,2022..2024,"hies_state,cpi_2d_state",Two survey points only; survey medians are noisy.
+state.hh.real_income_change.lowest,households,-0.5,Pahang,%,2022..2024,"hies_state,cpi_2d_state",
+state.hh.real_income_falling_count,households,1,,of 16 states,2022..2024,"hies_state,cpi_2d_state",States whose real median household income fell between survey rounds.
+state.corr.poverty_vs_unemployment,households,0.557,,rho,2024,"hies_state,lfs_qtr_state,wages_state",Spearman across 16 states (Pearson 0.592). Small sample; correlation is not causation.
+state.corr.poverty_vs_wage,households,-0.839,,rho,2024,"hies_state,lfs_qtr_state,wages_state",Spearman across 16 states (Pearson -0.623). Small sample; correlation is not causation.
+state.corr.poverty_vs_income,households,-0.914,,rho,2024,"hies_state,lfs_qtr_state,wages_state",Spearman across 16 states (Pearson -0.71). Small sample; correlation is not causation.
+district.corr.poverty_vs_unemployment,households,0.5963,,rho,2024,"hies_district,lfs_district",Spearman across 114 districts (Pearson 0.73); unemployment from the labour force survey. Correlation is not causation.
+district.corr.income_vs_unemployment,households,-0.3899,,rho,2024,"hies_district,lfs_district",Spearman across 114 districts (Pearson -0.39); unemployment from the labour force survey. Correlation is not causation.
+district.poverty.highest,households,50.0,Pitas (Sabah),% households,2024,hies_district,
+district.income_median.lowest,households,2525.0,Pantu (Sarawak),RM/month,2024,hies_district,
+district.income_median.highest,households,11404.0,Ulu Langat (Selangor),RM/month,2024,hies_district,
+district.count,households,162,,districts,2024,hies_district,

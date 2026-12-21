@@ -17,6 +17,14 @@
 - Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
 - Belum diputuskan user: LICENSE, hosting (cadangan Vercel), bila repo jadi public, bila archive fail legacy.
 
+## 2026-12-21 — Tambah HIES (pendapatan, kemiskinan, Gini isi rumah)
+
+- 10 sumber baru (kini 62): `hh_income`, `hh_income_state`, `hh_inequality`, `hh_inequality_state`, `hh_poverty`, `hh_poverty_state`, `hies_state`, `hies_district`, `hies_malaysia_percentile`, `hies_state_percentile`. Jadual persentil: hanya variable `median` masuk site (mean/min/max kekal di raw). Semakan baru D27-D32 (konsistensi dalaman HIES) dan A11 (padanan daerah HIES-LFS, 96%) lulus.
+- **Pemberat belanjawan tiada** dalam katalog OpenDOSM (disemak), jadi "inflasi peribadi" tak dikira. HIES digunakan untuk pendapatan, ketaksamaan, kemiskinan dan kaitan dengan labour.
+- `analyses.households()`: jadual `an_household_*`, `an_income_percentiles`, `an_poverty_national`. 2024: pendapatan median isi rumah RM7,017, Gini 0.390, kemiskinan mutlak 5.1%.
+- Penemuan: pendapatan sebenar isi rumah naik +9.3% (2019-2024); kenaikan paling besar di hujung bawah dan tengah (p25 +11%, p10 +6%) dan hampir sifar di p90 (+0.6%), selari dengan mampatan gaji formal (p90/p10 6.0x -> 5.7x). Kemiskinan negeri sangat berkait dengan gaji (rho -0.84) dan pengangguran (+0.56); daerah: kemiskinan vs pengangguran rho +0.60 (n=114). Sabah paling miskin (17.7%), Pitas 50% (daerah). Kelantan: pendapatan sebenar +10% (2022-24) tapi 72.6% dibelanjakan. 1 daripada 16 negeri (Pahang) pendapatan sebenar jatuh.
+- Had: pendapatan per isi rumah (bukan setara gaji individu; nisbah 2.5x bukan "bilangan pencari nafkah"); median negeri/daerah dari survei, hanya 2 titik (2022, 2024) untuk perubahan; korelasi bukan sebab-akibat.
+
 ## 2026-12-21 — Analisis COICOP (kos sara hidup) + kamus rasmi MSIC/COICOP
 
 - Sumber baru (kini 52): `cpi_2d_lowincome`, `cpi_2d_strata` (urban/rural), `cpi_2d_core`, dan kamus rasmi `dictionaries/msic`, `dictionaries/mcoicop`. Nama bahagian CPI dan seksyen MSIC kini dari kamus DOSM, bukan taip tangan. **Andaian MSIC 2008 dahulu disahkan betul.** Semakan A09/A10 lulus.
@@ -38,7 +46,8 @@
 - Sumber baru: `cpi_2d`, `cpi_2d_annual`, `cpi_2d_annual_inflation` dari `storage.dosm.gov.my/cpi/` (2010=100). Pipeline kini 46 sumber. Semakan baru D23/D24 (CPI konsisten dalaman) lulus.
 - `analyses.real_wages()`: gaji sebenar kiraan sendiri, jadual `an_real_wage_compare` dan `an_formal_real_yoy` (gaji formal bulanan dinyahflasi CPI YoY). Insight baru: kadar sebenar median/p10/p90 formal, CPI terkini.
 - Penemuan: siri gaji sebenar DOSM TIDAK sepadan CPI (A04); dakwaan awal jurang -15 mata terlalu besar (kini -2.6).
-- Belum: pemberat belanjawan (mungkin dari dataset `hies`) untuk "inflasi peribadi" ikut kumpulan pendapatan dan sumbangan bahagian kepada inflasi.
+- Pemberat belanjawan ikut kategori (untuk "inflasi peribadi" / sumbangan kepada inflasi) TIADA dalam data terbuka OpenDOSM; katalog disemak, HIES hanya ada jumlah perbelanjaan. Jangan reka pemberat.
+- W06: kemiskinan mutlak melompat 0.4% (2016) -> 5.6% (2019), kemungkinan perubahan kaedah/garis kemiskinan; belum disahkan. Banding 2019 ke atas sahaja.
 
 ## 2026-12-21 — Rebuild v2 Fasa 3: analisis merentas dataset
 

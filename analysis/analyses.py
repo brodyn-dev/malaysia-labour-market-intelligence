@@ -110,6 +110,7 @@ def run(t, add):
     formal_wages(t, tables, I, add)
     productivity_vs_wages(t, tables, I, add)
     cost_of_living(t, tables, I, add)
+    households(t, tables, I, add)
 
     bad = [i["key"] for i in ins if isinstance(i["value"], float) and not math.isfinite(i["value"])]
     add("A06", "analysis", "error" if bad else "info", "fail" if bad else "pass",
@@ -1154,3 +1155,190 @@ def cost_of_living(t, tables, I, add):
         I(f"state.cpi.{nm}.lowest", "cost_of_living", lg, "%/yr", per, "cpi_2d_state", label=ls)
         I(f"state.cpi.{nm}.spread_pp", "cost_of_living", hg - lg, "pp/yr", per, "cpi_2d_state",
           note="Highest minus lowest state price growth. State indices are each 2010=100: growth is comparable, levels are not.")
+
+
+# ----------------------------------------------------------------------------- 13. households: income, poverty, inequality
+# HIES is a household survey (income per HOUSEHOLD, RM/month). It is not comparable level-for-level with individual
+# wages. Linked to labour through states, districts, CPI and wage distributions.
+def households(t, tables, I, add):
+    hi = {x["date"][:4]: x for x in t["hh_income"]}
+    cpi = {x["date"][:4]: x["index"] for x in t["cpi_2d_annual"] if x["division"] == "overall"}
+    gini = {x["date"][:4]: x["gini"] for x in t["hh_inequality"]}
+    pov = {x["date"][:4]: x for x in t["hh_poverty"]}
+    ys = sorted(hi)
+    y_last, y_prev = ys[-1], "2019"
+
+    # --- A. national household income, nominal and real
+    rows = []
+    for y in ys:
+        row = {"year": int(y), "income_median": hi[y]["income_median"], "income_mean": hi[y]["income_mean"],
+               "mean_over_median": r(hi[y]["income_mean"] / hi[y]["income_median"], 3), "gini": gini.get(y)}
+        if y in cpi:
+            row["income_median_real_2010rm"] = r(hi[y]["income_median"] / (cpi[y] / 100), 1)
+            row["income_mean_real_2010rm"] = r(hi[y]["income_mean"] / (cpi[y] / 100), 1)
+        rows.append(row)
+    tables["an_household_income_national"] = rows
+    S = "hh_income,cpi_2d_annual"
+    I("hh.income_median.latest", "households", hi[y_last]["income_median"], "RM/month", y_last, "hh_income")
+    I("hh.income_mean.latest", "households", hi[y_last]["income_mean"], "RM/month", y_last, "hh_income")
+    I("hh.income_median.cagr_long", "households", cagr(hi[ys[0]]["income_median"], hi[y_last]["income_median"], int(y_last) - int(ys[0])),
+      "%/yr", f"{ys[0]}..{y_last}", "hh_income", note="Nominal; includes decades of inflation.")
+    I("hh.income_median.change_2019_2020", "households", pct(hi["2019"]["income_median"], hi["2020"]["income_median"]), "%", "2019..2020", "hh_income",
+      note="COVID-year change in median household income.")
+    rec = next(y for y in ys if y > "2020" and hi[y]["income_median"] >= hi["2019"]["income_median"])
+    I("hh.income_median.recovered_year", "households", int(rec), "year", rec, "hh_income", note="First survey year median household income was back above 2019 (nominal).")
+    I("hh.income_median.real_change_2019_latest", "households", pct(rows_by(rows, 2019, "income_median_real_2010rm"), rows_by(rows, int(y_last), "income_median_real_2010rm")),
+      "%", f"2019..{y_last}", S, note="Median household income deflated by overall CPI (2010 prices).")
+    I("hh.income_median.real_cagr_2019_latest", "households",
+      cagr(rows_by(rows, 2019, "income_median_real_2010rm"), rows_by(rows, int(y_last), "income_median_real_2010rm"), int(y_last) - 2019),
+      "%/yr", f"2019..{y_last}", S)
+    I("hh.income_median.real_cagr_2014_latest", "households",
+      cagr(rows_by(rows, 2014, "income_median_real_2010rm"), rows_by(rows, int(y_last), "income_median_real_2010rm"), int(y_last) - 2014),
+      "%/yr", f"2014..{y_last}", S)
+    I("hh.gini.latest", "households", gini[y_last], "index", y_last, "hh_inequality")
+    gmax = max(gini, key=gini.get)
+    I("hh.gini.peak", "households", gini[gmax], "index", gmax, "hh_inequality")
+    I("hh.gini.change_2019_latest", "households", gini[y_last] - gini["2019"], "index pts", f"2019..{y_last}", "hh_inequality")
+    I("hh.mean_over_median.latest", "households", rows[-1]["mean_over_median"], "x", y_last, "hh_income", note="Higher = more right-skewed household income.")
+
+    # --- B. household income vs individual wages (different units; ratio is NOT earners per household)
+    wg = {x["date"][:4]: x for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
+    hw = [{"year": int(y), "household_median": hi[y]["income_median"], "wage_median": wg[y]["wages_median"],
+           "ratio_household_over_wage": r(hi[y]["income_median"] / wg[y]["wages_median"], 3)} for y in ys if y in wg]
+    tables["an_household_vs_wage"] = hw
+    I("hh.household_over_wage.latest", "households", hw[-1]["ratio_household_over_wage"], "x", str(hw[-1]["year"]), "hh_income,wages_state",
+      note="Median household income / median individual wage. Households include several earners and non-wage income, so this is not 'earners per household'.")
+    I("hh.household_over_wage.first", "households", hw[0]["ratio_household_over_wage"], "x", str(hw[0]["year"]), "hh_income,wages_state")
+
+    # --- C. who gained? income percentiles, nominal and real
+    pc = {}
+    for x in t["hies_malaysia_percentile"]:
+        if x["variable"] == "median" and x["income"] is not None:
+            pc.setdefault(int(x["percentile"]), {})[x["date"][:4]] = x["income"]
+    d19, d22, d24 = "2019", "2022", y_last
+    defl = cpi[y_last] / cpi[d19]
+    prow = []
+    for p in sorted(pc):
+        v = pc[p]
+        if d19 in v and d24 in v:
+            prow.append({"percentile": p, "income_2019": v[d19], "income_2022": v.get(d22), "income_latest": v[d24],
+                         "nominal_change_pct": r(pct(v[d19], v[d24]), 1), "real_change_pct": r(pct(v[d19], v[d24] / defl), 1)})
+    tables["an_income_percentiles"] = prow
+    pr = {x["percentile"]: x for x in prow}
+    for p in (10, 25, 50, 75, 90):
+        I(f"hh.pct{p}.income_latest", "households", pr[p]["income_latest"], "RM/month", y_last, "hies_malaysia_percentile")
+        I(f"hh.pct{p}.real_change", "households", pr[p]["real_change_pct"], "%", f"2019..{y_last}", "hies_malaysia_percentile,cpi_2d_annual",
+          note="Real change in income at this percentile of the household distribution (CPI-deflated).")
+    I("hh.p90_over_p10.latest", "households", pr[90]["income_latest"] / pr[10]["income_latest"], "x", y_last, "hies_malaysia_percentile")
+    I("hh.p90_over_p10.2019", "households", pr[90]["income_2019"] / pr[10]["income_2019"], "x", "2019", "hies_malaysia_percentile")
+    I("hh.p50_over_p10.latest", "households", pr[50]["income_latest"] / pr[10]["income_latest"], "x", y_last, "hies_malaysia_percentile")
+    best = max((x for x in prow if 5 <= x["percentile"] <= 95), key=lambda x: x["real_change_pct"])
+    worst = min((x for x in prow if 5 <= x["percentile"] <= 95), key=lambda x: x["real_change_pct"])
+    I("hh.pct.best_real_change", "households", best["real_change_pct"], "%", f"2019..{y_last}", "hies_malaysia_percentile", label=f"percentile {best['percentile']}")
+    I("hh.pct.worst_real_change", "households", worst["real_change_pct"], "%", f"2019..{y_last}", "hies_malaysia_percentile", label=f"percentile {worst['percentile']}")
+
+    # --- D. poverty (national)
+    prows = [{"year": int(y), "absolute": p["poverty_absolute"], "hardcore": p["poverty_hardcore"], "relative": p["poverty_relative"]} for y, p in sorted(pov.items())]
+    tables["an_poverty_national"] = prows
+    I("poverty.absolute.latest", "households", pov[y_last]["poverty_absolute"], "% households", y_last, "hh_poverty")
+    I("poverty.hardcore.latest", "households", pov[y_last]["poverty_hardcore"], "% households", y_last, "hh_poverty")
+    I("poverty.relative.latest", "households", pov[y_last]["poverty_relative"], "% households", y_last, "hh_poverty")
+    I("poverty.absolute.2020", "households", pov["2020"]["poverty_absolute"], "% households", "2020", "hh_poverty")
+    I("poverty.absolute.2019", "households", pov["2019"]["poverty_absolute"], "% households", "2019", "hh_poverty")
+    I("poverty.absolute.2016", "households", pov["2016"]["poverty_absolute"], "% households", "2016", "hh_poverty")
+    add("W06", "methodology", "warning", "warn", "Absolute poverty series jumps between 2016 and 2019",
+        f"Absolute poverty is {pov['2016']['poverty_absolute']}% in 2016 and {pov['2019']['poverty_absolute']}% in 2019 while median income rose; "
+        "this looks like a methodology/poverty-line change, not a real 14x rise. Not verified in DOSM metadata. Do not chart 2016 and 2019 as one continuous trend; "
+        "compare only 2019 onwards.")
+
+    # --- E. state household table with labour links
+    hs = {(x["state"], x["date"][:4]): x for x in t["hies_state"]}
+    states = sorted({k[0] for k in hs})
+    ql = [x for x in t["lfs_qtr_state"] if x["date"].startswith(y_last)]
+    cs = {}
+    for x in t["cpi_2d_state"]:
+        if x["division"] == "overall":
+            cs.setdefault((x["state"], x["date"][:4]), []).append(x["index"])
+    cpa = {k: mean(v) for k, v in cs.items() if len(v) == 12}
+    w = {(x["state"], x["date"][:4]): x for x in t["wages_state"] if x["sex"] == "both"}
+    srows = []
+    for st in states:
+        cur, old = hs[(st, y_last)], hs.get((st, d22))
+        u = [x["u_rate"] for x in ql if x["state"] == st]
+        row = {"state": st, "year": int(y_last), "income_median": cur["income_median"], "income_mean": cur["income_mean"],
+               "expenditure_mean": cur["expenditure_mean"], "spend_share_of_mean_income_pct": r(100 * cur["expenditure_mean"] / cur["income_mean"], 1),
+               "monthly_surplus_rm": r(cur["income_mean"] - cur["expenditure_mean"], 0), "gini": cur["gini"], "poverty_pct": cur["poverty"],
+               "u_rate_avg_year": r(mean(u), 2) if u else None, "survey_wage_median": w[(st, y_last)]["wages_median"] if (st, y_last) in w else None}
+        if old and (st, d22) in cpa and (st, y_last) in cpa:
+            row["income_median_real_change_2022_latest_pct"] = r(pct(old["income_median"] / cpa[(st, d22)], cur["income_median"] / cpa[(st, y_last)]), 1)
+            row["poverty_change_2022_latest_pp"] = r(cur["poverty"] - old["poverty"], 2)
+        srows.append(row)
+    tables["an_household_state"] = srows
+    pl = y_last
+    for key, col, unit, fn in (("income_median", "income_median", "RM/month", max), ("poverty", "poverty_pct", "% households", max),
+                               ("gini", "gini", "index", max), ("spend_share", "spend_share_of_mean_income_pct", "% of mean income", max)):
+        hi_, lo_ = fn(srows, key=lambda x: x[col]), min(srows, key=lambda x: x[col])
+        I(f"state.hh.{key}.highest", "households", hi_[col], unit, pl, "hies_state", label=hi_["state"])
+        I(f"state.hh.{key}.lowest", "households", lo_[col], unit, pl, "hies_state", label=lo_["state"])
+    ok = [x for x in srows if x.get("income_median_real_change_2022_latest_pct") is not None]
+    x = max(ok, key=lambda z: z["income_median_real_change_2022_latest_pct"])
+    I("state.hh.real_income_change.highest", "households", x["income_median_real_change_2022_latest_pct"], "%", f"2022..{y_last}", "hies_state,cpi_2d_state", label=x["state"],
+      note="Two survey points only; survey medians are noisy.")
+    x = min(ok, key=lambda z: z["income_median_real_change_2022_latest_pct"])
+    I("state.hh.real_income_change.lowest", "households", x["income_median_real_change_2022_latest_pct"], "%", f"2022..{y_last}", "hies_state,cpi_2d_state", label=x["state"])
+    I("state.hh.real_income_falling_count", "households", sum(1 for z in ok if z["income_median_real_change_2022_latest_pct"] < 0), "of 16 states",
+      f"2022..{y_last}", "hies_state,cpi_2d_state", note="States whose real median household income fell between survey rounds.")
+
+    vars_ = (("poverty_pct", "Poverty"), ("income_median", "Household income (median)"), ("gini", "Gini"), ("u_rate_avg_year", "Unemployment rate"),
+             ("survey_wage_median", "Survey median wage"), ("spend_share_of_mean_income_pct", "Spend share"))
+    cor = []
+    for i, (a, _) in enumerate(vars_):
+        for b, _ in vars_[i + 1:]:
+            xs = [x[a] for x in srows]
+            ys_ = [x[b] for x in srows]
+            cor.append({"var_a": a, "var_b": b, "n": len(srows), "pearson": r(pearson(xs, ys_), 3), "spearman": r(spearman(xs, ys_), 3)})
+    tables["an_household_state_correlations"] = cor
+    for a, b, key in (("poverty_pct", "u_rate_avg_year", "poverty_vs_unemployment"), ("poverty_pct", "survey_wage_median", "poverty_vs_wage"),
+                      ("poverty_pct", "income_median", "poverty_vs_income")):
+        c = next(z for z in cor if z["var_a"] == a and z["var_b"] == b)
+        I(f"state.corr.{key}", "households", c["spearman"], "rho", y_last, "hies_state,lfs_qtr_state,wages_state",
+          note=f"Spearman across {c['n']} states (Pearson {c['pearson']}). Small sample; correlation is not causation.")
+
+    # --- F. districts: poverty and income vs local unemployment
+    d_hies = [x for x in t["hies_district"] if x["date"].startswith(y_last)]
+    d_lfs = {(x["state"], x["district"]): x for x in t["lfs_district"] if x["date"].startswith(y_last)}
+    joined = []
+    for x in d_hies:
+        l = d_lfs.get((x["state"], x["district"]))
+        joined.append({"state": x["state"], "district": x["district"], "year": int(y_last), "income_median": x["income_median"], "income_mean": x["income_mean"],
+                       "expenditure_mean": x["expenditure_mean"], "gini": x["gini"], "poverty_pct": x["poverty"],
+                       "u_rate": l["u_rate"] if l else None, "lf_k": l["lf"] if l else None})
+    tables["an_household_district"] = joined
+    n_join = sum(1 for z in joined if z["u_rate"] is not None and (z["lf_k"] or 0) >= MIN_LF_K)
+    cover = 100 * sum(1 for z in joined if (z["state"], z["district"]) in d_lfs) / len(joined)
+    add("A11", "analysis", "info" if cover >= 70 else "warning", "pass" if cover >= 70 else "warn",
+        "District names join between HIES and the labour force survey",
+        f"{cover:.0f}% of {len(joined)} HIES districts have a labour-force-survey row; {n_join} have a usable unemployment rate (labour force >= {MIN_LF_K:.0f}k).")
+    use = [z for z in joined if z["u_rate"] is not None and (z["lf_k"] or 0) >= MIN_LF_K]
+    if len(use) >= 20:
+        for a, b, key in (("poverty_pct", "u_rate", "poverty_vs_unemployment"), ("income_median", "u_rate", "income_vs_unemployment")):
+            xs, ys_ = [z[a] for z in use], [z[b] for z in use]
+            I(f"district.corr.{key}", "households", spearman(xs, ys_), "rho", y_last, "hies_district,lfs_district",
+              note=f"Spearman across {len(use)} districts (Pearson {pearson(xs, ys_):.2f}); unemployment from the labour force survey. Correlation is not causation.")
+    ext = []
+    for kind, col, rev in (("poorest", "poverty_pct", True), ("richest", "income_median", True), ("lowest_income", "income_median", False)):
+        for i, z in enumerate(sorted(joined, key=lambda z: (z[col], z["district"]), reverse=rev)[:10], 1):
+            ext.append({"kind": kind, "rank": i, "state": z["state"], "district": z["district"], "income_median": z["income_median"],
+                        "poverty_pct": z["poverty_pct"], "gini": z["gini"], "year": z["year"]})
+    tables["an_household_district_extremes"] = ext
+    po = max(joined, key=lambda z: (z["poverty_pct"], z["district"]))
+    lw = min(joined, key=lambda z: (z["income_median"], z["district"]))
+    rc = max(joined, key=lambda z: z["income_median"])
+    I("district.poverty.highest", "households", po["poverty_pct"], "% households", y_last, "hies_district", label=f"{po['district']} ({po['state']})")
+    I("district.income_median.lowest", "households", lw["income_median"], "RM/month", y_last, "hies_district", label=f"{lw['district']} ({lw['state']})")
+    I("district.income_median.highest", "households", rc["income_median"], "RM/month", y_last, "hies_district", label=f"{rc['district']} ({rc['state']})")
+    I("district.count", "households", len(joined), "districts", y_last, "hies_district")
+
+
+def rows_by(rows, year, col):
+    return next(x[col] for x in rows if x["year"] == year)
