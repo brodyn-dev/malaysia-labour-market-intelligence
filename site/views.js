@@ -404,7 +404,7 @@
   // ------------------------------------------------------------------ where do I stand: a personal comparison.
   // It runs only in the browser: what the visitor types is never sent, saved or put in the address. The state below lives in memory only,
   // so switching language keeps the answers but leaving the page forgets them.
-  const me = { mode: "pay", pay: "", state: "", age: "", cert: "", industry: "", hh: "", hhState: "", hhDistrict: "", skTime: "", skAge: "", skState: "", skDistrict: "", grCert: "", grAge: "", grState: "", sfGroup: "" };
+  const me = { mode: "pay", pay: "", state: "", age: "", cert: "", industry: "", hh: "", hhState: "", hhDistrict: "", skTime: "", sector: "", thenPay: "", thenYear: "", skAge: "", skState: "", skDistrict: "", grCert: "", grAge: "", grState: "", sfGroup: "" };
   const SVGNS = "http://www.w3.org/2000/svg";
   const svgEl = (tag, attrs, ...kids) => {
     const e = document.createElementNS(SVGNS, tag);
@@ -475,6 +475,22 @@
     c._viz.secret = true;
     c._viz.post = [refLabel, Math.abs(d) < 2 ? t(`${mine} is about the same as the ${g}`, `${mine} hampir sama dengan ${g}`)
       : t(`${mine} is ${d > 0 ? "higher" : "lower"} than the ${g}`, `${mine} ${d > 0 ? "lebih tinggi" : "lebih rendah"} daripada ${g}`)];
+    return c;
+  };
+  // Past pay restated at today's prices, against pay now. National average prices, not one person's spending.
+  const meGrowth = (now, then, pi) => {
+    const need = then * pi.factor, d = (now / need - 1) * 100, flat = Math.abs(d) < 2, month = LM.dstr(pi.latest, "m");
+    const title = t("Has your pay kept up with prices?", "Gaji anda terkejar harga barang?"), ref = t(`Your ${pi.year} pay at today's prices`, `Gaji ${pi.year} anda pada harga kini`);
+    const c = card(title, t(`${rm(then)} in ${pi.year} buys about what ${rm(need)} buys in ${month}. You now earn ${rm(now)}.`, `${rm(then)} pada ${pi.year} bernilai lebih kurang ${rm(need)} pada ${month}. Gaji anda sekarang ${rm(now)}.`),
+      LM.bars([{ label: `${t("You now", "Anda sekarang")} (RM)`, value: now }, { label: `${ref} (RM)`, value: need }], { fmt: (x) => n(x, 0), title }),
+      t(`Uses the national consumer price index: the ${pi.year} average against ${month}. Your own spending and area can differ. It compares two pay figures and says nothing about a change of job or hours.`, `Menggunakan indeks harga pengguna nasional: purata ${pi.year} berbanding ${month}. Perbelanjaan dan kawasan anda mungkin berbeza. Ia membandingkan dua angka gaji dan tidak mengambil kira pertukaran kerja atau jam.`));
+    c._you = flat ? t("After prices, your pay buys about the same as before.", "Selepas harga, kuasa beli gaji anda lebih kurang sama seperti dahulu.")
+      : d > 0 ? t(`After prices, you are ahead by about ${rm(now - need)} a month.`, `Selepas harga, anda lebih kira-kira ${rm(now - need)} sebulan.`)
+      : t(`Prices have moved faster than your pay: you are about ${rm(need - now)} a month short of where you were.`, `Harga naik lebih laju daripada gaji anda: anda kurang kira-kira ${rm(need - now)} sebulan berbanding dahulu.`);
+    const word = flat ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "\u2212"}${n(Math.abs(d), 0)}%`;
+    c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: now }, b: { label: ref, value: need }, refShort: String(pi.year), secret: true, fmt: rm, tone: flat ? "flat" : d > 0 ? "up" : "down",
+      big: word, cap: t(`buying power of your pay since ${pi.year}`, `kuasa beli gaji anda sejak ${pi.year}`),
+      post: [t("My pay after prices", "Gaji saya selepas harga"), t(`what my pay can buy, compared with ${pi.year}`, `apa yang gaji saya boleh beli, berbanding ${pi.year}`)] };
     return c;
   };
   const unempSpec = (la, va, lb, vb) => ({ kind: "vs", a: { label: la, value: va }, b: { label: lb, value: vb }, fmt: (x) => n(x, 1) + "%", tone: va > vb ? "down" : va < vb ? "up" : "flat", big: `${n(va, 1)}%`, cap: t(`unemployed, against ${n(vb, 1)}% for ${lb}`, `menganggur, berbanding ${n(vb, 1)}% bagi ${lb}`),
@@ -555,7 +571,7 @@
       // Two bars to scale. A typed amount is never printed, only its length against the median.
       const hi = Math.max(sp.a.value, sp.b.value) || 1;
       [[t("Me", "Saya"), sp.a], [sp.b.label, sp.b]].forEach(([name, d], k) => {
-        const by = y + 232 + k * 46, label = sp.secret ? (k ? t("Median", "Median") : name) : `${k ? name : sp.a.label}  ${sp.fmt(d.value)}`;
+        const by = y + 232 + k * 46, label = sp.secret ? (k ? sp.refShort || t("Median", "Median") : name) : `${k ? name : sp.a.label}  ${sp.fmt(d.value)}`;
         g.fillStyle = ink; font(26, 600); wrap(label, 100, by + 22, 290, 30, 1);
         box(400, by, Math.max(30, 580 * (d.value / hi)), 28, 14, k ? "#14182b55" : ink);
       });
@@ -631,7 +647,7 @@
   }
   const meAnswers = () => {
     const m = me, a = [], add = (label, val) => { if (val) a.push(`${label} ${val}`); };
-    if (m.mode === "pay") { add(t("monthly pay", "gaji bulanan"), m.pay && rm(meNum(m.pay) || 0)); add(t("state", "negeri"), m.state); add(t("age", "umur"), m.age); add(t("certificate", "sijil"), m.cert && lab(m.cert)); add(t("industry", "industri"), m.industry && lab(m.industry)); }
+    if (m.mode === "pay") { add(t("monthly pay", "gaji bulanan"), m.pay && rm(meNum(m.pay) || 0)); add(t("state", "negeri"), m.state); add(t("age", "umur"), m.age); add(t("certificate", "sijil"), m.cert && lab(m.cert)); add(t("industry", "industri"), m.industry && lab(m.industry)); add(t("sector", "sektor"), m.sector && sectorName(m.sector)); add(t("earlier pay", "gaji dahulu"), m.thenPay && m.thenYear && `${rm(meNum(m.thenPay) || 0)} (${m.thenYear})`); }
     else if (m.mode === "house") { add(t("household income", "pendapatan isi rumah"), m.hh && rm(meNum(m.hh) || 0)); add(t("state", "negeri"), m.hhState); add(t("district", "daerah"), m.hhDistrict); }
     else if (m.mode === "seek") { add(t("job search", "mencari kerja"), m.skTime && seekLabel(m.skTime)); add(t("age", "umur"), m.skAge); add(t("state", "negeri"), m.skState); add(t("district", "daerah"), m.skDistrict); }
     else if (m.mode === "grad") { add(t("certificate", "sijil"), m.grCert && lab(m.grCert)); add(t("age", "umur"), m.grAge); add(t("state", "negeri"), m.grState); }
@@ -653,6 +669,15 @@
     out[0]._viz = { kind: "rank", pct: rk.c, big: rk.kind === "est" ? `${n(rk.c, 0)}%` : rk.kind === "under" ? `<${n(rk.c, 0)}%` : `>${n(rk.c, 0)}%`, cap: t("of formal-sector employees earn less than you", "pekerja sektor formal berpendapatan kurang daripada anda"),
       post: [t("My pay", "Gaji saya"), t("of formal-sector employees in Malaysia earn less than me", "pekerja sektor formal di Malaysia berpendapatan kurang daripada saya")] };
     out[0]._you = stepLine(knots.filter((k) => k.kind === "percentile"), x, who);
+    const then = meNum(q.thenPay), pi = q.thenYear && LM.rows("an_me_price_index").find((r) => String(r.year) === q.thenYear);
+    if (then > 0 && then <= 1e6 && pi) out.push(meGrowth(x, then, pi));
+    if (q.sector && q.age) {
+      const r0 = LM.rows("an_formal_sector_age").find((r) => r.sector === q.sector && r.age === q.age);
+      if (r0) out.push(meCompare(t("Same age, same sector", "Umur sama, sektor sama"),
+        t(`${sectorName(q.sector)}, age ${lab(q.age)} (${n(r0.employees, 0)} formal-sector employees): median pay ${rm(r0.median)}. Your pay is ${meGap(x, r0.median)} this median.`, `${sectorName(q.sector)}, umur ${lab(q.age)} (${n(r0.employees, 0)} pekerja sektor formal): gaji median ${rm(r0.median)}. Gaji anda ${meGap(x, r0.median)} median ini.`),
+        x, r0.median, t("Sector and age median", "Median sektor dan umur"),
+        t(`Formal-sector employees, ${LM.dstr(r0.date, "m")}. A broad sector mixes many different jobs.`, `Pekerja sektor formal, ${LM.dstr(r0.date, "m")}. Sektor luas merangkumi banyak jenis kerja berbeza.`)));
+    }
     if (q.age) {
       const r0 = q.fAge.find((r) => r.category === q.age);
       if (r0) out.push(meCompare(t("Compared with your age group", "Berbanding kumpulan umur anda"),
@@ -957,9 +982,12 @@
     const stateOpts = hhS.map((r) => [r.state, r.state]), ageOpts = AGE4.map((a) => [a, a]);
     const payFields = h("div", {},
       field("me-pay", t("Monthly gross pay, before tax (RM)", "Gaji kasar bulanan, sebelum cukai (RM)"), "", money("me-pay", "pay")),
-      more(me.state || me.age || me.cert || me.industry,
+      more(me.state || me.age || me.cert || me.industry || me.sector || me.thenPay,
+        field("me-then-pay", t("Your monthly pay in an earlier year (RM)", "Gaji bulanan anda pada tahun terdahulu (RM)"), t("To see whether your pay kept up with prices.", "Untuk lihat sama ada gaji anda terkejar harga barang."), money("me-then-pay", "thenPay")),
+        field("me-then-year", t("Which year was that?", "Tahun berapa?"), "", sel("me-then-year", me.thenYear, LM.rows("an_me_price_index").map((r) => [String(r.year), String(r.year)]).reverse(), (val) => { me.thenYear = val; }, t("Choose", "Pilih"))),
         field("me-state", t("State", "Negeri"), t("DOSM publishes median pay by state.", "DOSM menerbitkan gaji median mengikut negeri."), sel("me-state", me.state, stW.map((r) => [r.state, r.state]), (val) => { me.state = val; })),
         field("me-age", t("Age group", "Kumpulan umur"), t("DOSM publishes median pay by age group. Age is a rough stand-in for experience.", "DOSM menerbitkan gaji median mengikut kumpulan umur. Umur wakil kasar bagi pengalaman."), sel("me-age", me.age, fAge.map((r) => [r.category, lab(r.category)]), (val) => { me.age = val; })),
+        field("me-sector", t("Sector", "Sektor"), t("Choose an age group too, to compare with people of your age in the same sector.", "Pilih juga kumpulan umur untuk banding dengan orang seumur dalam sektor sama."), sel("me-sector", me.sector, [...new Set(LM.rows("an_formal_sector_age").map((r) => r.sector))].map((s) => [s, sectorName(s)]), (val) => { me.sector = val; })),
         field("me-cert", t("Highest certificate", "Sijil tertinggi"), t("DOSM publishes median pay by certificate.", "DOSM menerbitkan gaji median mengikut sijil."), sel("me-cert", me.cert, certs.map((c) => [c, lab(c)]), (val) => { me.cert = val; })),
         field("me-industry", t("Industry", "Industri"), t("DOSM publishes median pay by industry.", "DOSM menerbitkan gaji median mengikut industri."), sel("me-industry", me.industry, inds.map((c) => [c, lab(c)]), (val) => { me.industry = val; }))));
     const hhFields = h("div", {},
