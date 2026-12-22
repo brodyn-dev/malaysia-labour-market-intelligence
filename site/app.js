@@ -217,7 +217,7 @@
       svg.addEventListener("pointerdown", (e) => show(e.clientX));
       svg.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); dots.forEach((d) => d.setAttribute("visibility", "hidden")); });
       holder.replaceChildren(svg);
-      svg.append(sv("title", {}, LM.t("Hover or tap the chart for values.", "Halakan kursor atau sentuh carta untuk nilai.")));
+      svg.append(sv("title", {}, LM.t("Hover or tap the chart for values.", "Halakan kursor atau sentuh carta untuk lihat nilai.")));
     };
     LM.afterMount(wrap, draw);
     return wrap;
