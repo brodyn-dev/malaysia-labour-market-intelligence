@@ -342,13 +342,13 @@
     const skip = document.querySelector(".skip");
     if (skip) skip.textContent = LM.t("Skip to content", "Langkau ke kandungan");
     const cur = LM.current();
-    const link = (r) => h("a", { href: "#/" + r.id, class: r.id === "me" ? "feat" : null, "aria-current": r.id === cur.id ? "page" : null }, LM.t(r.en, r.ms));
+    const link = (r) => h("a", { href: LM.href(r.id), "data-route": r.id, class: r.id === "me" ? "feat" : null, "aria-current": r.id === cur.id ? "page" : null }, LM.t(r.en, r.ms));
     // The phone sheet groups pages under the same headings as the wide-screen sidebar.
     const navKids = [];
     LM.groups.forEach((g) => { const rs = LM.routes.filter((r) => r.g === g.id); if (rs.length) navKids.push(h("div", { class: "nav-h" }, LM.t(g.en, g.ms)), ...rs.map(link)); });
     document.getElementById("nav").replaceChildren(...navKids);
     // Phone tab bar: the four pages most visitors want, then the rest behind "More" (a labelled button, not a bare icon).
-    const tab = (id, en, ms) => h("a", { href: "#/" + id, "aria-current": id === cur.id ? "page" : null }, LM.icon(id), h("span", {}, LM.t(en, ms)));
+    const tab = (id, en, ms) => h("a", { href: LM.href(id), "data-route": id, "aria-current": id === cur.id ? "page" : null }, LM.icon(id), h("span", {}, LM.t(en, ms)));
     document.getElementById("tabs").replaceChildren(tab("overview", "Overview", "Gambaran"), tab("me", "Compare", "Banding"), tab("jobs", "Jobs", "Kerja"), tab("pay", "Pay", "Gaji"));
     // The wide-screen sidebar groups the same pages under short headings.
     const side = [];
@@ -361,7 +361,7 @@
     const checks = window.CHECKS || [], n = (s) => checks.filter((c) => c.status === s).length;
     const foot = document.getElementById("foot");
     const lic = ["CC", "BY", "4" + ".0"].join(" "), latest = LM.date(LM.ms(window.DATA.meta._latest_monthly), "m");
-    const nav = (id, en, ms) => h("li", {}, h("a", { href: "#/" + id }, LM.t(en, ms)));
+    const nav = (id, en, ms) => h("li", {}, h("a", { href: LM.href(id), "data-route": id }, LM.t(en, ms)));
     foot.replaceChildren(h("div", { class: "foot-in" },
       h("div", { class: "foot-grid" },
         h("div", { class: "foot-col foot-brand" },
@@ -383,11 +383,22 @@
   window.addEventListener("appinstalled", () => { LM.installEvent = null; });
   LM.say = (msg) => { const a = document.getElementById("announce"); if (a) { a.textContent = ""; setTimeout(() => { a.textContent = msg; }, 50); } };
   LM.reportUrl = () => document.querySelector('meta[name="report-url"]').content;
-  LM.current = () => LM.routes.find((r) => "#/" + r.id === location.hash.split("/").slice(0, 2).join("/")) || LM.routes[0];
+  // Each page has its own address (/pay, /jobs). Addresses of the older "#/pay" form are still read and rewritten.
+  LM.href = (id) => (id === "overview" ? "./" : id);
+  const routeId = () => (location.hash.startsWith("#/") ? location.hash.split("/")[1] : location.pathname.split("/").pop().replace(/\.html$/, ""));
+  LM.current = () => LM.routes.find((r) => r.id === routeId()) || LM.routes[0];
+  const tidy = () => {
+    if (!location.hash.startsWith("#/")) return;
+    const card = location.hash.split("/")[2];
+    history.replaceState(null, "", LM.href(LM.current().id) + (card ? "#" + card : ""));
+  };
+  let shown = "";
+  const arrive = () => { LM.render(); const h1 = document.querySelector("main h1"); (h1 || document.getElementById("main")).focus(); window.scrollTo(0, 0); };
   LM.render = function () {
     LM.clearPending();
     shell();
     const r = LM.current(), main = document.getElementById("main");
+    shown = r.id;
     document.title = `${LM.t(r.en, r.ms)} · ${LM.t("Malaysia Labour Market Intelligence", "Analisis Pasaran Buruh Malaysia")}`;
     try { main.replaceChildren(r.render()); } catch (e) { console.error(e); main.replaceChildren(h("p", { class: "err", role: "alert" }, LM.t("This section failed to render: ", "Bahagian ini gagal dipaparkan: ") + e.message)); }
     const h1 = main.querySelector("h1");
@@ -406,9 +417,19 @@
     document.getElementById("tabs").addEventListener("click", () => setMenu(false));
     document.getElementById("btn-lang").addEventListener("click", () => { setMenu(false); LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); LM.render(); LM.say(LM.lang === "ms" ? "Bahasa Melayu" : "English"); });
     document.getElementById("btn-theme").addEventListener("click", () => { setMenu(false); LM.theme = LM.theme === "dark" ? "light" : "dark"; store.set("lm.theme", LM.theme); applyTheme(LM.theme); LM.render(); LM.say(LM.theme === "dark" ? LM.t("Dark theme", "Tema gelap") : LM.t("Light theme", "Tema cerah")); });
-    window.addEventListener("hashchange", () => { LM.render(); const h1 = document.querySelector("main h1"); (h1 || document.getElementById("main")).focus(); window.scrollTo(0, 0); });
+    window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) { tidy(); arrive(); } });
+    window.addEventListener("popstate", () => { if (!location.hash.startsWith("#/") && LM.current().id !== shown) arrive(); });
+    // Page links are real addresses (so they can be opened in a new tab and followed by search engines); a plain click stays in the app.
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("a[data-route]");
+      if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      history.pushState(null, "", a.getAttribute("href"));
+      arrive();
+    });
     if (!window.DATA) { document.getElementById("main").replaceChildren(h("p", { class: "err", role: "alert" }, LM.t("The figures could not be loaded. Check your connection and reload; the data is never kept offline.", "Angka tidak dapat dimuatkan. Semak sambungan anda dan muat semula; data tidak disimpan luar talian."))); return; }
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+    tidy();
     LM.render();
   };
 })();

@@ -430,8 +430,8 @@ async function paletteScenario(doc, win, lang, w) {
   if (!first) { add("palette: no result for a page name", tag); return; }
   inp.dispatchEvent(new win.KeyboardEvent("keydown", {key: "Enter", bubbles: true})); await wait(400);
   if (!scrim.hidden) add("palette: still open after Enter", tag);
-  if (win.location.hash !== "#/prices") add("palette: Enter did not open the page", tag + " " + win.location.hash);
-  if (win.location.search !== search0 || win.location.href.indexOf("zzzz") >= 0 || win.location.href.indexOf("price") !== win.location.href.indexOf("#/price") + 2) add("palette: typed text reached the address", tag);
+  if (!/\/prices$/.test(win.location.pathname)) add("palette: Enter did not open the page", tag + " " + win.location.pathname);
+  if (win.location.search !== search0 || win.location.href.indexOf("zzzz") >= 0 || win.location.href.indexOf("price") !== win.location.href.indexOf("/price") + 1) add("palette: typed text reached the address", tag);
   var before = doc.activeElement;
   doc.dispatchEvent(new win.KeyboardEvent("keydown", {key: "k", ctrlKey: true, bubbles: true})); await wait(150);
   doc.querySelector(".pal").dispatchEvent(new win.KeyboardEvent("keydown", {key: "Escape", bubbles: true})); await wait(150);
@@ -667,9 +667,20 @@ def run_print(quick: bool) -> None:
     area("print to PDF", bad[:6] + ([f"... {len(bad) - 6} more"] if len(bad) > 6 else []), note=f"{n} PDFs, A4")
 
 
+def check_pages() -> None:
+    """The per-page HTML files, sitemap and robots.txt must be what make_pages.py writes from today's index.html."""
+    import make_pages
+    stale = [p.name for p, text in make_pages.build().items() if not p.exists() or p.read_text(encoding="utf-8") != text]
+    routes = set(re.findall(r'\{ id: "(\w+)", g: "', read(SITE / "views.js")))
+    fails = ["out of date, run python analysis/make_pages.py: " + ", ".join(stale[:4])] if stale else []
+    if routes != {"overview", *make_pages.PAGES}:
+        fails.append("page list differs from views.js: " + ", ".join(sorted(routes ^ {"overview", *make_pages.PAGES})))
+    area("page files and sitemap", fails)
+
+
 def main() -> int:
     static_only, quick = "--static" in sys.argv, "--quick" in sys.argv
-    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_i18n, check_privacy, check_deploy_config):
+    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_pages, check_i18n, check_privacy, check_deploy_config):
         try:
             fn()
         except Exception as e:  # a broken check must not hide as a pass

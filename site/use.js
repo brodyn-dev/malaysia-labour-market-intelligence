@@ -110,7 +110,7 @@
       status);
   }
 
-  /** Give every chart or table card on the page its bar, and go to the card named in the address (#/page/c3). */
+  /** Give every chart or table card on the page its bar, and go to the card named in the address (/page#c3). */
   LM.useBars = function (main, route) {
     if (route.id === "me" || route.id === "research") return; // the personal page holds what the visitor typed; the researcher page has its own downloads
     const cards = [...main.querySelectorAll("section.card, .hero-chart")].filter((c) => c.querySelector("table, .chart svg"));
@@ -119,9 +119,9 @@
       const heading = card.querySelector("h2"), svg = card.querySelector(".chart svg[aria-label]");
       const title = heading ? heading.textContent.trim() : svg ? svg.getAttribute("aria-label").split(". ")[0] : LM.t(route.en, route.ms);
       const lead = card.querySelector(".note.lead");
-      card.append(bar(card, { title, sub: lead ? lead.textContent.trim() : "", url: `${location.origin}${location.pathname}#/${route.id}/${card.id}` }));
+      card.append(bar(card, { title, sub: lead ? lead.textContent.trim() : "", url: `${new URL(LM.href(route.id), location.href).href.split("#")[0]}#${card.id}` }));
     });
-    const wanted = location.hash.split("/")[2], target = wanted && cards.find((c) => c.id === wanted);
+    const wanted = location.hash.slice(1), target = wanted && cards.find((c) => c.id === wanted);
     if (target) setTimeout(() => target.scrollIntoView({ block: "start" }), 0);
   };
 })();
