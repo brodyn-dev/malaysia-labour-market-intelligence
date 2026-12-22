@@ -22,6 +22,12 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 19) — Kad keputusan lebih personal
+
+- Aduan user: sesetengah kad sekadar papar data. Punca tambahan: ayat penerangan tersembunyi dalam "Notes".
+- Setiap kad kini ada ayat nampak (`_you`, `.sl-you`) yang baca angka balik pada jawapan pengguna: tahap seterusnya dalam RM, beza sebulan/setahun, "1 daripada N". Semua dikira dari data; bukan nasihat. Versi aplikasi 3 -> 4.
+- Diuji pada emulasi fon untuk 5 mod (EN); BM belum dilihat dalam pelayar. Semakan statik audit lulus; audit pelayar/PDF masih gagal pada mesin ni (isu sedia ada).
+
 ## 2026-12-22 (sambungan 18) — Overview: kotak "Read this first" bercantum dengan kotak atas
 
 - Punca: kad `details.limits` diletak terus selepas grid carta, jarak 0. Peraturan `.grid + .card` ditambah dalam `site/style.css`. Versi aplikasi 2 -> 3.
