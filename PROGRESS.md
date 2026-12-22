@@ -22,6 +22,11 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 32) — Reka semula gambar snapshot
+
+- Gambar kongsi kini muat SEMUA keputusan (1 kad utama + sehingga 6 baris, gantikan had hero + 4). Latar navy, gelang peratus, warna hijau/koral ikut arah. Versi 15.
+- Diuji di pelayar PC: mod gaji (2 dan 7 keputusan), isi rumah, mencari kerja, graduan, bekerja sendiri. Belum di telefon sebenar.
+
 ## 2026-12-22 (sambungan 31) — Dua perbandingan baru dalam Where do I stand
 
 - Mod gaji: (1) gaji tahun dulu vs harga (jadual `an_me_price_index`: CPI bulanan terkini / purata tahun tu, nasional), (2) orang seumur dalam sektor sama (pilih Sektor + umur). Versi 14.
