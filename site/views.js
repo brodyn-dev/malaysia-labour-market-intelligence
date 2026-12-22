@@ -490,7 +490,7 @@
     const word = flat ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "\u2212"}${n(Math.abs(d), 0)}%`;
     c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: now }, b: { label: ref, value: need }, refShort: String(pi.year), secret: true, fmt: rm, tone: flat ? "flat" : d > 0 ? "up" : "down",
       big: word, cap: t(`buying power of your pay since ${pi.year}`, `kuasa beli gaji anda sejak ${pi.year}`),
-      post: [t("My pay after prices", "Gaji saya selepas inflasi"), t(`what my pay can buy, compared with ${pi.year}`, `kuasa beli gaji saya berbanding ${pi.year}`)] };
+      post: [t("My pay after prices", "Gaji saya selepas inflasi"), t(`change in what my pay can buy since ${pi.year}`, `perubahan kuasa beli gaji saya berbanding ${pi.year}`)] };
     return c;
   };
   const unempSpec = (la, va, lb, vb) => ({ kind: "vs", a: { label: la, value: va }, b: { label: lb, value: vb }, fmt: (x) => n(x, 1) + "%", tone: va > vb ? "down" : va < vb ? "up" : "flat", big: `${n(va, 1)}%`, cap: t(`unemployed, against ${n(vb, 1)}% for ${lb}`, `menganggur, berbanding ${n(vb, 1)}% bagi ${lb}`),
@@ -671,10 +671,10 @@
   }
   const meAnswers = () => {
     const m = me, a = [], add = (label, val) => { if (val) a.push(`${label} ${val}`); };
-    if (m.mode === "pay") { add(t("monthly pay", "gaji bulanan"), m.pay && rm(meNum(m.pay) || 0)); add(t("state", "negeri"), m.state); add(t("age", "umur"), m.age && lab(m.age)); add(t("certificate", "sijil"), m.cert && lab(m.cert)); add(t("industry", "industri"), m.industry && lab(m.industry)); add(t("sector", "sektor"), m.sector && sectorName(m.sector)); add(t("earlier pay", "gaji dahulu"), m.thenPay && m.thenYear && `${rm(meNum(m.thenPay) || 0)} (${m.thenYear})`); }
+    if (m.mode === "pay") { add(t("monthly pay", "gaji bulanan"), m.pay && rm(meNum(m.pay) || 0)); add(t("state", "negeri"), m.state); add(t("age", "umur"), m.age && lab(m.age)); add(t("qualification", "kelayakan"), m.cert && lab(m.cert)); add(t("industry", "industri"), m.industry && lab(m.industry)); add(t("sector", "sektor"), m.sector && sectorName(m.sector)); add(t("earlier pay", "gaji dahulu"), m.thenPay && m.thenYear && `${rm(meNum(m.thenPay) || 0)} (${m.thenYear})`); }
     else if (m.mode === "house") { add(t("household income", "pendapatan isi rumah"), m.hh && rm(meNum(m.hh) || 0)); add(t("state", "negeri"), m.hhState); add(t("district", "daerah"), m.hhDistrict); }
     else if (m.mode === "seek") { add(t("job search", "mencari kerja"), m.skTime && seekLabel(m.skTime)); add(t("age", "umur"), m.skAge && lab(m.skAge)); add(t("state", "negeri"), m.skState); add(t("district", "daerah"), m.skDistrict); }
-    else if (m.mode === "grad") { add(t("certificate", "sijil"), m.grCert && lab(m.grCert)); add(t("age", "umur"), m.grAge && lab(m.grAge)); add(t("state", "negeri"), m.grState); }
+    else if (m.mode === "grad") { add(t("qualification", "kelayakan"), m.grCert && lab(m.grCert)); add(t("age", "umur"), m.grAge && lab(m.grAge)); add(t("state", "negeri"), m.grState); }
     else if (m.mode === "self") add(t("work type", "jenis kerja"), m.sfGroup && lab(m.sfGroup));
     return a;
   };
