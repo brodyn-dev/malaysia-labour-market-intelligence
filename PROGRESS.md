@@ -2,25 +2,42 @@
 
 ## Status semasa (kemas kini 2026-12-22)
 
-- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 18 halaman (BM/EN, cerah/gelap, PWA): Ringkasan, Di mana kedudukan saya?, Pekerjaan, Gaji, Gaji terperinci, Gaji min lawan median, Harga, Negeri, Daerah, Parlimen dan DUN, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Penduduk dan tenaga buruh, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub PUBLIC (disahkan 2026-12-22).
-- Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 90 semakan data (0 gagal, 23 amaran).
-- Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
-- **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: tiada halaman penting ketinggalan; `data_geo.js` kekal tidak dimuat oleh laman, jadual parlimen/DUN kini ada dalam `data.js` sebagai `an_con_*`) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
-- **Belum diuji:** pembaca skrin, telefon sebenar, cetak/PDF (skrip: `docs/manual-test.md`); laluan commit bot dengan data DOSM baharu.
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **16**.
+- Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
+- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 91 semakan (0 gagal, 23 amaran). Audit CI lulus pada commit terakhir kod.
+- Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
+
+## Keputusan tetap
+
+- Default English + tema cerah; pengguna pilih BM sendiri (laman ingat pilihan).
+- Halaman peribadi TIDAK banding ikut etnik; tiada ramalan gaji.
+- Gambar kongsi tak tulis jumlah yang ditaip pengguna.
+- Alamat `labourmarket.brodynhq.com`; jenama pembuat BRODYN sahaja.
+- Kerja draf post Threads jangan direkod dalam mana-mana fail.
 
 ## Isu terbuka
 
-- **A04 (diselesaikan dengan CPI, kaveat kekal):** siri "gaji sebenar" DOSM tersirat harga +0.82%/thn vs CPI +1.78%/thn (2015-2025), jadi bukan penyahflasi CPI biasa dan dokumentasinya tiada dalam fail. Projek guna gaji sebenar KIRAAN SENDIRI (nominal / CPI 2010=100). Jangan guna `wage.real_median.cagr_dosm_2015` atau `pvw.gap_pts_dosm` sebagai fakta.
-- Jurang produktiviti vs gaji sebenar: produktiviti 2.20%/thn vs gaji sebenar (CPI) 2.41%/thn, jurang -2.6 mata indeks (bukan -15 seperti siri DOSM). Produktiviti dinyahflasi harga GDP, gaji dengan CPI, jadi tak betul-betul setara.
+| Isu | Status / tindakan |
+|---|---|
+| Kemas kini berjadual (02:17 UTC) belum pernah diperhatikan | Semak tab Actions; kalau 2026-12-23 masih tiada larian `schedule`, siasat |
+| Laluan commit bot dengan data DOSM baharu | Belum diuji |
+| Telefon sebenar: gambar kongsi, butang kongsi, pasang PWA/service worker; pembaca skrin; cetak | Belum diuji (`docs/manual-test.md`) |
+| A04: "gaji sebenar" DOSM tersirat harga lain daripada CPI | Guna kiraan sendiri (nominal / CPI); jangan guna `wage.real_median.cagr_dosm_2015` atau `pvw.gap_pts_dosm` sebagai fakta |
+| Produktiviti (dinyahflasi GDP) vs gaji (CPI) tak setara sepenuhnya | Kaveat kekal |
+| D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan | Punca belum disahkan; jangan campur frekuensi |
+| D13, D14, D16, D17: ketakpadanan kecil/lama | Direkod dalam `data/checks.csv` |
+| W03: trend break Census pada 2025 | Belum disahkan dengan metadata DOSM |
+| Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*` | Terbuka |
+| `data.js` besar (~450KB mampat); BM tiada alamat sendiri | Boleh ditambah baik |
+| Semakan kod penuh (views/app/charts/build_data baris demi baris) | Separa |
+| `.pbix` DataModel belum diimbas; salinan sandaran lama di luar repo | Perlu keputusan user |
+| Semakan BM oleh penutur asli; `docs/design-principles.md` lapuk; `docs/dosm-questions.md` belum dihantar | Terbuka |
 
-- D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan (sehingga ~800k LF pada 2022). Punca belum disahkan; soalan untuk DOSM. Jangan campur frekuensi dalam satu carta.
-- D13: jumlah negeri 1984-1990 kurang ~14-17k berbanding nasional. D14/D16/D17: ketakpadanan kecil pada beberapa bulan. Semua direkod dalam `data/checks.csv`.
-- W03: trend break Census 2010/2020 pada 2025 belum disahkan dengan metadata DOSM.
-- Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*`.
-- Repo sudah PUBLIC (2026-12-22, nama peribadi dibuang dari sejarah). Salinan sandaran lokal `backup-before-rewrite.git` (scratchpad) masih mengandungi nama lama: padam bila user pasti.
-- Belum dibuat: pautan hubungi (GitHub Issues) di halaman About (audit larang URL literal dalam views.js); `docs/design-principles.md` lapuk; semakan BM oleh penutur asli; uji telefon sebenar, mod gelap slaid baharu; `docs/dosm-questions.md` (14 soalan) belum dihantar.
+## Log Round (terbaru atas)
 
-_Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
+## 2026-12-22 (tamat sesi) — Kemas kini dokumen
+
+- Sambungan 30-33 (gaji ikut sektor/umur, dua perbandingan baru, gambar snapshot, suis bahasa/tema) semua sudah live. Bahagian atas fail ini dan CLAUDE.md disusun semula.
 
 ## 2026-12-22 (sambungan 33) — Togol bahasa dan tema tunjuk kedua-dua pilihan
 
@@ -187,3 +204,6 @@ _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 - Pelajaran: kelas `.chip` sudah dipakai pil mod (radio); kelas baharu langgar kelas lama (nama diubah `.ans`). Audit menangkap nombor ditaip dalam literal viewBox.
 - Audit penuh CLEAN, sloplint dijalankan. Dilihat: mod Pay (cerah, 1920 px). Mod lain (household, seek, grad, self), telefon dan mod gelap slaid baharu belum dilihat.
 
+## Indeks arkib
+
+- Entri sebelum sambungan 9: `docs/PROGRESS-ARCHIVE.md`.
