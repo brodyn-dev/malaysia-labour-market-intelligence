@@ -22,6 +22,9 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   };
 
+  // Shared with the researcher page.
+  LM.downloadCsv = (tables, name) => save(new Blob(["\ufeff" + joined(tables, csvCell, ",")], { type: "text/csv" }), name);
+
   // ---------- citation
   const today = () => new Date().toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
   const periodOf = (tables) => {
@@ -34,6 +37,9 @@
   const bibtex = (info) => ["@misc{" + `brodyn_${slug(info.title).replace(/-/g, "_")}_${new Date().getFullYear()},`,
     `  author = {{${AUTHOR}}},`, `  title = {${info.title.replace(/[{}]/g, "")}},`, `  year = {${new Date().getFullYear()}},`,
     `  howpublished = {${SITE_NAME}},`, `  url = {${info.url}},`, `  note = {Data source: Department of Statistics Malaysia (OpenDOSM)${info.period ? `, ${info.period}` : ""}. Accessed ${today()}}`, "}"].join("\n");
+
+  LM.citeApa = (info) => apa(info).replace("[Chart]", info.period || info.title !== SITE_NAME ? "[Chart]" : "[Website]").replace(`${info.title} [Website]. ${SITE_NAME}.`, `${SITE_NAME} [Website].`);
+  LM.citeBibtex = bibtex;
 
   // ---------- picture
   const PROPS = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "fill-opacity", "stroke-opacity", "opacity", "font-family", "font-size", "font-weight", "font-variant-numeric"];
@@ -93,7 +99,7 @@
     const hasTable = !!card.querySelector("table"), hasChart = !!card.querySelector(".chart svg");
     return h("details", { class: "use" }, h("summary", {}, hasChart ? t("Use this chart", "Guna carta ini") : t("Use this table", "Guna jadual ini")),
       h("div", { class: "use-btns" },
-        hasTable ? btn(t("Download CSV", "Muat turun CSV"), () => save(new Blob(["\ufeff" + joined(tablesOf(card), csvCell, ",")], { type: "text/csv" }), slug(info.title) + ".csv")) : "",
+        hasTable ? btn(t("Download CSV", "Muat turun CSV"), () => LM.downloadCsv(tablesOf(card), slug(info.title) + ".csv")) : "",
         hasChart ? btn(t("Download PNG", "Muat turun PNG"), async () => { try { save(await picture(card, full()), slug(info.title) + ".png"); } catch (e) { say(t("The picture could not be made in this browser.", "Gambar tidak dapat dibuat dalam pelayar ini.")); } }) : "",
         hasTable ? btn(t("Copy data", "Salin data"), () => copy(joined(tablesOf(card), tsvCell, "\t"), t("Data copied. Paste it into a spreadsheet.", "Data disalin. Tampal dalam hamparan."))) : "",
         btn(t("Copy citation", "Salin petikan"), () => copy(apa(full()), t("Citation copied (APA style).", "Petikan disalin (gaya APA)."))),
@@ -106,7 +112,7 @@
 
   /** Give every chart or table card on the page its bar, and go to the card named in the address (#/page/c3). */
   LM.useBars = function (main, route) {
-    if (route.id === "me") return; // the personal page shows what the visitor typed; nothing there is for quoting
+    if (route.id === "me" || route.id === "research") return; // the personal page holds what the visitor typed; the researcher page has its own downloads
     const cards = [...main.querySelectorAll("section.card, .hero-chart")].filter((c) => c.querySelector("table, .chart svg"));
     cards.forEach((card, i) => {
       card.id = "c" + (i + 1);

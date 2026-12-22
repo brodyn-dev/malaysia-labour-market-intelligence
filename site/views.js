@@ -1441,6 +1441,51 @@
         ], srcs.map(([name, m]) => ({ name, rows: m.rows, from: m.from, to: m.to })), { label: t("Sources", "Sumber") }), t("Some tables are lighter on the site than in the repository (filtered to headline series).", "Sesetengah jadual lebih ringkas di tapak berbanding repositori (ditapis kepada siri utama)."), true)));
   }
 
+  // ------------------------------------------------------------------ for researchers: how to cite, what the measures mean, where they stop, and the tables to take away
+  // Source tables with no page of their own on the OpenDOSM catalogue (checked 22 December 2026): listed without a link rather than with a broken one.
+  const NO_CATALOGUE = ["cpi_2d", "cpi_2d_annual", "cpi_2d_annual_inflation", "cpi_2d_core", "cpi_2d_lowincome", "cpi_2d_state", "cpi_2d_strata", "mei", "productivity_annual_p14"];
+  function research() {
+    const meta = window.DATA.meta, latest = LM.dstr(meta._latest_monthly, "m");
+    const info = { title: "Malaysia Labour Market Intelligence", period: "", url: `${location.origin}${location.pathname}` };
+    const status = h("p", { class: "note", role: "status" });
+    const cite = (label, text) => h("div", {}, h("p", {}, h("strong", {}, label)), h("pre", { class: "cite", tabindex: "0" }, text),
+      h("button", { type: "button", class: "tool", onclick: async () => {
+        try { await navigator.clipboard.writeText(text); status.textContent = t("Copied.", "Disalin."); }
+        catch (e) { status.textContent = t("Copying is blocked here. Select the text and copy it.", "Penyalinan disekat di sini. Pilih teks dan salin."); }
+      } }, t(`Copy ${label}`, `Salin ${label}`)));
+    const li = (name, text) => h("li", {}, h("strong", {}, name + ": "), text);
+    const catalogue = document.querySelector('meta[name="catalogue-url"]').content;
+    const sources = Object.keys(meta).filter((k) => !k.startsWith("_")).sort();
+    const sets = [...Object.entries(window.DATA.derived).map(([name, d]) => ({ name, d, kind: t("Calculated here", "Dikira di sini") })),
+      ...Object.entries(window.DATA.tables).map(([name, d]) => ({ name, d, kind: t("Source, as used here", "Sumber, seperti digunakan di sini") }))];
+    const dl = (s) => h("button", { type: "button", class: "linkish", "aria-label": t(`Download ${s.name} as CSV`, `Muat turun ${s.name} sebagai CSV`), onclick: () => LM.downloadCsv([[s.d.cols, ...s.d.rows]], s.name + ".csv") }, "CSV");
+    return page(t("For researchers", "Untuk penyelidik"), t("How to cite this site, what the measures mean, where they stop, and the tables to download.", "Cara memetik laman ini, maksud setiap ukuran, hadnya, dan jadual untuk dimuat turun."),
+      h("div", { class: "grid" },
+        h("section", { class: "card wide" }, h("h2", {}, t("How to cite", "Cara memetik")),
+          h("p", {}, t("For a figure DOSM publishes, cite DOSM (Data source: Department of Statistics Malaysia). Cite this site for what it calculated, such as real wages or comparisons. Each chart also has its own citation under \"Use this chart\".", "Bagi angka yang diterbitkan DOSM, petik DOSM (Sumber data: Jabatan Perangkaan Malaysia). Petik laman ini bagi kiraannya sendiri, seperti gaji sebenar atau perbandingan. Setiap carta juga ada petikannya di bawah \"Guna carta ini\".")),
+          cite("APA", LM.citeApa(info)), cite("BibTeX", LM.citeBibtex(info)), status,
+          h("p", { class: "note" }, t(`Figures are rebuilt when DOSM publishes new data (monthly labour data to ${latest}), so give the date you took them. This site is independent and has not been independently audited.`, `Angka dibina semula apabila DOSM menerbitkan data baharu (data buruh bulanan hingga ${latest}), jadi nyatakan tarikh anda mengambilnya. Laman ini bebas dan belum diaudit secara bebas.`))),
+        card(t("What the measures mean", "Maksud ukuran"), "", h("ul", {},
+          li(t("Unemployment rate", "Kadar pengangguran"), t("unemployed people as a share of the labour force.", "penganggur sebagai bahagian daripada tenaga buruh.")),
+          li(t("Participation rate", "Kadar penyertaan"), t("the labour force as a share of the working-age population.", "tenaga buruh sebagai bahagian daripada penduduk usia bekerja.")),
+          li(t("Employment to population ratio", "Nisbah pekerjaan kepada penduduk"), t("employed people as a share of the working-age population.", "orang bekerja sebagai bahagian daripada penduduk usia bekerja.")),
+          li(t("Real wage", "Gaji sebenar"), t("pay adjusted by this site with the consumer price index (2010 = 100). It is not DOSM's own real wage series.", "gaji yang dilaraskan oleh laman ini dengan indeks harga pengguna (2010 = 100). Ia bukan siri gaji sebenar DOSM.")),
+          li(t("Skill-related underemployment", "Guna tenaga tidak penuh berkaitan kemahiran"), t("people with a tertiary education working in semi-skilled or low-skilled jobs.", "orang berpendidikan tinggi yang bekerja dalam pekerjaan separuh mahir atau berkemahiran rendah.")),
+          li(t("Median", "Median"), t("the middle value: half are below it and half above.", "nilai tengah: separuh di bawahnya dan separuh di atasnya.")))),
+        card(t("Read before you compare", "Baca sebelum membanding"), "", h("div", {}, cav("A16"), cav("W03"), cav("A05"), cav("A04"),
+          h("p", {}, h("a", { href: "#/quality" }, t("All automated checks and warnings", "Semua semakan automatik dan amaran"))))),
+        card(t("Reuse", "Guna semula"), "", h("ul", {},
+          h("li", {}, t(`Calculated tables, charts and text: ${CCBY}, credit BRODYN.`, `Jadual kiraan, carta dan teks: ${CCBY}, kreditkan BRODYN.`)),
+          h("li", {}, t(`Source data: Department of Statistics Malaysia, via OpenDOSM, ${CCBY} (one table unconfirmed).`, `Data sumber: Jabatan Perangkaan Malaysia, melalui OpenDOSM, ${CCBY} (satu jadual belum disahkan).`)),
+          h("li", {}, t("Do not suggest that DOSM endorses your work.", "Jangan gambarkan DOSM menyokong kerja anda.")))),
+        card(t("Download the tables", "Muat turun jadual"), t("Every table this site loads, as CSV. Table names match the project's files.", "Setiap jadual yang dimuatkan laman ini, dalam CSV. Nama jadual sepadan dengan fail projek."),
+          LM.sortTable([{ key: "name", label: t("Table", "Jadual") }, { key: "get", label: t("Download", "Muat turun"), fmt: (_, r) => dl(r) }, { key: "rows", label: t("Rows", "Baris"), fmt: (x) => n(x, 0) }, { key: "kind", label: t("Kind", "Jenis") }],
+            sets.map((s) => ({ name: s.name, kind: s.kind, rows: s.d.rows.length, get: s.name, d: s.d })), { label: t("Download the tables", "Muat turun jadual"), cls: "dl-table" }),
+          t("Some source tables are filtered to what the charts need. For the full official table, use the links below.", "Sesetengah jadual sumber ditapis kepada keperluan carta. Untuk jadual rasmi penuh, guna pautan di bawah."), true),
+        card(t("Official source tables", "Jadual sumber rasmi"), t("Each name opens its page on the OpenDOSM catalogue. A name without a link has no page of its own there.", "Setiap nama membuka halamannya dalam katalog OpenDOSM. Nama tanpa pautan tiada halaman sendiri di sana."),
+          h("ul", { class: "src-list" }, sources.map((name) => h("li", {}, NO_CATALOGUE.includes(name) ? name : h("a", { href: `${catalogue}/${name}`, target: "_blank", rel: "noopener" }, name)))), "", true)));
+  }
+
   LM.routes.push(
     { id: "overview", g: "start", en: "Overview", ms: "Ringkasan", render: overview },
     { id: "me", g: "start", en: "Where do I stand?", ms: "Di mana kedudukan saya?", render: meView },
@@ -1458,6 +1503,7 @@
     { id: "people", g: "economy", en: "People", ms: "Penduduk", render: people },
     { id: "workforce", g: "economy", en: "Population and labour force", ms: "Penduduk dan tenaga buruh", render: workforce },
     { id: "households", g: "living", en: "Households and poverty", ms: "Isi rumah dan kemiskinan", render: households },
+    { id: "research", g: "data", en: "For researchers", ms: "Untuk penyelidik", render: research },
     { id: "about", g: "data", en: "About and method", ms: "Tentang dan kaedah", render: about },
     { id: "quality", g: "data", en: "Data quality", ms: "Kualiti data", render: quality });
   LM.start();
