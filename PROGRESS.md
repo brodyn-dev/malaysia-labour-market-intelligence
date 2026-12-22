@@ -22,6 +22,14 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 24) — Penyelidik, fasa 1: "Guna carta ni"
+
+- `site/use.js` baru: setiap kad carta/jadual (kecuali halaman peribadi) ada CSV, PNG (dengan tajuk, sumber, tarikh, pautan), salin data, petikan APA, BibTeX, pautan terus `#/halaman/cN`. Versi aplikasi 7 -> 8.
+- CSV guna nilai mentah (`table._raw` dalam `altTable`); jadual susun dibaca dari paparan.
+- Diuji dalam pelayar (EN): 116 kad, CSV dan PNG terhasil tanpa gagal. Belum diuji: BM, mod gelap, telefon sebenar.
+- Had: pautan sumber ke katalog OpenDOSM sahaja, belum ikut jadual setiap carta. Nombor `cN` ikut susunan kad, jadi pautan lama boleh tersasar kalau susunan diubah.
+- Belum: fasa 2 (halaman penyelidik), fasa 3 (URL sebenar, sitemap, tag Dataset).
+
 ## 2026-12-22 (sambungan 23) — Pratonton pautan dan pautan lapor ralat
 
 - `site/og.png` (dijana `analysis/make_og.py`, tiada angka) + tag Open Graph dalam `site/index.html`.

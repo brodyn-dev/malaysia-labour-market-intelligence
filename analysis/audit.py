@@ -45,7 +45,7 @@ CONFIG = {
     "checks_csv": "data/checks.csv",          # None = skip; columns: id,area,severity,status,title,detail
     "reconciliation_prefix": "R",             # check ids starting with this must all be 'pass'
     "known_open_checks": [],                  # ids that may stay 'fail' (open client questions), reported as warnings
-    "code_files": ["views.js", "app.js"],   # scanned for typed-in figures
+    "code_files": ["views.js", "app.js", "use.js"],   # scanned for typed-in figures
     "allowed_figures": [2010],                    # RM amounts that are rules, not client data (statutory limits, units)
     "currency_regex": r"RM ?(\d(?:[\d,]*\d)?)(?:\.\d+)?",
     "forbidden_words": r"",                   # regex for words that must not appear in site files, e.g. a banned phrase
