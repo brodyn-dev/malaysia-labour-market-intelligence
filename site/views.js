@@ -605,11 +605,11 @@
     }
     g.fillStyle = white; font(34, 600); g.fillText(t("Find where you stand", "Cari kedudukan anda"), 72, 1790);
     g.fillStyle = lime; fit(location.host, 72, 1842, 936, 44);
-    g.fillStyle = muted; font(24, 500); g.fillText(t("Estimates from DOSM open data. Not advice.", "Anggaran daripada data terbuka DOSM. Bukan nasihat."), 72, 1884);
+    g.fillStyle = muted; font(24, 500); g.fillText(hero.asOf ? `${hero.asOf} ${t("Estimates, not advice.", "Anggaran, bukan nasihat.")}` : t("Estimates from DOSM open data. Not advice.", "Anggaran daripada data terbuka DOSM. Bukan nasihat."), 72, 1884);
     return cv;
   }
   function meShare(specs, answers, when) {
-    const img = h("img", { class: "share-img", width: "1080", height: "1920", alt: t("Your result as a picture: ", "Keputusan anda sebagai gambar: ") + specs.slice(0, 7).map((sp) => `${sp.post[0]}: ${sp.big} ${sp.post[1]}`).join("; ") });
+    const img = h("img", { class: "share-img", width: "1080", height: "1920", alt: t("Your result as a picture: ", "Keputusan anda sebagai gambar: ") + specs.slice(0, 7).map((sp) => `${sp.post[0]}: ${sp.big} ${sp.post[1]}`).join("; ") + (specs[0]?.asOf ? `. ${specs[0].asOf}` : "") });
     const note = h("p", { class: "sum-d", role: "status" }, t("The amount you typed is not written on the picture, but it does show how you compare.", "Jumlah yang anda taip tidak ditulis pada gambar, tetapi ia menunjukkan bagaimana anda berbanding."));
     let file, url;
     const save = () => { if (!url) return; const a = h("a", { href: url, download: "where-do-i-stand.png" }); document.body.append(a); a.click(); a.remove(); };
@@ -688,6 +688,7 @@
       t(`An estimate for gross monthly pay of formal-sector employees who are Malaysian citizens, ${when}. The position can be off by about ${err} points. The median is ${rm(med)}.`, `Anggaran bagi gaji kasar bulanan pekerja sektor formal warganegara, ${when}. Kedudukan boleh tersasar kira-kira ${err} mata. Mediannya ${rm(med)}.`))];
     out[0]._viz = { kind: "rank", pct: rk.c, big: rk.kind === "est" ? `${n(rk.c, 0)}%` : rk.kind === "under" ? `<${n(rk.c, 0)}%` : `>${n(rk.c, 0)}%`, cap: t("of Malaysian citizens in formal-sector jobs earn less than you", "warganegara dalam sektor formal berpendapatan kurang daripada anda"),
       post: [t("My pay", "Gaji saya"), t("of Malaysian citizens in formal-sector jobs earn less than me", "warganegara dalam sektor formal berpendapatan kurang daripada saya")] };
+    out[0]._viz.asOf = t(`Pay position: DOSM data, ${when}.`, `Kedudukan gaji: data DOSM, ${when}.`);
     out[0]._you = stepLine(knots.filter((k) => k.kind === "percentile"), x, who);
     const then = meNum(q.thenPay), pi = q.thenYear && LM.rows("an_me_price_index").find((r) => String(r.year) === q.thenYear);
     if (then > 0 && then <= 1e6 && pi) out.push(meGrowth(x, then, pi));
@@ -737,6 +738,7 @@
       t(`${noteBase} The median household is ${rm(LM.val("me.hh.median"))}.`, `${noteBase} Isi rumah median ${rm(LM.val("me.hh.median"))}.`))];
     out[0]._viz = { kind: "rank", pct: rkMy.c, big: rkMy.kind === "est" ? `${n(rkMy.c, 0)}%` : rkMy.kind === "under" ? `<${n(rkMy.c, 0)}%` : `>${n(rkMy.c, 0)}%`, cap: t("of Malaysian households have less income than yours", "isi rumah Malaysia berpendapatan kurang daripada anda"),
       post: [t("My household income", "Pendapatan isi rumah saya"), t("of Malaysian households have less income than mine", "isi rumah Malaysia berpendapatan kurang daripada saya")] };
+    out[0]._viz.asOf = t(`Household position: DOSM survey, ${year}.`, `Kedudukan isi rumah: survei DOSM, ${year}.`);
     const quarters = (s) => knotsFor(s).filter((k) => [25, 50, 75, 90].includes(k.c));
     out[0]._you = stepLine(quarters("Malaysia"), x, t("Malaysian households", "isi rumah Malaysia"));
     if (q.hhState) {
