@@ -251,7 +251,12 @@
     const maps = series.map((s) => new Map(s.pts));
     const head = h("tr", {}, h("th", { scope: "col" }, opts.cat ? LM.t("Item", "Perkara") : LM.t("Period", "Tempoh")), series.map((s) => h("th", { scope: "col" }, s.label)));
     const body = xs.map((x) => h("tr", {}, h("th", { scope: "row" }, opts.cat ? series[0].cats[x] : LM.date(x, opts.xKind || "m")), maps.map((m) => h("td", {}, m.has(x) ? fmt(m.get(x)) : "—"))));
-    return h("details", { class: "alt" }, h("summary", {}, LM.t("Data table", "Jadual data")), h("div", { class: "tablewrap", tabindex: "0", role: "region", "aria-label": LM.t("Data table", "Jadual data") }, h("table", {}, h("thead", {}, head), h("tbody", {}, body))));
+    // Unformatted copy for downloads: ISO dates and plain numbers.
+    const iso = (x) => new Date(x).toISOString().slice(0, opts.xKind === "y" ? 4 : 10);
+    const raw = [[opts.cat ? "item" : "date", ...series.map((s) => s.label)], ...xs.map((x) => [opts.cat ? series[0].cats[x] : iso(x), ...maps.map((m) => (m.has(x) ? m.get(x) : ""))])];
+    const out = h("details", { class: "alt" }, h("summary", {}, LM.t("Data table", "Jadual data")), h("div", { class: "tablewrap", tabindex: "0", role: "region", "aria-label": LM.t("Data table", "Jadual data") }, h("table", {}, h("thead", {}, head), h("tbody", {}, body))));
+    out.querySelector("table")._raw = raw;
+    return out;
   }
 
   LM.niceTicks = niceTicks; LM.altTable = altTable;
@@ -377,7 +382,7 @@
   window.addEventListener("appinstalled", () => { LM.installEvent = null; });
   LM.say = (msg) => { const a = document.getElementById("announce"); if (a) { a.textContent = ""; setTimeout(() => { a.textContent = msg; }, 50); } };
   LM.reportUrl = () => document.querySelector('meta[name="report-url"]').content;
-  LM.current = () => LM.routes.find((r) => "#/" + r.id === location.hash) || LM.routes[0];
+  LM.current = () => LM.routes.find((r) => "#/" + r.id === location.hash.split("/").slice(0, 2).join("/")) || LM.routes[0];
   LM.render = function () {
     LM.clearPending();
     shell();
@@ -387,6 +392,7 @@
     const h1 = main.querySelector("h1");
     if (h1) h1.setAttribute("tabindex", "-1");
     LM.flushMount();
+    if (LM.useBars) LM.useBars(main, r);
   };
   LM.start = function () {
     // Page menu: a disclosure button. Escape and a click outside close it; picking a page closes it and the page heading takes focus.

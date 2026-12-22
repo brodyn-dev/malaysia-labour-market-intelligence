@@ -1,8 +1,8 @@
 // Service worker: lets the report install as an app and open its shell offline.
 // Bump VERSION when the shell changes. The figures (data*.js, checks.js) are never cached here: they always come from the network.
-const VERSION = "7";
+const VERSION = "8";
 const CACHE = "lm-shell-v" + VERSION;
-const SHELL = ["./", "index.html", "style.css", "tokens.css", "base.css", "app.js", "charts.js", "views.js", "palette.js", "manifest.webmanifest", "icon-192.png"];
+const SHELL = ["./", "index.html", "style.css", "tokens.css", "base.css", "app.js", "charts.js", "views.js", "palette.js", "use.js", "manifest.webmanifest", "icon-192.png"];
 const LIVE = /\/(data|data_geo|checks)\.js$/;
 
 self.addEventListener("install", (e) => {
