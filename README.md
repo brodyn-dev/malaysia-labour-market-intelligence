@@ -76,8 +76,7 @@ python -I analysis/audit.py --static        # audit without the browser part
   and shows both.
 - Household income is per household, not comparable with individual wages.
 - State price indices each use 2010 = 100, so only growth is comparable between states.
-- Several definitions and series breaks (for example under-employment categories and the poverty series) are noted in
-  the report as not verified.
+- Some definitions and series breaks (for example the poverty series) are noted in the report as not verified.
 - Not tested: screen readers, real phones, printing. The audit is a smoke test, not a substitute.
 
 ## Project layout

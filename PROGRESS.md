@@ -22,6 +22,15 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 29) — Audit penuh; 4 perkara "perlu baiki" dah dibaiki
+
+- Dibaiki dan diuji tempatan (versi 12): lompatan bila tukar bahasa/tema, start_url manifest, tajuk Gaji sebut "since 2015", had dalam README.
+
+- Lulus: build segar dari DOSM (data tapak sama), angka utama dikira semula sepadan, 19 halaman EN/BM/gelap pada 375px tanpa ralat/limpahan, audit CI, sejarah git bersih.
+- Perlu baiki: (1) tukar bahasa/tema di `/pay#c3` melompat balik ke kad; (2) `manifest` start_url masih `/#/overview`; (3) tajuk Gaji "2.4% setahun" tak sebut sejak 2015; (4) README kata takrif guna tenaga tidak penuh belum disahkan, dah sepadan dengan katalog OpenDOSM.
+- Terbuka: data.js ~450KB dimampatkan; BM tiada URL sendiri; service worker belum disahkan di telefon; cron belum diperhatikan.
+- Liputan semakan kod: analyses.py sebahagian, views/app/charts/build_data tidak dibaca baris demi baris.
+
 ## 2026-12-22 (sambungan 28) — Live di labourmarket.brodynhq.com
 
 - Domain sah di Vercel (CNAME di Cloudflare, DNS only). Dipush `c08e730` + `724882a`; audit CI lulus (CI guna `python -I`, jadi audit muat `make_pages.py` ikut path). Alamat lama 308 ke domain baru; 19 alamat/sitemap/robots 200, URL salah 404.

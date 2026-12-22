@@ -393,7 +393,7 @@
     history.replaceState(null, "", LM.href(LM.current().id) + (card ? "#" + card : ""));
   };
   let shown = "";
-  const arrive = () => { LM.render(); const h1 = document.querySelector("main h1"); (h1 || document.getElementById("main")).focus(); window.scrollTo(0, 0); };
+  const arrive = () => { LM.toCard = true; LM.render(); const h1 = document.querySelector("main h1"); (h1 || document.getElementById("main")).focus(); window.scrollTo(0, 0); };
   LM.render = function () {
     LM.clearPending();
     shell();
@@ -430,6 +430,7 @@
     if (!window.DATA) { document.getElementById("main").replaceChildren(h("p", { class: "err", role: "alert" }, LM.t("The figures could not be loaded. Check your connection and reload; the data is never kept offline.", "Angka tidak dapat dimuatkan. Semak sambungan anda dan muat semula; data tidak disimpan luar talian."))); return; }
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
     tidy();
+    LM.toCard = true;
     LM.render();
   };
 })();

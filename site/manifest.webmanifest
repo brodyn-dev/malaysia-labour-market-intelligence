@@ -3,7 +3,7 @@
   "short_name": "Labour Market",
   "description": "Independent look at Malaysia's jobs, pay and prices, built on official DOSM open data.",
   "id": "/",
-  "start_url": "/#/overview",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

@@ -132,7 +132,7 @@
   // ------------------------------------------------------------------ pay
   function pay() {
     const last = LM.rows("an_real_wage_compare").at(-1);
-    return page({ a: t(`Median pay is RM ${n(LM.val("wage.median.latest"), 0)},`, `Gaji median RM ${n(LM.val("wage.median.latest"), 0)},`), b: t(` growing ${v("wage.real_median.cagr_cpi_2015")}% a year after prices`, ` tumbuh ${v("wage.real_median.cagr_cpi_2015")}% setahun selepas harga`) },
+    return page({ a: t(`Median pay is RM ${n(LM.val("wage.median.latest"), 0)},`, `Gaji median RM ${n(LM.val("wage.median.latest"), 0)},`), b: t(` growing ${v("wage.real_median.cagr_cpi_2015")}% a year after prices since ${LM.per("wage.real_median.cagr_cpi_2015").split("..")[0]}`, ` tumbuh ${v("wage.real_median.cagr_cpi_2015")}% setahun selepas harga sejak ${LM.per("wage.real_median.cagr_cpi_2015").split("..")[0]}`) },
       t(`Median monthly pay from the household survey. Real pay here is deflated with the consumer price index (base 2010), not DOSM's own real series (they differ; see the note).`, `Gaji bulanan median daripada survei isi rumah. Gaji sebenar di sini dilaraskan dengan indeks harga pengguna (asas 2010), bukan siri sebenar DOSM sendiri (ia berbeza; lihat nota).`),
       h("div", { class: "kpis" },
         kpi(t("Median monthly wage", "Gaji bulanan median"), `RM ${n(LM.val("wage.median.latest"), 0)}`, LM.per("wage.median.latest"), tail("an_real_wage_compare", "nominal_median", 16)),
