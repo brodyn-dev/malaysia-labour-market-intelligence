@@ -57,11 +57,21 @@
   LM.ms = (s) => (typeof s === "number" ? Date.UTC(s, 0, 1) : Date.parse(s));
   LM.dstr = (s, kind) => LM.date(LM.ms(s), kind || (String(s).length === 4 ? "y" : "m"));
 
+  // A two-way switch that shows both choices, with the current one filled in.
+  function showChoice(button, choices, current) {
+    button.classList.add("switch");
+    button.replaceChildren(...choices.map(([key, content]) => {
+      const el = document.createElement("span");
+      el.className = key === current ? "opt on" : "opt";
+      el.append(content);
+      return el;
+    }));
+  }
   function applyTheme(th) {
     document.documentElement.setAttribute("data-theme", th);
     const b = document.getElementById("btn-theme");
     if (b) {
-      b.textContent = th === "dark" ? LM.t("Light", "Cerah") : LM.t("Dark", "Gelap");
+      showChoice(b, [["light", LM.icon("sun")], ["dark", LM.icon("moon")]], th);
       b.setAttribute("aria-label", th === "dark" ? LM.t("Switch to light theme", "Tukar ke tema cerah") : LM.t("Switch to dark theme", "Tukar ke tema gelap"));
     }
   }
@@ -336,8 +346,8 @@
     pb.setAttribute("aria-label", LM.t("Save this page as a PDF or print it", "Simpan halaman ini sebagai PDF atau cetak"));
     pb.title = LM.t("Save as PDF or print", "Simpan sebagai PDF atau cetak");
     pb.onclick = () => window.print();
-    document.getElementById("btn-lang").textContent = LM.lang === "ms" ? "EN" : "BM";
-    document.getElementById("btn-lang").setAttribute("aria-label", LM.lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu");
+    showChoice(document.getElementById("btn-lang"), [["en", "EN"], ["ms", "BM"]], LM.lang);
+    document.getElementById("btn-lang").setAttribute("aria-label", LM.lang === "ms" ? "EN BM: switch to English" : "EN BM: tukar ke Bahasa Melayu");
     applyTheme(LM.theme);
     const skip = document.querySelector(".skip");
     if (skip) skip.textContent = LM.t("Skip to content", "Langkau ke kandungan");
@@ -415,8 +425,8 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && top.classList.contains("menu-open")) setMenu(false, true); });
     document.addEventListener("click", (e) => { if (top.classList.contains("menu-open") && !top.contains(e.target) && !e.target.closest("#tabbar")) setMenu(false); });
     document.getElementById("tabs").addEventListener("click", () => setMenu(false));
-    document.getElementById("btn-lang").addEventListener("click", () => { setMenu(false); LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); LM.render(); LM.say(LM.lang === "ms" ? "Bahasa Melayu" : "English"); });
-    document.getElementById("btn-theme").addEventListener("click", () => { setMenu(false); LM.theme = LM.theme === "dark" ? "light" : "dark"; store.set("lm.theme", LM.theme); applyTheme(LM.theme); LM.render(); LM.say(LM.theme === "dark" ? LM.t("Dark theme", "Tema gelap") : LM.t("Light theme", "Tema cerah")); });
+    document.getElementById("btn-lang").addEventListener("click", (e) => { if (e.target.closest(".opt.on")) return; setMenu(false); LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); LM.render(); LM.say(LM.lang === "ms" ? "Bahasa Melayu" : "English"); });
+    document.getElementById("btn-theme").addEventListener("click", (e) => { if (e.target.closest(".opt.on")) return; setMenu(false); LM.theme = LM.theme === "dark" ? "light" : "dark"; store.set("lm.theme", LM.theme); applyTheme(LM.theme); LM.render(); LM.say(LM.theme === "dark" ? LM.t("Dark theme", "Tema gelap") : LM.t("Light theme", "Tema cerah")); });
     window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) { tidy(); arrive(); } });
     window.addEventListener("popstate", () => { if (!location.hash.startsWith("#/") && LM.current().id !== shown) arrive(); });
     // Page links are real addresses (so they can be opened in a new tab and followed by search engines); a plain click stays in the app.

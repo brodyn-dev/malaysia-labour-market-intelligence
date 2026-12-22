@@ -22,6 +22,10 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 33) — Togol bahasa dan tema tunjuk kedua-dua pilihan
+
+- Butang atas jadi suis: EN | BM dan matahari | bulan, pilihan semasa diisi. Default kekal English + tema cerah. Versi 16.
+
 ## 2026-12-22 (sambungan 32) — Reka semula gambar snapshot
 
 - Gambar kongsi kini muat SEMUA keputusan (1 kad utama + sehingga 6 baris, gantikan had hero + 4). Latar navy, gelang peratus, warna hijau/koral ikut arah. Versi 15.
