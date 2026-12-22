@@ -22,6 +22,12 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 28) — Live di labourmarket.brodynhq.com
+
+- Domain sah di Vercel (CNAME di Cloudflare, DNS only). Dipush `c08e730` + `724882a`; audit CI lulus (CI guna `python -I`, jadi audit muat `make_pages.py` ikut path). Alamat lama 308 ke domain baru; 19 alamat/sitemap/robots 200, URL salah 404.
+- Belum disahkan: service worker (pasang sebagai app) di domain baru. Pelayar terbina gagal daftar ("unknown error fetching the script"), di localhost berjaya; semua fail shell 200. Uji di telefon sebenar.
+- Tinggal: pengguna hantar `https://labourmarket.brodynhq.com/sitemap.xml` di Search Console (property brodynhq.com).
+
 ## 2026-12-22 (sambungan 27) — Domain: labourmarket.brodynhq.com
 
 - Pengguna pilih `labourmarket.brodynhq.com` (DNS brodynhq.com di Cloudflare; property Search Console brodynhq.com dah ada). Alamat dalam tag, sitemap, robots, README ditukar; `vercel.json` redirect `malaysia-labour-market.vercel.app` ke domain baru.
