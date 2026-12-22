@@ -1210,6 +1210,15 @@ def formal_wages(t, tables, I, add):
                     "median_yoy_pct": r(pct(o["wages_median"], x["wages_median"]), 2) if o and o["wages_median"] else None})
     tables["an_formal_industry"] = ind
 
+    # What a ringgit of an earlier year buys now: latest monthly headline CPI over that year's average.
+    by_year = {}
+    for x in t["cpi_2d"]:
+        if x["division"] == "overall" and x["index"] is not None and x["date"][:4] >= "2000":
+            by_year.setdefault(x["date"][:4], []).append((x["date"], x["index"]))
+    latest_date, latest_index = max(max(v) for v in by_year.values())
+    tables["an_me_price_index"] = [{"year": int(y), "latest": latest_date, "factor": r(latest_index * len(v) / sum(i for _, i in v), 4)}
+                                   for y, v in sorted(by_year.items()) if len(v) == 12]
+
     # Sector by age (the file has five broad sectors plus "unclassified", which carries head counts but no median).
     S3 = "formal_wages_msic_age"
     sl = max(x["date"] for x in t[S3])

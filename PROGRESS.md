@@ -22,6 +22,12 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 31) — Dua perbandingan baru dalam Where do I stand
+
+- Mod gaji: (1) gaji tahun dulu vs harga (jadual `an_me_price_index`: CPI bulanan terkini / purata tahun tu, nasional), (2) orang seumur dalam sektor sama (pilih Sektor + umur). Versi 14.
+- Gambar kongsi muat hero + 4 kad sahaja: ikut susunan kad, jadi sijil/industri boleh tercicir bila semua diisi.
+- Banding ikut etnik sengaja tak dimasukkan dalam halaman peribadi.
+
 ## 2026-12-22 (sambungan 30) — Gaji formal ikut sektor dan umur
 
 - Halaman Gaji terperinci: kad pilih umur (bar 5 sektor) + jadual penuh. Jadual `an_formal_sector_age`, semakan A32 (jumlah sel = jumlah pekerja formal). Versi 13.
