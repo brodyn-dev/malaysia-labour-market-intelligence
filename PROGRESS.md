@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-22)
 
-- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 18 halaman (BM/EN, cerah/gelap, PWA): Ringkasan, Di mana kedudukan saya?, Pekerjaan, Gaji, Gaji terperinci, Gaji min lawan median, Harga, Negeri, Daerah, Parlimen dan DUN, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Penduduk dan tenaga buruh, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub kekal PRIVATE.
+- **Rebuild v2 siap dan live:** https://malaysia-labour-market.vercel.app (Vercel, awam). 18 halaman (BM/EN, cerah/gelap, PWA): Ringkasan, Di mana kedudukan saya?, Pekerjaan, Gaji, Gaji terperinci, Gaji min lawan median, Harga, Negeri, Daerah, Parlimen dan DUN, Produktiviti sektor, Ekonomi, Eksport dan pekerjaan, Penduduk, Penduduk dan tenaga buruh, Isi rumah dan kemiskinan, Kualiti data. Repo GitHub PUBLIC (disahkan 2026-12-22).
 - Fasa 1-6 siap (pipeline, semakan, analisis, laporan web, auto-update GitHub Actions, audit). Audit penuh CLEAN; 90 semakan data (0 gagal, 23 amaran).
 - Data terkini: lfs_month sampai **Oct 2026**. Lesen data: CC BY 4.0 (79 daripada 80 jadual disahkan; `productivity_annual_p14` belum). Fail Power BI lama ada di `archive/powerbi-v1/`.
 - **Jurang utama:** Sebahagian jadual analisis masih belum dipaparkan (baki: tiada halaman penting ketinggalan; `data_geo.js` kekal tidak dimuat oleh laman, jadual parlimen/DUN kini ada dalam `data.js` sebagai `an_con_*`) belum ada halaman. `data_geo.js` (daerah/parlimen/DUN penuh) masih tidak digunakan; halaman Daerah guna jadual ringkas dalam `data.js`.
@@ -21,6 +21,18 @@
 - Belum dibuat: pautan hubungi (GitHub Issues) di halaman About (audit larang URL literal dalam views.js); `docs/design-principles.md` lapuk; semakan BM oleh penutur asli; uji telefon sebenar, mod gelap slaid baharu; `docs/dosm-questions.md` (14 soalan) belum dihantar.
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
+
+## 2026-12-22 (sambungan 23) — Pratonton pautan dan pautan lapor ralat
+
+- `site/og.png` (dijana `analysis/make_og.py`, tiada angka) + tag Open Graph dalam `site/index.html`.
+- "Report a problem" di footer dan halaman About ke GitHub Issues. URL diletak dalam `<meta name="report-url">` sebab audit larang URL luar dalam JS. Versi aplikasi 6 -> 7.
+- Diuji pada emulasi fon (EN). Belum diuji: pratonton sebenar di WhatsApp/Facebook (hanya boleh selepas push).
+
+## 2026-12-22 (sambungan 22) — Semakan keselamatan, integriti dan kesihatan sebelum promosi
+
+- Lulus: header laman, tiada fail dalaman terdedah, fail live sama dengan repo, tiada token/emel peribadi dalam sejarah, tiada innerHTML/eval, input pengguna tidak dihantar, 18 halaman EN/BM tanpa ralat, CI audit penuh lulus, bina semula daripada DOSM sama tepat (0 gagal, 23 amaran).
+- Belum dibuat: tag Open Graph; secret scanning/push protection dan branch protection di GitHub; pautan lapor ralat.
+- Belum disahkan: service worker (gagal daftar dalam pelayar ujian terbina, perlu uji pada telefon); kemas kini berjadual belum pernah jalan ikut cron; DataModel dalam .pbix tidak dapat diimbas.
 
 ## 2026-12-22 (sambungan 21) — Poster kongsi: setiap kotak faham sendiri
 
