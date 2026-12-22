@@ -210,6 +210,9 @@ details.alt summary { font-size: var(--text-sm); }
 /* Overview closes with a card straight after a chart grid: give it the same gap as the grid. */
 .grid + .card { margin-top: var(--space-lg); }
 @media (max-width: 40rem) { .grid + .card { margin-top: var(--space-sm); } }
+.sl-you { margin: var(--space-sm) 0; padding: var(--space-sm) var(--space-md); border-left: 3px solid var(--color-accent); background: var(--color-paper-2); border-radius: var(--radius-md, 12px); color: var(--color-ink); font-weight: 500; }
+.story .hero-slide > .sl-you { grid-column: 1 / -1; }
+@media (min-width: 70rem) { .story .hero-slide:not(.k-rank) > .sl-you { grid-column: 1; } }
 .me-go { width: 100%; min-height: 3rem; border: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); font: inherit; font-weight: 600; cursor: pointer; }
 @media (min-width: 60rem) { .me-go { display: none; } }
 .seg { border: 0; padding: 0; margin: 0 0 var(--space-md); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
