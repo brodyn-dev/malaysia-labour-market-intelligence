@@ -669,7 +669,10 @@ def run_print(quick: bool) -> None:
 
 def check_pages() -> None:
     """The per-page HTML files, sitemap and robots.txt must be what make_pages.py writes from today's index.html."""
-    import make_pages
+    import importlib.util  # by path: CI runs "python -I", which leaves this folder off the import path
+    spec = importlib.util.spec_from_file_location("make_pages", Path(__file__).with_name("make_pages.py"))
+    make_pages = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(make_pages)
     stale = [p.name for p, text in make_pages.build().items() if not p.exists() or p.read_text(encoding="utf-8") != text]
     routes = set(re.findall(r'\{ id: "(\w+)", g: "', read(SITE / "views.js")))
     fails = ["out of date, run python analysis/make_pages.py: " + ", ".join(stale[:4])] if stale else []
