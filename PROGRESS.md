@@ -22,6 +22,12 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 21) — Poster kongsi: setiap kotak faham sendiri
+
+- Aduan user: orang luar tak faham ("unemployed, against 3.0%" tanpa nama tempat, "you", baris jawapan terpotong, kotak kosong).
+- Setiap kotak ada tajuk + ayat lengkap suara "saya" (`_viz.post`), jawapan dibalut 2 baris, 1-2 kotak sokongan jadi baris penuh dengan bar perbandingan (amaun yang ditaip tidak dicetak). Versi aplikasi 5 -> 6.
+- Diuji: poster lima mod dijana dalam pelayar (EN). Poster BM selepas perubahan ini belum dilihat.
+
 ## 2026-12-22 (sambungan 20) — Kongsi keputusan sebagai gambar (gaya Wrapped)
 
 - Permintaan user: ganti "Save as PDF" dengan "Share your result" sebagai gambar cantik untuk media sosial.
