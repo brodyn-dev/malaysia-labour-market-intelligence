@@ -30,6 +30,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 - Jangan campur siri bulanan, suku tahun dan tahunan dalam satu carta (lihat D07-D09). Tanda trend break Census (W03).
 - Semua angka dalam teks laporan dikira dari data, bukan ditaip tangan. Teks UI/komen/commit = English.
 - Jangan push atau tukar visibiliti repo tanpa user minta jelas.
+- Semua dataset `formal_wages*` hanya pekerja warganegara: label gaji formal mesti sebut "Malaysian citizens" / "warganegara".
 
 ## 5. Peraturan laman
 
@@ -37,6 +38,8 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 - Ubah fail laman: naikkan `?v=` dalam `site/index.html` DAN `VERSION` dalam `site/sw.js`, kemudian `python analysis/make_pages.py`.
 - Jangan edit tangan `site/<page>.html`, `sitemap.xml`, `robots.txt`.
 - Uji saiz telefon, BM, dan buka halaman terus (bukan hanya navigasi dalaman).
+- Istilah BM: "real" = **benar** (istilah DOSM, bukan "sebenar"); "after prices" = **selepas inflasi**; elak terjemahan perkataan demi perkataan.
+- Gambar kongsi (canvas): fon berbeza ikut peranti, jadi teks panjang mesti mengecil sampai muat (`fitLines` dalam `views.js`), jangan dipotong. Uji dengan fon lebar.
 
 ## 6. Legacy v1 (Power BI)
 
