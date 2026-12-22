@@ -22,6 +22,19 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 27) — Domain: labourmarket.brodynhq.com
+
+- Pengguna pilih `labourmarket.brodynhq.com` (DNS brodynhq.com di Cloudflare; property Search Console brodynhq.com dah ada). Alamat dalam tag, sitemap, robots, README ditukar; `vercel.json` redirect `malaysia-labour-market.vercel.app` ke domain baru.
+- JANGAN push sebelum domain ditambah di Vercel dan DNS resolve, kalau tak laman lama redirect ke alamat mati.
+
+## 2026-12-22 (sambungan 26) — Fasa 3: alamat sebenar, sitemap, tag Dataset
+
+- Alamat jadi `/pay`, `/jobs` (dulu `#/pay`); pautan lama `#/...` masih dibaca dan ditukar. Pautan carta: `/pay#c3`. `vercel.json`: `cleanUrls`.
+- `analysis/make_pages.py` jana `site/<halaman>.html`, `sitemap.xml`, `robots.txt` daripada `index.html`. WAJIB jalankan semula lepas ubah `index.html` (termasuk naik versi) atau senarai halaman; audit "page files and sitemap" akan gagal kalau tak.
+- `analysis/serve.py` = pratonton tempatan yang faham alamat bersih (launch.json guna ni). Tag JSON-LD Dataset di `/research`. Versi aplikasi 11.
+- Diuji tempatan: 19 halaman, back/forward, pautan lama, buka terus. Belum: atas Vercel (cleanUrls), audit pelayar penuh (CI).
+- Tinggal untuk pengguna: daftar di Google Search Console dan hantar sitemap.
+
 ## 2026-12-22 (sambungan 25) — Fasa 2: halaman "Untuk penyelidik" + pembetulan bug fasa 1
 
 - BUG (live pada versi 8): buka halaman terus, "Use this chart" tak keluar sebab `use.js` dimuat selepas `views.js` melukis. Susunan skrip dibetulkan. Pengajaran: uji dengan muat terus, bukan hanya navigasi.

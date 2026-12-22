@@ -29,7 +29,7 @@ survey with wages, consumer prices, household income, GDP, population and sector
 | Households and poverty | Household income, poverty and inequality |
 | Data quality | Every automated check with its result, and the list of source tables |
 
-Live: https://malaysia-labour-market.vercel.app
+Live: https://labourmarket.brodynhq.com
 
 Every chart has a data table beneath it. Every number in the text is computed from the data, never typed by hand
 (the audit enforces this).
@@ -56,7 +56,7 @@ Requires Python 3.10 or newer. No packages to install.
 ```powershell
 python -I analysis/build_data.py            # download and rebuild
 python -I analysis/build_data.py --offline  # rebuild from data/raw/ without network
-python -m http.server 8765 --directory site # then open http://localhost:8765
+python analysis/serve.py 8765           # then open http://localhost:8765
 python -m pip install -r analysis/requirements-audit.txt   # once, for the print-to-PDF checks (optional)
 python -I analysis/audit.py                 # full audit (needs Edge or Chrome for the browser part)
 python -I analysis/audit.py --static        # audit without the browser part

@@ -3,7 +3,7 @@
 Automated checks (`analysis/audit.py`) and emulation cannot replace this. Run it on the live site, tick what passes,
 and record the result in `PROGRESS.md` (date, device, software, what failed).
 
-Live site: https://malaysia-labour-market.vercel.app
+Live site: https://labourmarket.brodynhq.com
 
 ## A. Screen reader on a computer (NVDA, free, Windows; or Narrator)
 
