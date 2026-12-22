@@ -220,6 +220,7 @@ details.alt summary { font-size: var(--text-sm); }
 .share-go { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); width: 100%; }
 .share-main { min-height: 3rem; padding: 0 var(--space-xl); border: 0; border-radius: var(--radius-pill); background: #c8f169; color: #14182b; font: inherit; font-weight: 700; cursor: pointer; }
 .cite { margin: var(--space-2xs) 0 var(--space-xs); padding: var(--space-sm); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--color-paper-2); border-radius: var(--radius-md, 12px); font-size: var(--text-sm); }
+.src-list a, .dl-table .linkish { display: inline-block; min-width: 24px; min-height: 24px; line-height: 24px; }
 .src-list { columns: 16rem; padding-left: var(--space-lg); overflow-wrap: anywhere; }
 /* Phone: the name and its download are what matter. */
 @media (max-width: 40rem) { .dl-table tr > :nth-child(n+3) { display: none; } .dl-table th, .dl-table td { white-space: normal; overflow-wrap: anywhere; } }
