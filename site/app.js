@@ -283,7 +283,7 @@
     };
     cols.forEach((c) => head.append(h("th", { scope: "col", "aria-sort": "none", class: c === cols[0] ? "t" : "" }, h("button", { type: "button", onclick: () => { dir = key === c.key ? -dir : 1; key = c.key; render(); } }, c.label))));
     render();
-    return h("div", { class: "tablewrap", tabindex: "0", role: "region", "aria-label": opts.label || "" }, h("table", {}, h("thead", {}, head), body));
+    return h("div", { class: "tablewrap" + (opts.cls ? " " + opts.cls : ""), tabindex: "0", role: "region", "aria-label": opts.label || "" }, h("table", {}, h("thead", {}, head), body));
   };
 
   // ---------- shell: nav, footer, router
@@ -315,6 +315,7 @@
     exports: "M4 8h14l-3-3M20 16H6l3 3",
     people: "M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 10a2.5 2.5 0 100-5M21 19c0-2-1.5-3.5-4-4",
     workforce: "M12 3v9h9M12 3a9 9 0 109 9",
+    research: "M3 8l9-4 9 4-9 4zM7 10v6c3 2 7 2 10 0v-6M21 8v6",
     quality: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5L16 9.5",
     search: "M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5",
     sun: "M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
@@ -369,7 +370,7 @@
           h("p", { class: "foot-by" }, LM.t("Built by ", "Dibangunkan oleh "), h("strong", {}, "BRODYN | Business Intelligence & Analytics"))),
         h("div", { class: "foot-col" },
           h("div", { class: "foot-h" }, LM.t("Explore", "Terokai")),
-          h("ul", {}, nav("me", "Where do I stand?", "Di mana kedudukan saya?"), nav("about", "About and method", "Tentang dan kaedah"), nav("quality", "Data quality", "Kualiti data"), nav("about", "Install as an app", "Pasang sebagai aplikasi"),
+          h("ul", {}, nav("me", "Where do I stand?", "Di mana kedudukan saya?"), nav("about", "About and method", "Tentang dan kaedah"), nav("research", "For researchers", "Untuk penyelidik"), nav("quality", "Data quality", "Kualiti data"), nav("about", "Install as an app", "Pasang sebagai aplikasi"),
             h("li", {}, h("a", { href: LM.reportUrl(), target: "_blank", rel: "noopener" }, LM.t("Report a problem", "Laporkan masalah"))))),
         h("div", { class: "foot-col" },
           h("div", { class: "foot-h" }, LM.t("Data", "Data")),

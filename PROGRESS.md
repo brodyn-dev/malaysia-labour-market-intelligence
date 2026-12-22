@@ -22,6 +22,12 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 25) — Fasa 2: halaman "Untuk penyelidik" + pembetulan bug fasa 1
+
+- BUG (live pada versi 8): buka halaman terus, "Use this chart" tak keluar sebab `use.js` dimuat selepas `views.js` melukis. Susunan skrip dibetulkan. Pengajaran: uji dengan muat terus, bukan hanya navigasi.
+- Halaman `#/research`: cara petik (APA/BibTeX), takrif, kaveat, lesen, muat turun 152 jadual CSV, pautan 71 daripada 80 jadual sumber ke katalog OpenDOSM (9 tiada halaman, disemak 2026-12-22). Versi aplikasi 8 -> 9.
+- Diuji: EN dan tajuk BM, emulasi fon. Belum: telefon sebenar, mod gelap.
+
 ## 2026-12-22 (sambungan 24) — Penyelidik, fasa 1: "Guna carta ni"
 
 - `site/use.js` baru: setiap kad carta/jadual (kecuali halaman peribadi) ada CSV, PNG (dengan tajuk, sumber, tarikh, pautan), salin data, petikan APA, BibTeX, pautan terus `#/halaman/cN`. Versi aplikasi 7 -> 8.

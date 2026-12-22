@@ -219,6 +219,10 @@ details.alt summary { font-size: var(--text-sm); }
 .share-img { width: min(100%, 22rem); height: auto; border-radius: var(--radius-lg); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
 .share-go { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); width: 100%; }
 .share-main { min-height: 3rem; padding: 0 var(--space-xl); border: 0; border-radius: var(--radius-pill); background: #c8f169; color: #14182b; font: inherit; font-weight: 700; cursor: pointer; }
+.cite { margin: var(--space-2xs) 0 var(--space-xs); padding: var(--space-sm); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--color-paper-2); border-radius: var(--radius-md, 12px); font-size: var(--text-sm); }
+.src-list { columns: 16rem; padding-left: var(--space-lg); overflow-wrap: anywhere; }
+/* Phone: the name and its download are what matter. */
+@media (max-width: 40rem) { .dl-table tr > :nth-child(n+3) { display: none; } .dl-table th, .dl-table td { white-space: normal; overflow-wrap: anywhere; } }
 .use { margin-top: var(--space-xs); border-top: var(--rule-hair) solid var(--color-edge); }
 .use summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: var(--text-sm); font-weight: 500; color: var(--color-ink); }
 .use-btns { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
