@@ -16,7 +16,8 @@ Terms used in the Malay version of the site. Where possible they follow the word
 | Gini coefficient | Pekali Gini | OpenDOSM |
 | Caveat | Kaveat | OpenDOSM |
 | Median | Median | DOSM labour reports use "Median" (OpenDOSM household pages use "penengah"; the site keeps one term) |
-| Deflated / real values | Dilaraskan mengikut harga (selepas pelarasan harga) | Judgement: "nyahflasi" is not used by DOSM |
+| Real values | Benar (gaji benar, KDNK benar) | DOSM: "Gaji & Upah Benar" |
+| After prices / deflated | Selepas inflasi | Judgement: "selepas harga" read as a literal translation |
 | Intelligence (site title) | Analisis | Judgement: "perisikan" means spying; no DBP entry for "business intelligence" found |
 | Top / bottom tenth | Desil teratas / terbawah | Judgement (standard statistics term, not checked against DBP) |
 | Share (of a total) | Bahagian | "Kadar" is kept for rates only |

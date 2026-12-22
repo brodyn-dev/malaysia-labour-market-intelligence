@@ -23,7 +23,7 @@
 |---|---|
 | Kemas kini berjadual (02:17 UTC) belum pernah diperhatikan | Semak tab Actions; kalau 2026-12-23 masih tiada larian `schedule`, siasat |
 | Laluan commit bot dengan data DOSM baharu | Belum diuji |
-| Telefon sebenar: gambar kongsi, butang kongsi, pasang PWA/service worker; pembaca skrin; cetak | Belum diuji (`docs/manual-test.md`) |
+| Telefon sebenar: gambar kongsi (versi 21+ teks muat penuh?), butang kongsi, pasang PWA/service worker; pembaca skrin; cetak | Belum diuji (`docs/manual-test.md`) |
 | A04: "gaji sebenar" DOSM tersirat harga lain daripada CPI | Guna kiraan sendiri (nominal / CPI); jangan guna `wage.real_median.cagr_dosm_2015` atau `pvw.gap_pts_dosm` sebagai fakta |
 | Produktiviti (dinyahflasi GDP) vs gaji (CPI) tak setara sepenuhnya | Kaveat kekal |
 | D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan | Punca belum disahkan; jangan campur frekuensi |
@@ -33,9 +33,16 @@
 | `data.js` besar (~450KB mampat); BM tiada alamat sendiri | Boleh ditambah baik |
 | Semakan kod penuh (views/app/charts/build_data baris demi baris) | Separa |
 | `.pbix` DataModel belum diimbas; salinan sandaran lama di luar repo | Perlu keputusan user |
-| Semakan BM oleh penutur asli; `docs/design-principles.md` lapuk; `docs/dosm-questions.md` belum dihantar | Terbuka |
+| Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-questions.md` belum dihantar | Terbuka |
+| Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+## 2026-12-22 (sambungan 34) — Semakan silang ChatGPT, label warganegara, BM dan gambar kongsi
+
+- Semakan angka (contoh gaji pokok MB Selangor): ">95%" sah, daripada jalur gaji (95.29% bawah RM15,000, Jun 2026), bukan daripada median. Median sektor×umur dan median umur ialah dua jadual berbeza; boleh bernilai sama (65+: RM3,000).
+- Versi 17-23, semua live, audit CI lulus: label gaji formal sebut warganegara (17); bulan data pada gambar kongsi (18); teks BM dikemas, "benar" / "selepas inflasi" (19); label medan gaji lama (20); teks panjang pada gambar mengecil, bukan terputus, dan "65_above" jadi label (21); "kelayakan" dan "perubahan kuasa beli" (22); nota tiada angka berasingan Sarjana/PhD (23).
+- Belum: gambar versi 21+ belum disahkan pada telefon sebenar (diuji dengan fon lebar di PC); versi 22-23 tidak diuji dalam pelayar (teks sahaja). Sama ada "Ijazah" DOSM merangkumi Sarjana/PhD tidak diketahui.
 
 ## 2026-12-22 (tamat sesi) — Kemas kini dokumen
 
