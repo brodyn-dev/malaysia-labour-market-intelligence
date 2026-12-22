@@ -560,7 +560,10 @@
     g.fillStyle = lime; font(28, 700); spaced("MALAYSIA LABOUR MARKET", 72, 112, "5px");
     g.fillStyle = white; fit(t("Where do I stand?", "Di mana kedudukan saya?"), 72, 212, 936, 80);
     g.fillStyle = muted; font(28, 500); g.fillText(when, 72, 266);
-    font(26, 500); wrap(answers.join("  \u00b7  "), 72, 310, 936, 36, 2);
+    // Fonts differ between devices, so long text is made smaller until it fits instead of being cut off.
+    const fitLines = (txt, max, size, weight, rows) => { let z = size; font(z, weight); while (lines(txt, max).length > rows && z > 16) font(--z, weight); return z; };
+    const said = answers.join("  \u00b7  "), saidSize = fitLines(said, 936, 26, 500, 2);
+    wrap(said, 72, 310, 936, Math.round(saidSize * 1.4), 2);
 
     const [hero, ...others] = specs.slice(0, 7), count = others.length;
     const first = 385, bottom = 1720, gap = 28;
@@ -582,9 +585,10 @@
     g.fillStyle = hero.kind === "rank" ? white : toneOf(hero);
     fit(hero.big, cx, cy + 34, R * 1.55, 104);
     g.textAlign = "left";
-    g.fillStyle = white; font(44, 700);
+    g.fillStyle = white;
+    const heroSize = fitLines(hero.post[1], 440, 44, 700, 5), step = Math.round(heroSize * 1.27);
     const used = Math.min(lines(hero.post[1], 440).length, 5);
-    wrap(hero.post[1], 530, cy - (used * 56) / 2 + 40, 440, 56, 5);
+    wrap(hero.post[1], 530, cy - (used * step) / 2 + 40, 440, step, 5);
 
     if (count) {
       const y0 = top + heroH + gap;
@@ -667,10 +671,10 @@
   }
   const meAnswers = () => {
     const m = me, a = [], add = (label, val) => { if (val) a.push(`${label} ${val}`); };
-    if (m.mode === "pay") { add(t("monthly pay", "gaji bulanan"), m.pay && rm(meNum(m.pay) || 0)); add(t("state", "negeri"), m.state); add(t("age", "umur"), m.age); add(t("certificate", "sijil"), m.cert && lab(m.cert)); add(t("industry", "industri"), m.industry && lab(m.industry)); add(t("sector", "sektor"), m.sector && sectorName(m.sector)); add(t("earlier pay", "gaji dahulu"), m.thenPay && m.thenYear && `${rm(meNum(m.thenPay) || 0)} (${m.thenYear})`); }
+    if (m.mode === "pay") { add(t("monthly pay", "gaji bulanan"), m.pay && rm(meNum(m.pay) || 0)); add(t("state", "negeri"), m.state); add(t("age", "umur"), m.age && lab(m.age)); add(t("certificate", "sijil"), m.cert && lab(m.cert)); add(t("industry", "industri"), m.industry && lab(m.industry)); add(t("sector", "sektor"), m.sector && sectorName(m.sector)); add(t("earlier pay", "gaji dahulu"), m.thenPay && m.thenYear && `${rm(meNum(m.thenPay) || 0)} (${m.thenYear})`); }
     else if (m.mode === "house") { add(t("household income", "pendapatan isi rumah"), m.hh && rm(meNum(m.hh) || 0)); add(t("state", "negeri"), m.hhState); add(t("district", "daerah"), m.hhDistrict); }
-    else if (m.mode === "seek") { add(t("job search", "mencari kerja"), m.skTime && seekLabel(m.skTime)); add(t("age", "umur"), m.skAge); add(t("state", "negeri"), m.skState); add(t("district", "daerah"), m.skDistrict); }
-    else if (m.mode === "grad") { add(t("certificate", "sijil"), m.grCert && lab(m.grCert)); add(t("age", "umur"), m.grAge); add(t("state", "negeri"), m.grState); }
+    else if (m.mode === "seek") { add(t("job search", "mencari kerja"), m.skTime && seekLabel(m.skTime)); add(t("age", "umur"), m.skAge && lab(m.skAge)); add(t("state", "negeri"), m.skState); add(t("district", "daerah"), m.skDistrict); }
+    else if (m.mode === "grad") { add(t("certificate", "sijil"), m.grCert && lab(m.grCert)); add(t("age", "umur"), m.grAge && lab(m.grAge)); add(t("state", "negeri"), m.grState); }
     else if (m.mode === "self") add(t("work type", "jenis kerja"), m.sfGroup && lab(m.sfGroup));
     return a;
   };
