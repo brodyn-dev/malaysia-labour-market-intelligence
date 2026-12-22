@@ -178,6 +178,23 @@
     return p[0] === "below" ? t(`Below ${rm(p[1])}`, `Bawah ${rm(p[1])}`) : p[1] === "plus" ? t(`${rm(p[0])} and over`, `${rm(p[0])} ke atas`) : t(`${rm(p[0])} to ${rm(p[1])}`, `${rm(p[0])} hingga ${rm(p[1])}`);
   };
 
+  // ---------- formal pay by sector and age
+  const sectorName = (k) => ({ agriculture: t("Agriculture", "Pertanian"), mining: t("Mining", "Perlombongan"), manufacturing: t("Manufacturing", "Pembuatan"), construction: t("Construction", "Pembinaan"), services: t("Services", "Perkhidmatan") }[k] || lab(k));
+  const ageOrder = () => [...new Set(LM.rows("an_formal_sector_age").map((r) => r.age))].sort((a, b) => (parseInt(a.replace(/\D*/, ""), 10) - parseInt(b.replace(/\D*/, ""), 10)) || (a.startsWith("below") ? -1 : b.startsWith("below") ? 1 : 0));
+  function sectorByAge() {
+    const rows = LM.rows("an_formal_sector_age"), ages = ageOrder(), out = h("div", {});
+    const draw = (age) => out.replaceChildren(LM.bars(rows.filter((r) => r.age === age).map((r) => ({ label: sectorName(r.sector), value: r.median })).sort((a, b) => b.value - a.value), { fmt: (x) => n(x, 0), valueLabel: t(`Median pay, RM, age ${lab(age)}`, `Gaji median, RM, umur ${lab(age)}`), title: t(`Formal median pay by sector, age ${lab(age)} (RM)`, `Gaji median formal mengikut sektor, umur ${lab(age)} (RM)`) }));
+    const first = ages[ages.findIndex((a) => a.startsWith("below")) + 2] || ages[0];
+    const pick = h("select", { id: "sector-age", onchange: (e) => { draw(e.target.value); LM.flushMount(); } }, ages.map((a) => h("option", { value: a, selected: a === first ? "selected" : null }, lab(a))));
+    draw(first);
+    return h("div", {}, h("p", {}, h("label", { for: "sector-age" }, t("Age group ", "Kumpulan umur ")), pick), out);
+  }
+  function sectorAgeGrid() {
+    const rows = LM.rows("an_formal_sector_age"), sectors = [...new Set(rows.map((r) => r.sector))];
+    const data = ageOrder().map((age, i) => ({ i, age: lab(age), ...Object.fromEntries(sectors.map((s) => [s, (rows.find((r) => r.age === age && r.sector === s) || {}).median])) }));
+    return LM.sortTable([{ key: "i", label: t("Age", "Umur"), fmt: (i) => data[i].age }, ...sectors.map((s) => ({ key: s, label: sectorName(s), fmt: (x) => (x == null ? "—" : n(x, 0)) }))], data, { label: t("Formal median pay by sector and age", "Gaji median formal mengikut sektor dan umur"), sort: "i", dir: 1 });
+  }
+
   function wages() {
     const f = (d) => (x) => (x == null ? "—" : n(x, d));
     const rm0 = (x) => n(x, 0);
@@ -215,6 +232,10 @@
           LM.bars(ageGap, { fmt: (x) => n(x, 2), title: t("Women's median pay as a share of men's, by age", "Gaji median wanita sebagai nisbah gaji lelaki, mengikut umur") }),
           t("Groups are not adjusted for hours, experience or job type, so a ratio below 1 is a gap, not proof of unequal pay for equal work.", "Kumpulan tidak dilaraskan untuk jam, pengalaman atau jenis kerja, maka nisbah di bawah 1 ialah jurang, bukan bukti gaji tidak sama untuk kerja sama.")),
         card(t("Formal pay by industry", "Gaji formal mengikut industri"), t(`Median monthly pay of formal-sector employees, ${LM.pd("formal.industry.highest")}; manufacturing and services industries only.`, `Gaji bulanan median pekerja sektor formal, ${LM.pd("formal.industry.highest")}; hanya industri pembuatan dan perkhidmatan.`), LM.bars(ind, { fmt: rm0, title: t("Formal median pay by industry (RM)", "Gaji median formal mengikut industri (RM)") })),
+        card(t("Formal pay by sector: pick an age", "Gaji formal mengikut sektor: pilih umur"), t(`Median monthly pay of formal-sector employees, ${LM.pd("formal.sector_age.start_highest")}.`, `Gaji bulanan median pekerja sektor formal, ${LM.pd("formal.sector_age.start_highest")}.`), sectorByAge(),
+          t("These are different people at each age today, not one person's pay over a career. Sectors are broad and differ greatly in size.", "Ini orang berbeza pada setiap umur sekarang, bukan gaji seorang sepanjang kerjaya. Sektor adalah luas dan saiznya jauh berbeza.") + " " + t(`Mining is ${v("formal.sector_age.mining_share", 1)}% of formal employees.`, `Perlombongan ialah ${v("formal.sector_age.mining_share", 1)}% daripada pekerja formal.`)),
+        card(t("Formal pay by sector and age", "Gaji formal mengikut sektor dan umur"), t("Median monthly pay in RM for every age group.", "Gaji bulanan median dalam RM bagi setiap kumpulan umur."), sectorAgeGrid(),
+          t(`${v("formal.sector_age.unclassified_share", 1)}% of formal employees have no sector recorded and are left out.`, `${v("formal.sector_age.unclassified_share", 1)}% pekerja formal tiada sektor direkodkan dan tidak dimasukkan.`), true),
         card(t("Formal pay by sex, age and ethnicity", "Gaji formal mengikut jantina, umur dan etnik"), "", LM.sortTable([
           { key: "dim_label", label: t("Group", "Kumpulan") }, { key: "cat_label", label: t("Category", "Kategori") }, { key: "employees", label: t("Employees", "Pekerja"), fmt: f(0) },
           { key: "median", label: t("Median RM", "Median RM"), fmt: f(0) }, { key: "median_yoy_pct", label: t("Change vs year ago %", "Perubahan setahun %"), fmt: f(1) }], demo, { label: t("Formal pay by group", "Gaji formal mengikut kumpulan") }),

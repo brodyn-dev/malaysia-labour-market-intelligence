@@ -257,6 +257,10 @@ formal.employees.yoy_pct,formal_wages,3.26,,%,2026-06,"formal_wages_percentile,f
 formal.share_below_2000.latest,formal_wages,26.9,,%,2026-06,"formal_wages_percentile,formal_wages_band",
 formal.share_below_2000.first,formal_wages,37.37,,%,2022-01,"formal_wages_percentile,formal_wages_band",
 formal.share_10000_plus.latest,formal_wages,9.48,,%,2026-06,"formal_wages_percentile,formal_wages_band",
+formal.sector_age.start_highest,formal_wages,4000.0,mining,RM,2026-06,formal_wages_msic_age,Age 25-29.
+formal.sector_age.start_lowest,formal_wages,2064.0,agriculture,RM,2026-06,formal_wages_msic_age,Age 25-29.
+formal.sector_age.unclassified_share,formal_wages,5.6393,,%,2026-06,"formal_wages_msic_age,formal_wages",
+formal.sector_age.mining_share,formal_wages,0.5377,,%,2026-06,"formal_wages_msic_age,formal_wages",
 formal.industry.highest,formal_wages,6400.0,finance_insurance,RM,2026-06,formal_wages_msic,
 formal.industry.lowest,formal_wages,2064.0,food_accommodation,RM,2026-06,formal_wages_msic,
 formal.industry.largest,formal_wages,1486831.0,wholesale_retail,persons,2026-06,formal_wages_msic,

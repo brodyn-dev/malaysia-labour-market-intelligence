@@ -1209,6 +1209,34 @@ def formal_wages(t, tables, I, add):
         ind.append({"sector": sec, "industry": name, "date": fl, "employees": x["employees"], "median": x["wages_median"],
                     "median_yoy_pct": r(pct(o["wages_median"], x["wages_median"]), 2) if o and o["wages_median"] else None})
     tables["an_formal_industry"] = ind
+
+    # Sector by age (the file has five broad sectors plus "unclassified", which carries head counts but no median).
+    S3 = "formal_wages_msic_age"
+    sl = max(x["date"] for x in t[S3])
+    sprev = add_months(sl, -12)
+    old3 = {(x["sector"], x["age"]): x for x in t[S3] if x["date"] == sprev}
+    cells = [x for x in t[S3] if x["date"] == sl]
+    grid = []
+    for x in sorted(cells, key=lambda x: (x["sector"], x["age"])):
+        if x["sector"] == "unclassified" or x["wages_median"] is None:
+            continue
+        o = old3.get((x["sector"], x["age"]))
+        grid.append({"sector": x["sector"], "age": x["age"], "date": sl, "employees": x["employees"], "median": x["wages_median"],
+                     "median_yoy_pct": r(pct(o["wages_median"], x["wages_median"]), 2) if o and o["wages_median"] else None})
+    tables["an_formal_sector_age"] = grid
+    start = [x for x in grid if x["age"] == "25-29"]
+    for kind, fn in (("highest", max), ("lowest", min)):
+        z = fn(start, key=lambda x: x["median"])
+        I(f"formal.sector_age.start_{kind}", "formal_wages", z["median"], "RM", ym(sl), S3, label=z["sector"], note="Age 25-29.")
+    total = next(x["employees"] for x in t["formal_wages"] if x["date"] == sl and x["sex"] == "both" and x["ethnicity"] == "overall" and x["age"] == "overall")
+    summed = sum(x["employees"] for x in cells)
+    loose = sum(x["employees"] for x in cells if x["sector"] == "unclassified")
+    I("formal.sector_age.unclassified_share", "formal_wages", 100 * loose / total, "%", ym(sl), S3 + ",formal_wages")
+    mine = sum(x["employees"] for x in cells if x["sector"] == "mining")
+    I("formal.sector_age.mining_share", "formal_wages", 100 * mine / total, "%", ym(sl), S3 + ",formal_wages")
+    off = abs(summed / total - 1) > 0.005
+    add("A32", "analysis", "warning" if off else "info", "warn" if off else "pass", "Sector-by-age head counts add up to all formal employees",
+        f"Latest month: the sector and age cells sum to {summed:,.0f} against {total:,.0f} formal employees ({100 * loose / total:.1f}% are in an unclassified sector with no median).")
     hi, lo = max(ind, key=lambda x: x["median"]), min(ind, key=lambda x: x["median"])
     I("formal.industry.highest", "formal_wages", hi["median"], "RM", ym(fl), "formal_wages_msic", label=hi["industry"])
     I("formal.industry.lowest", "formal_wages", lo["median"], "RM", ym(fl), "formal_wages_msic", label=lo["industry"])

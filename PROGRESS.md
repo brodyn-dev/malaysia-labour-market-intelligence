@@ -22,6 +22,11 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 30) — Gaji formal ikut sektor dan umur
+
+- Halaman Gaji terperinci: kad pilih umur (bar 5 sektor) + jadual penuh. Jadual `an_formal_sector_age`, semakan A32 (jumlah sel = jumlah pekerja formal). Versi 13.
+- Had: 5 sektor luas sahaja (bukan industri terperinci), tiada median untuk "unclassified" (~6%), perbezaan umur bukan laluan kerjaya.
+
 ## 2026-12-22 (sambungan 29) — Audit penuh; 4 perkara "perlu baiki" dah dibaiki
 
 - Dibaiki dan diuji tempatan (versi 12): lompatan bila tukar bahasa/tema, start_url manifest, tajuk Gaji sebut "since 2015", had dalam README.
