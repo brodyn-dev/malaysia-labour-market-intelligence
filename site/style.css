@@ -207,6 +207,9 @@ details.alt summary { font-size: var(--text-sm); }
 .linkish { background: none; border: 0; padding: var(--space-2xs) 0; min-height: 24px; font: inherit; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 0.15em; cursor: pointer; }
 .linkish:hover { text-decoration-thickness: 2px; }
 .me-out { display: grid; gap: var(--space-md); }
+/* Overview closes with a card straight after a chart grid: give it the same gap as the grid. */
+.grid + .card { margin-top: var(--space-lg); }
+@media (max-width: 40rem) { .grid + .card { margin-top: var(--space-sm); } }
 .me-go { width: 100%; min-height: 3rem; border: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); font: inherit; font-weight: 600; cursor: pointer; }
 @media (min-width: 60rem) { .me-go { display: none; } }
 .seg { border: 0; padding: 0; margin: 0 0 var(--space-md); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }

@@ -22,6 +22,11 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 18) — Overview: kotak "Read this first" bercantum dengan kotak atas
+
+- Punca: kad `details.limits` diletak terus selepas grid carta, jarak 0. Peraturan `.grid + .card` ditambah dalam `site/style.css`. Versi aplikasi 2 -> 3.
+- Diuji dalam pelayar: jarak 24px pada lebar tablet (846px).
+
 ## 2026-12-22 (sambungan 17) — "Di mana kedudukan saya?": buang auto-scroll pada fon
 
 - Aduan user: baru isi gaji, halaman dah scroll ke bawah; nak isi kotak pilihan kena scroll naik semula.
