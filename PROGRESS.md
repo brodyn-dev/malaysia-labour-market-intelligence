@@ -28,6 +28,8 @@ _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 - Halaman `#/research`: cara petik (APA/BibTeX), takrif, kaveat, lesen, muat turun 152 jadual CSV, pautan 71 daripada 80 jadual sumber ke katalog OpenDOSM (9 tiada halaman, disemak 2026-12-22). Versi aplikasi 8 -> 9.
 - Diuji: EN dan tajuk BM, emulasi fon. Belum: telefon sebenar, mod gelap.
 
+- Susulan: CI audit gagal (sasaran sentuh pautan sumber 17px); dibesarkan ke 24px, versi 10. `audit.py --quick` pada PC ni tak sampai ke semakan ini, jadi tengok CI selepas push.
+
 ## 2026-12-22 (sambungan 24) — Penyelidik, fasa 1: "Guna carta ni"
 
 - `site/use.js` baru: setiap kad carta/jadual (kecuali halaman peribadi) ada CSV, PNG (dengan tajuk, sumber, tarikh, pautan), salin data, petikan APA, BibTeX, pautan terus `#/halaman/cN`. Versi aplikasi 7 -> 8.
