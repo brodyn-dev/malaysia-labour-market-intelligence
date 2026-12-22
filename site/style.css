@@ -213,6 +213,12 @@ details.alt summary { font-size: var(--text-sm); }
 .sl-you { margin: var(--space-sm) 0; padding: var(--space-sm) var(--space-md); border-left: 3px solid var(--color-accent); background: var(--color-paper-2); border-radius: var(--radius-md, 12px); color: var(--color-ink); font-weight: 500; }
 .story .hero-slide > .sl-you { grid-column: 1 / -1; }
 @media (min-width: 70rem) { .story .hero-slide:not(.k-rank) > .sl-you { grid-column: 1; } }
+/* The share picture replaces the text tiles on screen; paper keeps the tiles. */
+@media screen { .story .summary:has(.share) > :not(.share) { display: none; } }
+.share { display: grid; justify-items: center; gap: var(--space-sm); text-align: center; }
+.share-img { width: min(100%, 22rem); height: auto; border-radius: var(--radius-lg); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
+.share-go { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); width: 100%; }
+.share-main { min-height: 3rem; padding: 0 var(--space-xl); border: 0; border-radius: var(--radius-pill); background: #c8f169; color: #14182b; font: inherit; font-weight: 700; cursor: pointer; }
 .me-go { width: 100%; min-height: 3rem; border: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); font: inherit; font-weight: 600; cursor: pointer; }
 @media (min-width: 60rem) { .me-go { display: none; } }
 .seg { border: 0; padding: 0; margin: 0 0 var(--space-md); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
@@ -420,7 +426,6 @@ details.more p { margin: var(--space-2xs) 0 0; max-width: 70ch; }
 .sum-meter { width: 100%; max-width: 32rem; height: 10px; margin-top: var(--space-sm); }
 .sum-meter .tr { fill: var(--color-on-deep-dim); fill-opacity: 0.3; } .sum-meter .fl { fill: var(--color-on-deep); }
 .sum-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-top: var(--space-xs); }
-.sum-go { grid-column: auto; grid-row: auto; justify-self: start; border: 0; font: inherit; font-weight: 500; cursor: pointer; }
 @media print {
   .story { display: flex; flex-direction: column; }
   .story .slide, .me .story .slide[hidden], .me .story .summary[hidden] { display: block !important; min-height: 0; }
@@ -430,7 +435,7 @@ details.more p { margin: var(--space-2xs) 0 0; max-width: 70ch; }
   .sum-tile { background: transparent; border: 1px solid var(--color-rule-2); }
   .sum-meter .tr { fill: var(--color-ink); } .sum-meter .fl { fill: var(--color-accent); }
   .hero-slide { display: block; }
-  .sum-go, .story-nav, .story-bar { display: none; }
+  .share, .story-nav, .story-bar { display: none; }
   .me { display: block; }
   .me > :not(.me-out) { display: none; }
 }

@@ -486,20 +486,79 @@
       h("div", { class: "sl-vis" }, vis),
       h("div", { class: "sl-more" }, ...tail, more([p.desc, p.note])));
   }
+  // The shareable picture: a 9:16 poster drawn on a canvas in the browser. It carries the comparisons only, never the typed amount.
+  function mePoster(specs, answers, when) {
+    const W = 1080, H = 1920, cv = document.createElement("canvas"), g = cv.getContext("2d");
+    cv.width = W; cv.height = H;
+    const face = getComputedStyle(document.body).fontFamily, font = (size, weight = 700) => { g.font = `${weight} ${size}px ${face}`; };
+    const ink = "#14182b", paper = "#ffffff", lime = "#c8f169", tints = ["#ff8a65", "#b8a4ff", "#7fd4ff", "#ffd166"];
+    const box = (x, y, w, hh, r, fill) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + hh, r); g.arcTo(x + w, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fillStyle = fill; g.fill(); };
+    const circle = (x, y, r, fill) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); };
+    const fit = (txt, x, y, max, size) => { let z = size; font(z, 800); while (g.measureText(txt).width > max && z > 30) font(z -= 4, 800); g.fillText(txt, x, y); };
+    const wrap = (txt, x, y, max, line, rows) => {
+      const out = [""];
+      for (const w of String(txt).split(" ")) { const next = (out[out.length - 1] + " " + w).trim(); if (g.measureText(next).width > max && out[out.length - 1]) out.push(w); else out[out.length - 1] = next; }
+      out.slice(0, rows).forEach((l, i) => g.fillText(i === rows - 1 && out.length > rows ? l + "…" : l, x, y + i * line));
+    };
+    g.fillStyle = ink; g.fillRect(0, 0, W, H);
+    circle(990, 90, 230, "#ff5d8f"); circle(1080, 250, 120, "#7b5cff"); circle(30, 1900, 210, "#7b5cff");
+    g.textBaseline = "alphabetic"; g.textAlign = "left";
+    g.fillStyle = lime; font(32); g.fillText("MALAYSIA LABOUR MARKET", 60, 110);
+    g.fillStyle = paper; font(84, 800); g.fillText(t("Where do I stand?", "Di mana saya?"), 60, 215);
+    g.fillStyle = "#c9cede"; font(32, 500); g.fillText(when, 60, 270);
+    fit(answers.join("  \u00b7  "), 60, 320, 960, 32);
+    const [hero, ...rest] = specs, others = rest.slice(0, 4), heroH = others.length ? 620 : 1320;
+    box(60, 360, 960, heroH, 56, lime);
+    g.fillStyle = ink; fit(hero.big, 110, 660, 860, 280);
+    font(50, 600); wrap(hero.cap, 110, 750, 860, 62, 3);
+    if (hero.kind === "rank") { box(110, 915, 860, 30, 15, "#14182b2e"); box(110, 915, Math.max(30, 8.6 * hero.pct), 30, 15, ink); }
+    const rows = Math.ceil(others.length / 2), th = rows === 1 ? 700 : 340;
+    others.forEach((sp, i) => {
+      const alone = i === others.length - 1 && others.length % 2 === 1, x = 60 + (i % 2) * 490, y = 1010 + Math.floor(i / 2) * 360, w = alone ? 960 : 470;
+      box(x, y, w, th, 44, tints[i]);
+      g.fillStyle = ink; fit(sp.big, x + 36, y + 130, w - 72, 100);
+      font(34, 600); wrap(sp.cap, x + 36, y + 192, w - 72, 42, 4);
+    });
+    g.fillStyle = paper; font(40, 600); g.fillText(t("Find where you stand", "Cari kedudukan anda"), 60, 1780);
+    g.fillStyle = lime; fit(location.host, 60, 1836, 960, 46);
+    g.fillStyle = "#c9cede"; font(26, 500); g.fillText(t("Estimates from DOSM open data. Not advice.", "Anggaran daripada data terbuka DOSM. Bukan nasihat."), 60, 1884);
+    return cv;
+  }
+  function meShare(specs, answers, when) {
+    const img = h("img", { class: "share-img", width: "1080", height: "1920", alt: t("Your result as a picture: ", "Keputusan anda sebagai gambar: ") + specs.slice(0, 5).map((sp) => `${sp.big} ${sp.cap}`).join("; ") });
+    const note = h("p", { class: "sum-d", role: "status" }, t("The amount you typed is not written on the picture, but it does show how you compare.", "Jumlah yang anda taip tidak ditulis pada gambar, tetapi ia menunjukkan bagaimana anda berbanding."));
+    let file, url;
+    const save = () => { if (!url) return; const a = h("a", { href: url, download: "where-do-i-stand.png" }); document.body.append(a); a.click(); a.remove(); };
+    const share = async () => {
+      if (!file) return;
+      if (!(navigator.canShare && navigator.canShare({ files: [file] }))) { save(); note.textContent = t("This browser cannot share pictures directly, so it was saved. Post it from your gallery or downloads.", "Pelayar ini tidak boleh kongsi gambar terus, jadi ia disimpan. Muat naik dari galeri atau muat turun anda."); return; }
+      try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== "AbortError") save(); }
+    };
+    // Drawn when the slide is first opened, so the file is ready before the button is pressed (sharing needs a fresh tap).
+    const draw = () => {
+      if (img.src) return;
+      const cv = mePoster(specs, answers, when);
+      img.src = cv.toDataURL("image/png");
+      cv.toBlob((b) => { file = new File([b], "where-do-i-stand.png", { type: "image/png" }); url = URL.createObjectURL(b); }, "image/png");
+    };
+    return { draw, el: h("div", { class: "share" }, img,
+      h("div", { class: "share-go" }, h("button", { type: "button", class: "share-main", onclick: share }, t("Share your result", "Kongsi keputusan anda")), h("button", { type: "button", class: "tool", onclick: save }, t("Save picture", "Simpan gambar"))), note) };
+  }
   function meStory(cards, answers) {
     const slides = cards.map(meSlide);
     const specs = cards.map((c) => c._viz).filter(Boolean);
     const when = new Date().toLocaleDateString(LM.lang === "ms" ? "ms-MY" : "en-GB", { year: "numeric", month: "long", day: "numeric" });
     const MW = 100, MH = 8, meter = (pct) => svgEl("svg", { class: "sum-meter", viewBox: `0 0 ${MW} ${MH}`, "aria-hidden": "true", focusable: "false" }, svgEl("rect", { class: "tr", x: 0, y: 0, width: MW, height: MH, rx: MH / 2 }), svgEl("rect", { class: "fl", x: 0, y: 0, width: Math.max(MH / 2, pct), height: MH, rx: MH / 2 }));
     const tile = (sp, i) => h("div", { class: "sum-tile" + (i === 0 ? " first" : "") + (sp.tone ? " tone-" + sp.tone : "") }, h("div", { class: "sum-big" }, sp.big), h("div", { class: "sum-cap" }, sp.cap), sp.kind === "rank" ? meter(sp.pct) : "");
+    const poster = specs.length ? meShare(specs, answers.filter((a) => !a.includes("RM ")), when) : null;
     const summary = h("section", { class: "slide summary" },
+      poster ? poster.el : "",
       h("div", { class: "sum-k" }, t(`Your snapshot, ${when}`, `Ringkasan anda, ${when}`)),
       answers.length ? h("div", { class: "ans-list" }, answers.map((a) => h("span", { class: "ans" }, a))) : "",
       specs.length ? h("div", { class: "sum-grid" }, specs.map(tile)) : h("div", { class: "sum-big" }, t("No comparison yet", "Belum ada perbandingan")),
       specs.length === 1 ? h("p", { class: "sum-d" }, t("Fill in the optional boxes to add more.", "Isi kotak pilihan untuk tambah lagi.")) : "",
       h("div", { class: "sum-foot" },
-        h("p", { class: "sum-d" }, t("Estimates from DOSM data; not advice. Computed in your browser.", "Anggaran daripada data DOSM; bukan nasihat. Dikira dalam pelayar anda.")),
-        h("button", { type: "button", class: "cta-go sum-go", onclick: () => window.print() }, t("Save as PDF", "Simpan sebagai PDF"))));
+        h("p", { class: "sum-d" }, t("Estimates from DOSM data; not advice. Computed in your browser.", "Anggaran daripada data DOSM; bukan nasihat. Dikira dalam pelayar anda."))));
     const all = [...slides, summary];
     let i = 0;
     const status = h("span", { class: "story-n", role: "status" });
@@ -513,6 +572,7 @@
       status.textContent = t(`${i + 1} of ${all.length}`, `${i + 1} daripada ${all.length}`);
       back.disabled = i === 0; next.disabled = i === all.length - 1;
       LM.flushMount();
+      if (poster && all[i] === summary) poster.draw();
       // On a phone a slide can be taller than the screen: bring the next one back to its top.
       if (user && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
     }
@@ -563,7 +623,7 @@
       const r0 = q.dims.find((r) => r.dimension === dim && r.category === q[key]);
       if (r0) out.push(meCompare(title,
         t(`${lab(q[key])} (${n(r0.recipients_k, 0)} thousand employees): median pay ${rm(r0.median)}. Your pay is ${meGap(x, r0.median)} this median.`, `${lab(q[key])} (${n(r0.recipients_k, 0)} ribu pekerja): gaji median ${rm(r0.median)}. Gaji anda ${meGap(x, r0.median)} median ini.`),
-        x, r0.median, t("Group median", "Median kumpulan"),
+        x, r0.median, key === "cert" ? t("Education median", "Median pendidikan") : t("Industry median", "Median industri"),
         t(`DOSM Salaries and Wages Survey, ${String(r0.date).slice(0, 4)}. A different source and year from the position above, so the two are not exactly comparable.`, `Survei Gaji dan Upah DOSM, ${String(r0.date).slice(0, 4)}. Sumber dan tahun berbeza daripada kedudukan di atas, jadi kedua-duanya tidak setara sepenuhnya.`)));
     }
     return out;

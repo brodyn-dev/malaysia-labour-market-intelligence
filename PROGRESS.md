@@ -22,6 +22,13 @@
 
 _Entri lama (sebelum sambungan 9) ada dalam `docs/PROGRESS-ARCHIVE.md`._
 
+## 2026-12-22 (sambungan 20) — Kongsi keputusan sebagai gambar (gaya Wrapped)
+
+- Permintaan user: ganti "Save as PDF" dengan "Share your result" sebagai gambar cantik untuk media sosial.
+- Slaid ringkasan kini papar poster 9:16 (1080x1920, canvas dalam pelayar), butang Share (Web Share, fallback simpan) dan Save picture. Butang PDF pada slaid dibuang (butang cetak di atas masih ada). Versi aplikasi 4 -> 5.
+- Privasi: jumlah RM yang ditaip tidak ditulis pada gambar (peratus perbandingan masih ada). Negeri/umur/sijil/industri ditulis.
+- Diuji pada emulasi fon (EN dan BM). Belum diuji: helaian share pada telefon sebenar (iOS/Android), butang simpan.
+
 ## 2026-12-22 (sambungan 19) — Kad keputusan lebih personal
 
 - Aduan user: sesetengah kad sekadar papar data. Punca tambahan: ayat penerangan tersembunyi dalam "Notes".
