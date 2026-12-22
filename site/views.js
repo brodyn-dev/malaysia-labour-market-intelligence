@@ -529,67 +529,87 @@
       h("div", { class: "sl-more" }, ...tail, more([p.desc, p.note])));
   }
   // The shareable picture: a 9:16 poster drawn on a canvas in the browser. It carries the comparisons only, never the typed amount.
+  // One headline figure, then every other result as a row, so nothing is left out however many boxes were filled.
   function mePoster(specs, answers, when) {
     const W = 1080, H = 1920, cv = document.createElement("canvas"), g = cv.getContext("2d");
     cv.width = W; cv.height = H;
     const face = getComputedStyle(document.body).fontFamily, font = (size, weight = 700) => { g.font = `${weight} ${size}px ${face}`; };
-    const ink = "#14182b", paper = "#ffffff", lime = "#c8f169", tints = ["#ff8a65", "#b8a4ff", "#7fd4ff", "#ffd166"];
-    const box = (x, y, w, hh, r, fill) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + hh, r); g.arcTo(x + w, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fillStyle = fill; g.fill(); };
-    const circle = (x, y, r, fill) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); };
-    const fit = (txt, x, y, max, size) => { let z = size; font(z, 800); while (g.measureText(txt).width > max && z > 30) font(z -= 4, 800); g.fillText(txt, x, y); };
+    const white = "#f7f8fc", muted = "#a3abc4", line = "#ffffff1f", lime = "#c8f169", coral = "#ff9b7a";
+    const toneOf = (sp) => (sp.tone === "up" ? lime : sp.tone === "down" ? coral : white);
+    const shape = (x, y, w, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + hh, r); g.arcTo(x + w, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    const box = (x, y, w, hh, r, fill) => { shape(x, y, w, hh, r); g.fillStyle = fill; g.fill(); };
+    const panel = (x, y, w, hh) => { box(x, y, w, hh, 40, "#ffffff0d"); shape(x, y, w, hh, 40); g.strokeStyle = line; g.lineWidth = 2; g.stroke(); };
+    const glow = (x, y, r, color) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, color + "55"); gr.addColorStop(1, color + "00"); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+    const spaced = (txt, x, y, gap) => { g.letterSpacing = gap; g.fillText(txt, x, y); g.letterSpacing = "0px"; };
+    const fit = (txt, x, y, max, size) => { let z = size; font(z, 800); while (g.measureText(txt).width > max && z > 24) font(z -= 2, 800); g.fillText(txt, x, y); };
     const lines = (txt, max) => {
       const out = [""];
       for (const w of String(txt).split(" ")) { const next = (out[out.length - 1] + " " + w).trim(); if (g.measureText(next).width > max && out[out.length - 1]) out.push(w); else out[out.length - 1] = next; }
       return out;
     };
-    const wrap = (txt, x, y, max, line, rows) => {
+    // Draws up to `rows` lines and returns how many were used.
+    const wrap = (txt, x, y, max, step, rows) => {
       const out = lines(txt, max);
-      out.slice(0, rows).forEach((l, i) => g.fillText(i === rows - 1 && out.length > rows ? l + "…" : l, x, y + i * line));
+      out.slice(0, rows).forEach((l, i) => g.fillText(i === rows - 1 && out.length > rows ? l + "…" : l, x, y + i * step));
+      return Math.min(out.length, rows);
     };
-    g.fillStyle = ink; g.fillRect(0, 0, W, H);
-    circle(990, 90, 230, "#ff5d8f"); circle(1080, 250, 120, "#7b5cff"); circle(30, 1900, 210, "#7b5cff");
+    const bg = g.createLinearGradient(0, 0, W * 0.4, H); bg.addColorStop(0, "#171c34"); bg.addColorStop(1, "#0a0d18");
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    glow(1040, 60, 640, "#7b5cff"); glow(0, 1900, 700, "#2f6d8f");
     g.textBaseline = "alphabetic"; g.textAlign = "left";
-    g.fillStyle = lime; font(32); g.fillText("MALAYSIA LABOUR MARKET", 60, 110);
-    g.fillStyle = paper; font(84, 800); g.fillText(t("Where do I stand?", "Di mana saya?"), 60, 215);
-    g.fillStyle = "#c9cede"; font(32, 500); g.fillText(when, 60, 270);
-    font(28, 600); wrap(answers.join("  ·  "), 60, 318, 960, 40, 2);
-    const [hero, ...rest] = specs, others = rest.slice(0, 4), count = others.length;
-    const top = 390, heroH = count === 0 ? 1320 : count === 1 ? 940 : 600, mid = top + (heroH - 600) / 2;
-    box(60, top, 960, heroH, 56, lime);
-    g.fillStyle = ink; font(40); wrap(hero.post[0], 110, mid + 80, 860, 48, 1);
-    fit(hero.big, 110, mid + 320, 860, 240);
-    font(46, 600); wrap(hero.post[1], 110, mid + 400, 860, 58, 3);
-    if (hero.kind === "rank") { box(110, mid + 545, 860, 30, 15, "#14182b2e"); box(110, mid + 545, Math.max(30, 8.6 * hero.pct), 30, 15, ink); }
-    const gridTop = top + heroH + 25;
-    if (count <= 2) others.forEach((sp, i) => {
-      const y = gridTop + i * 355;
-      box(60, y, 960, 335, 44, tints[i]);
-      g.fillStyle = ink; font(34); wrap(sp.post[0], 100, y + 58, 880, 40, 1);
-      fit(sp.big, 100, y + 180, 360, 108);
-      font(32, 600); wrap(sp.post[1], 500, y + 118, 480, 40, 3);
-      if (!sp.a) return;
-      // Two bars to scale. A typed amount is never printed, only its length against the median.
-      const hi = Math.max(sp.a.value, sp.b.value) || 1;
-      [[t("Me", "Saya"), sp.a], [sp.b.label, sp.b]].forEach(([name, d], k) => {
-        const by = y + 232 + k * 46, label = sp.secret ? (k ? sp.refShort || t("Median", "Median") : name) : `${k ? name : sp.a.label}  ${sp.fmt(d.value)}`;
-        g.fillStyle = ink; font(26, 600); wrap(label, 100, by + 22, 290, 30, 1);
-        box(400, by, Math.max(30, 580 * (d.value / hi)), 28, 14, k ? "#14182b55" : ink);
+    g.fillStyle = lime; font(28, 700); spaced("MALAYSIA LABOUR MARKET", 72, 112, "5px");
+    g.fillStyle = white; fit(t("Where do I stand?", "Di mana kedudukan saya?"), 72, 212, 936, 80);
+    g.fillStyle = muted; font(28, 500); g.fillText(when, 72, 266);
+    font(26, 500); wrap(answers.join("  \u00b7  "), 72, 310, 936, 36, 2);
+
+    const [hero, ...others] = specs.slice(0, 7), count = others.length;
+    const first = 385, bottom = 1720, gap = 28;
+    const rowH = count ? Math.min(190, Math.floor((bottom - first - 500 - gap - 32) / count)) : 0, listH = count ? rowH * count + 32 : 0;
+    const heroH = count ? Math.min(820, bottom - first - gap - listH) : 900;
+    // With few results the two panels are shorter than the space: centre them instead of leaving a hole.
+    const top = first + Math.max(0, (bottom - first - heroH - (count ? gap + listH : 0)) / 2);
+    panel(60, top, 960, heroH);
+    const mid = top + heroH / 2;
+    g.fillStyle = muted; font(28, 700); spaced(String(hero.post[0]).toUpperCase(), 110, top + 70, "2px");
+    const cx = 290, cy = mid + 25, R = Math.min(180, heroH / 2 - 100);
+    g.textAlign = "center";
+    if (hero.kind === "rank") {
+      // A ring filled to the share of people below.
+      g.lineCap = "round"; g.lineWidth = 34;
+      g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.strokeStyle = "#ffffff17"; g.stroke();
+      g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.01, Math.min(1, hero.pct / 100))); g.strokeStyle = lime; g.stroke();
+    }
+    g.fillStyle = hero.kind === "rank" ? white : toneOf(hero);
+    fit(hero.big, cx, cy + 34, R * 1.55, 104);
+    g.textAlign = "left";
+    g.fillStyle = white; font(44, 700);
+    const used = Math.min(lines(hero.post[1], 440).length, 5);
+    wrap(hero.post[1], 530, cy - (used * 56) / 2 + 40, 440, 56, 5);
+
+    if (count) {
+      const y0 = top + heroH + gap;
+      panel(60, y0, 960, listH);
+      others.forEach((sp, i) => {
+        const y = y0 + 16 + i * rowH, centre = y + rowH / 2;
+        if (i) { g.fillStyle = line; g.fillRect(110, y, 860, 2); }
+        box(92, centre - 30, 6, 60, 3, toneOf(sp));
+        g.textAlign = "left";
+        font(25, 500);
+        const sub = Math.min(lines(sp.post[1], 560).length, 2), block = 36 + sub * 31;
+        const ty = centre - block / 2 + 26;
+        g.fillStyle = white; font(32, 700); wrap(sp.post[0], 122, ty, 560, 36, 1);
+        g.fillStyle = muted; font(25, 500); wrap(sp.post[1], 122, ty + 36, 560, 31, 2);
+        g.textAlign = "right"; g.fillStyle = toneOf(sp); fit(sp.big, 970, centre + 22, 260, 62);
       });
-    });
-    else others.forEach((sp, i) => {
-      const alone = i === count - 1 && count % 2 === 1, x = 60 + (i % 2) * 490, y = gridTop + Math.floor(i / 2) * 350, w = alone ? 960 : 470;
-      box(x, y, w, 330, 44, tints[i]);
-      g.fillStyle = ink; font(30); wrap(sp.post[0], x + 32, y + 52, w - 64, 36, 1);
-      fit(sp.big, x + 32, y + 150, w - 64, 90);
-      font(30, 600); wrap(sp.post[1], x + 32, y + 202, w - 64, 37, 4);
-    });
-    g.fillStyle = paper; font(40, 600); g.fillText(t("Find where you stand", "Cari kedudukan anda"), 60, 1780);
-    g.fillStyle = lime; fit(location.host, 60, 1836, 960, 46);
-    g.fillStyle = "#c9cede"; font(26, 500); g.fillText(t("Estimates from DOSM open data. Not advice.", "Anggaran daripada data terbuka DOSM. Bukan nasihat."), 60, 1884);
+      g.textAlign = "left";
+    }
+    g.fillStyle = white; font(34, 600); g.fillText(t("Find where you stand", "Cari kedudukan anda"), 72, 1790);
+    g.fillStyle = lime; fit(location.host, 72, 1842, 936, 44);
+    g.fillStyle = muted; font(24, 500); g.fillText(t("Estimates from DOSM open data. Not advice.", "Anggaran daripada data terbuka DOSM. Bukan nasihat."), 72, 1884);
     return cv;
   }
   function meShare(specs, answers, when) {
-    const img = h("img", { class: "share-img", width: "1080", height: "1920", alt: t("Your result as a picture: ", "Keputusan anda sebagai gambar: ") + specs.slice(0, 5).map((sp) => `${sp.post[0]}: ${sp.big} ${sp.post[1]}`).join("; ") });
+    const img = h("img", { class: "share-img", width: "1080", height: "1920", alt: t("Your result as a picture: ", "Keputusan anda sebagai gambar: ") + specs.slice(0, 7).map((sp) => `${sp.post[0]}: ${sp.big} ${sp.post[1]}`).join("; ") });
     const note = h("p", { class: "sum-d", role: "status" }, t("The amount you typed is not written on the picture, but it does show how you compare.", "Jumlah yang anda taip tidak ditulis pada gambar, tetapi ia menunjukkan bagaimana anda berbanding."));
     let file, url;
     const save = () => { if (!url) return; const a = h("a", { href: url, download: "where-do-i-stand.png" }); document.body.append(a); a.click(); a.remove(); };
