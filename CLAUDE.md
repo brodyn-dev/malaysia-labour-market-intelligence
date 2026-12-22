@@ -1,15 +1,26 @@
-# Malaysia Labour Market Intelligence — Power BI Project
+# Malaysia Labour Market Intelligence
 
-**Baca [PROGRESS.md](PROGRESS.md) dulu sebelum mula kerja, dan update dia lepas keputusan/pembetulan penting.**
+**Baca [PROGRESS.md](PROGRESS.md) (Status semasa + Isu terbuka) dulu sebelum mula kerja, dan update dia lepas keputusan/pembetulan penting.**
 
-## ARAH BARU (rebuild v2, mula 2026-12-21)
+## 1. Ringkasan
 
-Projek ni dibina semula dari kosong sebagai **laporan web statik** (resipi skill `laporan-data-pro`,
-sama macam projek D Azi), auto-update dari OpenDOSM. Fail Power BI di bawah = **legacy v1**, kekal
-sebagai rujukan portfolio (jangan delete). Rancangan fasa: 1 pipeline data, 2 semakan data,
-3 analisis, 4 laporan web, 5 auto-update (GitHub Actions), 6 audit.
+Laporan web statik (BM/EN) pasaran buruh Malaysia, data rasmi OpenDOSM, auto-update melalui GitHub Actions.
+Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama = legacy v1, kekal sebagai rujukan portfolio (jangan delete).
 
-Peraturan v2:
+## 2. Peta fail
+
+- `analysis/`: `build_data.py` (pipeline), `analyses.py` (jadual terbitan + semakan), `audit.py`, `make_pages.py`, `serve.py`.
+- `site/`: `app.js`, `views.js`, `charts.js`, `use.js`, `palette.js`, `style.css`, `sw.js`, `index.html`; halaman `*.html` lain dan `data*.js` dijana.
+- `data/`: output dijana. `docs/`: nota dan arkib.
+
+## 3. Arahan lazim
+
+- Bina data: `python analysis/build_data.py` (`--offline` guna `data/raw/`)
+- Audit statik: `python -I analysis/audit.py --static` (audit penuh jalan di GitHub CI)
+- Preview: konfigurasi "site" dalam `.claude/launch.json` (`analysis/serve.py 8765`)
+
+## 4. Peraturan data
+
 - Satu sumber kebenaran: 43 CSV labour di `storage.dosm.gov.my/labour/` + 7 CSV CPI di `/cpi/` (nasional, negeri, low-income, urban/rural, core; indeks setiap negeri 2010=100 sendiri, jangan banding paras antara negeri) + 2 kamus rasmi di `/dictionaries/` (`msic`, `mcoicop`) + 10 CSV HIES di `/hies/` (pendapatan/kemiskinan/Gini isi rumah) + penduduk (`population_malaysia`), KDNK (6 jadual `gdp_*`) `mei` (penunjuk ekonomi), aktiviti sektor (`ipi`, `ipi_1d`, `services_*`, `iowrt`), `trade_headline`, `ppi`, `fertility`, `life_expectancy`. Siri LFS bulanan/suku tahun paras (LF, bekerja) lebih tinggi daripada tahunan (A16): ambil KADAR dari bulanan, PARAS dari tahunan. CPI dan HIES TIADA pemberat belanjawan ikut kategori (katalog disemak): jangan kira "sumbangan kepada inflasi" atau "inflasi peribadi" berpemberat. Pendapatan HIES ialah per ISI RUMAH, bukan setara gaji individu (untuk nyahflasi gaji). Satu skrip:
   `python analysis/build_data.py` (`--offline` guna `data/raw/`). Output `data/`, `site/data.js`,
   `site/data_geo.js` dijana; **jangan edit tangan**. Mesti deterministik (hash sama bila data sama).
@@ -20,7 +31,14 @@ Peraturan v2:
 - Semua angka dalam teks laporan dikira dari data, bukan ditaip tangan. Teks UI/komen/commit = English.
 - Jangan push atau tukar visibiliti repo tanpa user minta jelas.
 
-## Apa projek ni (legacy v1)
+## 5. Peraturan laman
+
+- CSP ketat: tiada inline script, `innerHTML`, `eval` atau URL luar dalam JS (URL luar duduk dalam `<meta>` di `index.html`).
+- Ubah fail laman: naikkan `?v=` dalam `site/index.html` DAN `VERSION` dalam `site/sw.js`, kemudian `python analysis/make_pages.py`.
+- Jangan edit tangan `site/<page>.html`, `sitemap.xml`, `robots.txt`.
+- Uji saiz telefon, BM, dan buka halaman terus (bukan hanya navigasi dalaman).
+
+## 6. Legacy v1 (Power BI)
 
 Dashboard Power BI (portfolio/learning project) yang analyze labour market Malaysia —
 Labour Force, Employment, Unemployment, Participation Rate — guna data dari
@@ -30,7 +48,7 @@ Dibuat bawah brand **BRODYN | Business Intelligence & Analytics** (branding user
 dashboard footer). Tujuan: portfolio piece untuk tunjuk kerja BI/analytics, bukan
 production system untuk client.
 
-## Struktur fail (legacy v1, kini dalam `archive/powerbi-v1/`)
+Fail dalam `archive/powerbi-v1/`:
 
 - `Malaysia_Labour_Market_Intelligence_v1.0.pbix` — fail Power BI utama (versi release/clean)
 - `Malaysia_Labour_Market_Intelligence_WORKING.pbix` — fail kerja/draft (tempat edit sebelum promote ke v1.0)
@@ -40,8 +58,6 @@ production system untuk client.
 
 Dashboard ada 2 page: **Executive Overview** (KPI utama + trend) dan
 **Unemployment Deep Dive** (breakdown active/inactive, duration, long-term share).
-
-## Peraturan kerja
 
 - `.pbix` adalah fail binary (zip + compressed data model). Git boleh track dia (versioning),
   tapi **jangan** cuba "baca" atau edit pbix macam source code — diff dia tak meaningful.
