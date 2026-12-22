@@ -1369,7 +1369,7 @@
     const checks = window.CHECKS || [], meta = window.DATA.meta, nOf = (s) => checks.filter((c) => c.status === s).length;
     const tables = Object.keys(window.DATA.tables).length, latest = LM.dstr(meta._latest_monthly, "m"), cpiTo = LM.dstr(meta.cpi_2d.to, "m");
     const li = (...parts) => h("li", {}, ...parts);
-    const ext = (href, text) => h("a", { href, rel: "noopener" }, text); // used once a public contact channel is set
+    const ext = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
     return page(t("About and method", "Tentang dan kaedah"), t("Who made this, where the numbers come from, how they are produced and how to check them.", "Siapa membuatnya, dari mana angka datang, bagaimana ia dihasilkan dan bagaimana menyemaknya."),
       h("div", { class: "kpis" },
         kpi(t("Source", "Sumber"), "DOSM", t("Department of Statistics Malaysia, via OpenDOSM", "Jabatan Perangkaan Malaysia, melalui OpenDOSM")),
@@ -1386,6 +1386,10 @@
           li(t(`Run ${checks.length} automated checks. A failure stops publishing; a warning is shown, never silently fixed.`, `Jalankan ${checks.length} semakan automatik. Kegagalan menghentikan penerbitan; amaran dipaparkan, tidak dibetulkan senyap.`)),
           li(t("Compute rates, shares, real (after-price) values and comparisons from those tables only.", "Kira kadar, bahagian, nilai sebenar (selepas harga) dan perbandingan daripada jadual itu sahaja.")),
           li(t("Rebuild and publish automatically; the site looks for new DOSM data every day.", "Bina semula dan terbit secara automatik; laman ini mencari data DOSM baharu setiap hari.")))),
+        card(t("Found a mistake?", "Jumpa kesilapan?"), "", h("div", {},
+          h("p", {}, t("Tell us which page, which number and what you expected to see.", "Beritahu halaman mana, angka mana dan apa yang anda jangka.")),
+          h("p", {}, ext(LM.reportUrl(), t("Report a problem on GitHub", "Laporkan masalah di GitHub"))),
+          h("p", { class: "note" }, t("Reports are public and need a free GitHub account. Do not include your pay or other personal details.", "Laporan boleh dibaca umum dan memerlukan akaun GitHub percuma. Jangan masukkan gaji atau butiran peribadi anda.")))),
         card(t("How current is it", "Setakat mana terkini"), "", h("ul", {},
           li(t(`Labour force survey: ${latest}.`, `Survei tenaga buruh: ${latest}.`)),
           li(t(`Consumer prices: ${cpiTo}.`, `Harga pengguna: ${cpiTo}.`)),

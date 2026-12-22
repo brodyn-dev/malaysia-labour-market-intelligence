@@ -364,7 +364,8 @@
           h("p", { class: "foot-by" }, LM.t("Built by ", "Dibangunkan oleh "), h("strong", {}, "BRODYN | Business Intelligence & Analytics"))),
         h("div", { class: "foot-col" },
           h("div", { class: "foot-h" }, LM.t("Explore", "Terokai")),
-          h("ul", {}, nav("me", "Where do I stand?", "Di mana kedudukan saya?"), nav("about", "About and method", "Tentang dan kaedah"), nav("quality", "Data quality", "Kualiti data"), nav("about", "Install as an app", "Pasang sebagai aplikasi"))),
+          h("ul", {}, nav("me", "Where do I stand?", "Di mana kedudukan saya?"), nav("about", "About and method", "Tentang dan kaedah"), nav("quality", "Data quality", "Kualiti data"), nav("about", "Install as an app", "Pasang sebagai aplikasi"),
+            h("li", {}, h("a", { href: LM.reportUrl(), target: "_blank", rel: "noopener" }, LM.t("Report a problem", "Laporkan masalah"))))),
         h("div", { class: "foot-col" },
           h("div", { class: "foot-h" }, LM.t("Data", "Data")),
           h("p", {}, LM.t(`Department of Statistics Malaysia (DOSM) via OpenDOSM, ${lic}. Filtered, aggregated, combined and deflated here.`, `Jabatan Perangkaan Malaysia (DOSM) melalui OpenDOSM, ${lic}. Ditapis, diagregat, digabung dan dilaraskan mengikut harga di sini.`)),
@@ -375,6 +376,7 @@
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); LM.installEvent = e; });
   window.addEventListener("appinstalled", () => { LM.installEvent = null; });
   LM.say = (msg) => { const a = document.getElementById("announce"); if (a) { a.textContent = ""; setTimeout(() => { a.textContent = msg; }, 50); } };
+  LM.reportUrl = () => document.querySelector('meta[name="report-url"]').content;
   LM.current = () => LM.routes.find((r) => "#/" + r.id === location.hash) || LM.routes[0];
   LM.render = function () {
     LM.clearPending();
