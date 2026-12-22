@@ -66,6 +66,9 @@ nav a[aria-current="page"] { background: var(--color-ink); color: var(--color-pa
 .tool { min-height: 2.5rem; min-width: 2.5rem; padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-paper-2); color: var(--color-ink); font-size: var(--text-sm); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
 .tool svg { width: 1.125rem; height: 1.125rem; display: block; }
 #btn-print { padding: 0 var(--space-sm); }
+.tool.switch { display: inline-flex; align-items: center; gap: 0.125rem; padding: 0.1875rem; }
+.tool.switch .opt { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0 0.375rem; border-radius: var(--radius-pill); color: var(--color-muted); font-weight: 600; }
+.tool.switch .opt.on { background: var(--color-ink); color: var(--color-paper); }
 .tool:hover { background: var(--color-paper); border-color: var(--color-rule-2); }
 .tool:active { background: var(--color-rule); }
 .tool:disabled { opacity: 0.5; cursor: not-allowed; }
