@@ -1,62 +1,180 @@
 """Write one HTML file per page and language (site/pay.html for /pay, site/ms/pay.html for /ms/pay), the Malay app manifest,
 the sitemap and robots.txt, all from site/index.html.
 
-The app draws every page itself; these files give each address its own title, description and canonical link
-for search engines and link previews. Run after changing index.html or the list of pages.
+The app draws every page itself. These files give each address its own title, description and canonical link, and the
+main figures as plain text, so search engines and readers without JavaScript find more than an empty page. The app
+replaces that text with the charts. Titles come from the page list in views.js and figures from insights.csv, so run this
+after changing index.html or the pages, and after building new data.
 """
+import csv
 import json
 import re
+from decimal import ROUND_HALF_UP, Decimal
+from html import escape
 from pathlib import Path
 
-SITE = Path(__file__).resolve().parent.parent / "site"
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
 NAME = "Malaysia Labour Market Intelligence"
 PAGES = {
-    "me": ("Where do I stand?", "See where your pay, household income or job search falls among other Malaysians, using DOSM figures."),
-    "jobs": ("Jobs", "Malaysia unemployment, youth unemployment, participation rate and underemployment from the DOSM Labour Force Survey."),
-    "pay": ("Pay", "Malaysia median and mean wages over time, before and after inflation, from DOSM data."),
-    "wages": ("Pay by group", "Malaysian wages by state, age, education, industry and occupation, from DOSM data."),
-    "meanmedian": ("Mean vs median pay", "Why Malaysia's average wage differs from the median wage, and by how much across groups."),
-    "prices": ("Prices", "Malaysia consumer prices and inflation by category and state, and what pushed food prices up."),
-    "states": ("States", "Unemployment, pay, income and prices compared across Malaysian states."),
-    "districts": ("Districts", "Labour force, unemployment and household income for Malaysian districts."),
-    "constituencies": ("Parliament and DUN", "Unemployment, household income and poverty by Malaysian parliamentary seat, and labour force figures by state seat."),
-    "sectors": ("Sector productivity", "Labour productivity and employment by economic sector in Malaysia."),
-    "economy": ("Economy", "Malaysia GDP, industrial production, services, trade and leading indicators."),
-    "exports": ("Exports and jobs", "Malaysia exports set beside employment in the industries that sell abroad."),
-    "people": ("Population and labour force", "How Malaysia's population is ageing and how it feeds the labour force: age, births, participation and dependants."),
-    "households": ("Households and poverty", "Household income, inequality and poverty in Malaysia from the DOSM household surveys."),
-    "about": ("About and method", "Where the figures come from, how they are calculated and how to install the site."),
-    "quality": ("Data quality", "Automated checks and known limits of the data behind this site."),
-    "research": ("For researchers", "How to cite this site, what each measure means, its limits, and every table as CSV."),
+    "me": "See where your pay, household income or job search falls among other Malaysians, using DOSM figures.",
+    "jobs": "Malaysia unemployment, youth unemployment, participation rate and underemployment from the DOSM Labour Force Survey.",
+    "pay": "Malaysia median and mean wages over time, before and after inflation, from DOSM data.",
+    "wages": "Malaysian wages by occupation, industry, age, sex and education, from DOSM data.",
+    "meanmedian": "Why Malaysia's average wage differs from the median wage, and by how much across groups.",
+    "prices": "Malaysia consumer prices and inflation by category and state, and what pushed food prices up.",
+    "states": "Unemployment, pay, income and prices compared across Malaysian states.",
+    "districts": "Labour force, unemployment and household income for Malaysian districts.",
+    "constituencies": "Unemployment, household income and poverty by Malaysian parliamentary seat, and labour force figures by state seat.",
+    "sectors": "Labour productivity and employment by economic sector in Malaysia.",
+    "economy": "Malaysia GDP, industrial production, services, trade and leading indicators.",
+    "exports": "Malaysia exports set beside employment in the industries that sell abroad.",
+    "people": "How Malaysia's population is ageing and how it feeds the labour force: age, births, participation and dependants.",
+    "households": "Household income, inequality and poverty in Malaysia from the DOSM household surveys.",
+    "about": "Where the figures come from, how they are calculated and how to install the site.",
+    "quality": "Automated checks and known limits of the data behind this site.",
+    "research": "How to cite this site, what each measure means, its limits, and every table as CSV.",
 }
 
 NAME_MS = "Analisis Pasaran Buruh Malaysia"
+BRAND = ("Malaysia Labour Market", "Pasaran Buruh Malaysia")  # after the page title in the browser tab and in search results
 HOME_MS = "Pasaran buruh Malaysia dalam angka rasmi DOSM: pengangguran, gaji, harga, dan alat ringkas untuk melihat kedudukan gaji atau pendapatan isi rumah anda."
 PAGES_MS = {
-    "me": ("Di mana kedudukan saya?", "Lihat kedudukan gaji, pendapatan isi rumah atau pencarian kerja anda berbanding rakyat Malaysia lain, berdasarkan angka DOSM."),
-    "jobs": ("Pekerjaan", "Pengangguran, pengangguran belia, kadar penyertaan dan guna tenaga tidak penuh di Malaysia daripada Survei Tenaga Buruh DOSM."),
-    "pay": ("Gaji", "Gaji median dan purata di Malaysia dari semasa ke semasa, sebelum dan selepas inflasi, daripada data DOSM."),
-    "wages": ("Gaji mengikut kumpulan", "Gaji di Malaysia mengikut negeri, umur, pendidikan, industri dan pekerjaan, daripada data DOSM."),
-    "meanmedian": ("Gaji purata lawan median", "Kenapa gaji purata di Malaysia berbeza daripada gaji median, dan sebanyak mana bezanya antara kumpulan."),
-    "prices": ("Harga", "Harga pengguna dan inflasi di Malaysia mengikut kategori dan negeri, serta apa yang menaikkan harga makanan."),
-    "states": ("Negeri", "Perbandingan pengangguran, gaji, pendapatan dan harga antara negeri di Malaysia."),
-    "districts": ("Daerah", "Tenaga buruh, pengangguran dan pendapatan isi rumah mengikut daerah di Malaysia."),
-    "constituencies": ("Parlimen dan DUN", "Pengangguran, pendapatan isi rumah dan kemiskinan mengikut kawasan parlimen, serta angka tenaga buruh mengikut DUN."),
-    "sectors": ("Produktiviti sektor", "Produktiviti buruh dan pekerjaan mengikut sektor ekonomi di Malaysia."),
-    "economy": ("Ekonomi", "KDNK Malaysia, pengeluaran perindustrian, perkhidmatan, perdagangan dan penunjuk pelopor."),
-    "exports": ("Eksport dan pekerjaan", "Eksport Malaysia berbanding pekerjaan dalam industri yang menjual ke luar negara."),
-    "people": ("Penduduk dan tenaga buruh", "Penuaan penduduk Malaysia dan kesannya kepada tenaga buruh: umur, kelahiran, penyertaan dan tanggungan."),
-    "households": ("Isi rumah dan kemiskinan", "Pendapatan isi rumah, ketidaksamarataan dan kemiskinan di Malaysia daripada survei isi rumah DOSM."),
-    "about": ("Tentang dan kaedah", "Dari mana angka datang, cara ia dikira dan cara memasang laman ini."),
-    "quality": ("Kualiti data", "Semakan automatik dan had yang diketahui bagi data di sebalik laman ini."),
-    "research": ("Untuk penyelidik", "Cara memetik laman ini, maksud setiap ukuran, hadnya, dan setiap jadual dalam CSV."),
+    "me": "Lihat kedudukan gaji, pendapatan isi rumah atau pencarian kerja anda berbanding rakyat Malaysia lain, berdasarkan angka DOSM.",
+    "jobs": "Pengangguran, pengangguran belia, kadar penyertaan dan guna tenaga tidak penuh di Malaysia daripada Survei Tenaga Buruh DOSM.",
+    "pay": "Gaji median dan purata di Malaysia dari semasa ke semasa, sebelum dan selepas inflasi, daripada data DOSM.",
+    "wages": "Gaji di Malaysia mengikut pekerjaan, industri, umur, jantina dan pendidikan, daripada data DOSM.",
+    "meanmedian": "Kenapa gaji purata di Malaysia berbeza daripada gaji median, dan sebanyak mana bezanya antara kumpulan.",
+    "prices": "Harga pengguna dan inflasi di Malaysia mengikut kategori dan negeri, serta apa yang menaikkan harga makanan.",
+    "states": "Perbandingan pengangguran, gaji, pendapatan dan harga antara negeri di Malaysia.",
+    "districts": "Tenaga buruh, pengangguran dan pendapatan isi rumah mengikut daerah di Malaysia.",
+    "constituencies": "Pengangguran, pendapatan isi rumah dan kemiskinan mengikut kawasan parlimen, serta angka tenaga buruh mengikut DUN.",
+    "sectors": "Produktiviti buruh dan pekerjaan mengikut sektor ekonomi di Malaysia.",
+    "economy": "KDNK Malaysia, pengeluaran perindustrian, perkhidmatan, perdagangan dan penunjuk pelopor.",
+    "exports": "Eksport Malaysia berbanding pekerjaan dalam industri yang menjual ke luar negara.",
+    "people": "Penuaan penduduk Malaysia dan kesannya kepada tenaga buruh: umur, kelahiran, penyertaan dan tanggungan.",
+    "households": "Pendapatan isi rumah, ketidaksamarataan dan kemiskinan di Malaysia daripada survei isi rumah DOSM.",
+    "about": "Dari mana angka datang, cara ia dikira dan cara memasang laman ini.",
+    "quality": "Semakan automatik dan had yang diketahui bagi data di sebalik laman ini.",
+    "research": "Cara memetik laman ini, maksud setiap ukuran, hadnya, dan setiap jadual dalam CSV.",
 }
+
+
+MONTHS = (("January", "Januari"), ("February", "Februari"), ("March", "Mac"), ("April", "April"), ("May", "Mei"), ("June", "Jun"), ("July", "Julai"),
+          ("August", "Ogos"), ("September", "September"), ("October", "Oktober"), ("November", "November"), ("December", "Disember"))
+
+
+def routes() -> dict[str, dict]:
+    """The page list of the app: id, menu name and search title in both languages."""
+    found = re.findall(r'\{ id: "(\w+)", g: "\w+", en: "([^"]+)", ms: "([^"]+)", title: \["([^"]+)", "([^"]+)"\]', (SITE / "views.js").read_text(encoding="utf-8"))
+    return {i: {"name": (en, ms), "title": (ten, tms)} for i, en, ms, ten, tms in found}
+
+
+def texts() -> dict[str, tuple]:
+    """For each page: heading and facts, each as (English, Malay). The heading is the one the app shows; the audit compares them."""
+    ins = {r["key"]: r for r in csv.DictReader((ROOT / "data/derived/insights.csv").open(encoding="utf-8"))}
+    table = lambda name: list(csv.DictReader((ROOT / f"data/derived/{name}.csv").open(encoding="utf-8")))
+
+    def num(x, d=1):  # rounds as the app does
+        return f"{Decimal(str(x)).quantize(Decimal(1).scaleb(-d), ROUND_HALF_UP) + 0:,}"
+    v = lambda key, d=1: num(ins[key]["value"], d)
+    sg = lambda key, d=1: ("+" if float(ins[key]["value"]) > 0 else "") + v(key, d)
+    rm = lambda key: "RM " + v(key, 0)
+    per = lambda key: ins[key]["period"].replace("..", "-")
+    where = lambda key: ins[key]["label"]
+    year0 = lambda key: ins[key]["period"].split("..")[0]
+
+    def month(text, i):
+        y, m = text.split("-")[:2]
+        return f"{MONTHS[int(m) - 1][i]} {y}"
+    mon = lambda key, i: month(ins[key]["period"], i)
+    qtr = lambda text: f"{text[:4]} Q{(int(text[5:7]) + 2) // 3}"
+    short = lambda s: s.replace("W.P. ", "")
+    st = sorted((r for r in table("an_state_latest") if r["u_rate"]), key=lambda r: float(r["u_rate"]))
+    lo, hi = st[0], st[-1]
+    paid = max(st, key=lambda r: float(r["survey_wage_median"] or 0))
+    dims = {(r["dimension"], r["category"]): r for r in table("an_wage_dimensions_latest")}
+    job = lambda k: "RM " + num(dims["occupation", k]["median"], 0)
+    pay_year = per("wage.median.latest")
+    mm = ins["mm.ratio.latest"]
+    return {
+        "": (("Malaysia's jobs, pay and prices, in official numbers", "Pekerjaan, gaji dan harga Malaysia, dalam angka rasmi"), [
+            (f"Unemployment rate: {v('headline.u_rate.latest')}% ({mon('headline.u_rate.latest', 0)}).", f"Kadar pengangguran: {v('headline.u_rate.latest')}% ({mon('headline.u_rate.latest', 1)})."),
+            (f"Median monthly pay of Malaysian citizens: {rm('wage.median.latest')} ({pay_year}).", f"Gaji bulanan median warganegara: {rm('wage.median.latest')} ({pay_year})."),
+            (f"Consumer prices: {v('cpi.overall.yoy_latest')}% higher than a year earlier ({mon('cpi.overall.yoy_latest', 0)}).", f"Harga pengguna: {v('cpi.overall.yoy_latest')}% lebih tinggi daripada setahun lalu ({mon('cpi.overall.yoy_latest', 1)})."),
+            (f"Median household income: {rm('hh.income_median.latest')} a month; {v('poverty.absolute.latest')}% of households are poor ({per('hh.income_median.latest')}).", f"Pendapatan isi rumah median: {rm('hh.income_median.latest')} sebulan; {v('poverty.absolute.latest')}% isi rumah miskin ({per('hh.income_median.latest')}).")]),
+        "me": (("Where do I stand?", "Di mana kedudukan saya?"), [
+            ("Type your monthly pay or household income and see what share of Malaysians earn less, by age, state, certificate and industry.", "Taip gaji bulanan atau pendapatan isi rumah anda dan lihat berapa peratus rakyat Malaysia berpendapatan lebih rendah, mengikut umur, negeri, sijil dan industri."),
+            ("Looking for work, studying or self-employed? There is a comparison for you too.", "Mencari kerja, belajar atau bekerja sendiri? Ada perbandingan untuk anda juga."),
+            ("Nothing you type leaves your browser.", "Apa yang anda taip tidak keluar dari pelayar anda.")]),
+        "jobs": ((f"Youth unemployment is {v('youth.u_rate_15_24.latest')}%, {v('youth.ratio.latest')} times the overall rate", f"Pengangguran belia {v('youth.u_rate_15_24.latest')}%, {v('youth.ratio.latest')} kali kadar keseluruhan"), [
+            (f"The rate for ages 15-24 is from {mon('youth.u_rate_15_24.latest', 0)}. It peaked at {v('youth.u_rate_15_24.max')}% in {mon('youth.u_rate_15_24.max', 0)}.", f"Kadar bagi umur 15-24 ialah untuk {mon('youth.u_rate_15_24.latest', 1)}. Kadar tertinggi ialah {v('youth.u_rate_15_24.max')}% pada {mon('youth.u_rate_15_24.max', 1)}."),
+            (f"People aged 15-24 are {v('youth.share_of_unemployed.latest')}% of everyone unemployed.", f"Mereka yang berumur 15-24 ialah {v('youth.share_of_unemployed.latest')}% daripada semua penganggur.")]),
+        "pay": ((f"Median pay is {rm('wage.median.latest')}, growing {v('wage.real_median.cagr_cpi_2015')}% a year after prices since {year0('wage.real_median.cagr_cpi_2015')}", f"Gaji median {rm('wage.median.latest')}, tumbuh {v('wage.real_median.cagr_cpi_2015')}% setahun selepas inflasi sejak {year0('wage.real_median.cagr_cpi_2015')}"), [
+            (f"This is the monthly pay of the middle earner among Malaysian citizens in {pay_year}.", f"Ini gaji bulanan pekerja di tengah-tengah dalam kalangan warganegara pada {pay_year}."),
+            (f"Median pay with tertiary education: {rm('wage.tertiary.median_latest')}; with secondary education: {rm('wage.secondary.median_latest')}.", f"Gaji median berpendidikan tertiari: {rm('wage.tertiary.median_latest')}; berpendidikan menengah: {rm('wage.secondary.median_latest')}."),
+            (f"Employees receive {v('labour_share.latest')}% of GDP ({per('labour_share.latest')}).", f"Pampasan pekerja ialah {v('labour_share.latest')}% daripada KDNK ({per('labour_share.latest')}).")]),
+        "wages": ((f"Formal-sector citizens' median pay is {rm('formal.median.latest')}, and the top tenth earns {v('formal.p90_over_p10.latest')} times the bottom", f"Gaji median warganegara sektor formal {rm('formal.median.latest')}, dan desil teratas memperoleh {v('formal.p90_over_p10.latest')} kali desil terbawah"), [
+            (f"The formal-sector figures are for {mon('formal.median.latest', 0)}.", f"Angka sektor formal ialah untuk {mon('formal.median.latest', 1)}."),
+            (f"Median monthly pay of Malaysian citizens by occupation, {pay_year}: managers {job('managers')}, professionals {job('professionals')}, technicians {job('technicians')}, clerical support {job('clerical')}, service and sales {job('service_sales')}, elementary jobs {job('elementary')}.",
+             f"Gaji bulanan median warganegara mengikut pekerjaan, {pay_year}: pengurus {job('managers')}, profesional {job('professionals')}, juruteknik {job('technicians')}, sokongan perkeranian {job('clerical')}, perkhidmatan dan jualan {job('service_sales')}, pekerjaan asas {job('elementary')}.")]),
+        "meanmedian": ((f"Mean pay is {num(mm['value'], 2)} times the median, so the average sits above the middle earner", f"Gaji purata {num(mm['value'], 2)} kali median, jadi ia melebihi gaji orang di tengah"), [
+            (f"Mean monthly pay of Malaysian citizens: {rm('wage.mean.latest')}. Median: {rm('wage.median.latest')} ({pay_year}).", f"Gaji bulanan purata warganegara: {rm('wage.mean.latest')}. Median: {rm('wage.median.latest')} ({pay_year})."),
+            ("The median is the pay of the middle person. The mean is the total divided by the number of people, so a few very high salaries raise it.", "Median ialah gaji orang di tengah. Purata ialah jumlah dibahagi bilangan orang, jadi beberapa gaji yang sangat tinggi menaikkannya.")]),
+        "prices": ((f"Inflation is {v('cpi.overall.yoy_latest')}%, and prices are {v('cpi.overall.cum_change_2015')}% higher over ten years", f"Inflasi {v('cpi.overall.yoy_latest')}%, dan harga {v('cpi.overall.cum_change_2015')}% lebih tinggi dalam sepuluh tahun"), [
+            (f"The latest rate is for {mon('cpi.overall.yoy_latest', 0)}, compared with a year earlier.", f"Kadar terkini ialah untuk {mon('cpi.overall.yoy_latest', 1)}, berbanding setahun lalu."),
+            (f"Eating out rose {v('food.away.cum_change')}% over {per('food.away.cum_change')}, food at home {v('food.home.cum_change')}%, and all prices {v('food.all_items.cum_change')}%.", f"Makan di luar naik {v('food.away.cum_change')}% sepanjang {per('food.away.cum_change')}, makanan di rumah {v('food.home.cum_change')}%, dan semua harga {v('food.all_items.cum_change')}%.")]),
+        "states": ((f"{short(hi['state'])} has the highest unemployment, {num(hi['u_rate'])}%, and {short(lo['state'])} the lowest, {num(lo['u_rate'])}%", f"{short(hi['state'])} mempunyai pengangguran tertinggi, {num(hi['u_rate'])}%, dan {short(lo['state'])} terendah, {num(lo['u_rate'])}%"), [
+            (f"Unemployment rate by state, {qtr(hi['date'])}: " + ", ".join(f"{short(r['state'])} {num(r['u_rate'])}%" for r in reversed(st)) + ".", f"Kadar pengangguran mengikut negeri, {qtr(hi['date'])}: " + ", ".join(f"{short(r['state'])} {num(r['u_rate'])}%" for r in reversed(st)) + "."),
+            (f"Highest median pay of Malaysian citizens: {short(paid['state'])}, RM {num(paid['survey_wage_median'], 0)} a month ({pay_year}).", f"Gaji median warganegara tertinggi: {short(paid['state'])}, RM {num(paid['survey_wage_median'], 0)} sebulan ({pay_year}).")]),
+        "districts": ((f"Poverty reaches {v('district.poverty.highest')}% in {where('district.poverty.highest')}, the highest of any district", f"Kemiskinan mencecah {v('district.poverty.highest')}% di {where('district.poverty.highest')}, tertinggi antara semua daerah"), [
+            (f"Highest median household income: {where('district.income_median.highest')}, {rm('district.income_median.highest')} a month. Lowest: {where('district.income_median.lowest')}, {rm('district.income_median.lowest')}.", f"Pendapatan isi rumah median tertinggi: {where('district.income_median.highest')}, {rm('district.income_median.highest')} sebulan. Terendah: {where('district.income_median.lowest')}, {rm('district.income_median.lowest')}."),
+            (f"Income and poverty cover {v('district.count', 0)} districts ({per('district.count')}).", f"Pendapatan dan kemiskinan meliputi {v('district.count', 0)} daerah ({per('district.count')}).")]),
+        "constituencies": ((f"Unemployment runs from {v('con.parliament.u_lowest')}% to {v('con.parliament.u_highest')}%, depending on the parliamentary seat", f"Pengangguran dari {v('con.parliament.u_lowest')}% hingga {v('con.parliament.u_highest')}%, mengikut kawasan parlimen"), [
+            (f"Highest: {where('con.parliament.u_highest')}. Lowest: {where('con.parliament.u_lowest')} ({per('con.parliament.u_highest')}).", f"Tertinggi: {where('con.parliament.u_highest')}. Terendah: {where('con.parliament.u_lowest')} ({per('con.parliament.u_highest')})."),
+            (f"The page covers {v('con.parliament.n', 0)} parliamentary seats and {v('con.dun.n', 0)} state seats (DUN). Estimates for small areas carry large errors.", f"Halaman ini meliputi {v('con.parliament.n', 0)} kawasan parlimen dan {v('con.dun.n', 0)} kawasan DUN. Anggaran bagi kawasan kecil mempunyai ralat yang besar.")]),
+        "economy": ((f"GDP grew {v('gdp.yoy.latest')}%, while employment grew {v('gdp.employed_yoy.latest')}%", f"KDNK tumbuh {v('gdp.yoy.latest')}%, manakala pekerjaan tumbuh {v('gdp.employed_yoy.latest')}%"), [
+            (f"Both compare {qtr(per('gdp.yoy.latest'))} with the same quarter a year earlier.", f"Kedua-duanya membandingkan {qtr(per('gdp.yoy.latest'))} dengan suku tahun yang sama setahun sebelumnya.")]),
+        "sectors": ((f"Output per worker is RM {v('prod.output_per_worker.end', 0)}, growing {v('prod.output_per_worker.cagr')}% a year", f"Produktiviti setiap pekerja RM {v('prod.output_per_worker.end', 0)}, tumbuh {v('prod.output_per_worker.cagr')}% setahun"), [
+            (f"The level is for {per('prod.output_per_worker.end')} and the growth covers {per('prod.output_per_worker.cagr')}, for the whole economy.", f"Paras ini ialah untuk {per('prod.output_per_worker.end')} dan pertumbuhan meliputi {per('prod.output_per_worker.cagr')}, bagi seluruh ekonomi."),
+            ("The page compares agriculture, mining, manufacturing, construction and services.", "Halaman ini membandingkan pertanian, perlombongan, pembuatan, pembinaan dan perkhidmatan.")]),
+        "exports": ((f"Exports grew {v('trade.exports.cagr')}% a year, factory jobs {v('trade.mfg_jobs.cagr')}%", f"Eksport tumbuh {v('trade.exports.cagr')}% setahun, pekerjaan pembuatan {v('trade.mfg_jobs.cagr')}%"), [
+            (f"Yearly averages over {per('trade.exports.cagr')}, with exports at current prices.", f"Purata setahun sepanjang {per('trade.exports.cagr')}, dengan eksport pada harga semasa."),
+            (f"Domestic exports were {v('trade.domestic_share.latest', 0)}% of all exports in {per('trade.domestic_share.latest')}; the rest were re-exports.", f"Eksport domestik ialah {v('trade.domestic_share.latest', 0)}% daripada semua eksport pada {per('trade.domestic_share.latest')}; selebihnya eksport semula.")]),
+        "people": ((f"{v('pop.share_65_plus.latest')}% of Malaysians are 65 or older, up from {v('pop.share_65_plus.2010')}% in 2010", f"{v('pop.share_65_plus.latest')}% rakyat Malaysia berumur 65 tahun ke atas, meningkat daripada {v('pop.share_65_plus.2010')}% pada 2010"), [
+            (f"The latest share is for {per('pop.share_65_plus.latest')}.", f"Peratusan terkini ialah untuk {per('pop.share_65_plus.latest')}."),
+            (f"Women have {v('fertility.tfr.latest')} children on average ({per('fertility.tfr.latest')}).", f"Purata kelahiran ialah {v('fertility.tfr.latest')} anak bagi setiap wanita ({per('fertility.tfr.latest')})."),
+            (f"Each hundred workers support {v('dependants.total.latest', 0)} people who are not working ({per('dependants.total.latest')}).", f"Setiap seratus pekerja menanggung {v('dependants.total.latest', 0)} orang yang tidak bekerja ({per('dependants.total.latest')}).")]),
+        "households": ((f"Median household income is {rm('hh.income_median.latest')}, and the top tenth earns {v('hh.p90_over_p10.latest')} times the bottom tenth", f"Pendapatan isi rumah median {rm('hh.income_median.latest')}, dan desil teratas memperoleh {v('hh.p90_over_p10.latest')} kali desil terbawah"), [
+            (f"This is monthly income for the whole household in {per('hh.income_median.latest')}, not one person's pay.", f"Ini pendapatan bulanan seisi rumah pada {per('hh.income_median.latest')}, bukan gaji seorang."),
+            (f"{v('poverty.absolute.latest')}% of households are in absolute poverty, against {v('poverty.absolute.2019')}% in {per('poverty.absolute.2019')}.", f"{v('poverty.absolute.latest')}% isi rumah berada dalam kemiskinan mutlak, berbanding {v('poverty.absolute.2019')}% pada {per('poverty.absolute.2019')}."),
+            (f"The Gini coefficient, a measure of inequality, is {v('hh.gini.latest', 3)}.", f"Pekali Gini, iaitu ukuran ketidaksamarataan, ialah {v('hh.gini.latest', 3)}.")]),
+        "research": (("For researchers", "Untuk penyelidik"), [
+            ("Ready-made citations, definitions of each measure, known limits, and every table as CSV.", "Petikan sedia salin, definisi setiap ukuran, had yang diketahui, dan setiap jadual dalam CSV."),
+            ("Cite the Department of Statistics Malaysia for the data and this site for the analysis.", "Petik Jabatan Perangkaan Malaysia untuk data dan laman ini untuk analisis.")]),
+        "about": (("About and method", "Tentang dan kaedah"), [
+            ("An independent analysis by BRODYN using open data from the Department of Statistics Malaysia. It is not an official product.", "Analisis bebas oleh BRODYN menggunakan data terbuka Jabatan Perangkaan Malaysia. Ia bukan produk rasmi."),
+            ("The figures are rebuilt automatically when new data is published.", "Angka dibina semula secara automatik apabila data baharu diterbitkan.")]),
+        "quality": (("Data quality and sources", "Kualiti data dan sumber"), [
+            ("Every build checks the data again. A failed check stops the update; quirks in the official data are reported, not silently corrected.", "Data disemak semula setiap kali laman dibina. Semakan yang gagal menghentikan kemas kini; keanehan data rasmi dilaporkan, bukan dibetulkan secara senyap.")]),
+    }
+
+
+def plain(page: str, i: int, text: tuple, names: dict[str, dict]) -> str:
+    """The page as plain HTML: heading, facts, source, and links to every other page. i: 0 English, 1 Malay."""
+    (heading, facts), own = text, "ms/" if i else ""
+    items = "".join(f"<li>{escape(f[i], quote=False)}</li>" for f in facts)
+    links = "".join(f'<li><a href="{"/" + own + ("" if k == "overview" else k) if k != "overview" or not i else "/ms"}">{escape(r["title"][i], quote=False)}</a></li>'
+                    for k, r in names.items() if k != (page or "overview"))
+    source = ("Source: Department of Statistics Malaysia (OpenDOSM). Calculations by BRODYN; not an official product.", "Sumber: Jabatan Perangkaan Malaysia (OpenDOSM). Pengiraan oleh BRODYN; bukan produk rasmi.")[i]
+    return (f'<div class="page plain"><h1>{escape(heading[i], quote=False)}</h1><ul class="facts">{items}</ul><p class="note">{source}</p>'
+            f'<h2>{("More pages", "Halaman lain")[i]}</h2><ul>{links}</ul></div>')
 
 
 def malay(html: str) -> str:
     """The parts of the page a reader or a search engine meets before the app draws anything. The files sit one folder down."""
     for old, new in (('<html lang="en">', '<html lang="ms">'), ('content="en_GB"', 'content="ms_MY"'), (">Skip to content<", ">Langkau ke kandungan<"),
-                     (">Loading…<", ">Memuatkan…<"), ('id="brand-title">Malaysia Labour Market<', 'id="brand-title">Pasaran Buruh Malaysia<'), ("This report needs JavaScript to draw its charts.", "Laporan ini memerlukan JavaScript untuk melukis carta."),
+                     ('id="brand-title">Malaysia Labour Market<', 'id="brand-title">Pasaran Buruh Malaysia<'), ("This report needs JavaScript to draw its charts.", "Laporan ini memerlukan JavaScript untuk melukis carta."),
                      ('content="Malaysia Labour Market: where do you stand?"', 'content="Pasaran Buruh Malaysia: di mana kedudukan anda?"'),
                      ('/og.png">', '/og-ms.png">'),
                      ('href="manifest.webmanifest"', 'href="manifest-ms.webmanifest"')):
@@ -68,20 +186,28 @@ def malay(html: str) -> str:
 def build() -> dict[Path, str]:
     index = (SITE / "index.html").read_text(encoding="utf-8")
     base = re.search(r'<link rel="canonical" href="([^"]+)">', index)[1]
-    out = {}
-    assert PAGES.keys() == PAGES_MS.keys(), "each page needs a title and description in both languages"
-    jobs = [("en", page, f"{title} · {NAME}", text) for page, (title, text) in PAGES.items()]
-    jobs += [("ms", page, f"{title} · {NAME_MS}", text) for page, (title, text) in PAGES_MS.items()]
-    jobs.append(("ms", "", NAME_MS, HOME_MS))
-    for lang, page, full, text in jobs:
+    names, text = routes(), texts()
+    assert PAGES.keys() == PAGES_MS.keys() == text.keys() - {""} == names.keys() - {"overview"}, "every page needs a title, a description and facts in both languages"
+    title = lambda page, i: names[page or "overview"]["title"][i] + (f" · {BRAND[i]}" if page else "")
+
+    def put(html: str, page: str, i: int) -> str:
+        done, hits = re.subn(r"<!-- facts -->.*?<!-- /facts -->", lambda _: f"<!-- facts -->{plain(page, i, text[page], names)}<!-- /facts -->", html, flags=re.S)
+        assert hits == 1, "index.html needs the two facts markers"
+        return done
+    index = re.sub(r"<title>.*?</title>", lambda _: f"<title>{title('', 0)}</title>", put(index, "", 0), count=1)
+    out = {SITE / "index.html": index}
+    jobs = [("en", page, title(page, 0), about) for page, about in PAGES.items()]
+    jobs += [("ms", page, title(page, 1), about) for page, about in PAGES_MS.items()]
+    jobs.append(("ms", "", title("", 1), HOME_MS))
+    for lang, page, full, about in jobs:
         malay_path = "ms" + (page and "/" + page)
         own = base + (malay_path if lang == "ms" else page)
-        html = malay(index) if lang == "ms" else index
+        html = put(malay(index) if lang == "ms" else index, page, int(lang == "ms"))
         for pattern, value in (
             (r"(<title>).*?(</title>)", full),
-            (r'(<meta name="description" content=").*?(">)', text),
+            (r'(<meta name="description" content=").*?(">)', about),
             (r'(<meta property="og:title" content=").*?(">)', full),
-            (r'(<meta property="og:description" content=").*?(">)', text),
+            (r'(<meta property="og:description" content=").*?(">)', about),
             (r'(<meta property="og:url" content=").*?(">)', own),
             (r'(<link rel="canonical" href=").*?(">)', own),
             (r'(hreflang="en" href=").*?(">)', base + page),
@@ -116,6 +242,6 @@ def build() -> dict[Path, str]:
 if __name__ == "__main__":
     files = build()
     (SITE / "ms").mkdir(exist_ok=True)
-    for path, text in files.items():
-        path.write_text(text, encoding="utf-8", newline="\n")
+    for path, html in files.items():
+        path.write_text(html, encoding="utf-8", newline="\n")
     print(f"wrote {len(files)} files")

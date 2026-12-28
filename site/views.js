@@ -1842,23 +1842,23 @@
   }
 
   LM.routes.push(
-    { id: "overview", g: "start", en: "Overview", ms: "Ringkasan", render: overview },
-    { id: "me", g: "start", en: "Where do I stand?", ms: "Di mana kedudukan saya?", render: meView },
-    { id: "jobs", g: "work", en: "Jobs", ms: "Pekerjaan", render: jobs },
-    { id: "pay", g: "work", en: "Pay", ms: "Gaji", render: pay },
-    { id: "wages", g: "work", en: "Pay by group", ms: "Gaji mengikut kumpulan", render: wages },
-    { id: "meanmedian", g: "work", en: "Mean vs median pay", ms: "Gaji purata lawan median", render: meanMedian },
-    { id: "prices", g: "living", en: "Prices", ms: "Harga", render: prices },
-    { id: "states", g: "places", en: "States", ms: "Negeri", render: states },
-    { id: "districts", g: "places", en: "Districts", ms: "Daerah", render: districts },
-    { id: "constituencies", g: "places", en: "Parliament and DUN", ms: "Parlimen dan DUN", render: constituencies },
-    { id: "economy", g: "economy", en: "Economy", ms: "Ekonomi", render: economy },
-    { id: "sectors", g: "economy", en: "Sector productivity", ms: "Produktiviti sektor", render: sectors },
-    { id: "exports", g: "economy", en: "Exports and jobs", ms: "Eksport dan pekerjaan", render: exportsPage },
-    { id: "people", g: "economy", en: "Population and labour force", ms: "Penduduk dan tenaga buruh", render: people },
-    { id: "households", g: "living", en: "Households and poverty", ms: "Isi rumah dan kemiskinan", render: households },
-    { id: "research", g: "data", en: "For researchers", ms: "Untuk penyelidik", render: research },
-    { id: "about", g: "data", en: "About and method", ms: "Tentang dan kaedah", render: about },
-    { id: "quality", g: "data", en: "Data quality", ms: "Kualiti data", render: quality });
+    { id: "overview", g: "start", en: "Overview", ms: "Ringkasan", title: ["Malaysia labour market: unemployment, pay and prices", "Pasaran buruh Malaysia: pengangguran, gaji dan harga"], render: overview },
+    { id: "me", g: "start", en: "Where do I stand?", ms: "Di mana kedudukan saya?", title: ["Compare your salary with other Malaysians", "Bandingkan gaji anda dengan rakyat Malaysia lain"], render: meView },
+    { id: "jobs", g: "work", en: "Jobs", ms: "Pekerjaan", title: ["Malaysia unemployment rate, overall and youth", "Kadar pengangguran Malaysia, keseluruhan dan belia"], render: jobs },
+    { id: "pay", g: "work", en: "Pay", ms: "Gaji", title: ["Median salary in Malaysia, before and after inflation", "Gaji median Malaysia sebelum dan selepas inflasi"], render: pay },
+    { id: "wages", g: "work", en: "Pay by group", ms: "Gaji mengikut kumpulan", title: ["Malaysia salary by occupation, age and industry", "Gaji Malaysia mengikut pekerjaan, umur dan industri"], render: wages },
+    { id: "meanmedian", g: "work", en: "Mean vs median pay", ms: "Gaji purata lawan median", title: ["Mean vs median salary in Malaysia", "Beza gaji purata dan gaji median Malaysia"], render: meanMedian },
+    { id: "prices", g: "living", en: "Prices", ms: "Harga", title: ["Malaysia inflation and food prices", "Inflasi dan harga makanan di Malaysia"], render: prices },
+    { id: "states", g: "places", en: "States", ms: "Negeri", title: ["Unemployment and salary by state in Malaysia", "Kadar pengangguran dan gaji mengikut negeri"], render: states },
+    { id: "districts", g: "places", en: "Districts", ms: "Daerah", title: ["Poverty and household income by district, Malaysia", "Kemiskinan dan pendapatan isi rumah mengikut daerah"], render: districts },
+    { id: "constituencies", g: "places", en: "Parliament and DUN", ms: "Parlimen dan DUN", title: ["Unemployment by parliament and DUN seat, Malaysia", "Kadar pengangguran mengikut parlimen dan DUN"], render: constituencies },
+    { id: "economy", g: "economy", en: "Economy", ms: "Ekonomi", title: ["Malaysia GDP growth and jobs", "Pertumbuhan KDNK dan pekerjaan di Malaysia"], render: economy },
+    { id: "sectors", g: "economy", en: "Sector productivity", ms: "Produktiviti sektor", title: ["Labour productivity by sector in Malaysia", "Produktiviti buruh Malaysia mengikut sektor"], render: sectors },
+    { id: "exports", g: "economy", en: "Exports and jobs", ms: "Eksport dan pekerjaan", title: ["Malaysia exports and manufacturing jobs", "Eksport Malaysia dan pekerjaan pembuatan"], render: exportsPage },
+    { id: "people", g: "economy", en: "Population and labour force", ms: "Penduduk dan tenaga buruh", title: ["Malaysia ageing population and labour force", "Penduduk menua dan tenaga buruh Malaysia"], render: people },
+    { id: "households", g: "living", en: "Households and poverty", ms: "Isi rumah dan kemiskinan", title: ["Household income and poverty rate in Malaysia", "Pendapatan isi rumah dan kadar kemiskinan Malaysia"], render: households },
+    { id: "research", g: "data", en: "For researchers", ms: "Untuk penyelidik", title: ["Malaysia labour data: citation, definitions, CSV", "Data buruh Malaysia: petikan, definisi dan CSV"], render: research },
+    { id: "about", g: "data", en: "About and method", ms: "Tentang dan kaedah", title: ["About this site and its method", "Tentang laman ini dan kaedahnya"], render: about },
+    { id: "quality", g: "data", en: "Data quality", ms: "Kualiti data", title: ["Data quality and automated checks", "Kualiti data dan semakan automatik"], render: quality });
   LM.start();
 })();

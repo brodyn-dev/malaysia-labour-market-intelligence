@@ -28,6 +28,10 @@ jobs:
       - name: Build data from OpenDOSM
         run: python -I analysis/build_data.py
 
+      # The page files carry the main figures as plain text for search engines, so they follow the data.
+      - name: Write page files
+        run: python -I analysis/make_pages.py
+
       - name: Detect changes
         id: changes
         run: |

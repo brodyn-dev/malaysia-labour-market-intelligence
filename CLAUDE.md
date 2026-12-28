@@ -40,7 +40,8 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 - CSP ketat: tiada inline script, `innerHTML`, `eval` atau URL luar dalam JS (URL luar duduk dalam `<meta>` di `index.html`).
 - Ubah fail laman: naikkan `?v=` dalam `site/index.html` DAN `VERSION` dalam `site/sw.js`, kemudian `python analysis/make_pages.py`.
 - Jangan edit tangan `site/<page>.html`, `site/ms/`, `manifest-ms.webmanifest`, `sitemap.xml`, `robots.txt`.
-- Alamat BM = `/ms/<halaman>`. Pautan dalam JS mesti guna `LM.href(id)`, dan fail yang dimuat JS mesti guna `BASE` (`app.js`), bukan alamat relatif. Halaman baharu: isi `PAGES` dan `PAGES_MS` dalam `make_pages.py`.
+- Alamat BM = `/ms/<halaman>`. Pautan dalam JS mesti guna `LM.href(id)`, dan fail yang dimuat JS mesti guna `BASE` (`app.js`), bukan alamat relatif. Halaman baharu: isi `title` (EN, BM; tajuk carian, had 60 aksara) dalam senarai halaman `views.js`, serta penerangan (`PAGES`, `PAGES_MS`) dan angka utama (`texts()`) dalam `make_pages.py`.
+- Angka utama ditulis terus dalam HTML untuk enjin carian: selepas `build_data.py`, jalankan `make_pages.py`. Teks antara penanda `facts` dalam `index.html` dijana. Ubah tajuk besar halaman dalam `views.js` = ubah juga dalam `texts()` (audit membandingkan).
 - Uji saiz telefon, BM, dan buka halaman terus (bukan hanya navigasi dalaman).
 - Istilah BM: "real" = **benar** (istilah DOSM, bukan "sebenar"); "after prices" = **selepas inflasi**; elak terjemahan perkataan demi perkataan; "mean" = **purata**, jangan "min" (dibaca sebagai minimum).
 - Setiap carta mesti ada `title` lengkap (metrik, kumpulan, unit; "Malaysian citizens" untuk gaji formal): ayat penerangan dibina daripadanya dan disalin tanpa konteks kad. Siri dengan putus siri mesti guna `breakYear`.

@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **44** (tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **45** (tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 104 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -21,6 +21,7 @@
 
 | Isu | Status / tindakan |
 |---|---|
+| Laman dalam Google | Belum disahkan. Carian ujian 28 Dis 2026 (bukan Google) tidak menemui subdomain ini. Search Console: `sitemap.xml` dihantar 22 Dis 2026, dibaca 26 Dis dengan 19 halaman (sebelum alamat `/ms`); kini 36. User perlu hantar semula selepas versi 45 live, kemudian semak laporan Pages |
 | Kemas kini berjadual | Disahkan jalan: larian `schedule` 24-27 Dis 2026 semua lulus, tapi sekitar 08:46-09:10 UTC, bukan 02:17 (punca belum disiasat) |
 | Laluan commit bot dengan data DOSM baharu | Diuji 28 Dis 2026 (`b429d1d`, PPI dan MEI). Larian gagal jika kita push ke analysis/, data/ atau site/ semasa ia berjalan: jalankan semula |
 | Telefon sebenar: gambar kongsi (versi 21+ teks muat penuh?), butang kongsi, pasang PWA/service worker; pembaca skrin; cetak | Belum diuji (`docs/manual-test.md`) |
@@ -35,6 +36,11 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 45, mudah dijumpai carian
+- Setiap halaman (EN dan BM) kini ada tajuk besar, angka utama, sumber dan pautan ke halaman lain terus dalam HTML; dahulu hanya "Loading…". JavaScript menggantikannya dengan carta.
+- Tajuk pelayar dan carian ikut cara orang mencari ("Kadar pengangguran Malaysia, keseluruhan dan belia"). Nama menu dan nama rasmi dalam petikan kekal.
+- Kemas kini berjadual kini menjalankan `make_pages.py` selepas data dibina. Audit gagal jika tajuk besar atau angka dalam HTML berbeza daripada halaman sebenar (diuji dengan angka yang sengaja disalahkan).
 
 ### 2026-12-28: Versi 44, tajuk atas BM
 - Tajuk atas dalam mod BM kini "Pasaran Buruh Malaysia" (juga dalam HTML `/ms` sebelum JavaScript dimuat). Versi Inggeris kekal.

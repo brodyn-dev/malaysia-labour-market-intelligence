@@ -433,7 +433,7 @@
     shell();
     const r = LM.current(), main = document.getElementById("main");
     shown = r.id;
-    document.title = `${LM.t(r.en, r.ms)} · ${LM.t("Malaysia Labour Market Intelligence", "Analisis Pasaran Buruh Malaysia")}`;
+    document.title = LM.t(...r.title) + (r.id === "overview" ? "" : ` · ${LM.t("Malaysia Labour Market", "Pasaran Buruh Malaysia")}`); // the same words as in the page file (make_pages.py)
     try { main.replaceChildren(r.render()); } catch (e) { console.error(e); main.replaceChildren(h("p", { class: "err", role: "alert" }, LM.t("This section failed to render: ", "Bahagian ini gagal dipaparkan: ") + e.message)); }
     const h1 = main.querySelector("h1");
     if (h1) h1.setAttribute("tabindex", "-1");

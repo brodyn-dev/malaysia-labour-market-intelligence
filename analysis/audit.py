@@ -505,6 +505,17 @@ async function meScenario(doc, win, lang, w) {
   setField(doc, win, "me-then-pay", "", "input");
   ["me-state", "me-age", "me-cert", "me-industry", "me-sector", "me-then-year"].forEach(function (id) { setField(doc, win, id, ""); }); await wait(400);
 }
+// The page files carry the main figures as plain text for search engines. The heading must be the one the app draws,
+// and every number in that text must also appear on the drawn page.
+async function plainText(doc, view, lang) {
+  var file = "/" + CFG.site + "/" + (lang === "ms" ? "ms/" : "") + (view === "overview" ? "index" : view) + ".html", tag = view + "/" + lang;
+  var page = new DOMParser().parseFromString(await (await fetch(file)).text(), "text/html"), h1 = page.querySelector("main h1"), shown = doc.querySelector("main h1");
+  if (!h1 || !shown || h1.textContent !== shown.textContent) { add("plain text heading differs from the page", tag + " '" + (h1 && h1.textContent) + "' vs '" + (shown && shown.textContent) + "'"); return; }
+  if (page.title !== doc.title) add("title in the file differs from the app", tag);
+  var facts = [].map.call(page.querySelectorAll("main .facts li"), function (e) { return e.textContent; }), all = " " + doc.querySelector("main").textContent.replace(/\s+/g, " ") + " ";
+  if (!facts.length) add("plain text has no facts", tag);
+  facts.join(" ").match(/\d[\d,.]*\d|\d/g)?.forEach(function (x) { if (all.indexOf(x) < 0) add("plain text number not on the page", tag + " " + x); });
+}
 async function run() {
   for (var wi = 0; wi < CFG.widths.length; wi++) {
     var w = CFG.widths[wi]; await load(w); await wait(500);
@@ -514,6 +525,7 @@ async function run() {
       menuChecks(doc, win, "menu/" + lang + "/" + w);
       for (var vi = 0; vi < VIEWS.length; vi++) {
         win.location.hash = "#/" + VIEWS[vi]; await wait(CFG.settle); res.n++;
+        if (!wi) await plainText(doc, VIEWS[vi], lang);
         layoutChecks(doc, win, VIEWS[vi] + "/" + lang + "/" + w);
         if (w === CFG.contrastWidth) { contrastChecks(doc, win, VIEWS[vi] + "/" + lang + "/light"); }
         if (VIEWS[vi] === "me") await meScenario(doc, win, lang, w);
@@ -704,10 +716,12 @@ def check_pages() -> None:
     fails = ["out of date, run python analysis/make_pages.py: " + ", ".join(stale[:4])] if stale else []
     if routes != {"overview", *make_pages.PAGES}:
         fails.append("page list differs from views.js: " + ", ".join(sorted(routes ^ {"overview", *make_pages.PAGES})))
-    # The title a search engine shows must be the name the page uses in each language.
-    names = {m[0]: m[1:] for m in re.findall(r'\{ id: "(\w+)", g: "\w+", en: "([^"]+)", ms: "([^"]+)"', read(SITE / "views.js"))}
-    for i, titles in enumerate((make_pages.PAGES, make_pages.PAGES_MS)):
-        fails += [f"title of {p} is '{v[0]}', the page is called '{names[p][i]}'" for p, v in titles.items() if p in names and v[0] != names[p][i]]
+    # Search engines cut long titles and drop pages that share one.
+    names = make_pages.routes()
+    for i in (0, 1):
+        titles = [r["title"][i] for r in names.values()]
+        fails += [f"title over 60 characters: {t}" for t in titles if len(t) > 60]
+        fails += [f"two pages share the title: {t}" for t in sorted({t for t in titles if titles.count(t) > 1})]
     # A missing preview picture is silent: the link is simply shared without one.
     for name in sorted({m for p, text in make_pages.build().items() if p.suffix == ".html" for m in re.findall(r'og:image" content="[^"]*/([^"/]+)"', text)}):
         if not (SITE / name).exists():
