@@ -18,7 +18,7 @@ PAGES = {
     "prices": ("Prices", "Malaysia consumer price index and inflation by category and state."),
     "states": ("States", "Unemployment, pay, income and prices compared across Malaysian states."),
     "districts": ("Districts", "Labour force, unemployment and household income for Malaysian districts."),
-    "constituencies": ("Parliament and DUN", "Labour force figures by Malaysian parliamentary and state seats."),
+    "constituencies": ("Parliament and DUN", "Unemployment, household income and poverty by Malaysian parliamentary seat, and labour force figures by state seat."),
     "sectors": ("Sector productivity", "Labour productivity and employment by economic sector in Malaysia."),
     "economy": ("Economy", "Malaysia GDP, industrial production, services, trade and leading indicators."),
     "exports": ("Exports and jobs", "Malaysia exports set beside employment in the industries that sell abroad."),

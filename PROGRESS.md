@@ -2,9 +2,9 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **30** (semakan silang daerah/kawasan/negeri, tahun putus asas penduduk dibetulkan).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **31** (trend pendapatan dan kemiskinan parlimen + daerah sejak 2019).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
-- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 96 semakan (0 gagal, 27 amaran). Audit CI lulus pada commit terakhir kod.
+- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 99 semakan (0 gagal, 28 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
 
 ## Keputusan tetap
@@ -38,6 +38,12 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 31, trend pendapatan dan kemiskinan kawasan sejak 2019
+- **4 sumber baharu** (kini 84): `hh_income_district`, `hh_income_parlimen`, `hh_poverty_district`, `hh_poverty_parlimen` (2019, 2022, 2024). DUN ada juga di DOSM tetapi tidak dimasukkan (sampel terlalu kecil).
+- **Semakan:** A38 kawasan menghasilkan semula angka negeri (2.4% pendapatan, 1.0 mata kemiskinan); A39 senarai 222 parlimen sama setiap tahun; A40 daerah baharu wujud di Perak, Sabah, Sarawak, jadi daerah di sana TIDAK disusun mengikut perubahan (guna parlimen).
+- **Hasil:** pendapatan median selepas inflasi (IHP negeri sendiri) naik di 75% daripada 209 parlimen; kemiskinan turun di 57%, naik di 41%. Hanya 49% bergerak ke arah sama dalam dua tempoh survei, jadi baca corak, bukan satu kawasan.
+- **Pembetulan:** ejaan daerah berbeza antara fail (`DISTRICT_NAMES`) menyebabkan 6 daerah tiada kadar pengangguran; kini 162/162 bersambung (korelasi hampir tidak berubah).
 
 ### 2026-12-28: Versi 30, semakan silang daerah, parlimen dan DUN dengan negeri
 - **Daerah:** sepadan dengan negeri (jurang terbesar 0.7%, A36). Sabah 2020: 25 daerah kosong tenaga buruh, 2 bercanggah.

@@ -4,12 +4,12 @@ A02,analysis,info,pass,"Sum of 5 main sectors reproduces published overall outpu
 A03,analysis,info,pass,"State names join across LFS, wages, formal wages and productivity",16 states matched in all four tables.
 A04,analysis,warning,warn,Published real wages against plain CPI deflation,Over 2015..2025 the series DOSM publishes as real wages implies 0.82%/yr price growth vs CPI 1.78%/yr (gap -0.96pp/yr). The published series is therefore NOT plain CPI deflation (deflator not documented in the file). This project uses its own CPI-deflated wages for real-wage claims.
 A05,analysis,info,warn,Formal-sector and survey wages measure different populations,"2025: formal median is 2,920 vs survey 2,940 RM; formal covers about 67% of survey recipients."
-A06,analysis,info,pass,All insight values are finite numbers,534 insights.
+A06,analysis,info,pass,All insight values are finite numbers,559 insights.
 A07,analysis,info,pass,Every state wage observation has a matching state CPI year,256 state-year wage observations matched.
 A08,analysis,info,pass,State real-wage growth ranking is stable to the choice of endpoints,Spearman 0.88 between 2015->2025 endpoints and 3-year-average endpoints. 
 A09,analysis,info,pass,Every CPI division has an official COICOP name,13 divisions named from the DOSM dictionary.
 A10,analysis,info,pass,"Low-income, urban and rural CPI cover the same divisions as national CPI",Same 14 series each.
-A11,analysis,info,pass,District names join between HIES and the labour force survey,96% of 162 HIES districts have a labour-force-survey row; 114 have a usable unemployment rate (labour force >= 20k).
+A11,analysis,info,pass,District names join between HIES and the labour force survey,100% of 162 HIES districts have a labour-force-survey row; 118 have a usable unemployment rate (labour force >= 20k).
 A12,analysis,info,pass,Annual LFS working-age population matches the population aged 15-64 (2010 onwards),Ratio ranges 0.986 to 1.002 (largest gap 1.4%): the annual survey table is effectively benchmarked to the population estimate.
 A13,analysis,info,pass,State GDP joins with state employment,"15 states matched (Supra, offshore/unallocated GDP, excluded)."
 A14,analysis,info,pass,Labour share of GDP is between 0 and 100% in every year,16 years.
@@ -36,6 +36,9 @@ A34,analysis,warning,warn,Sector figures reproduce each state's published output
 A35,analysis,warning,warn,Annual and quarterly state files move to a new population base in different years,"Working-age people by state: the two files agree within 1.5% except in 2020, 2021, 2022, 2023, when they differ by -32% (W.P. Putrajaya) to +30% (Sabah). The annual file steps to new state sizes in 2020; the quarterly file follows in 2024. Consistent with the 2020 Census base being applied to the annual file first (inferred from the data, not confirmed by DOSM). Growth in head counts across those steps is not a labour market change."
 A36,analysis,warning,warn,Districts add up to the state labour force,"84 state-years, employed plus unemployed: largest gap 0.7% (Sabah 2020). Sabah 2020: 27 districts have a blank or contradictory labour force."
 A37,analysis,warning,warn,Figures inside each district and seat row agree with each other,"lfs_district, employed plus unemployed is not the labour force: Sabah 2020 (2), Sarawak 2023 (4); lfs_district, the outside-labour-force figure contradicts the participation rate: Sabah 2020 (2); lfs_dun, employed plus unemployed is not the labour force: Johor 2023 (56), Kedah 2021 (9), Kedah 2022 (11); lfs_dun, the outside-labour-force figure contradicts the participation rate: Kedah 2021 (7), Kedah 2022 (9), Melaka 2023 (28), Negeri Sembilan 2023 (36). The seat pages use the rates and the labour force, not the employed or outside-labour-force columns."
+A38,analysis,info,pass,Local household income and poverty reproduce the state figures,Seats weighted by labour force come within 2.4% of state mean income and 1.0 points of state poverty in every survey year (approximate weights). Every state figure lies inside the range of its areas. 322 of 322 district rows match the separate hies_district table.
+A39,analysis,info,pass,Parliamentary seats are the same in every income survey year,Same 222 seats in every survey year.
+A40,analysis,warning,warn,District lists change between income survey years,"New districts appear in Perak, Sabah, Sarawak, so an old district there may now cover a smaller area. The files do not say which ones, so no district of these states is ranked by change; seats are used instead."
 D01,lfs_month,info,pass,Labour force = employed + unemployed,"202 comparisons, max |diff| 0.10k (tolerance 0.15k)."
 D02,lfs_month,info,pass,Unemployment rate matches unemployed / labour force,"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."
 D03,lfs_month,info,pass,Participation rate matches labour force / (LF + outside LF),"202 comparisons, max |diff| 0.05pp (tolerance 0.06pp)."
@@ -79,12 +82,12 @@ D40,gdp,warning,warn,Sum of state (and Supra) GDP equals national real GDP,1/11 
 D41,mei,info,pass,Economic indicators index covers every month,"428 months, 1991-01..2026-08."
 D42,lfs_month,warning,warn,Some months in the monthly survey jump from their neighbours,"3 month(s) since 2015 outside COVID exceed 1.0% or 0.5 pp month on month: 2024-01 (employed -1.4%, labour force -1.4%), 2025-11 (employed +2.2%, labour force +2.2%), 2025-12 (employed -1.9%, labour force -1.9%). Ordinary months stay below 0.8%. A year-on-year change measured against such a month is distorted."
 D43,pipeline,info,pass,No past period outside COVID breaches the limits used to guard new data,8 series checked from the start of their calibration window.
-R01,pipeline,info,pass,All sources downloaded and parsed with strict numeric typing,"80 of 80 sources, 141117 rows."
+R01,pipeline,info,pass,All sources downloaded and parsed with strict numeric typing,"84 of 84 sources, 143409 rows."
 R02,pipeline,info,pass,Source schemas unchanged versus data/sources.csv baseline,Column lists compared with the previously committed baseline.
 R03,pipeline,info,pass,No duplicate keys in any table,
 R04,pipeline,info,pass,Monthly and quarterly series have no missing periods,
 R05,pipeline,info,pass,All dates are ISO first-of-month,
-R06,pipeline,info,pass,"data.js, data_geo.js and derived tables round-trip to the source",80 tables verified; derived rates reproduce the official latest month.
+R06,pipeline,info,pass,"data.js, data_geo.js and derived tables round-trip to the source",84 tables verified; derived rates reproduce the official latest month.
 R07,pipeline,info,pass,No source lost rows or its latest period since the last build,Row counts and latest dates compared with the previously committed baseline (data/sources.csv).
 R08,pipeline,info,pass,Newest period of each guarded series stays within its limit,"lfs_month 2026-10: employed +0.00%, labour force +0.02%, unemployment rate +0.1 pp; lfs_month_sa 2026-10: employed -0.06%, labour force -0.04%, unemployment rate +0.0 pp; cpi_2d 2026-11: -0.07% (CPI all items, month on month); cpi_2d_core 2026-11: +0.15% (core CPI, month on month); cpi_2d_lowincome 2026-11: +0.00% (low-income CPI, month on month); formal_wages.median 2026-06: +4.75% (formal median wage, year on year); formal_wages.employees 2026-06: +3.26% (formal employees, year on year); wages_state.median 2025-01: +5.26% (annual median wage, year on year); wages_state.mean 2025-01: +4.13% (annual mean wage, year on year); gdp_qtr_real_sa 2026-07: +1.45% (real GDP (seasonally adjusted), quarter on quarter) (labour force limits 1.0% and 0.5 pp; other limits are in SPIKE_SERIES)."
 R09,pipeline,info,pass,No unreviewed new data warnings since the last build,Statuses compared with the previously committed data/checks.csv.

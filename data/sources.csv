@@ -61,6 +61,10 @@ hies_state,32,2022-01-01,2024-01-01,date|state|income_mean|income_median|expendi
 hies_district,322,2022-01-01,2024-01-01,date|state|district|income_mean|income_median|expenditure_mean|gini|poverty,"Mon, 06 Jul 2026 01:06:59 GMT",394f5cf8975401cbb484c4c023036d2c,7a2a6ec4cc0f107a6e8c8fec2affa4e06cff515c0c396de5f9ae209b4ee53e5b
 hies_malaysia_percentile,1200,2019-01-01,2024-01-01,date|percentile|variable|income,"Thu, 09 Oct 2025 07:55:37 GMT",424aea87e862384ae76e31abcb2ff469,c7b3632ba42e48b6813fad3a44669d9f58ad17188a4eab8fa0094e93b8ce2353
 hies_state_percentile,19200,2019-01-01,2024-01-01,date|state|percentile|variable|income,"Thu, 09 Oct 2025 08:03:53 GMT",ba147d611e60d28a75a7957e21d14922,781990407571bcfb6a6f374aad34694d89b276f4c41c6b6f9e648fa6c82676d5
+hh_income_district,480,2019-01-01,2024-01-01,state|district|date|income_mean|income_median,,,538054fb769e020f0ee2ba46a4166ba55d2eff1cb45e0d4545a96dff483e9f20
+hh_income_parlimen,666,2019-01-01,2024-01-01,date|state|parlimen|income_median|income_mean,,,96574fb5fde5754c19d9d363b2aeb12358a428c8dbb59c528f88093884bfdd1f
+hh_poverty_district,480,2019-01-01,2024-01-01,state|district|date|poverty_absolute|poverty_relative,,,bd7f2ed0d5da8a20c8cadefe6e2bd59f2e7fb25a0b3743aabb7e3937e9c3ffe5
+hh_poverty_parlimen,666,2019-01-01,2024-01-01,date|state|parlimen|poverty_absolute,,,aa41e51876d23d4c6fdc1a1594433174edeb02075cd15ff8ba05aae0fb40d493
 population_malaysia,17814,1970-01-01,2026-01-01,date|sex|age|ethnicity|population,"Fri, 31 Jul 2026 04:48:25 GMT",8eea8354bdf678ab878f0e0bc390ada9,ed287ef3277e96e74d27fd65f2dc4ab88b37817780e265e11b0d478e6bc9fe04
 gdp_qtr_real,136,2015-01-01,2026-07-01,series|date|value,"Wed, 18 Nov 2026 05:02:41 GMT",35450804b1419ed36eeaf006a7fdf9c8,5757a70f47ddbb6d48f847c6b9dc6d826f365775d20baef34b9f50bd6c0dfee7
 gdp_qtr_real_sa,93,2015-01-01,2026-07-01,series|date|value,"Wed, 18 Nov 2026 05:02:42 GMT",5ab71ca55da8bd211e1279169606e796,fd1be4817186feb6dae1fa043c33fdb638b501305c8a3f97dc22f473ca322e93

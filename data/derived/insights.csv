@@ -387,16 +387,41 @@ state.hh.real_income_falling_count,households,1,,of 16 states,2022..2024,"hies_s
 state.corr.poverty_vs_unemployment,households,0.557,,rho,2024,"hies_state,lfs_qtr_state,wages_state",Spearman across 16 states (Pearson 0.592). Small sample; correlation is not causation.
 state.corr.poverty_vs_wage,households,-0.839,,rho,2024,"hies_state,lfs_qtr_state,wages_state",Spearman across 16 states (Pearson -0.623). Small sample; correlation is not causation.
 state.corr.poverty_vs_income,households,-0.914,,rho,2024,"hies_state,lfs_qtr_state,wages_state",Spearman across 16 states (Pearson -0.71). Small sample; correlation is not causation.
-district.corr.poverty_vs_unemployment,households,0.5963,,rho,2024,"hies_district,lfs_district",Spearman across 114 districts (Pearson 0.73); unemployment from the labour force survey. Correlation is not causation.
-district.corr.poverty_vs_unemployment.low,households,0.4589,,rho,2024,"hies_district,lfs_district","Lower end of the approximate 95% range, 114 districts."
-district.corr.poverty_vs_unemployment.high,households,0.7059,,rho,2024,"hies_district,lfs_district","Upper end of the approximate 95% range, 114 districts."
-district.corr.income_vs_unemployment,households,-0.3899,,rho,2024,"hies_district,lfs_district",Spearman across 114 districts (Pearson -0.39); unemployment from the labour force survey. Correlation is not causation.
-district.corr.income_vs_unemployment.low,households,-0.5393,,rho,2024,"hies_district,lfs_district","Lower end of the approximate 95% range, 114 districts."
-district.corr.income_vs_unemployment.high,households,-0.2166,,rho,2024,"hies_district,lfs_district","Upper end of the approximate 95% range, 114 districts."
+district.corr.poverty_vs_unemployment,households,0.5933,,rho,2024,"hies_district,lfs_district",Spearman across 118 districts (Pearson 0.74); unemployment from the labour force survey. Correlation is not causation.
+district.corr.poverty_vs_unemployment.low,households,0.4578,,rho,2024,"hies_district,lfs_district","Lower end of the approximate 95% range, 118 districts."
+district.corr.poverty_vs_unemployment.high,households,0.7018,,rho,2024,"hies_district,lfs_district","Upper end of the approximate 95% range, 118 districts."
+district.corr.income_vs_unemployment,households,-0.3941,,rho,2024,"hies_district,lfs_district",Spearman across 118 districts (Pearson -0.40); unemployment from the labour force survey. Correlation is not causation.
+district.corr.income_vs_unemployment.low,households,-0.5405,,rho,2024,"hies_district,lfs_district","Lower end of the approximate 95% range, 118 districts."
+district.corr.income_vs_unemployment.high,households,-0.2246,,rho,2024,"hies_district,lfs_district","Upper end of the approximate 95% range, 118 districts."
 district.poverty.highest,households,50.0,Pitas (Sabah),% households,2024,hies_district,
 district.income_median.lowest,households,2525.0,Pantu (Sarawak),RM/month,2024,hies_district,
 district.income_median.highest,households,11404.0,Ulu Langat (Selangor),RM/month,2024,hies_district,
 district.count,households,162,,districts,2024,hies_district,
+trend.parliament.n,households,209,,areas,2019..2024,"hh_income_parlimen,hh_poverty_parlimen,cpi_2d_state",Areas comparable in every survey year with a labour force of at least 20 thousand.
+trend.parliament.income_up_share,households,75.1196,,%,2019..2024,"hh_income_parlimen,hh_poverty_parlimen,cpi_2d_state",Share of ranked areas where median household income rose after the state's own inflation.
+trend.parliament.income_change_median,households,6.4,,%,2019..2024,"hh_income_parlimen,hh_poverty_parlimen,cpi_2d_state",Middle area's change in real median household income.
+trend.parliament.poverty_down_share,households,57.4163,,%,2019..2024,"hh_income_parlimen,hh_poverty_parlimen,cpi_2d_state",
+trend.parliament.poverty_up_share,households,40.6699,,%,2019..2024,"hh_income_parlimen,hh_poverty_parlimen,cpi_2d_state",
+trend.parliament.same_direction_share,households,48.8038,,%,2019..2024,"hh_income_parlimen,hh_poverty_parlimen,cpi_2d_state",Share of ranked areas whose real income moved the same way in both survey intervals.
+trend.parliament.income_rise,households,79.6,P.092 Sabak Bernam (Selangor),%,2019..2024,"hh_income_parlimen,hh_poverty_parlimen,cpi_2d_state",
+trend.parliament.income_fall,households,-24.1,P.176 Kimanis (Sabah),%,2019..2024,"hh_income_parlimen,hh_poverty_parlimen,cpi_2d_state",
+trend.parliament.poverty_rise,households,9.2,P.178 Sipitang (Sabah),pp,2019..2024,"hh_income_parlimen,hh_poverty_parlimen,cpi_2d_state",
+trend.parliament.poverty_fall,households,-14.3,P.182 Pensiangan (Sabah),pp,2019..2024,"hh_income_parlimen,hh_poverty_parlimen,cpi_2d_state",
+trend.parliament.gap_first,households,3.2717,,x,2019,"hh_income_parlimen,hh_poverty_parlimen,cpi_2d_state","Average median income of the richest tenth of ranked areas divided by the poorest tenth, each year ranked on its own."
+trend.parliament.gap_last,households,3.2062,,x,2024,"hh_income_parlimen,hh_poverty_parlimen,cpi_2d_state","Average median income of the richest tenth of ranked areas divided by the poorest tenth, each year ranked on its own."
+trend.district.n,households,74,,areas,2019..2024,"hh_income_district,hh_poverty_district,cpi_2d_state",Areas comparable in every survey year with a labour force of at least 20 thousand.
+trend.district.income_up_share,households,82.4324,,%,2019..2024,"hh_income_district,hh_poverty_district,cpi_2d_state",Share of ranked areas where median household income rose after the state's own inflation.
+trend.district.income_change_median,households,7.35,,%,2019..2024,"hh_income_district,hh_poverty_district,cpi_2d_state",Middle area's change in real median household income.
+trend.district.poverty_down_share,households,64.8649,,%,2019..2024,"hh_income_district,hh_poverty_district,cpi_2d_state",
+trend.district.poverty_up_share,households,35.1351,,%,2019..2024,"hh_income_district,hh_poverty_district,cpi_2d_state",
+trend.district.same_direction_share,households,40.5405,,%,2019..2024,"hh_income_district,hh_poverty_district,cpi_2d_state",Share of ranked areas whose real income moved the same way in both survey intervals.
+trend.district.income_rise,households,39.5,Sabak Bernam (Selangor),%,2019..2024,"hh_income_district,hh_poverty_district,cpi_2d_state",
+trend.district.income_fall,households,-19.1,Langkawi (Kedah),%,2019..2024,"hh_income_district,hh_poverty_district,cpi_2d_state",
+trend.district.poverty_rise,households,6.1,Bera (Pahang),pp,2019..2024,"hh_income_district,hh_poverty_district,cpi_2d_state",
+trend.district.poverty_fall,households,-8.4,Jeli (Kelantan),pp,2019..2024,"hh_income_district,hh_poverty_district,cpi_2d_state",
+trend.district.gap_first,households,2.5873,,x,2019,"hh_income_district,hh_poverty_district,cpi_2d_state","Average median income of the richest tenth of ranked areas divided by the poorest tenth, each year ranked on its own."
+trend.district.gap_last,households,2.9737,,x,2024,"hh_income_district,hh_poverty_district,cpi_2d_state","Average median income of the richest tenth of ranked areas divided by the poorest tenth, each year ranked on its own."
+trend.district.changed_states,households,3,"Perak, Sabah, Sarawak",states,,hh_income_district,
 pop.total.latest,demography,34389.4,,k,2026,population_malaysia,
 pop.age_15_64.latest,demography,24222.2,,k,2026,population_malaysia,
 pop.share_15_64.latest,demography,70.44,,%,2026,population_malaysia,

@@ -167,7 +167,9 @@ interpolated in a way that explains it.
   be expected to move more, so this may mean the figures are modelled or smoothed. This is a hypothesis; we cannot tell from the data.
 - **Questions:** (a) Are these direct survey estimates, or small-area model estimates (and if so, which method and inputs)?
   (b) Is there a published measure of precision, or a minimum labour force below which figures should not be compared?
-  (c) Are 2021 to 2023 seat figures comparable with each other given the boundary and weight changes (see question 4)?
+  (c) For the local income and poverty tables (`hh_income_*`, `hh_poverty_*`), what is the margin of error, and which older districts
+  were split to create the new ones listed for Perak, Sabah and Sarawak between 2019 and 2024?
+  (d) Are 2021 to 2023 seat figures comparable with each other given the boundary and weight changes (see question 4)?
 - **Why it matters:** our report shows these as the most local figures. Without the method we cannot say how much weight a single
   seat's rate or its change over time can bear, so the report treats seats under 20 thousand in the labour force as unranked
   (our own precaution, not a DOSM rule) and says that the method is undocumented.

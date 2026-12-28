@@ -152,6 +152,7 @@ def run(t, add):
     productivity_vs_wages(t, tables, I, add)
     cost_of_living(t, tables, I, add)
     households(t, tables, I, add)
+    area_income_trends(t, tables, I, add)
     macro_links(t, tables, I, add)
     labour_supply(t, tables, I, add)
     activity_links(t, tables, I, add)
@@ -1830,11 +1831,11 @@ def households(t, tables, I, add):
 
     # --- F. districts: poverty and income vs local unemployment
     d_hies = [x for x in t["hies_district"] if x["date"].startswith(y_last)]
-    d_lfs = {(x["state"], x["district"]): x for x in t["lfs_district"] if x["date"].startswith(y_last)}
+    d_lfs = {(x["state"], district_name(x)): x for x in t["lfs_district"] if x["date"].startswith(y_last)}
     joined = []
     for x in d_hies:
-        l = d_lfs.get((x["state"], x["district"]))
-        joined.append({"state": x["state"], "district": x["district"], "year": int(y_last), "income_median": x["income_median"], "income_mean": x["income_mean"],
+        l = d_lfs.get((x["state"], district_name(x)))
+        joined.append({"state": x["state"], "district": district_name(x), "year": int(y_last), "income_median": x["income_median"], "income_mean": x["income_mean"],
                        "expenditure_mean": x["expenditure_mean"], "gini": x["gini"], "poverty_pct": x["poverty"],
                        "u_rate": l["u_rate"] if l else None, "lf_k": l["lf"] if l else None})
     tables["an_household_district"] = joined
@@ -1865,6 +1866,99 @@ def households(t, tables, I, add):
     I("district.income_median.lowest", "households", lw["income_median"], "RM/month", y_last, "hies_district", label=f"{lw['district']} ({lw['state']})")
     I("district.income_median.highest", "households", rc["income_median"], "RM/month", y_last, "hies_district", label=f"{rc['district']} ({rc['state']})")
     I("district.count", "households", len(joined), "districts", y_last, "hies_district")
+
+
+# One district is spelled several ways across DOSM files and years; one spelling is used here.
+DISTRICT_NAMES = {"Larut & Matang": "Larut dan Matang", "Larut Dan Matang": "Larut dan Matang", "S.P. Selatan": "Seberang Perai Selatan", "S.P.Tengah": "Seberang Perai Tengah",
+                  "S.P.Utara": "Seberang Perai Utara", "Lubok antu": "Lubok Antu", "Tanjong Manis": "Tanjung Manis", ("Terengganu", "Hulu"): "Hulu Terengganu"}
+
+
+def district_name(x):
+    return DISTRICT_NAMES.get((x["state"], x["district"])) or DISTRICT_NAMES.get(x["district"], x["district"])
+
+
+def area_income_trends(t, tables, I, add):
+    """Household income (after each state's own inflation) and absolute poverty by district and parliamentary seat over the survey years 2019, 2022 and 2024."""
+    cs = {}
+    for x in t["cpi_2d_state"]:
+        if x["division"] == "overall":
+            cs.setdefault((x["state"], x["date"][:4]), []).append(x["index"])
+    cpi = {k: mean(v) for k, v in cs.items() if len(v) == 12}
+    st_i = {(x["state"], x["date"][:4]): x for x in t["hh_income_state"]}
+    st_p = {(x["state"], x["date"][:4]): x for x in t["hh_poverty_state"]}
+    size = {("parliament", x["state"], x["area"]): x["lf_k"] for x in tables["an_con_parlimen"]}
+    size.update({("district", x["state"], x["district"]): x["lf_k"] for x in tables["an_household_district"]})
+    rows, moved, outside, worst_inc, worst_pov = [], {}, [], 0.0, 0.0
+    for level, col, src in (("parliament", "parlimen", "parlimen"), ("district", "district", "district")):
+        name = district_name if level == "district" else (lambda x: x["parlimen"])
+        inc = {(x["state"], name(x), x["date"][:4]): x for x in t["hh_income_" + src]}
+        pov = {(x["state"], name(x), x["date"][:4]): x["poverty_absolute"] for x in t["hh_poverty_" + src]}
+        years = sorted({k[2] for k in inc})
+        y0, y1 = years[0], years[-1]
+        here = {(s, y): {k[1] for k in inc if k[0] == s and k[2] == y} for s in {k[0] for k in inc} for y in years}
+        changed = sorted({s for s, _ in here if here[(s, y0)] and here[(s, y1)] and any(here[(s, y)] != here[(s, y1)] for y in years)})
+        moved[level] = changed
+        # the areas must reproduce the state figure: inside the range of its areas, and close when weighted by labour force
+        for s, y in sorted(here):
+            ks = [(s, a, y) for a in sorted(here[(s, y)])]
+            if not ks:
+                continue
+            for vals, whole in (([inc[k]["income_median"] for k in ks], st_i[(s, y)]["income_median"]), ([pov[k] for k in ks], st_p[(s, y)]["poverty_absolute"])):
+                if not min(vals) - 0.06 <= whole <= max(vals) + 0.06:
+                    outside.append(f"{level} {s} {y}")
+            if level == "parliament" and len(ks) > 1:
+                w = [size[("parliament", s, k[1])] for k in ks]
+                worst_inc = max(worst_inc, abs(100 * (sum(a * inc[k]["income_mean"] for a, k in zip(w, ks)) / sum(w) / st_i[(s, y)]["income_mean"] - 1)))
+                worst_pov = max(worst_pov, abs(sum(a * pov[k] for a, k in zip(w, ks)) / sum(w) - st_p[(s, y)]["poverty_absolute"]))
+        for s, a in sorted({k[:2] for k in inc if k[2] == y1}):
+            have = all((s, a, y) in inc for y in years)
+            real = {y: inc[(s, a, y)]["income_median"] * cpi[(s, y1)] / cpi[(s, y)] for y in years if (s, a, y) in inc}
+            lf = size.get((level, s, a))
+            row = {"level": level, "state": s, "area": a, "first_year": int(y0), "last_year": int(y1)}
+            for y in years:
+                row[f"income_{y}"] = inc[(s, a, y)]["income_median"] if (s, a, y) in inc else None
+            row["income_first_real"] = r(real[y0], 0) if have else None
+            row["real_change_pct"] = r(pct(real[y0], real[y1]), 1) if have else None
+            for y in years:
+                row[f"poverty_{y}"] = pov.get((s, a, y))
+            row["poverty_change_pp"] = r(pov[(s, a, y1)] - pov[(s, a, y0)], 1) if have else None
+            mid = years[1:-1]
+            row["same_direction"] = all((real[mid[0]] - real[y0]) * (real[y1] - real[m]) > 0 for m in mid) if have and mid else None
+            row["comparable"] = have and s not in changed
+            row["ranked"] = bool(row["comparable"] and lf is not None and lf >= MIN_LF_K)
+            rows.append(row)
+        rk = [x for x in rows if x["level"] == level and x["ranked"]]
+        per, S = f"{y0}..{y1}", f"hh_income_{src},hh_poverty_{src},cpi_2d_state"
+        nm = lambda x: f"{x['area']} ({x['state']})"
+        I(f"trend.{level}.n", "households", len(rk), "areas", per, S, note=f"Areas comparable in every survey year with a labour force of at least {MIN_LF_K:.0f} thousand.")
+        I(f"trend.{level}.income_up_share", "households", 100 * sum(x["real_change_pct"] > 0 for x in rk) / len(rk), "%", per, S, note="Share of ranked areas where median household income rose after the state's own inflation.")
+        I(f"trend.{level}.income_change_median", "households", _median([x["real_change_pct"] for x in rk]), "%", per, S, note="Middle area's change in real median household income.")
+        I(f"trend.{level}.poverty_down_share", "households", 100 * sum(x["poverty_change_pp"] < 0 for x in rk) / len(rk), "%", per, S)
+        I(f"trend.{level}.poverty_up_share", "households", 100 * sum(x["poverty_change_pp"] > 0 for x in rk) / len(rk), "%", per, S)
+        I(f"trend.{level}.same_direction_share", "households", 100 * sum(x["same_direction"] for x in rk) / len(rk), "%", per, S, note="Share of ranked areas whose real income moved the same way in both survey intervals.")
+        for key, pick, col_ in (("income_rise", max, "real_change_pct"), ("income_fall", min, "real_change_pct"), ("poverty_rise", max, "poverty_change_pp"), ("poverty_fall", min, "poverty_change_pp")):
+            b = pick(rk, key=lambda x: (x[col_], x["area"]))
+            I(f"trend.{level}.{key}", "households", b[col_], "%" if col_ == "real_change_pct" else "pp", per, S, label=nm(b))
+        for y in (y0, y1):
+            v = sorted(x[f"income_{y}"] for x in rk)
+            cutoff = max(1, len(v) // 10)
+            I(f"trend.{level}.gap_{'first' if y == y0 else 'last'}", "households", mean(v[-cutoff:]) / mean(v[:cutoff]), "x", y, S, note="Average median income of the richest tenth of ranked areas divided by the poorest tenth, each year ranked on its own.")
+    tables["an_area_income_trend"] = rows
+    hd = {(x["state"], district_name(x), x["date"][:4]): x for x in t["hies_district"]}
+    di = {(x["state"], district_name(x), x["date"][:4]): x["income_median"] for x in t["hh_income_district"]}
+    off = sum(1 for k, x in hd.items() if k in di and abs(di[k] - x["income_median"]) > 0.6)
+    n_same = sum(1 for k in hd if k in di)
+    bad = outside or off or worst_inc > 4 or worst_pov > 2
+    add("A38", "analysis", "warning" if bad else "info", "warn" if bad else "pass", "Local household income and poverty reproduce the state figures",
+        f"Seats weighted by labour force come within {worst_inc:.1f}% of state mean income and {worst_pov:.1f} points of state poverty in every survey year (approximate weights). "
+        + (f"State figure outside the range of its areas: {', '.join(outside[:5])}. " if outside else "Every state figure lies inside the range of its areas. ")
+        + f"{n_same - off} of {n_same} district rows match the separate hies_district table.")
+    add("A39", "analysis", "warning" if moved["parliament"] else "info", "warn" if moved["parliament"] else "pass", "Parliamentary seats are the same in every income survey year",
+        f"Seat list differs in: {', '.join(moved['parliament'])}." if moved["parliament"] else f"Same {sum(x['level'] == 'parliament' for x in rows)} seats in every survey year.")
+    add("A40", "analysis", "warning" if moved["district"] else "info", "warn" if moved["district"] else "pass", "District lists change between income survey years",
+        f"New districts appear in {', '.join(moved['district'])}, so an old district there may now cover a smaller area. The files do not say which ones, so no district of these states is ranked by change; seats are used instead."
+        if moved["district"] else "Same districts in every survey year.")
+    I("trend.district.changed_states", "households", len(moved["district"]), "states", "", "hh_income_district", label=", ".join(moved["district"]))
 
 
 def rows_by(rows, year, col):

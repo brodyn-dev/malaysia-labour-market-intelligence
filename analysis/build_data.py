@@ -71,6 +71,7 @@ cpi_2d cpi_2d_annual cpi_2d_annual_inflation cpi_2d_state cpi_2d_lowincome cpi_2
 msic mcoicop
 hh_income hh_income_state hh_inequality hh_inequality_state hh_poverty hh_poverty_state
 hies_state hies_district hies_malaysia_percentile hies_state_percentile
+hh_income_district hh_income_parlimen hh_poverty_district hh_poverty_parlimen
 population_malaysia gdp_qtr_real gdp_qtr_real_sa gdp_annual_real_supply gdp_annual_nominal_income
 gdp_state_real_supply gdp_lookup mei
 ipi ipi_1d services_volume_headline services_volume_subsector services_headline iowrt trade_headline ppi
@@ -79,7 +80,7 @@ fertility life_expectancy
 
 # Large geographic tables go to a separate data_geo.js so the core page loads fast.
 GEO = {"lfs_district", "lfs_parlimen", "lfs_dun", "cpi_2d", "cpi_2d_state", "cpi_2d_lowincome", "cpi_2d_strata", "cpi_2d_core",
-       "hies_district", "hies_malaysia_percentile", "hies_state_percentile", "population_malaysia"}  # large tables, loaded lazily by the site
+       "hies_district", "hh_income_district", "hh_income_parlimen", "hh_poverty_district", "hh_poverty_parlimen", "hies_malaysia_percentile", "hies_state_percentile", "population_malaysia"}  # large tables, loaded lazily by the site
 # The site only needs the headline CPI series by state; the 13 division series stay in data/raw/.
 SITE_FILTER = {
     "cpi_2d_state": lambda r: r["division"] == "overall",
