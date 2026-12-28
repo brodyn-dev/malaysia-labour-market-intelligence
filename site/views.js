@@ -1729,7 +1729,7 @@
           li(t("Compute rates, shares, real (after-price) values and comparisons from those tables only.", "Kira kadar, bahagian, nilai benar (selepas inflasi) dan perbandingan daripada jadual itu sahaja.")),
           li(t("Rebuild and publish automatically; the site looks for new DOSM data every day.", "Bina semula dan terbitkan laman secara automatik; laman ini mencari data DOSM baharu setiap hari.")))),
         card(t("Found a mistake?", "Jumpa kesilapan?"), "", h("div", {},
-          h("p", {}, t("Tell us which page, which number and what you expected to see.", "Nyatakan halaman, angka yang silap, dan angka yang anda jangkakan.")),
+          h("p", {}, t("A short form asks which page, which number and what you expected to see. To have the page filled in for you, use Report a problem at the bottom of that page.", "Borang ringkas akan bertanya halaman, angka yang silap, dan angka yang anda jangkakan. Supaya halaman diisi secara automatik, guna Laporkan masalah di bahagian bawah halaman itu.")),
           h("p", {}, ext(LM.reportUrl(), t("Report a problem on GitHub", "Laporkan masalah di GitHub"))),
           h("p", { class: "note" }, t("Reports are public and need a free GitHub account. Do not include your pay or other personal details.", "Laporan boleh dibaca umum dan memerlukan akaun GitHub percuma. Jangan masukkan gaji atau butiran peribadi anda.")))),
         card(t("How current is it", "Data terkini setakat ini"), "", h("ul", {},

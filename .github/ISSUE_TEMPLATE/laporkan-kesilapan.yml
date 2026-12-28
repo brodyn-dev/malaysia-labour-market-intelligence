@@ -1,0 +1,35 @@
+name: Laporkan kesilapan (Bahasa Melayu)
+description: Angka, carta atau ayat di laman ini nampak silap.
+title: "Kesilapan: "
+body:
+  - type: markdown
+    attributes:
+      value: "Terima kasih kerana menyemak. Laporan ini boleh dibaca umum, jadi jangan masukkan gaji atau butiran peribadi anda."
+  - type: input
+    id: page
+    attributes:
+      label: Halaman mana?
+      description: Alamat halaman, atau namanya dalam menu.
+      placeholder: https://labourmarket.brodynhq.com/ms/pay
+    validations:
+      required: true
+  - type: textarea
+    id: shown
+    attributes:
+      label: Angka atau ayat mana yang nampak silap?
+      description: Salin di sini bersama nombor carta, atau tampal tangkapan skrin.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Apa yang anda jangkakan?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Di mana anda lihat angka yang lain itu? (pilihan)
+      description: Pautan ke jadual atau laporan DOSM membantu kami menyemak dengan lebih cepat.
+    validations:
+      required: false

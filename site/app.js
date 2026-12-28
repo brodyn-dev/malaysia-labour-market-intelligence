@@ -413,7 +413,13 @@
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); LM.installEvent = e; });
   window.addEventListener("appinstalled", () => { LM.installEvent = null; });
   LM.say = (msg) => { const a = document.getElementById("announce"); if (a) { a.textContent = ""; setTimeout(() => { a.textContent = msg; }, 50); } };
-  LM.reportUrl = () => document.querySelector('meta[name="report-url"]').content;
+  /** The report form on GitHub in the reader's language, with the current page filled in. Only the page address is passed on, never anything typed. */
+  LM.reportUrl = () => {
+    const url = new URL(document.querySelector('meta[name="report-url"]').content), id = LM.current().id;
+    url.searchParams.set("template", LM.lang === "ms" ? "laporkan-kesilapan.yml" : "report-mistake.yml");
+    if (id !== "about") url.searchParams.set("page", new URL(LM.href(id), location.origin).href); // the About page only explains how to report
+    return url.href;
+  };
   // Each page has its own address (/pay, /jobs). Addresses of the older "#/pay" form are still read and rewritten.
   LM.href = (id) => { const page = id === "overview" ? "" : id; return BASE + (LM.lang === "ms" ? "ms" + (page && "/" + page) : page); };
   const MOVED = { workforce: "people" }; // pages that were merged into another; the host redirects these addresses too (vercel.json)

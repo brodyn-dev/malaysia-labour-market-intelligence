@@ -1,0 +1,35 @@
+name: Report a mistake
+description: A number, chart or sentence on the site looks wrong.
+title: "Mistake: "
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you for checking. This report is public, so please leave out your pay and other personal details."
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      description: The page address, or its name in the menu.
+      placeholder: https://labourmarket.brodynhq.com/pay
+    validations:
+      required: true
+  - type: textarea
+    id: shown
+    attributes:
+      label: Which number or sentence looks wrong?
+      description: Copy it here with the chart number, or paste a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to see?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where did you see the other figure? (optional)
+      description: A link to the DOSM table or report helps us check faster.
+    validations:
+      required: false
