@@ -7,6 +7,8 @@ survey with wages, consumer prices, household income, GDP, population and sector
 > Independent analysis. This is **not** an official DOSM product. Estimates and unverified interpretations are labelled
 > in the report. Automated checks have run; an independent audit has not.
 
+Every page has an address in each language: `/prices` in English and `/ms/prices` in Malay.
+
 ## What is in the report
 
 | Page | Topic |

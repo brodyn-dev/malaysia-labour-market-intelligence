@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **38** (enam halaman panjang berkumpulan).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **39** (alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 104 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -29,13 +29,19 @@
 | D13, D14, D16, D17: ketakpadanan kecil/lama | Direkod dalam `data/checks.csv` |
 | `productivity_state`: pekerja dikira ikut tempat kerja atau tempat tinggal? | Belum disahkan dengan DOSM; nota ada di halaman Sector productivity |
 | W03/A35: asas penduduk bertukar 2020 (tahunan) dan 2024 (bulanan/suku tahun), BUKAN 2025 | Data menunjukkan 2024; halaman katalog `lfs_month` DOSM kata 2025. Ditanya dalam mesej DOSM |
-| BM tiada alamat sendiri | Boleh ditambah baik |
+| Gambar pratonton kongsi (`og.png`) hanya dalam bahasa Inggeris | Boleh ditambah baik |
 | Semakan kod penuh (views/app/charts/build_data baris demi baris) | Separa |
 | `.pbix` DataModel belum diimbas; salinan sandaran lama di luar repo | Perlu keputusan user |
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 39, alamat sendiri untuk BM
+- Setiap halaman ada `/ms/<halaman>` (utama: `/ms`), dijana oleh `make_pages.py` ke `site/ms/`: tajuk dan penerangan BM, canonical sendiri, `hreflang` dua hala, 36 alamat dalam sitemap, manifest BM (`manifest-ms.webmanifest`).
+- Peraturan: alamat BM sentiasa buka BM; alamat Inggeris ikut pilihan terakhir pelawat (asal: Inggeris). Tukar bahasa menukar alamat tanpa menambah sejarah pelayar.
+- Audit: cetakan "BM" sebelum ini mencetak halaman Inggeris (`--lang` tiada kesan). Kini buka alamat BM dan semak bahasanya. Audit penuh kira-kira 50 saat (dahulu 2 minit) kerana cetakan dan pelayar berjalan serentak.
+- Belum: gambar pratonton kongsi (`og.png`) masih teks Inggeris untuk kedua-dua bahasa.
 
 ### 2026-12-28: Versi 38, empat lagi halaman panjang dikumpulkan
 - Isi rumah (4 kumpulan), Daerah (3), Parlimen dan DUN (4), Sektor (3) guna `group()` yang sama; urutan kad dan nombor carta kekal. Panjang asal di telefon 16 hingga 17 skrin.

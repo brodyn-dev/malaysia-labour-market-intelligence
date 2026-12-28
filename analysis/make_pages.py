@@ -1,4 +1,5 @@
-"""Write one HTML file per page (site/pay.html for /pay), the sitemap and robots.txt, all from site/index.html.
+"""Write one HTML file per page and language (site/pay.html for /pay, site/ms/pay.html for /ms/pay), the Malay app manifest,
+the sitemap and robots.txt, all from site/index.html.
 
 The app draws every page itself; these files give each address its own title, description and canonical link
 for search engines and link previews. Run after changing index.html or the list of pages.
@@ -29,25 +30,66 @@ PAGES = {
     "research": ("For researchers", "How to cite this site, what each measure means, its limits, and every table as CSV."),
 }
 
+NAME_MS = "Analisis Pasaran Buruh Malaysia"
+HOME_MS = "Pasaran buruh Malaysia dalam angka rasmi DOSM: pengangguran, gaji, harga, dan alat ringkas untuk melihat kedudukan gaji atau pendapatan isi rumah anda."
+PAGES_MS = {
+    "me": ("Di mana kedudukan saya?", "Lihat kedudukan gaji, pendapatan isi rumah atau pencarian kerja anda berbanding rakyat Malaysia lain, berdasarkan angka DOSM."),
+    "jobs": ("Pekerjaan", "Pengangguran, pengangguran belia, kadar penyertaan dan guna tenaga tidak penuh di Malaysia daripada Survei Tenaga Buruh DOSM."),
+    "pay": ("Gaji", "Gaji median dan purata di Malaysia dari semasa ke semasa, sebelum dan selepas inflasi, daripada data DOSM."),
+    "wages": ("Gaji mengikut kumpulan", "Gaji di Malaysia mengikut negeri, umur, pendidikan, industri dan pekerjaan, daripada data DOSM."),
+    "meanmedian": ("Gaji purata lawan median", "Kenapa gaji purata di Malaysia berbeza daripada gaji median, dan sebanyak mana bezanya antara kumpulan."),
+    "prices": ("Harga", "Harga pengguna dan inflasi di Malaysia mengikut kategori dan negeri, serta apa yang menaikkan harga makanan."),
+    "states": ("Negeri", "Perbandingan pengangguran, gaji, pendapatan dan harga antara negeri di Malaysia."),
+    "districts": ("Daerah", "Tenaga buruh, pengangguran dan pendapatan isi rumah mengikut daerah di Malaysia."),
+    "constituencies": ("Parlimen dan DUN", "Pengangguran, pendapatan isi rumah dan kemiskinan mengikut kawasan parlimen, serta angka tenaga buruh mengikut DUN."),
+    "sectors": ("Produktiviti sektor", "Produktiviti buruh dan pekerjaan mengikut sektor ekonomi di Malaysia."),
+    "economy": ("Ekonomi", "KDNK Malaysia, pengeluaran perindustrian, perkhidmatan, perdagangan dan penunjuk pelopor."),
+    "exports": ("Eksport dan pekerjaan", "Eksport Malaysia berbanding pekerjaan dalam industri yang menjual ke luar negara."),
+    "people": ("Penduduk dan tenaga buruh", "Penuaan penduduk Malaysia dan kesannya kepada tenaga buruh: umur, kelahiran, penyertaan dan tanggungan."),
+    "households": ("Isi rumah dan kemiskinan", "Pendapatan isi rumah, ketidaksamarataan dan kemiskinan di Malaysia daripada survei isi rumah DOSM."),
+    "about": ("Tentang dan kaedah", "Dari mana angka datang, cara ia dikira dan cara memasang laman ini."),
+    "quality": ("Kualiti data", "Semakan automatik dan had yang diketahui bagi data di sebalik laman ini."),
+    "research": ("Untuk penyelidik", "Cara memetik laman ini, maksud setiap ukuran, hadnya, dan setiap jadual dalam CSV."),
+}
+
+
+def malay(html: str) -> str:
+    """The parts of the page a reader or a search engine meets before the app draws anything. The files sit one folder down."""
+    for old, new in (('<html lang="en">', '<html lang="ms">'), ('content="en_GB"', 'content="ms_MY"'), (">Skip to content<", ">Langkau ke kandungan<"),
+                     (">Loading…<", ">Memuatkan…<"), ("This report needs JavaScript to draw its charts.", "Laporan ini memerlukan JavaScript untuk melukis carta."),
+                     ('content="Malaysia Labour Market: where do you stand?"', 'content="Pasaran Buruh Malaysia: di mana kedudukan anda?"'),
+                     ('href="manifest.webmanifest"', 'href="manifest-ms.webmanifest"')):
+        assert html.count(old) == 1, old
+        html = html.replace(old, new)
+    return re.sub(r'((?:href|src)=")(?=[\w-]+\.(?:js|css|png|webmanifest))', r"\1../", html)
+
 
 def build() -> dict[Path, str]:
     index = (SITE / "index.html").read_text(encoding="utf-8")
     base = re.search(r'<link rel="canonical" href="([^"]+)">', index)[1]
     out = {}
-    for page, (title, text) in PAGES.items():
-        full = f"{title} · {NAME}"
-        html = index
+    assert PAGES.keys() == PAGES_MS.keys(), "each page needs a title and description in both languages"
+    jobs = [("en", page, f"{title} · {NAME}", text) for page, (title, text) in PAGES.items()]
+    jobs += [("ms", page, f"{title} · {NAME_MS}", text) for page, (title, text) in PAGES_MS.items()]
+    jobs.append(("ms", "", NAME_MS, HOME_MS))
+    for lang, page, full, text in jobs:
+        malay_path = "ms" + (page and "/" + page)
+        own = base + (malay_path if lang == "ms" else page)
+        html = malay(index) if lang == "ms" else index
         for pattern, value in (
             (r"(<title>).*?(</title>)", full),
             (r'(<meta name="description" content=").*?(">)', text),
             (r'(<meta property="og:title" content=").*?(">)', full),
             (r'(<meta property="og:description" content=").*?(">)', text),
-            (r'(<meta property="og:url" content=").*?(">)', base + page),
-            (r'(<link rel="canonical" href=").*?(">)', base + page),
+            (r'(<meta property="og:url" content=").*?(">)', own),
+            (r'(<link rel="canonical" href=").*?(">)', own),
+            (r'(hreflang="en" href=").*?(">)', base + page),
+            (r'(hreflang="ms" href=").*?(">)', base + malay_path),
+            (r'(hreflang="x-default" href=").*?(">)', base + page),
         ):
             html, hits = re.subn(pattern, lambda m: m[1] + value.replace('"', "&quot;") + m[2], html, count=1)
             assert hits == 1, (page, pattern)
-        if page == "research":
+        if page == "research" and lang == "en":
             # Describes the data collection to Google Dataset Search. A data block, not a script that runs.
             dataset = {
                 "@context": "https://schema.org", "@type": "Dataset", "name": f"{NAME}: tables derived from DOSM open data",
@@ -59,15 +101,20 @@ def build() -> dict[Path, str]:
                 "keywords": ["Malaysia", "labour force", "unemployment", "wages", "inflation", "household income", "DOSM"],
             }
             html = html.replace("</head>", f'<script type="application/ld+json">{json.dumps(dataset, ensure_ascii=False)}</script>\n</head>')
-        out[SITE / f"{page}.html"] = html
-    urls = "".join(f"  <url><loc>{base}{page}</loc></url>\n" for page in ["", *PAGES])
+        out[SITE / "ms" / f"{page or 'index'}.html" if lang == "ms" else SITE / f"{page}.html"] = html
+    urls = "".join(f"  <url><loc>{base}{page}</loc></url>\n" for page in ["", *PAGES, "ms", *(f"ms/{p}" for p in PAGES)])
     out[SITE / "sitemap.xml"] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
+    manifest = json.loads((SITE / "manifest.webmanifest").read_text(encoding="utf-8"))
+    manifest.update(name=NAME_MS, short_name="Pasaran Buruh", lang="ms", start_url="/ms",
+                    description="Analisis bebas tentang pekerjaan, gaji dan harga di Malaysia, berasaskan data terbuka rasmi DOSM.")
+    out[SITE / "manifest-ms.webmanifest"] = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
     out[SITE / "robots.txt"] = f"User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n"
     return out
 
 
 if __name__ == "__main__":
     files = build()
+    (SITE / "ms").mkdir(exist_ok=True)
     for path, text in files.items():
         path.write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {len(files)} files")

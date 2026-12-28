@@ -1771,7 +1771,7 @@
   }
   function research() {
     const meta = window.DATA.meta, latest = LM.dstr(meta._latest_monthly, "m");
-    const info = { title: "Malaysia Labour Market Intelligence", period: "", url: new URL("./", location.href).href };
+    const info = { title: "Malaysia Labour Market Intelligence", period: "", url: new URL(LM.href("overview"), location.href).href };
     const status = h("p", { class: "note", role: "status" });
     const cite = (label, text) => h("div", {}, h("p", {}, h("strong", {}, label)), h("pre", { class: "cite", tabindex: "0" }, text),
       h("button", { type: "button", class: "tool", onclick: async () => {

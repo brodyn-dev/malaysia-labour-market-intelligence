@@ -9,7 +9,12 @@
   };
 
   // ---------- language and theme
-  LM.lang = store.get("lm.lang") === "ms" ? "ms" : "en"; // English until the visitor chooses otherwise
+  // Every page has two addresses: /prices in English and /ms/prices in Malay. A Malay address always opens in Malay;
+  // an English one opens in the language the visitor last chose, English until then.
+  const BASE = new URL(".", document.currentScript.src).pathname; // the site's own folder, whichever page was opened
+  const place = () => location.pathname.slice(BASE.length).replace(/\.html$/, "");
+  const MALAY = /^ms(\/|$)/;
+  LM.lang = MALAY.test(place()) || store.get("lm.lang") === "ms" ? "ms" : "en";
   LM.t = (en, ms) => (LM.lang === "ms" && ms ? ms : en);
   const locale = () => (LM.lang === "ms" ? "ms-MY" : "en-GB");
   // Printed pages carry an identifying footer through @page margin boxes. The sheet is built from script
@@ -111,7 +116,7 @@
   let extra = null;
   LM.loadMore = () => (extra = extra || new Promise((done) => {
     const s = document.createElement("script"), core = document.querySelector('script[src*="data.js"]');
-    s.src = core.getAttribute("src").replace("data.js", "data_more.js");
+    s.src = BASE + "data_more.js?" + (core.getAttribute("src").split("?")[1] || ""); // the page address may have changed since loading
     s.onload = () => done(Boolean(window.DATA_MORE));
     s.onerror = () => { s.remove(); extra = null; done(false); };
     document.head.append(s);
@@ -343,8 +348,13 @@
     language: "M3 5h12M9 3v2M5 5c1 5 4 8 8 9M13 5c-1 5-4 8-8 9M14 21l4-9 4 9M15.5 18h5",
   };
   LM.icon = (name) => sv("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "ico" }, sv("path", { d: ICON[name] || ICON.overview }));
+  const headLink = (rel, file) => { const l = document.querySelector(`link[rel="${rel}"]`); if (l && l.getAttribute("href") !== BASE + file) l.setAttribute("href", BASE + file); };
   function shell() {
     document.documentElement.lang = LM.lang === "ms" ? "ms" : "en";
+    document.querySelector(".brand").setAttribute("href", LM.href("overview"));
+    headLink("manifest", LM.lang === "ms" ? "manifest-ms.webmanifest" : "manifest.webmanifest"); // an installed app opens in the language it was installed in
+    headLink("icon", "icon-192.png");
+    headLink("apple-touch-icon", "apple-touch-icon.png");
     const sb = document.getElementById("btn-search");
     if (sb) { sb.querySelector(".lbl").textContent = LM.t("Search", "Cari"); sb.setAttribute("aria-label", LM.t("Search pages and settings", "Cari halaman dan tetapan")); }
     document.getElementById("brand-sub").textContent = LM.t("Labour market intelligence", "Analisis pasaran buruh");
@@ -404,15 +414,16 @@
   LM.say = (msg) => { const a = document.getElementById("announce"); if (a) { a.textContent = ""; setTimeout(() => { a.textContent = msg; }, 50); } };
   LM.reportUrl = () => document.querySelector('meta[name="report-url"]').content;
   // Each page has its own address (/pay, /jobs). Addresses of the older "#/pay" form are still read and rewritten.
-  LM.href = (id) => (id === "overview" ? "./" : id);
+  LM.href = (id) => { const page = id === "overview" ? "" : id; return BASE + (LM.lang === "ms" ? "ms" + (page && "/" + page) : page); };
   const MOVED = { workforce: "people" }; // pages that were merged into another; the host redirects these addresses too (vercel.json)
-  const asked = () => (location.hash.startsWith("#/") ? location.hash.split("/")[1] : location.pathname.split("/").pop().replace(/\.html$/, ""));
+  const asked = () => (location.hash.startsWith("#/") ? location.hash.split("/")[1] : place().replace(MALAY, "").replace(/^index$/, ""));
   const routeId = () => MOVED[asked()] || asked();
   LM.current = () => LM.routes.find((r) => r.id === routeId()) || LM.routes[0];
+  /** Make the address match the page and the language on screen, so copying it always shares what the visitor sees. */
   const tidy = () => {
-    if (!location.hash.startsWith("#/")) return;
-    const card = location.hash.split("/")[2];
-    history.replaceState(null, "", LM.href(LM.current().id) + (card ? "#" + card : ""));
+    const old = location.hash.startsWith("#/"), card = old && location.hash.split("/")[2];
+    const want = LM.href(LM.current().id) + (old ? (card ? "#" + card : "") : location.search + location.hash);
+    if (want !== location.pathname + location.search + location.hash) history.replaceState(null, "", want);
   };
   let shown = "";
   const arrive = () => { LM.toCard = true; LM.render(); const h1 = document.querySelector("main h1"); (h1 || document.getElementById("main")).focus(); window.scrollTo(0, 0); };
@@ -438,10 +449,10 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && top.classList.contains("menu-open")) setMenu(false, true); });
     document.addEventListener("click", (e) => { if (top.classList.contains("menu-open") && !top.contains(e.target) && !e.target.closest("#tabbar")) setMenu(false); });
     document.getElementById("tabs").addEventListener("click", () => setMenu(false));
-    document.getElementById("btn-lang").addEventListener("click", (e) => { if (e.target.closest(".opt.on")) return; setMenu(false); LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); LM.render(); LM.say(LM.lang === "ms" ? "Bahasa Melayu" : "English"); });
+    document.getElementById("btn-lang").addEventListener("click", (e) => { if (e.target.closest(".opt.on")) return; setMenu(false); LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); tidy(); LM.render(); LM.say(LM.lang === "ms" ? "Bahasa Melayu" : "English"); });
     document.getElementById("btn-theme").addEventListener("click", (e) => { if (e.target.closest(".opt.on")) return; setMenu(false); LM.theme = LM.theme === "dark" ? "light" : "dark"; store.set("lm.theme", LM.theme); applyTheme(LM.theme); LM.render(); LM.say(LM.theme === "dark" ? LM.t("Dark theme", "Tema gelap") : LM.t("Light theme", "Tema cerah")); });
     window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) { tidy(); arrive(); } });
-    window.addEventListener("popstate", () => { if (!location.hash.startsWith("#/") && LM.current().id !== shown) arrive(); });
+    window.addEventListener("popstate", () => { if (location.hash.startsWith("#/")) return; tidy(); if (LM.current().id !== shown) arrive(); });
     // Page links are real addresses (so they can be opened in a new tab and followed by search engines); a plain click stays in the app.
     document.addEventListener("click", (e) => {
       const a = e.target.closest("a[data-route]");
@@ -451,7 +462,7 @@
       arrive();
     });
     if (!window.DATA) { document.getElementById("main").replaceChildren(h("p", { class: "err", role: "alert" }, LM.t("The figures could not be loaded. Check your connection and reload; the data is never kept offline.", "Angka tidak dapat dimuatkan. Semak sambungan anda dan muat semula; data tidak disimpan luar talian."))); return; }
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register(BASE + "sw.js").catch(() => {});
     tidy();
     LM.toCard = true;
     LM.render();

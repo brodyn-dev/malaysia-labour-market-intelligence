@@ -30,6 +30,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # ----------------------------------------------------------------------------- CONFIG: edit per project
@@ -628,51 +629,64 @@ def run_print(quick: bool) -> None:
         def log_message(self, *a):
             pass
 
+    class Server(socketserver.ThreadingTCPServer):
+        request_queue_size = 128  # several browsers connect at once; the default of 5 turns some away and prints an empty page
+
+    def to_pdf(job: tuple[str, str]) -> tuple[bytes | None, str]:
+        lang, v = job
+        tmp = tempfile.mkdtemp(prefix="report-print-")
+        pdf = Path(tmp) / "p.pdf"
+        extra = ["--no-sandbox"] if os.environ.get("CI") else []
+        # Malay pages are opened at their own address; the browser's language does not change the page.
+        entry = ("ms/" if lang == "ms" else "") + CONFIG["entry"]
+        try:
+            subprocess.run([exe, *extra, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp}/prof",
+                            "--no-pdf-header-footer", "--virtual-time-budget=8000", f"--print-to-pdf={pdf}",
+                            f"http://127.0.0.1:{port}/{CONFIG['site_dir']}/{entry}#/{v}"], capture_output=True, timeout=90)
+            return (pdf.read_bytes(), "") if pdf.exists() else (None, "no PDF produced")
+        except subprocess.TimeoutExpired:
+            return None, "print timed out"
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     n = 0
-    with socketserver.TCPServer(("127.0.0.1", 0), H) as srv:
+    with Server(("127.0.0.1", 0), H) as srv:
         port = srv.server_address[1]
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
-            for lang, locale in (("en", "en-GB"), ("ms", "ms-MY")):
-                for v in views:
-                    tmp = tempfile.mkdtemp(prefix="report-print-")
-                    pdf = Path(tmp) / "p.pdf"
-                    extra = ["--no-sandbox"] if os.environ.get("CI") else []
-                    try:
-                        subprocess.run([exe, *extra, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={tmp}/prof", f"--lang={locale}",
-                                        "--no-pdf-header-footer", "--virtual-time-budget=8000", f"--print-to-pdf={pdf}",
-                                        f"http://127.0.0.1:{port}/{CONFIG['site_dir']}/{CONFIG['entry']}#/{v}"], capture_output=True, timeout=90)
-                        if not pdf.exists():
-                            bad.append(f"{v}/{lang}: no PDF produced")
-                            continue
-                        doc = pymupdf.open(str(pdf))
-                    except subprocess.TimeoutExpired:
-                        bad.append(f"{v}/{lang}: print timed out")
-                        continue
-                    finally:
-                        shutil.rmtree(tmp, ignore_errors=True)
-                    n += 1
-                    w, h_ = doc[0].rect.width, doc[0].rect.height
-                    if not 590 < w < 600:
-                        bad.append(f"{v}/{lang}: page is not A4 ({round(w)}pt wide)")
-                    for i, page in enumerate(doc):
-                        words = page.get_text("words")
-                        text = page.get_text()
-                        if len(words) < 25:
-                            bad.append(f"{v}/{lang}: page {i + 1} is nearly empty ({len(words)} words)")
-                        if "DOSM" not in text or ("not an official" not in text and "bukan produk rasmi" not in text):
-                            bad.append(f"{v}/{lang}: page {i + 1} has no identifying footer")
-                        if "/ " + str(len(doc)) not in text:
-                            bad.append(f"{v}/{lang}: page {i + 1} has no page number")
-                        if any(x[2] > w - 8 or x[0] < 8 or x[3] > h_ - 8 for x in words):
-                            bad.append(f"{v}/{lang}: page {i + 1} has text outside the margins")
-                    if v == "districts" and lang == "en":
-                        # The 162-row table must repeat its heading row on every page it spans.
-                        with_head = [i for i, p in enumerate(doc) if any(x[4] == "District" and x[1] < 70 for x in p.get_text("words"))]
-                        if len(with_head) < 3:
-                            bad.append(f"districts/en: table heading row not repeated across pages (found on {len(with_head)})")
+            jobs = [(lang, v) for lang in ("en", "ms") for v in views]
+            with ThreadPoolExecutor(3) as pool:
+                printed = list(pool.map(to_pdf, jobs))
         finally:
             srv.shutdown()
+    for (lang, v), (raw, problem) in zip(jobs, printed):
+        if raw is None:
+            bad.append(f"{v}/{lang}: {problem}")
+            continue
+        doc = pymupdf.open(stream=raw, filetype="pdf")
+        n += 1
+        want = "bukan produk rasmi" if lang == "ms" else "not an official"
+        if want not in doc[0].get_text():
+            bad.append(f"{v}/{lang}: printed in the wrong language")
+        w, h_ = doc[0].rect.width, doc[0].rect.height
+        if not 590 < w < 600:
+            bad.append(f"{v}/{lang}: page is not A4 ({round(w)}pt wide)")
+        for i, page in enumerate(doc):
+            words = page.get_text("words")
+            text = page.get_text()
+            if len(words) < 25:
+                bad.append(f"{v}/{lang}: page {i + 1} is nearly empty ({len(words)} words)")
+            if "DOSM" not in text or ("not an official" not in text and "bukan produk rasmi" not in text):
+                bad.append(f"{v}/{lang}: page {i + 1} has no identifying footer")
+            if "/ " + str(len(doc)) not in text:
+                bad.append(f"{v}/{lang}: page {i + 1} has no page number")
+            if any(x[2] > w - 8 or x[0] < 8 or x[3] > h_ - 8 for x in words):
+                bad.append(f"{v}/{lang}: page {i + 1} has text outside the margins")
+        if v == "districts" and lang == "en":
+            # The 162-row table must repeat its heading row on every page it spans.
+            with_head = [i for i, p in enumerate(doc) if any(x[4] == "District" and x[1] < 70 for x in p.get_text("words"))]
+            if len(with_head) < 3:
+                bad.append(f"districts/en: table heading row not repeated across pages (found on {len(with_head)})")
     area("print to PDF", bad[:6] + ([f"... {len(bad) - 6} more"] if len(bad) > 6 else []), note=f"{n} PDFs, A4")
 
 
@@ -687,6 +701,10 @@ def check_pages() -> None:
     fails = ["out of date, run python analysis/make_pages.py: " + ", ".join(stale[:4])] if stale else []
     if routes != {"overview", *make_pages.PAGES}:
         fails.append("page list differs from views.js: " + ", ".join(sorted(routes ^ {"overview", *make_pages.PAGES})))
+    # The title a search engine shows must be the name the page uses in each language.
+    names = {m[0]: m[1:] for m in re.findall(r'\{ id: "(\w+)", g: "\w+", en: "([^"]+)", ms: "([^"]+)"', read(SITE / "views.js"))}
+    for i, titles in enumerate((make_pages.PAGES, make_pages.PAGES_MS)):
+        fails += [f"title of {p} is '{v[0]}', the page is called '{names[p][i]}'" for p, v in titles.items() if p in names and v[0] != names[p][i]]
     area("page files and sitemap", fails)
 
 
@@ -698,8 +716,10 @@ def main() -> int:
         except Exception as e:  # a broken check must not hide as a pass
             area(fn.__name__, [f"check crashed: {e}"])
     if not static_only:
-        run_browser(quick)
-        run_print(quick)
+        # Independent of each other, so they run side by side.
+        with ThreadPoolExecutor(2) as pool:
+            for done in [pool.submit(run_browser, quick), pool.submit(run_print, quick)]:
+                done.result()
     print("\n".join(LINES))
     for w in WARNS:
         print("  warn:", w)
