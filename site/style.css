@@ -418,9 +418,22 @@ button.gl-row:hover { background: var(--color-paper-3); }
 .go-t span { font-size: var(--text-sm); color: var(--color-muted); }
 .asks, .next { margin: var(--space-xl) 0; }
 .asks h2, .next h2 { margin-bottom: var(--space-sm); }
-.asks-g { display: grid; gap: var(--space-lg); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+/* One, two or four across, never three: four groups in three columns leave a hole. */
+.asks-g { display: grid; gap: var(--space-lg) var(--space-md); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40.01rem) { .asks-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 100rem) { .asks-g { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .asks-c { display: grid; gap: var(--space-xs); align-content: start; }
 .asks-c h3 { margin: 0; font-size: var(--text-md); font-weight: 400; color: var(--color-muted); }
+.asks .go-t span { color: var(--color-ink); }
+.asks-c > summary { display: flex; align-items: center; gap: var(--space-sm); min-height: 3rem; padding: 0 var(--space-md); list-style: none; cursor: pointer; border: var(--rule-hair) solid var(--color-edge); border-radius: var(--radius-md, 12px); background: var(--color-sheet); }
+.asks-c > summary::-webkit-details-marker { display: none; }
+.asks-c > summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.asks-c > summary h3 { flex: 1; font-weight: 600; color: var(--color-ink); }
+.asks-c > summary span { font-size: var(--text-sm); color: var(--color-muted); }
+.asks-c > summary::after { content: "+" / ""; font-size: var(--text-xl); line-height: 1; }
+.asks-c[open] > summary::after { content: "\2212" / ""; }
+details.asks-c > .go { margin-top: var(--space-xs); }
+@media (max-width: 40rem) { .asks-g { gap: var(--space-xs); } }
 .next-g { display: grid; gap: var(--space-sm); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .toc { display: flex; align-items: center; gap: var(--space-sm); position: static; padding: var(--space-xs) 0; margin: 0 0 var(--space-sm); max-height: none; overflow: visible; border: 0; border-radius: 0; background: var(--color-paper); z-index: var(--z-raised); }
 .toc-h { flex: none; font-size: var(--text-sm); color: var(--color-muted); }

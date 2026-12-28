@@ -46,13 +46,27 @@
   };
   const go = (id, big, small) => h("a", { class: "go", href: LM.href(id), "data-route": id }, LM.icon(id), h("span", { class: "go-t" }, h("strong", {}, big), h("span", {}, small)));
 
-  /** Front page: every topic page as the question it answers, under the same headings as the menu. */
-  LM.askList = () => h("section", { class: "asks" }, h("h2", {}, LM.t("What do you want to know?", "Apa yang anda ingin tahu?")),
-    h("div", { class: "asks-g" }, LM.groups.filter((g) => g.id !== "start" && g.id !== "data").map((g) => h("div", { class: "asks-c" }, h("h3", {}, LM.t(g.en, g.ms)),
-      LM.routes.filter((r) => r.g === g.id && ASKS[r.id]).map((r) => go(r.id, say(ASKS[r.id]), LM.t(r.en, r.ms)))))));
-
   // Groups the visitor opened stay open when the page is redrawn (language, theme) or visited again.
   const opened = new Set();
+  const phone = matchMedia("(max-width: 40rem)");
+  let asks = null;
+  /** Front page: every topic page as the question it answers, with a short answer, under the same headings as the menu. On a phone each heading folds. */
+  LM.askList = (answers) => {
+    const topics = LM.groups.filter((g) => g.id !== "start" && g.id !== "data"), grid = h("div", { class: "asks-g" });
+    const draw = () => grid.replaceChildren(...topics.map((g) => {
+      const links = LM.routes.filter((r) => r.g === g.id && ASKS[r.id]).map((r) => go(r.id, say(ASKS[r.id]), answers[r.id] || LM.t(r.en, r.ms))), name = h("h3", {}, LM.t(g.en, g.ms));
+      if (!phone.matches) return h("div", { class: "asks-c" }, name, links);
+      const box = h("details", { class: "asks-c" }, h("summary", {}, name, h("span", {}, LM.t(`${links.length} questions`, `${links.length} soalan`))), links), key = "asks#" + g.id;
+      box.open = opened.has(key);
+      box.addEventListener("toggle", () => { if (box.open) opened.add(key); else opened.delete(key); });
+      return box;
+    }));
+    draw();
+    asks = draw;
+    return h("section", { class: "asks" }, h("h2", {}, LM.t("What do you want to know?", "Apa yang anda ingin tahu?")), grid);
+  };
+  phone.addEventListener("change", () => { if (asks) asks(); });
+
   /** Fold a long page into its groups. The charts are drawn first, so numbering, links and printing work the same as on other pages. */
   function fold(main, route) {
     const groups = [...main.querySelectorAll("details.grp")];

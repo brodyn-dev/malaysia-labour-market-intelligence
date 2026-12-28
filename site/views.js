@@ -114,6 +114,32 @@
   const cols = { grid: "grid" };
 
   // ------------------------------------------------------------------ overview
+  // The short answer beside each question on the front page. Same figures as the page it leads to.
+  function answers() {
+    const rm = (x) => `RM ${n(x, 0)}`, span = (key) => LM.per(key).replace("..", "-"), short = (x) => x.replace("W.P. ", "");
+    const jobs = LM.rows("an_wage_dimensions_latest").filter((r) => r.dimension === "occupation" && r.median != null).sort((a, b) => b.median - a.median), top = jobs[0], low = jobs.at(-1);
+    const job = (r) => (r.category === "elementary" ? t("elementary jobs", "pekerjaan asas") : lab(r.category));
+    const st = LM.rows("an_state_latest").filter((r) => r.u_rate != null).sort((a, b) => b.u_rate - a.u_rate), hi = st[0], lo = st.at(-1), when = LM.dstr(hi.date, "q");
+    const real = LM.val("wage.real_median.cagr_cpi_2015"), sector = LM.raw("prod.sector.highest_level"), sectorKey = Object.keys(SECTORS).find((k) => SECTORS[k][0] === sector.label);
+    const dp = LM.raw("district.poverty.highest"), youth = LM.pd("youth.u_rate_15_24.latest");
+    return {
+      jobs: t(`Aged 15-24: ${v("youth.u_rate_15_24.latest")}%, ${v("youth.ratio.latest")} times the overall rate (${youth})`, `Umur 15-24: ${v("youth.u_rate_15_24.latest")}%, ${v("youth.ratio.latest")} kali kadar keseluruhan (${youth})`),
+      pay: real > 0 ? t(`Yes: the median rose ${n(real, 1)}% a year after inflation (${span("wage.real_median.cagr_cpi_2015")})`, `Ya: median naik ${n(real, 1)}% setahun selepas inflasi (${span("wage.real_median.cagr_cpi_2015")})`)
+        : t(`No: the median changed ${n(real, 1)}% a year after inflation (${span("wage.real_median.cagr_cpi_2015")})`, `Tidak: median berubah ${n(real, 1)}% setahun selepas inflasi (${span("wage.real_median.cagr_cpi_2015")})`),
+      wages: `${job(top)} ${rm(top.median)}, ${job(low)} ${rm(low.median)} (${LM.per("wage.median.latest")})`,
+      meanmedian: t(`Mean ${rm(LM.val("wage.mean.latest"))}, middle earner ${rm(LM.val("wage.median.latest"))} (${LM.per("wage.mean.latest")})`, `Purata ${rm(LM.val("wage.mean.latest"))}, orang di tengah ${rm(LM.val("wage.median.latest"))} (${LM.per("wage.mean.latest")})`),
+      prices: t(`Eating out ${pp("food.away.cum_change")}%, all prices ${pp("food.all_items.cum_change")}% (${span("food.away.cum_change")})`, `Makan di luar ${pp("food.away.cum_change")}%, semua harga ${pp("food.all_items.cum_change")}% (${span("food.away.cum_change")})`),
+      households: t(`Median ${rm(LM.val("hh.income_median.latest"))} a month; ${v("poverty.absolute.latest")}% are poor (${LM.per("poverty.absolute.latest")})`, `Median ${rm(LM.val("hh.income_median.latest"))} sebulan; ${v("poverty.absolute.latest")}% miskin (${LM.per("poverty.absolute.latest")})`),
+      states: t(`Unemployment: ${short(lo.state)} ${n(lo.u_rate, 1)}% to ${short(hi.state)} ${n(hi.u_rate, 1)}% (${when})`, `Pengangguran: ${short(lo.state)} ${n(lo.u_rate, 1)}% hingga ${short(hi.state)} ${n(hi.u_rate, 1)}% (${when})`),
+      districts: t(`${dp.label}: ${n(dp.value, 1)}% of households are poor (${dp.period})`, `${dp.label}: ${n(dp.value, 1)}% isi rumah miskin (${dp.period})`),
+      constituencies: t(`Unemployment by seat: ${v("con.parliament.u_lowest")}% to ${v("con.parliament.u_highest")}% (${LM.per("con.parliament.u_highest")})`, `Pengangguran mengikut kawasan: ${v("con.parliament.u_lowest")}% hingga ${v("con.parliament.u_highest")}% (${LM.per("con.parliament.u_highest")})`),
+      economy: t(`In a year: GDP ${pp("gdp.yoy.latest")}%, jobs ${pp("gdp.employed_yoy.latest")}% (${LM.pd("gdp.yoy.latest", "q")})`, `Dalam setahun: KDNK ${pp("gdp.yoy.latest")}%, pekerjaan ${pp("gdp.employed_yoy.latest")}% (${LM.pd("gdp.yoy.latest", "q")})`),
+      sectors: t(`${sectorKey ? sec(sectorKey) : sector.label}: ${rm(sector.value)} per worker (${sector.period})`, `${sectorKey ? sec(sectorKey) : sector.label}: ${rm(sector.value)} setiap pekerja (${sector.period})`),
+      exports: t(`A year: exports ${pp("trade.exports.cagr")}%, factory jobs ${pp("trade.mfg_jobs.cagr")}% (${span("trade.exports.cagr")})`, `Setahun: eksport ${pp("trade.exports.cagr")}%, pekerjaan kilang ${pp("trade.mfg_jobs.cagr")}% (${span("trade.exports.cagr")})`),
+      people: t(`Aged 65 and over: ${v("pop.share_65_plus.latest")}% (${LM.per("pop.share_65_plus.latest")}), ${v("pop.share_65_plus.2010")}% (${LM.per("pop.share_65_plus.2010")})`, `Umur 65 ke atas: ${v("pop.share_65_plus.latest")}% (${LM.per("pop.share_65_plus.latest")}), ${v("pop.share_65_plus.2010")}% (${LM.per("pop.share_65_plus.2010")})`),
+    };
+  }
+
   function overview() {
     const mo = LM.pd("headline.u_rate.latest");
     const emp = LM.val("headline.lf_employed.latest") / 1000;
@@ -126,16 +152,17 @@
         h("p", { class: "cta-d" }, t("Type your pay or household income, or say how long you have been looking for work, and see where you fall among Malaysians. Nothing you type leaves your browser.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sudah berapa lama mencari kerja, dan lihat kedudukan anda dalam kalangan rakyat Malaysia. Apa yang anda taip tidak keluar dari pelayar anda.")),
         h("a", { class: "cta-go", href: "#/me" }, t("Try it", "Cuba"))),
       h("div", { class: "hero" },
-        h("div", { class: "hero-chart" }, h("h2", {}, t("Unemployment, month by month", "Pengangguran, bulan demi bulan")),
-          LM.line([ser("headline_monthly", "date", "u_rate_calc", t("Unemployment rate", "Kadar pengangguran"), 0)],
-            { unit: "%", fmt: (y) => n(y, 1), height: 340, endValue: true, title: t("Unemployment rate, monthly", "Kadar pengangguran, bulanan"), notes: [{ x: peakAt, y: peak, text: t(`COVID peak ${v("headline.u_rate.max")}%`, `Puncak COVID ${v("headline.u_rate.max")}%`) }] }),
-          h("p", { class: "note" }, t("Monthly series, not seasonally adjusted.", "Siri bulanan, tanpa pelarasan bermusim."))),
         h("div", { class: "stats" },
           stat(t("Unemployment rate", "Kadar pengangguran"), `${v("headline.u_rate.latest")}%`, t(`COVID peak ${v("headline.u_rate.max")}%; ${mo}`, `Puncak COVID ${v("headline.u_rate.max")}%; ${mo}`), LM.spark(tail("headline_monthly", "u_rate_calc", 72)), "jobs"),
           stat(t("Employed", "Bekerja"), `${n(emp, 2)} M`, t(`${pp("headline.employed.yoy_pct")}% vs a year earlier`, `${pp("headline.employed.yoy_pct")}% berbanding setahun lalu`), LM.spark(tail("lfs_month", "lf_employed", 72)), "people"),
           stat(t("Median monthly pay", "Gaji bulanan median"), `RM ${n(LM.val("wage.median.latest"), 0)}`, LM.per("wage.median.latest"), LM.spark(tail("an_real_wage_compare", "nominal_median", 16)), "pay"),
           stat(t("Consumer prices", "Harga pengguna"), `${v("cpi.overall.yoy_latest", 1)}%`, t(`Year on year, ${LM.pd("cpi.overall.yoy_latest")}`, `Tahun ke tahun, ${LM.pd("cpi.overall.yoy_latest")}`), LM.spark(tail("an_cpi_core_monthly", "headline_yoy_pct", 72)), "prices"))),
-      LM.askList(),
+      LM.askList(answers()),
+      h("div", { class: "hero" },
+        h("div", { class: "hero-chart" }, h("h2", {}, t("Unemployment, month by month", "Pengangguran, bulan demi bulan")),
+          LM.line([ser("headline_monthly", "date", "u_rate_calc", t("Unemployment rate", "Kadar pengangguran"), 0)],
+            { unit: "%", fmt: (y) => n(y, 1), height: 340, endValue: true, title: t("Unemployment rate, monthly", "Kadar pengangguran, bulanan"), notes: [{ x: peakAt, y: peak, text: t(`COVID peak ${v("headline.u_rate.max")}%`, `Puncak COVID ${v("headline.u_rate.max")}%`) }] }),
+          h("p", { class: "note" }, t("Monthly series, not seasonally adjusted.", "Siri bulanan, tanpa pelarasan bermusim.")))),
       (() => {
         const st = LM.rows("an_status_shares").at(-1), sec = LM.rows("an_sector_share").at(-1);
         const g = h("div", { class: "grid" },
