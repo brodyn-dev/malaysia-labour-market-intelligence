@@ -569,7 +569,10 @@ def run_browser(quick: bool) -> None:
         def log_message(self, *a):
             pass
 
-    with socketserver.TCPServer(("127.0.0.1", 0), H) as srv:
+    class Server(socketserver.ThreadingTCPServer):
+        request_queue_size = 128  # with the default of 5 a page can lose its script or stylesheet and fail every check
+
+    with Server(("127.0.0.1", 0), H) as srv:
         port = srv.server_address[1]
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         prof = tempfile.mkdtemp(prefix="report-audit-")

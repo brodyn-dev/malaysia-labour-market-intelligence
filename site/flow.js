@@ -8,7 +8,7 @@
   // The question each page answers, in a visitor's words.
   const ASKS = {
     jobs: ["Who is out of work, and for how long?", "Siapa yang menganggur, dan berapa lama?"],
-    pay: ["Is pay keeping up with prices?", "Adakah gaji mengejar kenaikan harga?"],
+    pay: ["Is pay keeping up with prices?", "Adakah gaji naik secepat harga?"],
     wages: ["How does pay differ by job, age and industry?", "Berapa beza gaji mengikut pekerjaan, umur dan industri?"],
     meanmedian: ["Why is average pay above typical pay?", "Kenapa gaji purata melebihi gaji orang di tengah?"],
     prices: ["What has become more expensive, and what pushed food prices up?", "Apa yang semakin mahal, dan apa yang menaikkan harga makanan?"],
@@ -27,19 +27,19 @@
   };
   // Where a page leads, and how the two sets of figures connect.
   const NEXT = {
-    jobs: [["pay", "What those in work are paid", "Berapa gaji mereka yang bekerja"], ["states", "The unemployment rate, state by state", "Kadar pengangguran mengikut negeri"], ["people", "The people behind the rate", "Penduduk di sebalik kadar ini"]],
-    pay: [["wages", "The same pay, split by group", "Gaji yang sama, dipecah mengikut kumpulan"], ["prices", "The prices used to work out real pay", "Harga yang digunakan untuk mengira gaji benar"], ["sectors", "Output per worker, by sector", "Produktiviti setiap pekerja mengikut sektor"]],
-    wages: [["me", "Put your own pay beside these figures", "Letak gaji anda di sebelah angka ini"], ["meanmedian", "Why the median is used here", "Kenapa median digunakan di sini"], ["households", "Income per household, not per worker", "Pendapatan setiap isi rumah, bukan setiap pekerja"]],
+    jobs: [["pay", "What those in work are paid", "Berapa gaji mereka yang bekerja"], ["states", "The unemployment rate, state by state", "Kadar pengangguran mengikut negeri"], ["people", "The people behind the rate", "Siapa di sebalik kadar ini"]],
+    pay: [["wages", "The same pay, split by group", "Gaji mengikut kumpulan pekerja"], ["prices", "The prices used to work out real pay", "Harga yang digunakan untuk mengira gaji benar"], ["sectors", "Output per worker, by sector", "Produktiviti setiap pekerja mengikut sektor"]],
+    wages: [["me", "Put your own pay beside these figures", "Bandingkan gaji anda dengan angka ini"], ["meanmedian", "Why the median is used here", "Kenapa median digunakan di sini"], ["households", "Income per household, not per worker", "Pendapatan setiap isi rumah, bukan setiap pekerja"]],
     meanmedian: [["wages", "Median pay for each group", "Gaji median bagi setiap kumpulan"], ["households", "Inequality between households", "Ketidaksamarataan antara isi rumah"], ["states", "Pay and jobs, state by state", "Gaji dan pekerjaan mengikut negeri"]],
-    prices: [["pay", "What is left of pay after prices", "Baki gaji selepas inflasi"], ["households", "Household income after prices", "Pendapatan isi rumah selepas inflasi"], ["states", "Real pay growth, state by state", "Pertumbuhan gaji benar mengikut negeri"]],
-    households: [["districts", "Income and poverty, district by district", "Pendapatan dan kemiskinan mengikut daerah"], ["prices", "The prices households face", "Harga yang ditanggung isi rumah"], ["pay", "Pay per person, not per household", "Gaji setiap orang, bukan setiap isi rumah"]],
-    states: [["districts", "One step closer: districts", "Lebih dekat lagi: daerah"], ["constituencies", "Unemployment, income and poverty in each seat", "Pengangguran, pendapatan dan kemiskinan di setiap kawasan"], ["households", "Income and poverty by state", "Pendapatan dan kemiskinan mengikut negeri"]],
+    prices: [["pay", "What is left of pay after prices", "Gaji selepas inflasi"], ["households", "Household income after prices", "Pendapatan isi rumah selepas inflasi"], ["states", "Real pay growth, state by state", "Pertumbuhan gaji benar mengikut negeri"]],
+    households: [["districts", "Income and poverty, district by district", "Pendapatan dan kemiskinan mengikut daerah"], ["prices", "The prices households face", "Harga yang dibayar isi rumah"], ["pay", "Pay per person, not per household", "Gaji setiap orang, bukan setiap isi rumah"]],
+    states: [["districts", "One step closer: districts", "Lebih terperinci: daerah"], ["constituencies", "Unemployment, income and poverty in each seat", "Pengangguran, pendapatan dan kemiskinan di setiap kawasan"], ["households", "Income and poverty by state", "Pendapatan dan kemiskinan mengikut negeri"]],
     districts: [["constituencies", "Unemployment, income and poverty in each seat", "Pengangguran, pendapatan dan kemiskinan di setiap kawasan"], ["households", "How poverty is measured, and the national picture", "Cara kemiskinan diukur, dan gambaran negara"], ["states", "Back out to the states", "Kembali ke peringkat negeri"]],
     constituencies: [["districts", "Income and poverty nearby", "Pendapatan dan kemiskinan setempat"], ["states", "The state rate each seat is set against", "Kadar negeri yang dibandingkan dengan setiap kawasan"], ["jobs", "The national unemployment picture", "Gambaran pengangguran negara"]],
-    sectors: [["pay", "Whether pay follows output", "Sama ada gaji mengikut produktiviti"], ["economy", "Growth in output and in jobs", "Pertumbuhan pengeluaran dan pekerjaan"], ["wages", "Pay in each industry", "Gaji dalam setiap industri"]],
-    economy: [["exports", "One part of growth: exports", "Satu bahagian pertumbuhan: eksport"], ["sectors", "Output per worker, by sector", "Produktiviti setiap pekerja mengikut sektor"], ["jobs", "What it means for people looking for work", "Kesannya kepada pencari kerja"]],
+    sectors: [["pay", "Whether pay follows output", "Adakah gaji naik bersama produktiviti?"], ["economy", "Growth in output and in jobs", "Pertumbuhan pengeluaran dan pekerjaan"], ["wages", "Pay in each industry", "Gaji dalam setiap industri"]],
+    economy: [["exports", "One part of growth: exports", "Eksport sebagai satu punca pertumbuhan"], ["sectors", "Output per worker, by sector", "Produktiviti setiap pekerja mengikut sektor"], ["jobs", "What it means for people looking for work", "Kesannya kepada pencari kerja"]],
     exports: [["economy", "The whole economy, not only factories", "Seluruh ekonomi, bukan kilang sahaja"], ["sectors", "Factories beside the other sectors", "Pembuatan berbanding sektor lain"], ["wages", "Pay in each industry", "Gaji dalam setiap industri"]],
-    people: [["economy", "Whether the economy is adding jobs", "Sama ada ekonomi menambah pekerjaan"], ["households", "Income and poverty in detail", "Pendapatan dan kemiskinan dengan terperinci"], ["jobs", "Who is in work now", "Siapa yang bekerja sekarang"]],
+    people: [["economy", "Whether the economy is adding jobs", "Adakah ekonomi menambah pekerjaan?"], ["households", "Income and poverty in detail", "Pendapatan dan kemiskinan secara terperinci"], ["jobs", "Who is in work now", "Siapa yang bekerja sekarang"]],
     research: [["quality", "Every automated check", "Setiap semakan automatik"], ["about", "The method in plain words", "Kaedah dalam bahasa mudah"]],
     about: [["quality", "Every automated check", "Setiap semakan automatik"], ["research", "Citation, definitions and tables", "Petikan, definisi dan jadual"]],
     quality: [["about", "The method in plain words", "Kaedah dalam bahasa mudah"], ["research", "Citation, definitions and tables", "Petikan, definisi dan jadual"]],

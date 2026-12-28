@@ -55,7 +55,7 @@
     const all = series.flatMap((s) => s.pts.map((p) => yearOf(p[0]))), y0 = Math.min(...all), y1 = Math.max(...all), at = opts.breakYear, bn = opts.breakNote;
     if (at && y0 < at && y1 >= at) {
       const side = (test) => sayTime(series.map((s) => ({ ...s, pts: s.pts.filter((p) => test(yearOf(p[0]))) })).filter((s) => s.pts.length), { ...opts, breakYear: null });
-      return [...side((y) => y < at), { text: t(`The measurement basis changed by ${at}, so later figures are described separately.`, `Asas pengukuran berubah menjelang ${at}, maka angka selepasnya dihuraikan berasingan.`) }, ...side((y) => y >= at)];
+      return [...side((y) => y < at), { text: t(`The measurement basis changed by ${at}, so later figures are described separately.`, `Asas pengukuran berubah menjelang ${at}, jadi angka selepasnya dihuraikan berasingan.`) }, ...side((y) => y >= at)];
     }
     return [...describe(series, opts), ...(bn && y0 < bn.year && y1 >= bn.year ? [{ text: bn.text }] : [])];
   }
@@ -114,12 +114,12 @@
     const word = a >= 0.7 ? t("strong", "kuat") : a >= 0.4 ? t("moderate", "sederhana") : a >= 0.2 ? t("weak", "lemah") : t("little or no", "sangat lemah atau tiada");
     const dir = a < 0.2 ? "" : r > 0 ? t(" positive", " positif") : t(" negative", " negatif"), hit = mark && pts.find((p) => p.label === mark);
     const range = lo == null ? "" : t(`, 95% range ${n(lo, 2)} to ${n(hi, 2)}`, `, julat 95% ${n(lo, 2)} hingga ${n(hi, 2)}`), none = lo != null && lo < 0 && hi > 0;
-    const main = r == null ? t(`${pts.length} points, too few for a correlation.`, `${pts.length} titik, terlalu sedikit untuk korelasi.`)
-      : leans ? t(`the link depends heavily on one point. With all ${pts.length} points, Pearson r = ${n(r, 2)}${range}; without ${left.label} it is ${n(left.r, 2)}, so do not read it as a general pattern.`, `kaitan ini banyak bergantung pada satu titik. Dengan semua ${pts.length} titik, Pearson r = ${n(r, 2)}${range}; tanpa ${left.label} ia ${n(left.r, 2)}, jadi jangan baca ia sebagai corak umum.`)
-      : t(`${word}${dir} linear association (Pearson r = ${n(r, 2)}, n = ${pts.length}${range}).`, `perkaitan linear${dir} yang ${word} (Pearson r = ${n(r, 2)}, n = ${pts.length}${range}).`);
+    const main = r == null ? t(`${pts.length} points, too few for a correlation.`, `${pts.length} titik, terlalu sedikit untuk mengira korelasi.`)
+      : leans ? t(`the link depends heavily on one point. With all ${pts.length} points, Pearson r = ${n(r, 2)}${range}; without ${left.label} it is ${n(left.r, 2)}, so do not read it as a general pattern.`, `kaitan ini banyak bergantung pada satu titik. Dengan semua ${pts.length} titik, Pearson r = ${n(r, 2)}${range}; tanpa ${left.label} ia ${n(left.r, 2)}, jadi jangan anggap ia sebagai corak umum.`)
+      : t(`${word}${dir} linear association (Pearson r = ${n(r, 2)}, n = ${pts.length}${range}).`, `kaitan linear${dir} yang ${word} (Pearson r = ${n(r, 2)}, n = ${pts.length}${range}).`);
     return `${head(opts)}${opts.groupName ? `, ${opts.groupName}` : ""}: ` + main
       + (r == null ? "" : (none ? t(" The range includes zero, so these figures do not show a clear link.", " Julat itu merangkumi sifar, jadi angka ini tidak menunjukkan kaitan yang jelas.") : "")
-        + t(" An association does not show that one causes the other.", " Perkaitan tidak membuktikan satu menyebabkan yang lain."))
+        + t(" An association does not show that one causes the other.", " Kaitan tidak membuktikan satu menyebabkan yang lain."))
       + (hit ? ` ${hit.label}: ${opts.xLabel} = ${fx(hit.x)}; ${opts.yLabel} = ${fy(hit.y)}.` : "");
   }
   function sayGrid(rows, cols, M, opts) {
@@ -191,7 +191,7 @@
   LM.areas = overTime(base.areas, false); // parts of a whole: hiding one would misstate the rest
 
   // ---------- categories. opts.periods: [{ label, items() }], newest first, gives the chart a period picker
-  const orders = (more) => [["", t("As first shown", "Susunan asal")], ["hi", t("Highest first", "Tertinggi dahulu")], ["lo", t("Lowest first", "Terendah dahulu")], ...(more || []), ["az", t("A to Z", "A hingga Z")]];
+  const orders = (more) => [["", t("As first shown", "Turutan asal")], ["hi", t("Highest first", "Tertinggi dahulu")], ["lo", t("Lowest first", "Terendah dahulu")], ...(more || []), ["az", t("A to Z", "A hingga Z")]];
   const sorted = (items, by, val) => (!by ? items : [...items].sort((a, b) => (by === "az" ? a.label.localeCompare(b.label) : by === "gap" ? Math.abs(b.b - b.a) - Math.abs(a.b - a.a) : by === "lo" ? val(a) - val(b) : val(b) - val(a))));
   const periodField = (opts, st, change) => opts.periods && opts.periods.length > 1 && field(t("Period", "Tempoh"), select(opts.periods.map((p, i) => [i, p.label]), st.p, (v) => { st.p = Number(v); change(); }));
   const periodOpts = (opts, st) => { const p = opts.periods && opts.periods[st.p]; return p ? { ...opts, period: p.label, valueLabel: `${opts.valueLabel || t("Value", "Nilai")}, ${p.label}` } : opts; };
@@ -202,7 +202,7 @@
       const build = (st, change) => {
         const small = opts.parts && items.length <= 4; // two to four parts of one total: hiding or reordering them would only confuse
         if (small) return [];
-        const row = [periodField(opts, st, change), items.length > 2 && field(t("Order", "Susunan"), select(orders(more ? more() : null), st.by, (v) => { st.by = v; change(); }))].filter(Boolean);
+        const row = [periodField(opts, st, change), items.length > 2 && field(t("Order", "Turutan"), select(orders(more ? more() : null), st.by, (v) => { st.by = v; change(); }))].filter(Boolean);
         return [row.length && h("div", { class: "xf-row" }, row), items.length > 3 && picker(t("Show only", "Papar hanya"), names, st.pick, change)];
       };
       return explorer(() => ({ p: 0, by: "", pick: new Set() }), build, (st) => {
@@ -217,7 +217,7 @@
 
   LM.tilemap = (items, opts = {}) => {
     if (personal()) return base.tilemap(items, opts);
-    const build = (st, change) => [h("div", { class: "xf-row" }, periodField(opts, st, change), field(t("View", "Paparan"), select([["map", t("Map", "Peta")], ["bars", t("Ranked bars", "Bar tersusun")]], st.view, (v) => { st.view = v; change(); })))];
+    const build = (st, change) => [h("div", { class: "xf-row" }, periodField(opts, st, change), field(t("View", "Paparan"), select([["map", t("Map", "Peta")], ["bars", t("Ranked bars", "Bar mengikut turutan")]], st.view, (v) => { st.view = v; change(); })))];
     return explorer(() => ({ p: 0, view: "map" }), build, (st) => {
       const now = (opts.periods && st.p ? opts.periods[st.p].items() : items).filter((i) => ok(i.value)), o = periodOpts(opts, st), list = now.map((i) => ({ label: i.state, value: i.value })), active = st.p > 0 || st.view !== "map";
       if (!now.length) return { active };
