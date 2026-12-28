@@ -34,7 +34,7 @@
 | `data.js` besar (~450KB mampat); BM tiada alamat sendiri | Boleh ditambah baik |
 | Semakan kod penuh (views/app/charts/build_data baris demi baris) | Separa |
 | `.pbix` DataModel belum diimbas; salinan sandaran lama di luar repo | Perlu keputusan user |
-| Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-questions.md` belum dihantar | Terbuka |
+| Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (5 soalan, siap hantar) belum dihantar oleh user | Terbuka |
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)

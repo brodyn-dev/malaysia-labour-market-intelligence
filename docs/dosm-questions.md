@@ -1,6 +1,6 @@
 # Questions for DOSM (draft, not sent)
 
-Status: **draft for review**. Nothing here has been sent to anyone.
+Status: **evidence file**, not sent. The short version to send is [dosm-message.md](dosm-message.md).
 Every figure below was read from the open data files and the project's automated checks (`data/checks.csv`,
 build of 2026-12-21, labour force data to October 2026). Where we only have a hypothesis it is marked as one.
 Replace the contact block, check each figure against the current files before sending, and choose the
