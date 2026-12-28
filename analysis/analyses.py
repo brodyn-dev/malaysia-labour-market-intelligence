@@ -681,7 +681,7 @@ def constituencies(t, tables, I, add):
             wst = max(off, key=lambda s: abs(diffs[s]))
             bad_years.append(f"{y}: {len(off)} of {len(diffs)} states off by more than {tol_state * 100:.0f}% (worst {wst}, {diffs[wst] * 100:+.0f}%)")
     add("A25", "analysis", "warning" if bad_years else "info", "warn" if bad_years else "pass",
-        "Parliamentary seats add up to the state labour force",
+        "Parliamentary seats added up against the state labour force",
         ("; ".join(bad_years) + ". Only years that add up are used for levels and rankings; earlier-year rates are used for trends with care.") if bad_years
         else f"All years within {tol_state * 100:.0f}% for every state.")
     msgs = []
@@ -697,7 +697,7 @@ def constituencies(t, tables, I, add):
             wk = max(off, key=lambda k: abs(d[k]))
             msgs.append(f"{y}: {len(off)} of {len(d)} seats off by more than {tol_dun * 100:.0f}% (worst {wk[1]}, {d[wk] * 100:+.0f}%)")
     add("A26", "analysis", "warning" if msgs else "info", "warn" if msgs else "pass",
-        "State seats (DUN) add up to their parliamentary seat",
+        "State seats (DUN) added up against their parliamentary seat",
         ("; ".join(msgs) + ". The cause is not established.") if msgs else f"All years within {tol_dun * 100:.0f}% for every seat.")
     cp = [f"{name}: {per[lv]['copied_rows']} rows in {', '.join(per[lv]['copied_states'])}" for lv, name, _ in (("parliament", "lfs_parlimen", 0), ("dun", "lfs_dun", 0)) if per[lv]["copied_rows"]]
     add("A27", "analysis", "warning" if cp else "info", "warn" if cp else "pass",
@@ -1074,7 +1074,7 @@ def real_wages(t, tables, I, add):
     I("wage.deflator_gap_vs_cpi", "real_wages", gap, "pp/yr", per15, S, note="Published implied deflator growth minus CPI growth.")
     bad = abs(gap) > 0.5
     add("A04", "analysis", "warning" if bad else "info", "warn" if bad else "pass",
-        "Published real wages are consistent with CPI deflation",
+        "Published real wages against plain CPI deflation",
         f"Over {per15} the series DOSM publishes as real wages implies {cagr(s15['dosm_implied_deflator'], b['dosm_implied_deflator'], n15):.2f}%/yr price growth "
         f"vs CPI {cagr(s15['cpi_index'], b['cpi_index'], n15):.2f}%/yr (gap {gap:+.2f}pp/yr). "
         + ("The published series is therefore NOT plain CPI deflation (deflator not documented in the file). "
@@ -1684,8 +1684,8 @@ def households(t, tables, I, add):
     I("poverty.absolute.2016", "households", pov["2016"]["poverty_absolute"], "% households", "2016", "hh_poverty")
     add("W06", "methodology", "warning", "warn", "Absolute poverty series jumps between 2016 and 2019",
         f"Absolute poverty is {pov['2016']['poverty_absolute']}% in 2016 and {pov['2019']['poverty_absolute']}% in 2019 while median income rose; "
-        "this looks like a methodology/poverty-line change, not a real 14x rise. Not verified in DOSM metadata. Do not chart 2016 and 2019 as one continuous trend; "
-        "compare only 2019 onwards.")
+        "this looks like a methodology/poverty-line change, not a real 14x rise. Not verified in DOSM metadata. "
+        "Figures are comparable from 2019 onwards.")
 
     # --- E. state household table with labour links
     hs = {(x["state"], x["date"][:4]): x for x in t["hies_state"]}
@@ -2307,7 +2307,7 @@ def activity_links(t, tables, I, add):
                          "mfg_employment_yoy_pct": r(pct(pq[("p3", q0)]["employment"], pq[("p3", q)]["employment"]), 2),
                          "mfg_output_yoy_pct": r(pct(pq[("p3", q0)]["gdp"], pq[("p3", q)]["gdp"]), 2)})
     tables["an_ipi_vs_mfg_jobs"] = rows
-    ex = [x for x in rows if not "2020-01-01" <= x["date"] <= "2022-01-01"]
+    ex = [x for x in rows if not "2020-01-01" <= x["date"] < "2022-01-01"]
     S = "ipi_1d,productivity_qtr"
     c_out = pearson([x["ipi_mfg_yoy_pct"] for x in ex], [x["mfg_output_yoy_pct"] for x in ex])
     c_job = pearson([x["ipi_mfg_yoy_pct"] for x in ex], [x["mfg_employment_yoy_pct"] for x in ex])
@@ -2365,7 +2365,7 @@ def activity_links(t, tables, I, add):
     # services activity volume vs GDP services
     sv = {x["date"]: x["volume"] for x in t["services_volume_headline"]}
     gs = {x["date"]: x["value"] for x in t["gdp_qtr_real"] if x["series"] == "abs"}
-    qd = sorted(d for d in sv if d in gs and add_year(d, -1) in sv and add_year(d, -1) in gs and not "2020-01-01" <= d <= "2022-01-01")
+    qd = sorted(d for d in sv if d in gs and add_year(d, -1) in sv and add_year(d, -1) in gs and not "2020-01-01" <= d < "2022-01-01")
     if len(qd) > 8:
         a = [pct(sv[add_year(d, -1)], sv[d]) for d in qd]
         b = [pct(gs[add_year(d, -1)], gs[d]) for d in qd]
@@ -2392,7 +2392,7 @@ def activity_links(t, tables, I, add):
                           "mfg_employment_yoy_pct": r(pct(pq[("p3", q0)]["employment"], pq[("p3", q)]["employment"]), 2),
                           "mfg_output_yoy_pct": r(pct(pq[("p3", q0)]["gdp"], pq[("p3", q)]["gdp"]), 2)})
     tables["an_exports_vs_mfg"] = trows
-    tex = [x for x in trows if not "2020-01-01" <= x["date"] <= "2022-01-01"]
+    tex = [x for x in trows if not "2020-01-01" <= x["date"] < "2022-01-01"]
     I("trade.exports_vs_mfg_output.corr", "activity", pearson([x["exports_yoy_pct"] for x in tex], [x["mfg_output_yoy_pct"] for x in tex]), "r", "excl. 2020-21",
       "trade_headline,productivity_qtr", note=f"Nominal exports growth vs real manufacturing value added growth, n={len(tex)} (nominal vs real, so prices add noise).")
     I("trade.exports_vs_mfg_jobs.corr", "activity", pearson([x["exports_yoy_pct"] for x in tex], [x["mfg_employment_yoy_pct"] for x in tex]), "r", "excl. 2020-21",
@@ -2457,7 +2457,7 @@ def activity_links(t, tables, I, add):
     I("trade.domestic_vs_mfg_jobs.corr", "activity", pearson([x["dom"] for x in drows], [x["j"] for x in drows]), "r", "excl. 2020-21", S2, note=f"Domestic exports growth vs manufacturing employment growth, n={len(drows)}.")
     # do jobs follow exports with a delay? exports growth at quarter q against job growth L quarters later
     byq = {x["date"]: x for x in trows}
-    covid = lambda d: "2020-01-01" <= d <= "2022-01-01"
+    covid = lambda d: "2020-01-01" <= d < "2022-01-01"
     lag_rows = []
     for L in range(0, 5):
         pr = []

@@ -462,8 +462,8 @@ dependants.not_working.latest,demography,45.5,,per 100 workers,2025,"lfs_year,lf
 dependants.total.first,demography,140.1,,per 100 workers,2010,"lfs_year,lfs_year_sex,population_malaysia",
 dependants.total.latest,demography,106.7,,per 100 workers,2025,"lfs_year,lfs_year_sex,population_malaysia","People aged 0-14, 65+ or of working age but not employed (unemployed plus outside the labour force), per 100 employed people."
 dependants.window,demography,15,,years,2010..2025,"lfs_year,lfs_year_sex,population_malaysia",
-ipi.mfg.corr_with_gdp,activity,0.9982,,r,excl. 2020-21,"ipi_1d,productivity_qtr","Year-on-year manufacturing production index vs real manufacturing value added, n=34. A near-perfect match suggests quarterly value added is derived from the IPI (hypothesis, not confirmed by DOSM), so this is a consistency check, not independent evidence."
-ipi.mfg.corr_with_jobs,activity,0.1134,,r,excl. 2020-21,"ipi_1d,productivity_qtr",Same IPI growth vs manufacturing employment growth. Descriptive.
+ipi.mfg.corr_with_gdp,activity,0.9978,,r,excl. 2020-21,"ipi_1d,productivity_qtr","Year-on-year manufacturing production index vs real manufacturing value added, n=35. A near-perfect match suggests quarterly value added is derived from the IPI (hypothesis, not confirmed by DOSM), so this is a consistency check, not independent evidence."
+ipi.mfg.corr_with_jobs,activity,0.1369,,r,excl. 2020-21,"ipi_1d,productivity_qtr",Same IPI growth vs manufacturing employment growth. Descriptive.
 ipi.mfg.corr_with_jobs_all,activity,0.363,,r,2016..2026,"ipi_1d,productivity_qtr",
 ipi.latest_yoy,activity,6.183,,%,2026-10,ipi,
 services.establishment_employees.latest,activity,4695.647,,k,2026-07,"services_headline,productivity_qtr","Employees reported by services-sector establishments (establishment survey, scope not verified)."
@@ -471,10 +471,10 @@ services.establishment_coverage.latest,activity,44.4,,% of LFS services jobs,202
 services.wage_per_employee.latest,activity,2564.3333,,RM/month,2026-07,services_headline,Quarterly wages bill / employees / 3. Average over all establishment employees; includes allowances (definition not verified); not comparable to the household-survey median wage.
 services.employees_vs_lfs.corr,activity,0.7095,,r,2020..2026,"services_headline,productivity_qtr","Establishment survey vs LFS services employment growth, n=27. Two independent sources."
 services.wage_per_employee.yoy_latest,activity,2.39,,%,2026-07,services_headline,
-services.volume_vs_gdp.corr,activity,0.9284,,r,excl. 2020-21,"services_volume_headline,gdp_qtr_real","Year-on-year services volume index vs year-on-year real GDP, n=34."
+services.volume_vs_gdp.corr,activity,0.9281,,r,excl. 2020-21,"services_volume_headline,gdp_qtr_real","Year-on-year services volume index vs year-on-year real GDP, n=35."
 wrt.volume.latest_yoy,activity,4.493,,%,2026-10,iowrt,"Wholesale and retail trade volume index, year-on-year."
-trade.exports_vs_mfg_output.corr,activity,0.8558,,r,excl. 2020-21,"trade_headline,productivity_qtr","Nominal exports growth vs real manufacturing value added growth, n=34 (nominal vs real, so prices add noise)."
-trade.exports_vs_mfg_jobs.corr,activity,0.0136,,r,excl. 2020-21,"trade_headline,productivity_qtr",
+trade.exports_vs_mfg_output.corr,activity,0.8586,,r,excl. 2020-21,"trade_headline,productivity_qtr","Nominal exports growth vs real manufacturing value added growth, n=35 (nominal vs real, so prices add noise)."
+trade.exports_vs_mfg_jobs.corr,activity,0.0546,,r,excl. 2020-21,"trade_headline,productivity_qtr",
 trade.balance.latest,activity,41973039091.0,,RM,2026-11,trade_headline,Monthly trade balance (value unit as published; not verified).
 trade.exports.cagr,activity,7.5485,,%/yr,2015..2025,trade_headline,"Nominal exports, calendar years (not adjusted for prices)."
 trade.mfg_output.cagr,activity,4.2903,,%/yr,2015..2025,productivity_qtr,"Real manufacturing value added, sum of four quarters."
@@ -483,15 +483,15 @@ trade.mfg_output_per_worker.cagr,activity,2.4664,,%/yr,2015..2025,productivity_q
 trade.domestic_share.latest,activity,77.2084,,%,2025,trade_headline,Domestic exports (made or processed in Malaysia) as a share of total exports; the rest is re-exports.
 trade.domestic_share.first,activity,94.4181,,%,2010,trade_headline,
 trade.exports.latest12_yoy,activity,38.0501,,%,12 months to 2026-11,trade_headline,Latest 12 months of exports against the 12 months before.
-trade.domestic_vs_mfg_output.corr,activity,0.8094,,r,excl. 2020-21,"trade_headline,productivity_qtr","Domestic exports growth vs real manufacturing value added growth, n=34."
-trade.domestic_vs_mfg_jobs.corr,activity,-0.0117,,r,excl. 2020-21,"trade_headline,productivity_qtr","Domestic exports growth vs manufacturing employment growth, n=34."
+trade.domestic_vs_mfg_output.corr,activity,0.813,,r,excl. 2020-21,"trade_headline,productivity_qtr","Domestic exports growth vs real manufacturing value added growth, n=35."
+trade.domestic_vs_mfg_jobs.corr,activity,0.041,,r,excl. 2020-21,"trade_headline,productivity_qtr","Domestic exports growth vs manufacturing employment growth, n=35."
 trade.exports_vs_mfg_jobs.best_lag,activity,4,,quarters,excl. 2020-21,"trade_headline,productivity_qtr","Delay (in quarters) at which exports growth correlates most strongly with later manufacturing job growth, among 0 to 4."
-trade.exports_vs_mfg_jobs.best_lag_corr,activity,0.574,,r,excl. 2020-21,"trade_headline,productivity_qtr","Correlation at that delay, n=26."
-trade.exports_vs_mfg_output.corr_before_latest_year,activity,0.919,,r,"excl. 2020-21, to 2025","trade_headline,productivity_qtr","Same as the main output correlation without 2026, n=31."
-trade.exports_vs_mfg_jobs.corr_before_latest_year,activity,0.3195,,r,"excl. 2020-21, to 2025","trade_headline,productivity_qtr","Same as the main jobs correlation without 2026, n=31."
+trade.exports_vs_mfg_jobs.best_lag_corr,activity,0.591,,r,excl. 2020-21,"trade_headline,productivity_qtr","Correlation at that delay, n=27."
+trade.exports_vs_mfg_output.corr_before_latest_year,activity,0.9187,,r,"excl. 2020-21, to 2025","trade_headline,productivity_qtr","Same as the main output correlation without 2026, n=32."
+trade.exports_vs_mfg_jobs.corr_before_latest_year,activity,0.363,,r,"excl. 2020-21, to 2025","trade_headline,productivity_qtr","Same as the main jobs correlation without 2026, n=32."
 trade.exports_vs_mfg_jobs.best_lag_corr_pre_covid,activity,0.4773,,r,before 2020,"trade_headline,productivity_qtr","Same delay and correlation, using only export quarters in that part of the sample, n=12."
-trade.exports_vs_mfg_jobs.best_lag_corr_post_covid,activity,0.645,,r,2022 onward,"trade_headline,productivity_qtr","Same delay and correlation, using only export quarters in that part of the sample, n=14."
-trade.corr.noise_floor,activity,0.386,,r,excl. 2020-21,"trade_headline,productivity_qtr","Approximate size of correlation that could arise by chance at about 5% (n=26). Rough: assumes independent quarters, but growth rates overlap in time, so the true floor is higher."
+trade.exports_vs_mfg_jobs.best_lag_corr_post_covid,activity,0.6781,,r,2022 onward,"trade_headline,productivity_qtr","Same delay and correlation, using only export quarters in that part of the sample, n=15."
+trade.corr.noise_floor,activity,0.3794,,r,excl. 2020-21,"trade_headline,productivity_qtr","Approximate size of correlation that could arise by chance at about 5% (n=27). Rough: assumes independent quarters, but growth rates overlap in time, so the true floor is higher."
 trade.exports_yoy.max_gap_to_dosm,activity,0.0494,,pp,last 24 months,trade_headline,Largest difference between exports growth computed here and DOSM's own year-on-year series.
 ppi.vs_cpi.best_corr,prices,0.446,,r,"2015..latest, PPI leading by 0 months","ppi,cpi_2d","Year-on-year producer prices vs consumer prices 0 months later, n=142; best of lags 0/3/6. Descriptive."
 ppi.yoy.latest,prices,13.966,,%,2026-10,ppi,

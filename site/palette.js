@@ -12,8 +12,8 @@
     jobs: "unemployment jobless youth underemployment duration", pay: "salary wage income earnings", wages: "salary wage pay industry occupation",
     meanmedian: "average median mean pay gap", prices: "inflation cpi cost of living price", households: "household income poverty gini inequality",
     states: "state negeri region", districts: "district daerah", constituencies: "parliament dun constituency seat",
-    sectors: "sector productivity industry", economy: "gdp growth", exports: "export trade jobs", people: "population births fertility life expectancy",
-    workforce: "population labour force age", quality: "data quality checks method sources", research: "research cite citation download csv licence source definitions",
+    sectors: "sector productivity industry", economy: "gdp growth", exports: "export trade jobs", people: "population births fertility life expectancy labour force age ageing dependants workforce",
+    quality: "data quality checks method sources", research: "research cite citation download csv licence source definitions",
   };
 
   const norm = (x) => String(x).toLowerCase();

@@ -17,7 +17,7 @@
   const printSheet = new CSSStyleSheet();
   const setPrintFooter = () => {
     const q = (x) => '"' + x.replace(/["\\]/g, "") + '"';
-    const id = LM.t("Malaysia Labour Market Intelligence. Independent analysis, not an official DOSM product. Automated checks only, not yet audited. Contains DOSM data via OpenDOSM, CC BY 4.0, changed by this project.", "Analisis Pasaran Buruh Malaysia. Analisis bebas, bukan produk rasmi DOSM. Semakan automatik sahaja, belum diaudit. Mengandungi data DOSM melalui OpenDOSM, CC BY 4.0, diubah oleh projek ini.");
+    const id = LM.t("Malaysia Labour Market Intelligence. Independent analysis, not an official DOSM product. Checked automatically; not audited by an outside party. Contains DOSM data via OpenDOSM, CC BY 4.0, changed by this project.", "Analisis Pasaran Buruh Malaysia. Analisis bebas, bukan produk rasmi DOSM. Disemak secara automatik; belum diaudit oleh pihak luar. Mengandungi data DOSM melalui OpenDOSM, CC BY 4.0, diubah oleh projek ini.");
     const when = new Date().toLocaleDateString(locale(), { year: "numeric", month: "short", day: "numeric" });
     printSheet.replaceSync("@page { @bottom-left { content: " + q(id) + "; font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; width: 80%; } @bottom-right { content: " + q(when + " | " + LM.t("Page ", "Halaman ")) + " counter(page) " + q(" / ") + " counter(pages); font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; } }");
     if (!document.adoptedStyleSheets.includes(printSheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, printSheet];
@@ -326,7 +326,6 @@
     economy: "M3 17l6-6 4 4 8-8M15 7h6v6",
     exports: "M4 8h14l-3-3M20 16H6l3 3",
     people: "M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 10a2.5 2.5 0 100-5M21 19c0-2-1.5-3.5-4-4",
-    workforce: "M12 3v9h9M12 3a9 9 0 109 9",
     research: "M3 8l9-4 9 4-9 4zM7 10v6c3 2 7 2 10 0v-6M21 8v6",
     quality: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5L16 9.5",
     search: "M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5",
@@ -397,7 +396,9 @@
   LM.reportUrl = () => document.querySelector('meta[name="report-url"]').content;
   // Each page has its own address (/pay, /jobs). Addresses of the older "#/pay" form are still read and rewritten.
   LM.href = (id) => (id === "overview" ? "./" : id);
-  const routeId = () => (location.hash.startsWith("#/") ? location.hash.split("/")[1] : location.pathname.split("/").pop().replace(/\.html$/, ""));
+  const MOVED = { workforce: "people" }; // pages that were merged into another; the host redirects these addresses too (vercel.json)
+  const asked = () => (location.hash.startsWith("#/") ? location.hash.split("/")[1] : location.pathname.split("/").pop().replace(/\.html$/, ""));
+  const routeId = () => MOVED[asked()] || asked();
   LM.current = () => LM.routes.find((r) => r.id === routeId()) || LM.routes[0];
   const tidy = () => {
     if (!location.hash.startsWith("#/")) return;

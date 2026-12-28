@@ -15,7 +15,7 @@ survey with wages, consumer prices, household income, GDP, population and sector
 | Where do I stand? | Four short comparisons: your monthly pay or your household income against DOSM distributions, how long you have been looking for work against other job seekers, or your certificate against pay and working below the qualification, or how common your kind of self-employment is, each with optional state, age, district and industry comparisons. Runs in your browser only: nothing typed is sent, saved or put in the address. A comparison with groups, not advice |
 | Jobs | Youth, duration of unemployment, gender, underemployment, seasonality |
 | Pay | Nominal and real wages, productivity vs pay, education, labour share of GDP |
-| Pay detail | Pay by occupation, education, age and industry; formal-sector pay percentiles and bands; women's pay relative to men's |
+| Pay by group | Pay by occupation, education, age and industry; formal-sector pay percentiles and bands; women's pay relative to men's |
 | Mean vs median pay | How far the mean sits above the median over time, by group, by state and by sex |
 | Prices | Cost of living by category against wages |
 | States | State comparison of unemployment, wages and growth |
@@ -23,10 +23,9 @@ survey with wages, consumer prices, household income, GDP, population and sector
 | Parliament and DUN | Unemployment, participation and labour force for 222 parliamentary seats and 600 state seats, with within-state gaps and change since 2021 |
 | Sector productivity | Output per worker and per hour by sector |
 | Economy | GDP vs jobs, factory output, services activity, leading indicators |
-| Population and labour force | Where labour force growth came from (men, women, population, participation), people supported per worker, population estimate vs survey |
+| Population and labour force | Age structure, births, life expectancy, where labour force growth came from, people supported per worker, population estimate vs survey |
 | Exports and jobs | Exports vs factory output and factory jobs, delay test, domestic vs re-exports |
-| People | Age structure, fertility, life expectancy, household income, poverty |
-| Households and poverty | Household income, poverty and inequality |
+| Households and poverty | Household income, poverty and inequality, now and over the long run |
 | Data quality | Every automated check with its result, and the list of source tables |
 
 Live: https://labourmarket.brodynhq.com

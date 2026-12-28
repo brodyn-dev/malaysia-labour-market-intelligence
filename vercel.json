@@ -6,7 +6,8 @@
   "outputDirectory": "site",
   "cleanUrls": true,
   "redirects": [
-    { "source": "/(.*)", "has": [{ "type": "host", "value": "malaysia-labour-market.vercel.app" }], "destination": "https://labourmarket.brodynhq.com/$1", "permanent": true }
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "malaysia-labour-market.vercel.app" }], "destination": "https://labourmarket.brodynhq.com/$1", "permanent": true },
+    { "source": "/workforce", "destination": "/people", "permanent": true }
   ],
   "headers": [
     {

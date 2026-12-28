@@ -19,8 +19,7 @@
     sectors: ["Which sectors produce the most per worker?", "Sektor mana paling produktif bagi setiap pekerja?"],
     economy: ["Do more jobs come with growth?", "Adakah pekerjaan bertambah bersama ekonomi?"],
     exports: ["Do factory jobs rise with exports?", "Adakah pekerjaan kilang naik bersama eksport?"],
-    people: ["Is Malaysia getting older?", "Adakah Malaysia semakin menua?"],
-    workforce: ["Why is the labour force growing?", "Kenapa tenaga buruh bertambah?"],
+    people: ["Is Malaysia ageing, and why is the labour force growing?", "Adakah Malaysia menua, dan kenapa tenaga buruh bertambah?"],
     me: ["Where do I stand?", "Di mana kedudukan saya?"],
     research: ["How do I cite or download the data?", "Bagaimana memetik atau memuat turun data?"],
     about: ["How are the numbers made?", "Bagaimana angka ini dihasilkan?"],
@@ -28,7 +27,7 @@
   };
   // Where a page leads, and how the two sets of figures connect.
   const NEXT = {
-    jobs: [["pay", "What those in work are paid", "Berapa gaji mereka yang bekerja"], ["states", "The unemployment rate, state by state", "Kadar pengangguran mengikut negeri"], ["workforce", "The people behind the rate", "Penduduk di sebalik kadar ini"]],
+    jobs: [["pay", "What those in work are paid", "Berapa gaji mereka yang bekerja"], ["states", "The unemployment rate, state by state", "Kadar pengangguran mengikut negeri"], ["people", "The people behind the rate", "Penduduk di sebalik kadar ini"]],
     pay: [["wages", "The same pay, split by group", "Gaji yang sama, dipecah mengikut kumpulan"], ["prices", "The prices used to work out real pay", "Harga yang digunakan untuk mengira gaji benar"], ["sectors", "Output per worker, by sector", "Produktiviti setiap pekerja mengikut sektor"]],
     wages: [["me", "Put your own pay beside these figures", "Letak gaji anda di sebelah angka ini"], ["meanmedian", "Why the median is used here", "Kenapa median digunakan di sini"], ["households", "Income per household, not per worker", "Pendapatan setiap isi rumah, bukan setiap pekerja"]],
     meanmedian: [["wages", "Median pay for each group", "Gaji median bagi setiap kumpulan"], ["households", "Inequality between households", "Ketidaksamarataan antara isi rumah"], ["states", "Pay and jobs, state by state", "Gaji dan pekerjaan mengikut negeri"]],
@@ -40,8 +39,7 @@
     sectors: [["pay", "Whether pay follows output", "Sama ada gaji mengikut produktiviti"], ["economy", "Growth in output and in jobs", "Pertumbuhan pengeluaran dan pekerjaan"], ["wages", "Pay in each industry", "Gaji dalam setiap industri"]],
     economy: [["exports", "One part of growth: exports", "Satu bahagian pertumbuhan: eksport"], ["sectors", "Output per worker, by sector", "Produktiviti setiap pekerja mengikut sektor"], ["jobs", "What it means for people looking for work", "Kesannya kepada pencari kerja"]],
     exports: [["economy", "The whole economy, not only factories", "Seluruh ekonomi, bukan kilang sahaja"], ["sectors", "Factories beside the other sectors", "Pembuatan berbanding sektor lain"], ["wages", "Pay in each industry", "Gaji dalam setiap industri"]],
-    people: [["workforce", "How population feeds the labour force", "Bagaimana penduduk menambah tenaga buruh"], ["households", "Income and poverty in detail", "Pendapatan dan kemiskinan dengan terperinci"], ["jobs", "Who is in work now", "Siapa yang bekerja sekarang"]],
-    workforce: [["people", "The age structure behind it", "Struktur umur di sebaliknya"], ["jobs", "Who has work and who does not", "Siapa yang bekerja dan siapa yang tidak"], ["economy", "Whether the economy is adding jobs", "Sama ada ekonomi menambah pekerjaan"]],
+    people: [["economy", "Whether the economy is adding jobs", "Sama ada ekonomi menambah pekerjaan"], ["households", "Income and poverty in detail", "Pendapatan dan kemiskinan dengan terperinci"], ["jobs", "Who is in work now", "Siapa yang bekerja sekarang"]],
     research: [["quality", "Every automated check", "Setiap semakan automatik"], ["about", "The method in plain words", "Kaedah dalam bahasa mudah"]],
     about: [["quality", "Every automated check", "Setiap semakan automatik"], ["research", "Citation, definitions and tables", "Petikan, definisi dan jadual"]],
     quality: [["about", "The method in plain words", "Kaedah dalam bahasa mudah"], ["research", "Citation, definitions and tables", "Petikan, definisi dan jadual"]],

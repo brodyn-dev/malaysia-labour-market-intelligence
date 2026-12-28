@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **28** (korelasi dibetulkan + lima analisis punca).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **29** (kesilapan ayat, kaveat BM, menu dikemas).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 93 semakan (0 gagal, 24 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -38,6 +38,12 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 29, semakan menu, halaman dan ayat
+- **Semakan 19 halaman (EN + BM)** jumpa 10 kesilapan yang audit automatik tak nampak. Paling penting: "Pemegang ijazah RM 4,571" sebenarnya semua tertiari (ijazah RM 5,276); korelasi berlabel "excl. 2020-21" turut membuang 2022 Q1 (`<=` jadi `<`), jadi angka r eksport/IPI berubah sedikit (eksport-pekerjaan 0.01 jadi 0.05).
+- **Kaveat:** kini ditulis semula dalam bahasa mudah EN/BM (`CAUTIONS` dalam `views.js`), angka dikira dari data. Teks teknikal semakan kekal di halaman Data quality. Kaveat yang cuma mengatakan "lulus" (A10, A12, A21, A22, D32) dibuang dari halaman topik.
+- **Istilah BM:** "min" (mean) jadi **"purata"**, sebab pembaca baca "gaji min" sebagai gaji minimum.
+- **Menu:** People + Population and labour force digabung (`/people`; `/workforce` dialihkan dalam `vercel.json` dan `MOVED` dalam `app.js`). Pendapatan dan kemiskinan jangka panjang pindah ke Households. Dua carta parlimen dibuang dari Districts. "Pay detail" jadi "Pay by group". Economy sebelum Sector productivity.
 
 ### 2026-12-28: Versi 28, korelasi dibetulkan dan lima analisis punca
 - **Korelasi:** semua carta titik kini beri julat 95% (Fisher z) dan ujian "tanpa satu titik". Jika satu titik menyumbang >= 0.2 daripada r, ayat kata kaitan bergantung pada titik itu dan garis trend tidak dilukis. Produktiviti-gaji: 0.71 dengan semua negeri, 0.26 tanpa Putrajaya; kad lama ("negeri produktif cenderung membayar lebih") salah dan sudah diganti. Halaman daerah melabel Spearman sebagai r; kini rho.

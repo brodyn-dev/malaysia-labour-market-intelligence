@@ -831,8 +831,8 @@ def run_warnings(t):
     add("W02", "coverage", "info", "pass", "Coverage differs per dataset; compare only overlapping periods", "; ".join(lines))
 
     add("W03", "methodology", "warning", "warn", "Census trend break in labour force estimates",
-        "Per the previous dashboard note: data before 2025 is based on the 2010 Census population, data from 2025 on the 2020 Census. "
-        "Mark the break on long-run charts. Not yet verified against the DOSM metadata page.")
+        "Data before 2025 is understood to be based on the 2010 Census population and data from 2025 on the 2020 Census. "
+        "Not yet verified against the DOSM metadata page.")
     add("W04", "methodology", "info", "pass", "Units",
         "LFS levels are in '000 persons (consistent with 17,406.8 = 17.4M labour force); rates in %. "
         "formal_wages_* employees are persons (not '000). Wages in RM.")
