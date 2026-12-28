@@ -49,6 +49,9 @@ cpi_2d_state,45472,2010-01-01,2026-11-01,state|date|division|index,"Tue, 22 Dec 
 cpi_2d_lowincome,2842,2010-01-01,2026-11-01,date|division|index,"Tue, 22 Dec 2026 01:44:33 GMT",23bead6f7e782a5dab445268946368e2,f1d6f2bb308e969b9a0a23cec364c530bc94280b25b347a6502a60368a012559
 cpi_2d_strata,5684,2010-01-01,2026-11-01,strata|date|division|index,"Tue, 22 Dec 2026 01:44:33 GMT",8ddc0e71136c4addfc46e4903c21dc97,640fb7f17134d199ea1b859dec94c28e1d5271845115b82060aa70478d84753a
 cpi_2d_core,1498,2018-01-01,2026-11-01,date|division|index,"Tue, 22 Dec 2026 01:44:28 GMT",92ba12ab6352ee8dd6fe55efd3c53825,66a5e9aa116cfa129dc31e5fd107a5ac84e2503b131facd0174c19561e3c43ca
+cpi_3d,9541,2010-01-01,2026-11-01,date|group|index,,,49b62cfc08dfcc1cf7a8fb33b36c81a1ef2330f12db98af3b48e8828ed10b3d8
+cpi_4d,20503,2010-01-01,2026-11-01,date|class|index,,,c6e5528651ecbc0f3e977bc285f5fe5ba6ebf64aec9197ea8d356ad58c3b3285
+cpi_5d,36743,2010-01-01,2026-11-01,date|subclass|index,,,4311cd37eee4b907c5e096e91bc2acdc4891c53c9e4bea1615ea392158c57932
 msic,2009,,,digits|section|division|group|class|item|desc_en|exclude_en|include_en|desc_bm|exclude_bm|include_bm|canonical,"Fri, 13 Nov 2026 09:21:33 GMT",d4693e93da68e310d5df80899b4efbc2,8a5db4ea3b5dc4fe728c0ee2c1bee65b91c4f94b313bbacbd6a7f2a69b18bfa7
 mcoicop,343,,,digits|division|group|class|subclass|desc_en|desc_bm,"Fri, 13 Nov 2026 09:21:32 GMT",6158602d678b7d9fc647ae60cfb971e8,07fc0f8a7f17ca0356959feb41529653b3d1b68a9a810ebdad323865a062248d
 hh_income,22,1970-01-01,2024-01-01,date|income_mean|income_median,"Mon, 06 Jul 2026 01:07:02 GMT",213a927f97255bd093a8c06a848d722a,68233274f09d306f8ce832c63d8494288ae90ac060ec2bd0f0f6ca342a18ba58

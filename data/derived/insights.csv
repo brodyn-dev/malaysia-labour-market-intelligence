@@ -338,6 +338,26 @@ state.cpi.housing.spread_pp,cost_of_living,2.1545,,pp/yr,2015..2025,cpi_2d_state
 state.cpi.transport.highest,cost_of_living,2.2317,W.P. Putrajaya,%/yr,2015..2025,cpi_2d_state,
 state.cpi.transport.lowest,cost_of_living,0.6535,Perlis,%/yr,2015..2025,cpi_2d_state,
 state.cpi.transport.spread_pp,cost_of_living,1.5783,,pp/yr,2015..2025,cpi_2d_state,"Highest minus lowest state price growth. State indices are each 2010=100: growth is comparable, levels are not."
+food.ten_years.change,cost_of_living,31.168,,%,2015-12..2025-12,cpi_2d,Food & beverages price index.
+food.ten_years.away_points,cost_of_living,17.685,,points,2015-12..2025-12,"cpi_2d,cpi_3d,cpi_4d",Part of the food price rise that comes from eating out. Estimated weights (check A44).
+food.ten_years.away_share,cost_of_living,56.7,,%,2015-12..2025-12,"cpi_2d,cpi_3d,cpi_4d",Range 17.46 to 18.01 points from rounding in the published indices.
+food.ten_years.home_top,cost_of_living,3.72,0113,points,2015-12..2025-12,"cpi_2d,cpi_3d,cpi_4d",Largest part other than eating out.
+food.peak_year.change,cost_of_living,6.781,,%,2021-12..2022-12,cpi_2d,Food & beverages price index.
+food.peak_year.away_points,cost_of_living,3.823,,points,2021-12..2022-12,"cpi_2d,cpi_3d,cpi_4d",Part of the food price rise that comes from eating out. Estimated weights (check A44).
+food.peak_year.away_share,cost_of_living,56.4,,%,2021-12..2022-12,"cpi_2d,cpi_3d,cpi_4d",Range 3.75 to 3.92 points from rounding in the published indices.
+food.peak_year.home_top,cost_of_living,0.771,0111,points,2021-12..2022-12,"cpi_2d,cpi_3d,cpi_4d",Largest part other than eating out.
+food.latest.change,cost_of_living,1.763,,%,2025-11..2026-11,cpi_2d,Food & beverages price index.
+food.latest.away_points,cost_of_living,1.223,,points,2025-11..2026-11,"cpi_2d,cpi_3d,cpi_4d",Part of the food price rise that comes from eating out. Estimated weights (check A44).
+food.latest.away_share,cost_of_living,69.4,,%,2025-11..2026-11,"cpi_2d,cpi_3d,cpi_4d",Range 1.21 to 1.27 points from rounding in the published indices.
+food.latest.home_top,cost_of_living,0.214,0117,points,2025-11..2026-11,"cpi_2d,cpi_3d,cpi_4d",Largest part other than eating out.
+food.peak_year,cost_of_living,6.7809,,%,2022,cpi_2d,Largest December to December rise in food prices since the first basket.
+food.away.cum_change,cost_of_living,46.62,,%,2015..2025,cpi_3d,
+food.home.cum_change,cost_of_living,23.7,,%,2015..2025,cpi_3d,
+food.all_items.cum_change,cost_of_living,19.34,,%,2015..2025,cpi_2d,
+food.item.highest,cost_of_living,48.1,01169,%,2015..2025,"cpi_5d,mcoicop",
+food.item.lowest,cost_of_living,0.1,01181,%,2015..2025,"cpi_5d,mcoicop",
+food.item.latest_highest,cost_of_living,9.8,01148,%,2026-11,"cpi_5d,mcoicop",
+food.weight.away,cost_of_living,45.2871,,%,2023-12..2026-11,"cpi_2d,cpi_3d,cpi_4d",Estimated share of eating out in the food basket; not published by DOSM in the open files.
 hh.income_median.latest,households,7017.0,,RM/month,2024,hh_income,
 hh.income_mean.latest,households,9155.0,,RM/month,2024,hh_income,
 hh.income_median.cagr_long,households,7.1795,,%/yr,1970..2024,hh_income,Nominal; includes decades of inflation.

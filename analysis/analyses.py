@@ -156,6 +156,7 @@ def run(t, add):
     productivity_identities(t, add)
     productivity_vs_wages(t, tables, I, add)
     cost_of_living(t, tables, I, add)
+    food_drivers(t, tables, I, add)
     households(t, tables, I, add)
     area_income_trends(t, tables, I, add)
     macro_links(t, tables, I, add)
@@ -1773,6 +1774,179 @@ def cost_of_living(t, tables, I, add):
         I(f"state.cpi.{nm}.lowest", "cost_of_living", lg, "%/yr", per, "cpi_2d_state", label=ls)
         I(f"state.cpi.{nm}.spread_pp", "cost_of_living", hg - lg, "pp/yr", per, "cpi_2d_state",
           note="Highest minus lowest state price growth. State indices are each 2010=100: growth is comparable, levels are not.")
+
+
+# ----------------------------------------------------------------------------- 12b. what pushed food prices up
+# DOSM publishes no spending weights in the open files. Its technical notes give the formula (a chained fixed-basket index), so the weights that
+# turn the published parts into the published food index can be recovered by least squares. They are OUR estimate, not a DOSM figure.
+# A basket starts at its link month. The last one is open; check A44 warns when it stops fitting (a sign that DOSM changed the basket).
+FOOD_BASKETS = (("2015-12-01", "2017-12-01"), ("2017-12-01", "2023-12-01"), ("2023-12-01", None))
+FOOD_AWAY, FOOD_HOME, FOOD_DRINKS = "001", "011", "012"
+FOOD_PARTS = {  # code: (English, Malay); short names, wording follows the official dictionary
+    "001": ("Eating out", "Makan di luar"), "0111": ("Rice, bread & cereals", "Beras, roti & bijirin"), "0112": ("Meat", "Daging"),
+    "0113": ("Fish & seafood", "Ikan & makanan laut"), "0114": ("Milk & eggs", "Susu & telur"), "0115": ("Oils & fats", "Minyak & lemak"),
+    "0116": ("Fruit & nuts", "Buah & kacang"), "0117": ("Vegetables", "Sayur"), "0118": ("Sugar & sweets", "Gula & manisan"),
+    "0119": ("Ready meals, sauces & spices", "Makanan sedia, sos & rempah"), "012": ("Drinks", "Minuman")}
+
+
+def _solve(a, b):
+    """Gaussian elimination with pivoting for a small square system."""
+    n = len(b)
+    m = [row[:] + [b[i]] for i, row in enumerate(a)]
+    for i in range(n):
+        p = max(range(i, n), key=lambda k: abs(m[k][i]))
+        m[i], m[p] = m[p], m[i]
+        for k in range(i + 1, n):
+            f = m[k][i] / m[i][i]
+            for j in range(i, n + 1):
+                m[k][j] -= f * m[i][j]
+    x = [0.0] * n
+    for i in reversed(range(n)):
+        x[i] = (m[i][n] - sum(m[i][j] * x[j] for j in range(i + 1, n))) / m[i][i]
+    return x
+
+
+def basket_weights(parent, kids):
+    """Weights (none negative, adding up to 1) that best rebuild the parent's change since the link month from the kids'. Lists start at the link month."""
+    ys = [100 * (v / parent[0] - 1) for v in parent[1:]]
+    xs = [[100 * (v / k[0] - 1) for v in k[1:]] for k in kids]
+    use = list(range(len(kids)))
+    while True:
+        gram = [[sum(p * q for p, q in zip(xs[i], xs[j])) for j in use] + [1.0] for i in use] + [[1.0] * len(use) + [0.0]]
+        w = _solve(gram, [sum(p * q for p, q in zip(xs[i], ys)) for i in use] + [1.0])[:-1]
+        low = min(range(len(use)), key=lambda i: w[i])
+        if w[low] >= 0 or len(use) == 1:
+            break
+        use.pop(low)
+    full = [0.0] * len(kids)
+    for i, v in zip(use, w):
+        full[i] = v
+    miss = max(abs(sum(full[i] * xs[i][m] for i in range(len(kids))) - ys[m]) for m in range(len(ys)))
+    return full, miss
+
+
+def food_drivers(t, tables, I, add):
+    import random
+    food = {x["date"]: x["index"] for x in t["cpi_2d"] if x["division"] == "01" and x["index"] is not None}
+    every = {x["date"]: x["index"] for x in t["cpi_2d"] if x["division"] == "overall" and x["index"] is not None}
+    part = {}
+    for name, col in (("cpi_3d", "group"), ("cpi_4d", "class"), ("cpi_5d", "subclass")):
+        for x in t[name]:
+            if x[col][:2] in ("00", "01") and x["index"] is not None:
+                part.setdefault(x[col], {})[x["date"]] = x["index"]
+    top = [FOOD_AWAY, FOOD_HOME, FOOD_DRINKS]
+    home = [k for k in FOOD_PARTS if k.startswith("011")]
+    latest = max(food)
+    last_full = int(latest[:4]) if latest[5:7] == "12" else int(latest[:4]) - 1
+    baskets = [(a, b or latest) for a, b in FOOD_BASKETS]
+    months = [[d for d in sorted(food) if a <= d <= b] for a, b in baskets]
+
+    def weights(noise=lambda: 0.0):
+        out, worst = [], 0.0
+        for ds in months:
+            pick = lambda sr: [sr[d] + noise() for d in ds]
+            w3, m3 = basket_weights(pick(food), [pick(part[k]) for k in top])
+            w4, m4 = basket_weights(pick(part[FOOD_HOME]), [pick(part[k]) for k in home])
+            out.append((dict(zip(top, w3)), dict(zip(home, w4))))
+            worst = max(worst, m3, m4)
+        return out, worst
+
+    def split(ws, start, end):
+        """Points of the food price rise between two months that come from each part, before the small rounding remainder is shared out."""
+        got = {k: 0.0 for k in FOOD_PARTS}
+        for (w3, w4), ds in zip(ws, months):
+            a, b = max(start, ds[0]), min(end, ds[-1])
+            if a >= b:
+                continue
+            link = ds[0]
+            for k in FOOD_PARTS:
+                move = (part[k][b] - part[k][a]) / part[k][link]
+                got[k] += 100 * food[link] / food[start] * (w3[k] if k in w3 else w3[FOOD_HOME] * w4[k]) * move
+        return got
+
+    ws, worst = weights()
+    rng = random.Random(1)
+    trials = [weights(lambda: rng.uniform(-0.05, 0.05))[0] for _ in range(200)]  # published indices are rounded to 0.1
+    dec = lambda y: f"{y}-12-01"
+    yearly = [(str(y), dec(y - 1), dec(y)) for y in range(int(FOOD_BASKETS[0][0][:4]) + 1, last_full + 1)]
+    peak = max(yearly, key=lambda p: food[p[2]] / food[p[1]])
+    periods = [("ten_years", FOOD_BASKETS[0][0], dec(last_full)), ("peak_year", peak[1], peak[2]), ("latest", add_months(latest, -12), latest)]
+    rows, left = [], 0.0
+    for key, a, b in periods:
+        real = 100 * (food[b] / food[a] - 1)
+        got = split(ws, a, b)
+        rest = real - sum(got.values())
+        left = max(left, abs(rest))
+        size = sum(abs(v) for v in got.values())
+        sims = [split(x, a, b) for x in trials]
+        for k, (en, ms) in FOOD_PARTS.items():
+            v = got[k] + rest * abs(got[k]) / size
+            spread = sorted(s[k] for s in sims)
+            rows.append({"period": key, "start": a, "end": b, "code": k, "name": en, "name_ms": ms, "price_change_pct": r(100 * (part[k][b] / part[k][a] - 1), 1),
+                         "points": r(v, 3), "points_low": r(min(spread[5], v), 2), "points_high": r(max(spread[-6], v), 2), "share_of_rise_pct": r(100 * v / real, 1), "food_change_pct": r(real, 3)})
+    tables["an_food_drivers"] = rows
+
+    S = "cpi_2d,cpi_3d,cpi_4d"
+    for key, a, b in periods:
+        mine = [x for x in rows if x["period"] == key]
+        per = f"{a[:7]}..{b[:7]}"
+        I(f"food.{key}.change", "cost_of_living", mine[0]["food_change_pct"], "%", per, "cpi_2d", note="Food & beverages price index.")
+        away = next(x for x in mine if x["code"] == FOOD_AWAY)
+        I(f"food.{key}.away_points", "cost_of_living", away["points"], "points", per, S, note="Part of the food price rise that comes from eating out. Estimated weights (check A44).")
+        I(f"food.{key}.away_share", "cost_of_living", away["share_of_rise_pct"], "%", per, S, note=f"Range {away['points_low']} to {away['points_high']} points from rounding in the published indices.")
+        lead = max((x for x in mine if x["code"] != FOOD_AWAY), key=lambda x: x["points"])
+        I(f"food.{key}.home_top", "cost_of_living", lead["points"], "points", per, S, label=lead["code"], note="Largest part other than eating out.")
+
+    by_year = []
+    for y, a, b in yearly:
+        real, got = 100 * (food[b] / food[a] - 1), split(ws, a, b)
+        rest = real - sum(got.values())
+        left = max(left, abs(rest))
+        size = sum(abs(v) for v in got.values())
+        got = {k: v + rest * abs(v) / size for k, v in got.items()}
+        by_year.append({"year": int(y), "food_change_pct": r(real, 2), "away_points": r(got[FOOD_AWAY], 2), "home_points": r(sum(got[k] for k in got if k != FOOD_AWAY), 2)})
+    tables["an_food_by_year"] = by_year
+    I("food.peak_year", "cost_of_living", 100 * (food[peak[2]] / food[peak[1]] - 1), "%", peak[0], "cpi_2d", note="Largest December to December rise in food prices since the first basket.")
+
+    y0 = int(BASE_YEAR[:4])
+    full = lambda sr, y: mean(sr[f"{y}-{m:02d}-01"] for m in range(1, 13)) if all(f"{y}-{m:02d}-01" in sr for m in range(1, 13)) else None
+    path = {"away": part[FOOD_AWAY], "home": part[FOOD_HOME], "all_items": every}
+    tables["an_food_index"] = [{"year": y, **{f"{k}_idx": r(100 * full(sr, y) / full(sr, y0), 2) for k, sr in path.items()}} for y in range(y0, last_full + 1)]
+    end = tables["an_food_index"][-1]
+    for k in path:
+        I(f"food.{k}.cum_change", "cost_of_living", end[f"{k}_idx"] - 100, "%", f"{y0}..{last_full}", "cpi_3d" if k != "all_items" else "cpi_2d")
+
+    names = {x["subclass"]: x for x in t["mcoicop"] if x["digits"] == "5"}
+    items = []
+    for k in sorted(k for k in part if len(k) == 5):
+        a, b, was = full(part[k], y0), full(part[k], last_full), part[k].get(add_months(latest, -12))
+        group = FOOD_PARTS.get(k[:4]) or FOOD_PARTS[k[:3]]
+        items.append({"code": k, "name": names[k]["desc_en"], "name_ms": names[k]["desc_bm"], "group": group[0], "group_ms": group[1], "since": min(part[k])[:7],
+                      "change_pct": r(100 * (b / a - 1), 1) if a and b else None, "yoy_latest_pct": r(100 * (part[k][latest] / was - 1), 1) if was and latest in part[k] else None})
+    tables["an_food_items"] = items
+    ranked = [x for x in items if x["change_pct"] is not None and x["code"] != "00111"]
+    for kind, fn in (("highest", max), ("lowest", min)):
+        x = fn(ranked, key=lambda z: z["change_pct"])
+        I(f"food.item.{kind}", "cost_of_living", x["change_pct"], "%", f"{y0}..{last_full}", "cpi_5d,mcoicop", label=x["code"])
+    now = max((x for x in items if x["yoy_latest_pct"] is not None), key=lambda z: z["yoy_latest_pct"])
+    I("food.item.latest_highest", "cost_of_living", now["yoy_latest_pct"], "%", latest[:7], "cpi_5d,mcoicop", label=now["code"])
+    I("food.weight.away", "cost_of_living", 100 * ws[-1][0][FOOD_AWAY], "%", f"{baskets[-1][0][:7]}..{latest[:7]}", S, note="Estimated share of eating out in the food basket; not published by DOSM in the open files.")
+
+    ok = worst <= 0.12 and left <= 0.3
+    add("A44", "analysis", "info" if ok else "warning", "pass" if ok else "warn", "The split of food prices rebuilds DOSM's food price index",
+        f"Weights estimated from the published indices reproduce the food index and the food-at-home index in every month since {FOOD_BASKETS[0][0][:7]} within {worst:.3f}% (rounding alone gives about 0.1%). "
+        f"The parts miss the total by at most {left:.2f} points, shared out in proportion. The weights are this project's estimate; DOSM does not publish them in the open files."
+        + ("" if ok else " DOSM may have changed the basket: review FOOD_BASKETS before using the split."))
+    off = [f"{a}/{b}" for a, b in [(FOOD_AWAY, "0011"), ("0011", "00111")] + [(k, k + "0") for k in part if len(k) == 4 and k.startswith("012")] if part.get(a) != part.get(b)]
+    outside = 0
+    for up, size in ((FOOD_HOME, 4), (FOOD_DRINKS, 4)):
+        kids = [part[k] for k in part if len(k) == size and k.startswith(up)]
+        for (a, _), ds in zip(baskets, months):
+            for d in ds[1:]:
+                rel = [k[d] / k[a] for k in kids if a in k and d in k]
+                outside += not min(rel) - 0.0015 <= part[up][d] / part[up][a] <= max(rel) + 0.0015
+    add("A45", "analysis", "warning" if off or outside else "info", "warn" if off or outside else "pass", "Detailed food price tables agree with each other",
+        f"Series that exist at two levels of detail are identical{' except ' + ', '.join(off) if off else ''}; each group lies between its lowest and highest part since the link month in {'every month' if not outside else f'all but {outside} months'}.")
 
 
 # ----------------------------------------------------------------------------- 13. households: income, poverty, inequality

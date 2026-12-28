@@ -55,7 +55,7 @@ SPIKE_SERIES = [
     {"id": "gdp_qtr_real_sa", "table": "gdp_qtr_real_sa", "where": {"series": "abs"}, "col": "value", "kind": "step", "limit": 4.0, "label": "real GDP (seasonally adjusted), quarter on quarter"},
 ]
 # R10: the monthly CPI tables are published together; a release that reaches only some of them (or only some divisions) would break the cost of living analyses.
-CPI_MONTHLY = ("cpi_2d", "cpi_2d_core", "cpi_2d_lowincome", "cpi_2d_state", "cpi_2d_strata")
+CPI_MONTHLY = ("cpi_2d", "cpi_2d_core", "cpi_2d_lowincome", "cpi_2d_state", "cpi_2d_strata", "cpi_3d", "cpi_4d", "cpi_5d")
 SPIKE_COVID = ("2020-01-01", "2021-12-01")  # window excluded when counting past breaches (annual series are dated January)
 
 SOURCES = """
@@ -68,6 +68,7 @@ productivity_state wages_age wages_certificate wages_education wages_ethnicity w
 wages_noncitizen wages_noncitizen_education wages_occupation wages_real_state
 wages_real_state_citizen wages_sector wages_skill wages_state wages_strata
 cpi_2d cpi_2d_annual cpi_2d_annual_inflation cpi_2d_state cpi_2d_lowincome cpi_2d_strata cpi_2d_core
+cpi_3d cpi_4d cpi_5d
 msic mcoicop
 hh_income hh_income_state hh_inequality hh_inequality_state hh_poverty hh_poverty_state
 hies_state hies_district hies_malaysia_percentile hies_state_percentile
@@ -81,6 +82,8 @@ fertility life_expectancy
 # Large geographic tables go to a separate data_geo.js so the core page loads fast.
 GEO = {"lfs_district", "lfs_parlimen", "lfs_dun", "cpi_2d", "cpi_2d_state", "cpi_2d_lowincome", "cpi_2d_strata", "cpi_2d_core",
        "hies_district", "hh_income_district", "hh_income_parlimen", "hh_poverty_district", "hh_poverty_parlimen", "hies_malaysia_percentile", "hies_state_percentile", "population_malaysia"}  # large tables, loaded lazily by the site
+# Used by the pipeline only; the site gets the derived food tables instead.
+SITE_SKIP = {"cpi_3d", "cpi_4d", "cpi_5d"}
 # The site only needs the headline CPI series by state; the 13 division series stay in data/raw/.
 SITE_FILTER = {
     "cpi_2d_state": lambda r: r["division"] == "overall",
@@ -100,7 +103,7 @@ DICTIONARIES = {"msic", "mcoicop"}
 CATEGORICAL = {
     "date", "state", "sex", "ethnicity", "age", "sector", "industry", "band", "variable",
     "series", "subsector", "district", "parlimen", "dun", "education", "certificate",
-    "section", "occupation", "skill", "strata", "code", "desc_en", "desc_bm", "division", "percentile", "component", "method", "age_group",
+    "section", "occupation", "skill", "strata", "code", "desc_en", "desc_bm", "division", "group", "class", "subclass", "percentile", "component", "method", "age_group",
 }
 
 checks = []
@@ -410,7 +413,7 @@ def run_pipeline_checks(tables, cols_of, prev):
     gaps = []
     step = {"lfs_month": 1, "lfs_month_sa": 1, "lfs_month_duration": 1, "lfs_month_youth": 1,
             "lfs_qtr": 3, "formal_wages_percentile": 1, "formal_wages_band": 1,
-            "cpi_2d": 1, "cpi_2d_state": 1, "cpi_2d_lowincome": 1, "cpi_2d_strata": 1, "cpi_2d_core": 1,
+            "cpi_2d": 1, "cpi_2d_state": 1, "cpi_2d_lowincome": 1, "cpi_2d_strata": 1, "cpi_2d_core": 1, "cpi_3d": 1, "cpi_4d": 1, "cpi_5d": 1,
             "gdp_qtr_real": 3, "gdp_qtr_real_sa": 3, "mei": 1}
     for n, s in step.items():
         ds = sorted({r["date"] for r in tables[n]})
@@ -895,7 +898,7 @@ def write_outputs(t, derived, meta_rows):
             "tables": {}, "derived": {}}
     geo = {"tables": {}}
     cols_of = {n["name"]: n["columns"].split("|") for n in meta_rows}
-    for n in sorted(t):
+    for n in sorted(set(t) - SITE_SKIP):
         (geo if n in GEO else core)["tables"][n] = table_json(site_rows(n, t[n]), SITE_COLS.get(n, cols_of[n]))
     for n, rows in derived.items():
         core["derived"][n] = table_json(rows, union_cols(rows))
@@ -911,6 +914,8 @@ def verify_outputs(t, derived):
     core = json.loads((SITE / "data.js").read_text(encoding="utf-8")[len("window.DATA="):-2])
     geo = json.loads((SITE / "data_geo.js").read_text(encoding="utf-8")[len("window.DATA_GEO="):-2])
     for n, rows in t.items():
+        if n in SITE_SKIP:
+            continue
         rows = site_rows(n, rows)
         tab = (geo if n in GEO else core)["tables"].get(n)
         if tab is None or len(tab["rows"]) != len(rows):
@@ -931,7 +936,7 @@ def verify_outputs(t, derived):
         add("R06", "pipeline", "error", "fail", "Output files do not match source", "; ".join(problems))
     else:
         add("R06", "pipeline", "info", "pass", "data.js, data_geo.js and derived tables round-trip to the source",
-            f"{len(t)} tables verified; derived rates reproduce the official latest month.")
+            f"{len(set(t) - SITE_SKIP)} tables verified; derived rates reproduce the official latest month.")
 
 
 if __name__ == "__main__":

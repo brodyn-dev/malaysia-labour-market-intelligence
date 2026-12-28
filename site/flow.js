@@ -11,7 +11,7 @@
     pay: ["Is pay keeping up with prices?", "Adakah gaji mengejar kenaikan harga?"],
     wages: ["How does pay differ by job, age and industry?", "Berapa beza gaji mengikut pekerjaan, umur dan industri?"],
     meanmedian: ["Why is average pay above typical pay?", "Kenapa gaji purata melebihi gaji orang di tengah?"],
-    prices: ["What has become more expensive?", "Apa yang semakin mahal?"],
+    prices: ["What has become more expensive, and what pushed food prices up?", "Apa yang semakin mahal, dan apa yang menaikkan harga makanan?"],
     households: ["What do households earn, and who is poor?", "Berapa pendapatan isi rumah, dan siapa yang miskin?"],
     states: ["How does my state compare?", "Bagaimana kedudukan negeri saya?"],
     districts: ["Which districts have the most poverty?", "Daerah mana paling tinggi kemiskinannya?"],

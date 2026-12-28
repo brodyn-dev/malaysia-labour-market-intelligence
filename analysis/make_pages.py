@@ -15,7 +15,7 @@ PAGES = {
     "pay": ("Pay", "Malaysia median and mean wages over time, before and after inflation, from DOSM data."),
     "wages": ("Pay by group", "Malaysian wages by state, age, education, industry and occupation, from DOSM data."),
     "meanmedian": ("Mean vs median pay", "Why Malaysia's average wage differs from the median wage, and by how much across groups."),
-    "prices": ("Prices", "Malaysia consumer price index and inflation by category and state."),
+    "prices": ("Prices", "Malaysia consumer prices and inflation by category and state, and what pushed food prices up."),
     "states": ("States", "Unemployment, pay, income and prices compared across Malaysian states."),
     "districts": ("Districts", "Labour force, unemployment and household income for Malaysian districts."),
     "constituencies": ("Parliament and DUN", "Unemployment, household income and poverty by Malaysian parliamentary seat, and labour force figures by state seat."),

@@ -1142,6 +1142,36 @@
   }
 
   // ------------------------------------------------------------------ prices
+  // What pushed food prices up: the split uses weights estimated from DOSM's own indices (check A44), so every card that shows it says so.
+  function foodPrices() {
+    const all = LM.rows("an_food_drivers"), items = LM.rows("an_food_items"), nm = (r) => t(r.name, r.name_ms), f1 = (x) => (x == null ? "—" : n(x, 1));
+    const of = (p) => all.filter((r) => r.period === p), item = (k) => { const c = LM.raw(k).label, r = items.find((x) => x.code === c); return r ? nm(r) : ""; };
+    const when = (p) => { const r = of(p)[0], w = (d) => LM.dstr(d, "m"); return t(`${w(r.start)} to ${w(r.end)}`, `${w(r.start)} hingga ${w(r.end)}`); };
+    const top = (p) => { const r = of(p).find((x) => x.code === LM.raw(`food.${p}.home_top`).label); return nm(r); };
+    const est = t("Each part is this site's estimate: DOSM does not publish how much each food counts in its open files, so the weights were worked out from its published indices.", "Setiap bahagian ialah anggaran laman ini: DOSM tidak menerbitkan berat setiap makanan dalam fail terbukanya, jadi berat itu dikira daripada indeks yang diterbitkannya.");
+    const bars = (p) => LM.bars([...of(p)].sort((a, b) => b.points - a.points).map((r) => ({ label: nm(r), value: r.points })), { fmt: (x) => n(x, p === "latest" ? 2 : 1), unit: t(" points", " mata"), parts: { total: LM.val(`food.${p}.change`) }, title: t(`What the rise in food prices is made of, ${when(p)} (percentage points)`, `Pecahan kenaikan harga makanan, ${when(p)} (mata peratus)`) });
+    const ranked = items.filter((r) => r.change_pct != null && r.code !== "00111").sort((a, b) => b.change_pct - a.change_pct);
+    const yrs = LM.per("food.away.cum_change").replace("..", "-");
+    return [
+      card(t("What pushed food prices up?", "Apa yang menaikkan harga makanan?"), t(`Eating out accounts for ${v("food.ten_years.away_points", 1)} of the ${v("food.ten_years.change", 1)}-point rise. Next is ${top("ten_years").toLowerCase()}, ${v("food.ten_years.home_top", 1)} points.`, `Makan di luar menyumbang ${v("food.ten_years.away_points", 1)} daripada kenaikan ${v("food.ten_years.change", 1)} mata. Seterusnya ${top("ten_years").toLowerCase()}, ${v("food.ten_years.home_top", 1)} mata.`),
+        bars("ten_years"), est + " " + t("It shows which foods the rise came from, not why sellers raised prices.", "Ia menunjukkan makanan mana yang membentuk kenaikan, bukan sebab penjual menaikkan harga."), true),
+      card(t("Eating out and food at home", "Makan di luar dan makanan di rumah"), t(`Eating out rose ${v("food.away.cum_change", 1)}% over ${yrs}, food at home ${v("food.home.cum_change", 1)}%, all prices ${v("food.all_items.cum_change", 1)}%.`, `Makan di luar naik ${v("food.away.cum_change", 1)}% sepanjang ${yrs}, makanan di rumah ${v("food.home.cum_change", 1)}%, semua harga ${v("food.all_items.cum_change", 1)}%.`),
+        LM.line([ser("an_food_index", "year", "away_idx", t("Eating out", "Makan di luar"), 0), ser("an_food_index", "year", "home_idx", t("Food at home", "Makanan di rumah"), 1), ser("an_food_index", "year", "all_items_idx", t("All items", "Semua item"), 5)], { xKind: "y", ref: 100, title: t("Price index of eating out, food at home and all items (start year = 100)", "Indeks harga makan di luar, makanan di rumah dan semua item (tahun mula = 100)") }),
+        t("Published DOSM indices, yearly averages. The cost of a meal out includes cooking, staff and premises as well as ingredients; the index does not separate them.", "Indeks terbitan DOSM, purata tahunan. Harga makan di luar merangkumi kos memasak, pekerja dan premis selain bahan; indeks tidak mengasingkannya.")),
+      card(t("When did food prices rise?", "Bila harga makanan naik?"), t(`The biggest yearly rise was in ${LM.per("food.peak_year")}: ${v("food.peak_year", 1)}%, of which eating out was ${v("food.peak_year.away_points", 1)} points.`, `Kenaikan tahunan terbesar ialah pada ${LM.per("food.peak_year")}: ${v("food.peak_year", 1)}%, termasuk ${v("food.peak_year.away_points", 1)} mata daripada makan di luar.`),
+        LM.line([ser("an_food_by_year", "year", "away_points", t("Eating out", "Makan di luar"), 0), ser("an_food_by_year", "year", "home_points", t("Food at home and drinks", "Makanan di rumah dan minuman"), 1)], { xKind: "y", ref: 0, unit: "%", fmt: (x) => n(x, 1), title: t("Yearly rise in food prices split into eating out and food at home, December to December (percentage points)", "Kenaikan tahunan harga makanan dipecah kepada makan di luar dan makanan di rumah, Disember ke Disember (mata peratus)") }), est),
+      card(t("What is pushing food prices up now?", "Apa yang menaikkan harga makanan sekarang?"), t(`Food prices rose ${v("food.latest.change", 1)}% over the latest 12 months; eating out was ${v("food.latest.away_share", 0)}% of that.`, `Harga makanan naik ${v("food.latest.change", 1)}% dalam 12 bulan terkini; makan di luar membentuk ${v("food.latest.away_share", 0)}% daripadanya.`),
+        bars("latest"), est),
+      card(t("Which foods rose most?", "Makanan mana paling naik?"), t(`Apart from eating out. The smallest rise was ${item("food.item.lowest").toLowerCase()}, ${v("food.item.lowest", 1)}%.`, `Tidak termasuk makan di luar. Kenaikan paling kecil ialah ${item("food.item.lowest").toLowerCase()}, ${v("food.item.lowest", 1)}%.`),
+        LM.bars(ranked.slice(0, 10).map((r) => ({ label: nm(r), value: r.change_pct })), { unit: "%", fmt: f1, title: t(`Largest price rises by type of food bought for home, ${yrs}`, `Kenaikan harga terbesar mengikut jenis makanan untuk di rumah, ${yrs}`) }),
+        t("Published DOSM indices, yearly averages. A large rise in a small item adds little to the total; the first chart shows what counts.", "Indeks terbitan DOSM, purata tahunan. Kenaikan besar bagi barang kecil menambah sedikit sahaja kepada jumlah; carta pertama menunjukkan yang penting.")),
+      card(t("Prices of every type of food", "Harga setiap jenis makanan"), t(`${items.length} types. Fastest over the latest 12 months: ${item("food.item.latest_highest").toLowerCase()}, ${v("food.item.latest_highest", 1)}%.`, `${items.length} jenis. Paling pantas dalam 12 bulan terkini: ${item("food.item.latest_highest").toLowerCase()}, ${v("food.item.latest_highest", 1)}%.`),
+        LM.sortTable([{ key: "label", label: t("Type of food", "Jenis makanan") }, { key: "change_pct", label: t(`Change ${yrs}, %`, `Perubahan ${yrs}, %`), fmt: f1 }, { key: "yoy_latest_pct", label: t("Latest 12 months, %", "12 bulan terkini, %"), fmt: f1 }, { key: "grp", label: t("Group", "Kumpulan") }],
+          items.map((r) => ({ ...r, label: nm(r), grp: t(r.group, r.group_ms) })), { label: t("Food prices by type", "Harga makanan mengikut jenis"), sort: "change_pct", dir: -1 }),
+        t("Click a column heading to sort. A dash means DOSM started that series later.", "Klik tajuk lajur untuk isih. Tanda — bermaksud DOSM memulakan siri itu kemudian."), true),
+    ];
+  }
+
   function prices() {
     const div = LM.rows("an_coicop_inflation").filter((r) => r.division !== "overall");
     const all = LM.rows("an_coicop_inflation").find((r) => r.division === "overall");
@@ -1153,7 +1183,7 @@
     LM.rows("an_state_division_cagr").forEach((r) => { if (!piv.has(r.state)) piv.set(r.state, { state: r.state }); piv.get(r.state)[r.division === "overall" ? "overall" : "d" + r.division] = r.cagr_pct; });
     const statePivot = [...piv.values()];
     return page({ a: t(`Inflation is ${n(all.yoy_latest_pct, 1)}%,`, `Inflasi ${n(all.yoy_latest_pct, 1)}%,`), b: t(` and prices are ${v("cpi.overall.cum_change_2015", 1)}% higher over ten years`, ` dan harga ${v("cpi.overall.cum_change_2015", 1)}% lebih tinggi dalam sepuluh tahun`) },
-      t("Consumer prices by category against pay. Open data has no household spending weights, so no personal inflation rate is computed.", "Harga pengguna mengikut kategori berbanding gaji. Data terbuka tiada pemberat perbelanjaan isi rumah, maka tiada kadar inflasi peribadi dikira."),
+      t("Consumer prices by category against pay. What pushed food prices up is split by type of food. Open data has no household spending weights, so no personal inflation rate is computed.", "Harga pengguna mengikut kategori berbanding gaji. Kenaikan harga makanan dipecahkan mengikut jenis makanan. Data terbuka tiada pemberat perbelanjaan isi rumah, maka tiada kadar inflasi peribadi dikira."),
       h("div", { class: "kpis" },
         kpi(t("Inflation, latest", "Inflasi, terkini"), `${n(all.yoy_latest_pct, 1)}%`, LM.dstr(all.latest_month)),
         kpi(t("Prices, 2015-2025", "Harga, 2015-2025"), `+${v("cpi.overall.cum_change_2015", 1)}%`, t("All items", "Semua item")),
@@ -1167,6 +1197,7 @@
         card(t("Price change by category", "Perubahan harga mengikut kategori"), t("Cumulative change in the consumer price index since 2015, by official category.", "Perubahan kumulatif indeks harga pengguna sejak 2015 mengikut kategori rasmi."),
           LM.bars(div.map((r) => ({ label: r.name, value: r.cum_change_pct })).sort((a, b) => b.value - a.value), { unit: "%", fmt: (x) => n(x, 1), title: t("Cumulative price change by category", "Perubahan harga kumulatif mengikut kategori") }),
           t("Cumulative change over the common window in the pipeline; categories are COICOP divisions.", "Perubahan kumulatif untuk tempoh sepunya dalam saluran data; kategori ialah bahagian COICOP.")),
+        ...foodPrices(),
         card(t("Headline and core inflation", "Inflasi keseluruhan dan teras"), t(`Year-on-year change in the consumer price index, all items and core (the index DOSM publishes separately as core). Latest: headline ${v("cpi.overall.yoy_latest", 2)}%, core ${v("core.yoy_latest", 2)}% (${LM.pd("core.yoy_latest")}).`, `Perubahan tahun ke tahun indeks harga pengguna, semua item dan teras (indeks yang DOSM terbitkan berasingan sebagai teras). Terkini: keseluruhan ${v("cpi.overall.yoy_latest", 2)}%, teras ${v("core.yoy_latest", 2)}% (${LM.pd("core.yoy_latest")}).`),
           LM.line([ser("an_cpi_core_monthly", "date", "headline_yoy_pct", t("Headline", "Keseluruhan"), 0), ser("an_cpi_core_monthly", "date", "core_yoy_pct", t("Core", "Teras"), 1)], { unit: "%", ref: 0, title: t("Headline and core inflation (%)", "Inflasi keseluruhan dan teras (%)") }),
           t(`The widest gap between the two was ${v("core.headline_minus_core_max", 1)} points (${LM.pd("core.headline_minus_core_max")}). DOSM's definition of core is not reproduced here.`, `Jurang terluas antara keduanya ialah ${v("core.headline_minus_core_max", 1)} mata (${LM.pd("core.headline_minus_core_max")}). Takrif teras DOSM tidak dihasilkan semula di sini.`)),

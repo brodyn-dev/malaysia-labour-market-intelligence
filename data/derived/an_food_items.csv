@@ -1,0 +1,56 @@
+code,name,name_ms,group,group_ms,since,change_pct,yoy_latest_pct
+00111,Food away from home,Makanan di luar rumah,Eating out,Makan di luar,2010-01,46.6,2.6
+01111,Cereals,Bijirin,"Rice, bread & cereals","Beras, roti & bijirin",2010-01,8.9,0.0
+01112,Flour of cereals,Tepung bijirin,"Rice, bread & cereals","Beras, roti & bijirin",2010-01,14.5,-2.3
+01113,Bread & bakery products,Roti & produk bakeri,"Rice, bread & cereals","Beras, roti & bijirin",2010-01,22.3,0.7
+01114,Breakfast cereals,Bijirin sarapan,"Rice, bread & cereals","Beras, roti & bijirin",2010-01,12.0,-1.8
+01115,"Macaroni, noodles & pasta products","Makaroni, mi & produk pasta","Rice, bread & cereals","Beras, roti & bijirin",2010-01,22.7,0.6
+01122,"Meat, fresh, chilled or frozen","Daging segar, disejukkan atau beku",Meat,Daging,2010-01,26.8,0.1
+01124,"Offal fresh, chilled or frozen","Organ dalaman segar, disejukkan atau beku",Meat,Daging,2010-01,20.2,0.6
+01125,Food preparation from meat and offal,Makanan tersedia dari daging dan organ dalaman,Meat,Daging,2010-01,23.7,1.7
+01131,"Fish, live, fresh, chilled or frozen","Ikan hidup, segar, sejuk & beku",Fish & seafood,Ikan & makanan laut,2010-01,25.4,0.8
+01132,"Fish, dried and salted",Ikan yang dikeringkan dan diasinkan,Fish & seafood,Ikan & makanan laut,2010-01,22.7,1.5
+01133,Fish preparations,Makanan tersedia dari ikan,Fish & seafood,Ikan & makanan laut,2010-01,26.0,2.0
+01134,"Other seafood, live, fresh, chilled or frozen","Makanan laut lain hidup, segar, sejuk atau beku",Fish & seafood,Ikan & makanan laut,2010-01,38.5,1.3
+01135,"Other seafood, dried, salted, in brine or smoked","Makanan laut lain yang dikeringkan, diasinkan",Fish & seafood,Ikan & makanan laut,2010-01,24.4,3.8
+01136,Other seafood preparations,Makanan tersedia dari makanan laut lain,Fish & seafood,Ikan & makanan laut,2010-01,22.1,3.6
+01141,Raw & whole milk,Susu asli & susu yang dibancuh,Milk & eggs,Susu & telur,2010-01,9.0,-0.5
+01143,Other milk & cream,Lain-lain susu & krim,Milk & eggs,Susu & telur,2010-01,4.0,-1.1
+01144,Non-animal milk,Susu bukan daripada sumber haiwan,Milk & eggs,Susu & telur,2024-01,,1.1
+01145,Cheese,Keju,Milk & eggs,Susu & telur,2016-01,,0.7
+01146,Yoghurt & similar products,Yogurt & produk seumpamanya,Milk & eggs,Susu & telur,2024-01,,-0.1
+01148,Eggs,Telur,Milk & eggs,Susu & telur,2010-01,16.3,9.8
+01151,Vegetable oils,Minyak sayuran,Oils & fats,Minyak & lemak,2010-01,26.4,-0.2
+01152,Butter & other fats & oils derived from milk,Mentega & lemak & minyak lain yang dihasilkan daripada susu,Oils & fats,Minyak & lemak,2010-01,22.1,-0.7
+01153,Margarine & similar preparations,Marjerin & produk seumpamanya,Oils & fats,Minyak & lemak,2010-01,29.8,2.2
+01161,"Dates, figs & tropical fruits, fresh","Kurma, buah tin & buah-buahan tropika, segar",Fruit & nuts,Buah & kacang,2010-01,17.9,-0.1
+01162,"Citrus fruits, fresh",Buah-buahan sitrus,Fruit & nuts,Buah & kacang,2010-01,18.7,0.6
+01163,"Stone fruits & pome fruits, fresh",Buah-buahan stone & pome,Fruit & nuts,Buah & kacang,2010-01,28.6,1.4
+01165,"Other fruits, fresh",Buah-buahan segar lain,Fruit & nuts,Buah & kacang,2010-01,18.2,-0.5
+01168,"Nuts, in shell or shelled",Kacang dengan kulit atau telah dikupas,Fruit & nuts,Buah & kacang,2010-01,29.4,1.8
+01169,Fruit & nuts ground & other preparations,Makanan tersedia dari buah-buahan & kacang,Fruit & nuts,Buah & kacang,2010-01,48.1,-1.5
+01171,"Leafy or stem vegetables, fresh or chilled","Sayur-sayuran berdaun atau berbatang, segar atau disejukkan",Vegetables,Sayur,2010-01,24.2,5.2
+01172,"Fruit-bearing vegetables, fresh or chilled","Sayur-sayuran berbuah, segar atau disejukkan",Vegetables,Sayur,2010-01,23.9,6.0
+01173,"Green leguminous vegetables, fresh or chilled","Sayur-sayuran kekacang hijau, segar atau disejukkan",Vegetables,Sayur,2010-01,30.2,-0.6
+01174,"Other vegetables, fresh or chilled","Sayur-sayuran lain, segar atau disejukkan",Vegetables,Sayur,2010-01,27.9,2.2
+01175,"Tubers, plantains & cooking bananas","Ubi, plantain & pisang sayuran",Vegetables,Sayur,2010-01,14.7,-0.9
+01179,"Vegetables, tubers, plantains, cooking bananas & pulses ground & other preparations","Makanan tersedia dari sayur-sayuran, ubi, plantain, pisang sayuran & kekacang",Vegetables,Sayur,2010-01,13.4,5.9
+01181,Cane & beet sugar,Gula tebu & gula bit,Sugar & sweets,Gula & manisan,2010-01,0.1,0.1
+01182,Other sugar & sugar substitutes,Lain-lain gula & pengganti gula,Sugar & sweets,Gula & manisan,2016-01,,-0.1
+01183,Jams and honey,Jem dan madu,Sugar & sweets,Gula & manisan,2010-01,18.9,0.4
+01184,Nut butter,Mentega kacang,Sugar & sweets,Gula & manisan,2010-01,25.6,0.9
+01185,"Chocolate, cocoa, & cocoa-based food products","Coklat, koko & produk makanan berasaskan koko",Sugar & sweets,Gula & manisan,2010-01,17.4,0.7
+01186,"Ice, ice cream & sorbet","Ais, aiskrim & sorbet",Sugar & sweets,Gula & manisan,2010-01,11.3,0.4
+01189,Other sugar confectionery & desserts n.e.c.,Lain-lain manisan gula & pencuci mulut t.t.t.l.,Sugar & sweets,Gula & manisan,2010-01,20.4,-0.5
+01191,Ready-made food,Makanan yang sedia dimakan,"Ready meals, sauces & spices","Makanan sedia, sos & rempah",2010-01,12.5,-1.1
+01192,Baby food,Makanan bayi,"Ready meals, sauces & spices","Makanan sedia, sos & rempah",2010-01,25.3,0.6
+01193,"Salt, condiments & sauces","Garam, bahan perasa & sos","Ready meals, sauces & spices","Makanan sedia, sos & rempah",2010-01,32.9,-0.6
+01194,Spices,Rempah ratus,"Ready meals, sauces & spices","Makanan sedia, sos & rempah",2010-01,43.6,1.5
+01199,Other food products n.e.c.,Produk makanan lain t.t.t.l.,"Ready meals, sauces & spices","Makanan sedia, sos & rempah",2010-01,10.8,1.2
+01210,Fruit & vegetable juices,Jus buah-buahan & sayur-sayuran,Drinks,Minuman,2010-01,16.5,-0.2
+01220,Coffee & coffee substitutes,Kopi & pengganti kopi,Drinks,Minuman,2010-01,20.1,-1.6
+01230,"Tea, maté & other plant products for infusion","Teh, mate' & produk tumbuhan lain untuk seduhan",Drinks,Minuman,2010-01,14.1,0.9
+01240,Cocoa drinks,Minuman koko,Drinks,Minuman,2010-01,15.0,-1.2
+01250,Water,Air,Drinks,Minuman,2010-01,9.1,2.0
+01260,Soft drinks,Minuman ringan,Drinks,Minuman,2010-01,12.3,0.7
+01290,Other non-alcoholic beverages,Minuman tidak beralkohol lain,Drinks,Minuman,2010-01,27.2,0.7

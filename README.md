@@ -70,7 +70,8 @@ python -I analysis/audit.py --static        # audit without the browser part
 
 - Monthly and quarterly labour force levels run above the population base that the annual table matches (check A16).
   The report takes rates from the monthly series and levels from the annual series, and never mixes frequencies in one chart.
-- The open data has no household spending weights, so no personal inflation rate or contribution to inflation is computed.
+- The open data has no household spending weights, so no personal inflation rate is computed. The split of food prices uses weights
+  estimated from DOSM's published indices (check A44); they are not DOSM figures.
 - Survey and formal-sector pay both cover Malaysian citizens, but count different jobs and different kinds of pay, so they are not mixed.
 - Household income is per household, not comparable with individual wages.
 - State price indices each use 2010 = 100, so only growth is comparable between states.

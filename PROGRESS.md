@@ -2,9 +2,9 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **32** (semakan gaji survei lawan formal, pembetulan gaji benar DOSM).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **33** (punca kenaikan harga makanan).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
-- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 101 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
+- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 103 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
 
 ## Keputusan tetap
@@ -36,6 +36,12 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 33, punca kenaikan harga makanan
+- **3 sumber baharu** (kini 87): `cpi_3d`, `cpi_4d`, `cpi_5d` (kebangsaan sahaja). Kekal dalam `data/raw/`; laman hanya terima jadual terbitan `an_food_*`.
+- **Kaedah:** DOSM tidak menerbitkan pemberat dalam fail terbuka, tetapi nota teknikal memberi formula (Laspeyres berantai). Pemberat dianggar dengan kuasa dua terkecil bagi 3 bakul (Dis 2015, Dis 2017, Dis 2023); menghasilkan semula indeks makanan setiap bulan dalam 0.075% (A44). Julat = 200 ujian ralat pembundaran.
+- **Hasil (Dis 2015-Dis 2025):** makanan +31.2%; makan di luar 17.7 mata (57%), ikan 3.7, daging 2.3. 2022 puncak (6.8%). 12 bulan terkini +1.8%, makan di luar 69%; telur +9.8%.
+- **Had:** tarikh bakul Dis 2023 disimpulkan daripada data (siri baharu bermula Jan 2024); "punca" = makanan mana, bukan sebab ekonomi.
 
 ### 2026-12-28: Versi 32, gaji survei lawan gaji formal
 - **Kesilapan kita (sejak versi awal), dibetulkan:** laman kata siri gaji benar DOSM "melebihkan pertumbuhan". Salah. Kita bahagi gaji warganegara (`wages_state`) dengan gaji benar SEMUA pekerja (`wages_real_state`). Kumpulan sama: beza paling besar 0.04% (A04 kini lulus). Kiraan gaji benar sendiri tidak berubah.
