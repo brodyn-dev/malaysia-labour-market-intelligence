@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **37** (Harga dan Pay by group berkumpulan).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **38** (enam halaman panjang berkumpulan).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 104 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -36,6 +36,10 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 38, empat lagi halaman panjang dikumpulkan
+- Isi rumah (4 kumpulan), Daerah (3), Parlimen dan DUN (4), Sektor (3) guna `group()` yang sama; urutan kad dan nombor carta kekal. Panjang asal di telefon 16 hingga 17 skrin.
+- Belum dikumpulkan: Purata lawan median (kira-kira 15 skrin).
 
 ### 2026-12-28: Versi 37, halaman Harga dan Pay by group dipendekkan
 - Carta utama kekal nampak; kad lain dalam 4 kumpulan yang boleh dibuka (`group()` di `views.js`, `fold()` di `flow.js`). Pada telefon (390px): Harga 22 ke 6 skrin, Pay by group 20 ke 5.
