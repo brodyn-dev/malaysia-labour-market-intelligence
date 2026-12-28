@@ -705,6 +705,10 @@ def check_pages() -> None:
     names = {m[0]: m[1:] for m in re.findall(r'\{ id: "(\w+)", g: "\w+", en: "([^"]+)", ms: "([^"]+)"', read(SITE / "views.js"))}
     for i, titles in enumerate((make_pages.PAGES, make_pages.PAGES_MS)):
         fails += [f"title of {p} is '{v[0]}', the page is called '{names[p][i]}'" for p, v in titles.items() if p in names and v[0] != names[p][i]]
+    # A missing preview picture is silent: the link is simply shared without one.
+    for name in sorted({m for p, text in make_pages.build().items() if p.suffix == ".html" for m in re.findall(r'og:image" content="[^"]*/([^"/]+)"', text)}):
+        if not (SITE / name).exists():
+            fails.append(f"preview picture {name} is missing")
     area("page files and sitemap", fails)
 
 

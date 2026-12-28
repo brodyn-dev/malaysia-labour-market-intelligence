@@ -58,6 +58,7 @@ def malay(html: str) -> str:
     for old, new in (('<html lang="en">', '<html lang="ms">'), ('content="en_GB"', 'content="ms_MY"'), (">Skip to content<", ">Langkau ke kandungan<"),
                      (">Loading…<", ">Memuatkan…<"), ("This report needs JavaScript to draw its charts.", "Laporan ini memerlukan JavaScript untuk melukis carta."),
                      ('content="Malaysia Labour Market: where do you stand?"', 'content="Pasaran Buruh Malaysia: di mana kedudukan anda?"'),
+                     ('/og.png">', '/og-ms.png">'),
                      ('href="manifest.webmanifest"', 'href="manifest-ms.webmanifest"')):
         assert html.count(old) == 1, old
         html = html.replace(old, new)
