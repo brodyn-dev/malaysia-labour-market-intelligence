@@ -28,13 +28,14 @@
 | Pendaftaran SSM Brodyn Enterprise | Sah hingga 27 Sep 2027; user perlu perbaharui |
 | Kemas kini berjadual | Disahkan jalan: larian `schedule` 24-27 Dis 2026 semua lulus, tapi sekitar 08:46-09:10 UTC, bukan 02:17 (punca belum disiasat) |
 | Laluan commit bot dengan data DOSM baharu | Diuji 28 Dis 2026 (`b429d1d`, PPI dan MEI). Larian gagal jika kita push ke analysis/, data/ atau site/ semasa ia berjalan: jalankan semula |
-| Telefon sebenar: gambar kongsi (versi 21+ teks muat penuh?), butang kongsi, pasang PWA/service worker; pembaca skrin; cetak | Belum diuji (`docs/manual-test.md`) |
+| Telefon sebenar: gambar kongsi (versi 21+ teks muat penuh?), butang kongsi, pasang PWA/service worker; pembaca skrin; cetak; butang bawah carta versi 50 (muat turun Gambar dan Data) | Belum diuji (`docs/manual-test.md`) |
 | Produktiviti (dinyahflasi GDP) vs gaji (CPI) tak setara sepenuhnya | Kaveat kekal |
 | D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan | Punca hampir pasti (A35): fail tahunan guna asas penduduk baharu dari 2020, bulanan/suku tahun dari 2024. Belum disahkan DOSM; jangan campur frekuensi |
 | D13, D14, D16, D17: ketakpadanan kecil/lama | Direkod dalam `data/checks.csv` |
 | `productivity_state`: pekerja dikira ikut tempat kerja atau tempat tinggal? | Belum disahkan dengan DOSM; nota ada di halaman Sector productivity |
 | W03/A35: asas penduduk bertukar 2020 (tahunan) dan 2024 (bulanan/suku tahun), BUKAN 2025 | Data menunjukkan 2024; halaman katalog `lfs_month` DOSM kata 2025. Ditanya dalam mesej DOSM |
 | Semakan kod penuh (views/app/charts/build_data baris demi baris) | Separa |
+| `docs/screenshots/3-gaji.png` menunjukkan butang carta lama (sebelum versi 50) | Tidak mendesak; ambil semula jika tangkapan skrin dihantar ke tempat lain |
 | `.pbix` DataModel belum diimbas; salinan sandaran lama di luar repo | Perlu keputusan user |
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
