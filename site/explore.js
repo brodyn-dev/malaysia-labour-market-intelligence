@@ -10,6 +10,13 @@
 
   // ---------- wording
   const tidy = (s) => (s || "").replace(/,? (tile map|peta petak)\b/i, "").replace(/\s*\((RM|%)\)\s*$/, "").trim();
+  /** A description is a list of blocks { head, items: [{ label, cls, rest }], text }, so the page can show one line per series and still copy it as prose. */
+  const flat = (blocks) => blocks.map((b) => (b.head ? b.head + ": " : "") + (b.items ? join(b.items.map((i) => i.label + i.rest)) : "") + (b.text || "")).join(" ");
+  const blocksOf = (said) => { if (typeof said !== "string") return said || []; const at = said.indexOf(": "); return !said ? [] : at < 0 ? [{ text: said }] : [{ head: said.slice(0, at), text: said.slice(at + 2) }]; };
+  const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const paint = (blocks) => blocks.flatMap((b) => (b.items && b.items.length > 1
+    ? [h("p", { class: "say" }, h("strong", {}, b.head)), h("ul", { class: "say-l" }, b.items.map((i) => h("li", {}, h("span", { class: `sq s${i.cls % 6}`, "aria-hidden": "true" }), h("span", {}, h("strong", {}, i.label), i.rest)))), b.text ? h("p", { class: "say" }, b.text.trim()) : ""]
+    : [h("p", { class: "say" }, b.head ? h("strong", {}, b.head + ". ") : "", capital((b.items ? join(b.items.map((i) => i.label + i.rest)) : "") + (b.text || "")))])).filter(Boolean);
   const join = (parts) => parts.join("; ") + ".";
   /** How to write a value in a sentence: percent, ringgit or a plain number, read from the chart's own unit and title. */
   function unitOf(opts, labels) {
@@ -48,20 +55,20 @@
     const all = series.flatMap((s) => s.pts.map((p) => yearOf(p[0]))), y0 = Math.min(...all), y1 = Math.max(...all), at = opts.breakYear, bn = opts.breakNote;
     if (at && y0 < at && y1 >= at) {
       const side = (test) => sayTime(series.map((s) => ({ ...s, pts: s.pts.filter((p) => test(yearOf(p[0]))) })).filter((s) => s.pts.length), { ...opts, breakYear: null });
-      return `${side((y) => y < at)} ${t(`The measurement basis changed by ${at}, so later figures are described separately.`, `Asas pengukuran berubah menjelang ${at}, maka angka selepasnya dihuraikan berasingan.`)} ${side((y) => y >= at)}`;
+      return [...side((y) => y < at), { text: t(`The measurement basis changed by ${at}, so later figures are described separately.`, `Asas pengukuran berubah menjelang ${at}, maka angka selepasnya dihuraikan berasingan.`) }, ...side((y) => y >= at)];
     }
-    return describe(series, opts) + (bn && y0 < bn.year && y1 >= bn.year ? ` ${bn.text}` : "");
+    return [...describe(series, opts), ...(bn && y0 < bn.year && y1 >= bn.year ? [{ text: bn.text }] : [])];
   }
   function describe(series, opts) {
     const u = unitOf(opts, series.map((s) => s.label)), kind = opts.xKind || "m", xs = series.flatMap((s) => s.pts.map((p) => p[0])), whole = [Math.min(...xs), Math.max(...xs)];
     const span = t(`${LM.date(whole[0], kind)} to ${LM.date(whole[1], kind)}`, `${LM.date(whole[0], kind)} hingga ${LM.date(whole[1], kind)}`);
-    const parts = series.map((s) => (opts.ref === 0 && u.pct && s.pts.length > 2 ? averaged(s, u, kind) : moved(s, u, kind, whole)));
-    let out = `${tidy(opts.title)}, ${span}: ${join(parts)}`;
+    const items = series.map((s) => ({ label: s.label, cls: s.swatch ?? s.cls, rest: (opts.ref === 0 && u.pct && s.pts.length > 2 ? averaged(s, u, kind) : moved(s, u, kind, whole)).slice(s.label.length) }));
+    let text = "";
     if (series.length === 1 && series[0].pts.length > 3 && opts.ref !== 0) {
       const by = [...series[0].pts].sort((a, b) => a[1] - b[1]), lo = by[0], hi = by[by.length - 1];
-      out += t(` Highest ${u.write(hi[1])} in ${LM.date(hi[0], kind)}; lowest ${u.write(lo[1])} in ${LM.date(lo[0], kind)}.`, ` Tertinggi ${u.write(hi[1])} pada ${LM.date(hi[0], kind)}; terendah ${u.write(lo[1])} pada ${LM.date(lo[0], kind)}.`);
+      text = t(` Highest ${u.write(hi[1])} in ${LM.date(hi[0], kind)}; lowest ${u.write(lo[1])} in ${LM.date(lo[0], kind)}.`, ` Tertinggi ${u.write(hi[1])} pada ${LM.date(hi[0], kind)}; terendah ${u.write(lo[1])} pada ${LM.date(lo[0], kind)}.`);
     }
-    return out;
+    return [{ head: `${tidy(opts.title)}, ${span}`, items, text }];
   }
   const head = (opts) => tidy(opts.title) + (opts.period ? `, ${opts.period}` : "");
   function sayItems(items, opts) {
@@ -113,14 +120,15 @@
   /** build(state, change) returns the controls; view(state) returns { chart, say, active }. */
   function explorer(fresh, build, view) {
     let state = fresh();
-    const slot = h("div", {}), body = h("div", { class: "xf-body" }), note = h("span", { class: "xf-on" });
+    const slot = h("div", {}), cap = h("div", { class: "cap" }), said = h("div", {}), body = h("div", { class: "xf-body", hidden: true }), note = h("span", { class: "xf-on" });
+    // use.js moves the button beside the card's title, and numbers the caption to match the card.
+    const button = h("button", { type: "button", class: "xf-b", "aria-expanded": "false", onclick: () => { body.hidden = !body.hidden; button.setAttribute("aria-expanded", String(!body.hidden)); } }, t("Filter", "Tapis"), note);
+    cap.append(h("p", { class: "cap-h" }, t("In words", "Dalam ayat")), said);
     const reset = h("button", { type: "button", class: "tool", onclick: () => { state = fresh(); fill(); draw(true); body.querySelector("select, input")?.focus(); } }, t("Reset", "Set semula"));
     const draw = (live) => {
-      const v = view(state), text = v.say || "";
-      if (v.chart) {
-        const p = h("p", { class: "say" }, text), table = v.chart.querySelector(":scope > details.alt");
-        if (text && table) table.before(p); else if (text) v.chart.append(p);
-      }
+      const v = view(state), blocks = blocksOf(v.say), text = flat(blocks), wasOpen = !!slot.querySelector("details.alt[open]");
+      if (wasOpen && v.chart) v.chart.querySelector("details.alt").open = true;
+      said.replaceChildren(...paint(blocks)); cap._text = text; cap.hidden = !text;
       slot.replaceChildren(v.chart || h("p", { class: "note" }, t("No figures for this choice. Widen the period or press Reset.", "Tiada angka untuk pilihan ini. Luaskan tempoh atau tekan Set semula.")));
       note.textContent = v.active ? t("on", "aktif") : "";
       reset.disabled = !v.active;
@@ -130,7 +138,7 @@
     const fill = () => { const c = build(state, change).filter(Boolean); body.replaceChildren(...c, reset); return c.length; };
     const any = fill();
     draw(false);
-    return h("div", { class: "xp" }, any ? h("details", { class: "xf" }, h("summary", {}, t("Filter", "Tapis"), note), body) : "", slot);
+    return h("div", { class: "xp" }, any ? button : "", any ? body : "", slot, cap);
   }
   const personal = () => LM.current().id === "me"; // that page has its own form
   const keep = (list, chosen, key = (i) => i.label) => (chosen.size ? list.filter((i) => chosen.has(key(i))) : list);
@@ -140,7 +148,7 @@
   function overTime(draw, canPick) {
     return (series, opts = {}) => {
       if (personal()) return draw(series, opts);
-      const all = series.map((s, i) => ({ ...s, cls: s.cls ?? i, di: i, pts: s.pts.filter((p) => ok(p[1])).sort((a, b) => a[0] - b[0]) })).filter((s) => s.pts.length);
+      const all = series.map((s, i) => ({ ...s, cls: s.cls ?? i, swatch: canPick ? s.cls ?? i : i, di: i, pts: s.pts.filter((p) => ok(p[1])).sort((a, b) => a[0] - b[0]) })).filter((s) => s.pts.length);
       const years = [...new Set(all.flatMap((s) => s.pts.map((p) => yearOf(p[0]))))].sort((a, b) => a - b), y0 = years[0], y1 = years[years.length - 1];
       const fresh = () => ({ from: y0, to: y1, pick: new Set() });
       const build = (st, change) => {

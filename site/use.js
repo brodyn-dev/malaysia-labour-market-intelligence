@@ -87,6 +87,16 @@
   }
 
   // ---------- the bar
+  /** Buttons that open the card's own folded parts (data table, notes), so every action sits in one row. */
+  function toggle(card, text, find) {
+    const b = h("button", { type: "button", class: "tool", "aria-expanded": "false", onclick: () => {
+      const parts = find(), open = !parts.some((d) => d.open);
+      parts.forEach((d) => { d.open = open; });
+      b.setAttribute("aria-expanded", String(open));
+      if (open && parts[0]) parts[0].scrollIntoView({ block: "nearest" });
+    } }, text);
+    return find().length ? b : "";
+  }
   function bar(card, info) {
     const status = h("p", { class: "note use-status", role: "status" });
     const say = (text) => { status.textContent = text; };
@@ -95,23 +105,28 @@
       catch (e) { say(t("Copying is blocked here. Select the text below and copy it.", "Penyalinan disekat di sini. Pilih teks di bawah dan salin.")); status.after(h("textarea", { class: "use-text", readonly: true, rows: "4" }, text)); }
     };
     // The description under each chart follows its filter, so the picture and the copied text say what is actually shown.
-    const described = () => [...card.querySelectorAll(".say")].map((p) => p.textContent.trim()).filter(Boolean).join(" ");
+    const described = () => [...card.querySelectorAll(".cap")].map((c) => c._text).filter(Boolean).join(" ");
     const full = () => ({ ...info, sub: described() || info.sub, period: periodOf(tablesOf(card)) });
     const btn = (text, run) => h("button", { type: "button", class: "tool", onclick: run }, text);
     const hasTable = !!card.querySelector("table"), hasChart = !!card.querySelector(".chart svg");
+    const more = h("details", { class: "use-more" }, h("summary", {}, t("Cite or share", "Petik atau kongsi")),
+      h("div", { class: "use-btns" },
+        hasChart ? btn(t("Copy description", "Salin penerangan"), () => copy(`${described() || info.title} ${t(`Data: Department of Statistics Malaysia (OpenDOSM). Chart and calculation: ${AUTHOR}, ${info.url}`, `Data: Jabatan Perangkaan Malaysia (OpenDOSM). Carta dan kiraan: ${AUTHOR}, ${info.url}`)}`, t("Description copied, with its source.", "Penerangan disalin, berserta sumber."))) : "",
+        hasTable ? btn(t("Copy data", "Salin data"), () => copy(joined(tablesOf(card), tsvCell, "\t"), t("Data copied. Paste it into a spreadsheet.", "Data disalin. Tampal dalam hamparan."))) : "",
+        btn(t("Copy citation", "Salin petikan"), () => copy(apa(full()), t("Citation copied (APA style).", "Petikan disalin (gaya APA)."))),
+        btn("BibTeX", () => copy(bibtex(full()), t("BibTeX entry copied.", "Entri BibTeX disalin."))),
+        btn(t("Copy link", "Salin pautan"), () => copy(info.url, t("Link copied.", "Pautan disalin.")))),
+      h("p", { class: "note" }, h("a", { href: meta("catalogue-url"), target: "_blank", rel: "noopener" }, t("Original tables: OpenDOSM data catalogue", "Jadual asal: katalog data OpenDOSM")),
+        t(". For a figure published by DOSM, cite DOSM; cite this site for what it calculated.", ". Bagi angka terbitan DOSM, petik DOSM; petik laman ini bagi kiraannya sendiri.")));
     return h("div", { class: "use" },
       h("div", { class: "use-btns" },
         hasChart ? btn(t("Download picture", "Muat turun gambar"), async () => { try { save(await picture(card, full()), slug(info.title) + ".png"); say(t("Picture saved (PNG).", "Gambar disimpan (PNG).")); } catch (e) { say(t("The picture could not be made in this browser.", "Gambar tidak dapat dibuat dalam pelayar ini.")); } }) : "",
-        hasTable ? btn(t("Download data", "Muat turun data"), () => { LM.downloadCsv(tablesOf(card), slug(info.title) + ".csv"); say(t("Data saved (CSV), as shown on the page.", "Data disimpan (CSV), seperti yang dipaparkan.")); }) : ""),
-      h("details", { class: "use-more" }, h("summary", {}, t("Copy, cite or share", "Salin, petik atau kongsi")),
-        h("div", { class: "use-btns" },
-          hasChart ? btn(t("Copy description", "Salin penerangan"), () => copy(`${described() || info.title} ${t(`Data: Department of Statistics Malaysia (OpenDOSM). Chart and calculation: ${AUTHOR}, ${info.url}`, `Data: Jabatan Perangkaan Malaysia (OpenDOSM). Carta dan kiraan: ${AUTHOR}, ${info.url}`)}`, t("Description copied, with its source.", "Penerangan disalin, berserta sumber."))) : "",
-          hasTable ? btn(t("Copy data", "Salin data"), () => copy(joined(tablesOf(card), tsvCell, "\t"), t("Data copied. Paste it into a spreadsheet.", "Data disalin. Tampal dalam hamparan."))) : "",
-          btn(t("Copy citation", "Salin petikan"), () => copy(apa(full()), t("Citation copied (APA style).", "Petikan disalin (gaya APA)."))),
-          btn("BibTeX", () => copy(bibtex(full()), t("BibTeX entry copied.", "Entri BibTeX disalin."))),
-          btn(t("Copy link", "Salin pautan"), () => copy(info.url, t("Link copied.", "Pautan disalin.")))),
-        h("p", { class: "note" }, h("a", { href: meta("catalogue-url"), target: "_blank", rel: "noopener" }, t("Original tables: OpenDOSM data catalogue", "Jadual asal: katalog data OpenDOSM")),
-          t(". For a figure published by DOSM, cite DOSM; cite this site for what it calculated.", ". Bagi angka terbitan DOSM, petik DOSM; petik laman ini bagi kiraannya sendiri."))),
+        hasTable ? btn(hasChart ? t("Download data", "Muat turun data") : t("Download table", "Muat turun jadual"), () => { LM.downloadCsv(tablesOf(card), slug(info.title) + ".csv"); say(t("Data saved (CSV), as shown on the page.", "Data disimpan (CSV), seperti yang dipaparkan.")); }) : "",
+        h("span", { class: "use-gap" }),
+        toggle(card, t("Table", "Jadual"), () => [...card.querySelectorAll("details.alt")]),
+        toggle(card, t("Notes", "Nota"), () => [...card.querySelectorAll(":scope > details.more")]),
+        toggle(card, t("Cite or share", "Petik atau kongsi"), () => (more ? [more] : []))),
+      more,
       status);
   }
 
@@ -123,6 +138,11 @@
       card.id = "c" + (i + 1);
       const heading = card.querySelector("h2"), svg = card.querySelector(".chart svg[aria-label]");
       const title = heading ? heading.textContent.trim() : svg ? svg.getAttribute("aria-label").split(". ")[0] : LM.t(route.en, route.ms);
+      // One head per card: its number, its title and its filter. The caption below the chart carries the same number.
+      const label = svg ? t(`Chart ${i + 1}`, `Carta ${i + 1}`) : t(`Table ${i + 1}`, `Jadual ${i + 1}`), xp = card.querySelectorAll(".xp"), filter = xp.length === 1 && xp[0].querySelector(":scope > .xf-b");
+      if (heading && heading.parentElement === card) { const top = h("div", { class: "card-head" }); heading.before(top); top.append(h("div", {}, h("div", { class: "card-n" }, label), heading), filter || ""); }
+      card.querySelectorAll(".cap-h").forEach((p) => { p.textContent = t(`${label} in words`, `${label} dalam ayat`); });
+      card.classList.add("barred");
       const lead = card.querySelector(".note.lead");
       card.append(bar(card, { title, sub: lead ? lead.textContent.trim() : "", url: `${new URL(LM.href(route.id), location.href).href.split("#")[0]}#${card.id}` }));
     });

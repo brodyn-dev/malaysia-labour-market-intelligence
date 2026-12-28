@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **26** (filter + penerangan setiap carta).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **27** (aliran antara halaman + kapsyen bernombor).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 91 semakan (0 gagal, 23 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -37,6 +37,12 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 27, aliran laman dan kapsyen
+- **Semakan 19 halaman mendapati:** kapsyen terapung tanpa sempadan, ayat panjang 4-6 siri dalam satu perenggan, 5 baris kawalan bawah setiap carta, carta utama Ringkasan tiada tajuk, dan 0 pautan antara halaman berkaitan.
+- **Kad:** nombor ("Chart 3") + tajuk + Filter sebaris; kapsyen dalam kotak "Chart 3 in words", satu baris setiap siri dengan warna sama seperti carta; semua butang dalam satu kumpulan. Teks yang disalin kekal ayat penuh.
+- **Aliran (`flow.js`):** Ringkasan ada senarai soalan ke 14 halaman; jubin KPI boleh diklik; halaman dengan 5+ kad ada "On this page"; setiap halaman topik berakhir dengan "Where to go next" yang menerangkan kaitan data.
+- Token `--color-caption`: neutral dalam tema gelap (`--color-tint` merah nampak macam ralat).
 
 ## 2026-12-28 (sambungan 2) — Filter dan ayat penerangan pada setiap carta (versi 25)
 

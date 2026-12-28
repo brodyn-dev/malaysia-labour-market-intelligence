@@ -1,0 +1,85 @@
+"use strict";
+/* Finding your way: the question list on the front page, "On this page" links on long pages, and where to read next at the end of a page.
+ * Loaded after use.js, which gives every chart and table card its address (#c1, #c2, ...). */
+(function () {
+  const LM = window.LM, h = LM.h;
+  const say = (pair) => LM.t(pair[0], pair[1]);
+
+  // The question each page answers, in a visitor's words.
+  const ASKS = {
+    jobs: ["Who is out of work, and for how long?", "Siapa yang menganggur, dan berapa lama?"],
+    pay: ["Is pay keeping up with prices?", "Adakah gaji mengejar kenaikan harga?"],
+    wages: ["How does pay differ by job, age and industry?", "Berapa beza gaji mengikut pekerjaan, umur dan industri?"],
+    meanmedian: ["Why is average pay above typical pay?", "Kenapa gaji purata melebihi gaji orang di tengah?"],
+    prices: ["What has become more expensive?", "Apa yang semakin mahal?"],
+    households: ["What do households earn, and who is poor?", "Berapa pendapatan isi rumah, dan siapa yang miskin?"],
+    states: ["How does my state compare?", "Bagaimana kedudukan negeri saya?"],
+    districts: ["Which districts have the most poverty?", "Daerah mana paling tinggi kemiskinannya?"],
+    constituencies: ["What about my parliamentary seat?", "Bagaimana dengan kawasan parlimen saya?"],
+    sectors: ["Which sectors produce the most per worker?", "Sektor mana paling produktif bagi setiap pekerja?"],
+    economy: ["Do more jobs come with growth?", "Adakah pekerjaan bertambah bersama ekonomi?"],
+    exports: ["Do factory jobs rise with exports?", "Adakah pekerjaan kilang naik bersama eksport?"],
+    people: ["Is Malaysia getting older?", "Adakah Malaysia semakin menua?"],
+    workforce: ["Why is the labour force growing?", "Kenapa tenaga buruh bertambah?"],
+    me: ["Where do I stand?", "Di mana kedudukan saya?"],
+    research: ["How do I cite or download the data?", "Bagaimana memetik atau memuat turun data?"],
+    about: ["How are the numbers made?", "Bagaimana angka ini dihasilkan?"],
+    quality: ["Can I trust these figures?", "Bolehkah angka ini dipercayai?"],
+  };
+  // Where a page leads, and how the two sets of figures connect.
+  const NEXT = {
+    jobs: [["pay", "What those in work are paid", "Berapa gaji mereka yang bekerja"], ["states", "The unemployment rate, state by state", "Kadar pengangguran mengikut negeri"], ["workforce", "The people behind the rate", "Penduduk di sebalik kadar ini"]],
+    pay: [["wages", "The same pay, split by group", "Gaji yang sama, dipecah mengikut kumpulan"], ["prices", "The prices used to work out real pay", "Harga yang digunakan untuk mengira gaji benar"], ["sectors", "Output per worker, by sector", "Produktiviti setiap pekerja mengikut sektor"]],
+    wages: [["me", "Put your own pay beside these figures", "Letak gaji anda di sebelah angka ini"], ["meanmedian", "Why the median is used here", "Kenapa median digunakan di sini"], ["households", "Income per household, not per worker", "Pendapatan setiap isi rumah, bukan setiap pekerja"]],
+    meanmedian: [["wages", "Median pay for each group", "Gaji median bagi setiap kumpulan"], ["households", "Inequality between households", "Ketidaksamarataan antara isi rumah"], ["states", "Pay and jobs, state by state", "Gaji dan pekerjaan mengikut negeri"]],
+    prices: [["pay", "What is left of pay after prices", "Baki gaji selepas inflasi"], ["households", "Household income after prices", "Pendapatan isi rumah selepas inflasi"], ["states", "Real pay growth, state by state", "Pertumbuhan gaji benar mengikut negeri"]],
+    households: [["districts", "Income and poverty, district by district", "Pendapatan dan kemiskinan mengikut daerah"], ["prices", "The prices households face", "Harga yang ditanggung isi rumah"], ["pay", "Pay per person, not per household", "Gaji setiap orang, bukan setiap isi rumah"]],
+    states: [["districts", "One step closer: districts", "Lebih dekat lagi: daerah"], ["constituencies", "Unemployment in each seat", "Pengangguran di setiap kawasan"], ["households", "Income and poverty by state", "Pendapatan dan kemiskinan mengikut negeri"]],
+    districts: [["constituencies", "Unemployment in each seat", "Pengangguran di setiap kawasan"], ["households", "How poverty is measured, and the national picture", "Cara kemiskinan diukur, dan gambaran negara"], ["states", "Back out to the states", "Kembali ke peringkat negeri"]],
+    constituencies: [["districts", "Income and poverty nearby", "Pendapatan dan kemiskinan setempat"], ["states", "The state rate each seat is set against", "Kadar negeri yang dibandingkan dengan setiap kawasan"], ["jobs", "The national unemployment picture", "Gambaran pengangguran negara"]],
+    sectors: [["pay", "Whether pay follows output", "Sama ada gaji mengikut produktiviti"], ["economy", "Growth in output and in jobs", "Pertumbuhan pengeluaran dan pekerjaan"], ["wages", "Pay in each industry", "Gaji dalam setiap industri"]],
+    economy: [["exports", "One part of growth: exports", "Satu bahagian pertumbuhan: eksport"], ["sectors", "Output per worker, by sector", "Produktiviti setiap pekerja mengikut sektor"], ["jobs", "What it means for people looking for work", "Kesannya kepada pencari kerja"]],
+    exports: [["economy", "The whole economy, not only factories", "Seluruh ekonomi, bukan kilang sahaja"], ["sectors", "Factories beside the other sectors", "Pembuatan berbanding sektor lain"], ["wages", "Pay in each industry", "Gaji dalam setiap industri"]],
+    people: [["workforce", "How population feeds the labour force", "Bagaimana penduduk menambah tenaga buruh"], ["households", "Income and poverty in detail", "Pendapatan dan kemiskinan dengan terperinci"], ["jobs", "Who is in work now", "Siapa yang bekerja sekarang"]],
+    workforce: [["people", "The age structure behind it", "Struktur umur di sebaliknya"], ["jobs", "Who has work and who does not", "Siapa yang bekerja dan siapa yang tidak"], ["economy", "Whether the economy is adding jobs", "Sama ada ekonomi menambah pekerjaan"]],
+    research: [["quality", "Every automated check", "Setiap semakan automatik"], ["about", "The method in plain words", "Kaedah dalam bahasa mudah"]],
+    about: [["quality", "Every automated check", "Setiap semakan automatik"], ["research", "Citation, definitions and tables", "Petikan, definisi dan jadual"]],
+    quality: [["about", "The method in plain words", "Kaedah dalam bahasa mudah"], ["research", "Citation, definitions and tables", "Petikan, definisi dan jadual"]],
+  };
+  const go = (id, big, small) => h("a", { class: "go", href: LM.href(id), "data-route": id }, LM.icon(id), h("span", { class: "go-t" }, h("strong", {}, big), h("span", {}, small)));
+
+  /** Front page: every topic page as the question it answers, under the same headings as the menu. */
+  LM.askList = () => h("section", { class: "asks" }, h("h2", {}, LM.t("What do you want to know?", "Apa yang anda ingin tahu?")),
+    h("div", { class: "asks-g" }, LM.groups.filter((g) => g.id !== "start" && g.id !== "data").map((g) => h("div", { class: "asks-c" }, h("h3", {}, LM.t(g.en, g.ms)),
+      LM.routes.filter((r) => r.g === g.id && ASKS[r.id]).map((r) => go(r.id, say(ASKS[r.id]), LM.t(r.en, r.ms)))))));
+
+  let watch = null;
+  function onThisPage(main) {
+    const cards = [...main.querySelectorAll("section.card, .hero-chart")].filter((c) => c.querySelector("h2"));
+    const few = 5, start = main.querySelector(".hero, .grid");
+    if (cards.length < few || !start) return;
+    cards.forEach((c, i) => { if (!c.id) c.id = "s" + (i + 1); });
+    const links = cards.map((c) => h("a", { href: "#" + c.id }, c.querySelector("h2").textContent));
+    const row = h("div", { class: "toc-r" }, links);
+    start.before(h("nav", { class: "toc", "aria-label": LM.t("On this page", "Dalam halaman ini") }, h("span", { class: "toc-h" }, LM.t("On this page", "Dalam halaman ini")), row));
+    const mark = (card) => links.forEach((a, i) => {
+      if (cards[i] !== card) { a.removeAttribute("aria-current"); return; }
+      a.setAttribute("aria-current", "true");
+      row.scrollLeft = a.offsetLeft - row.offsetLeft - (row.clientWidth - a.offsetWidth) / 2; // moves the row only, never the page
+    });
+    watch = new IntersectionObserver((seen) => { const hit = seen.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (hit) mark(hit.target); }, { rootMargin: "-20% 0px -65% 0px" });
+    cards.forEach((c) => watch.observe(c));
+  }
+  function readNext(main, route) {
+    const list = NEXT[route.id];
+    if (!list || !main.firstElementChild) return;
+    const box = h("section", { class: "next" }, h("h2", {}, LM.t("Where to go next", "Ke mana selepas ini")), h("div", { class: "next-g" }, list.map(([id, en, ms]) => go(id, say(ASKS[id]), LM.t(en, ms)))));
+    const status = main.querySelector(".page > .status");
+    if (status) status.before(box); else main.firstElementChild.append(box);
+  }
+  LM.flow = function (main, route) {
+    if (watch) { watch.disconnect(); watch = null; }
+    if (route.id !== "overview" && route.id !== "me") onThisPage(main);
+    readNext(main, route);
+  };
+})();

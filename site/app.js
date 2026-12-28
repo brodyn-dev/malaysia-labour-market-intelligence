@@ -417,6 +417,7 @@
     if (h1) h1.setAttribute("tabindex", "-1");
     LM.flushMount();
     if (LM.useBars) LM.useBars(main, r);
+    if (LM.flow) LM.flow(main, r);
   };
   LM.start = function () {
     // Page menu: a disclosure button. Escape and a click outside close it; picking a page closes it and the page heading takes focus.

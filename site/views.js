@@ -29,7 +29,8 @@
   // spark: optional array of numbers for a tiny trend line inside the tile.
   const kpi = (label, value, detail, spark) => h("div", { class: "kpi" }, h("div", { class: "l" }, label), h("div", { class: "v" }, value), h("div", { class: "d" }, detail || "\u00a0"), spark ? LM.spark(spark) : "");
   // A stat tile: label on top, the figure big at the bottom, a short note under it, optionally a trend line.
-  const stat = (label, value, detail, spark) => h("div", { class: "stat" }, h("div", { class: "stat-l" }, label), h("div", { class: "stat-v" }, value), h("div", { class: "stat-d" }, detail || "\u00a0"), spark || "");
+  // to: the page that explains the figure; the whole tile then links there.
+  const stat = (label, value, detail, spark, to) => h("div", { class: "stat" + (to ? " to" : "") }, h("div", { class: "stat-l" }, to ? h("a", { href: LM.href(to), "data-route": to }, label) : label), h("div", { class: "stat-v" }, value), h("div", { class: "stat-d" }, detail || "\u00a0"), spark || "");
   // Lay a grid of cards out two to a row on a wide screen (wide cards are easier to read); a lone last card spans the full width. Cards flagged wide stay full width.
   function spread(grid) {
     const cards = [...grid.children];
@@ -54,7 +55,7 @@
       if (first) {
         first.className = "hero-chart";
         const tiles = [...kids[ki].children].map((k) => stat(k.querySelector(".l").textContent, k.querySelector(".v").textContent, k.querySelector(".d").textContent.trim(), k.querySelector("svg.spark")));
-        out[ki] = h("div", { class: "hero" }, first, h("div", { class: "stats" + (tiles.length === 4 ? " four" : "") }, ...tiles));
+        out[ki] = h("div", { class: "hero" }, first, h("div", { class: "stats" + (tiles.length === 4 ? " four" : tiles.length === 6 ? " six" : "") }, ...tiles));
       }
     }
     spread(grid);
@@ -83,15 +84,16 @@
         h("p", { class: "cta-d" }, t("Type your pay or household income, or say how long you have been looking for work, and see where you fall among Malaysians. Nothing you type leaves your browser.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sudah berapa lama mencari kerja, dan lihat kedudukan anda dalam kalangan rakyat Malaysia. Apa yang anda taip tidak keluar dari pelayar anda.")),
         h("a", { class: "cta-go", href: "#/me" }, t("Try it", "Cuba"))),
       h("div", { class: "hero" },
-        h("div", { class: "hero-chart" },
+        h("div", { class: "hero-chart" }, h("h2", {}, t("Unemployment, month by month", "Pengangguran, bulan demi bulan")),
           LM.line([ser("headline_monthly", "date", "u_rate_calc", t("Unemployment rate", "Kadar pengangguran"), 0)],
             { unit: "%", fmt: (y) => n(y, 1), height: 340, endValue: true, title: t("Unemployment rate, monthly", "Kadar pengangguran, bulanan"), notes: [{ x: peakAt, y: peak, text: t(`COVID peak ${v("headline.u_rate.max")}%`, `Puncak COVID ${v("headline.u_rate.max")}%`) }] }),
           h("p", { class: "note" }, t("Monthly series, not seasonally adjusted.", "Siri bulanan, tanpa pelarasan bermusim."))),
         h("div", { class: "stats" },
-          stat(t("Unemployment rate", "Kadar pengangguran"), `${v("headline.u_rate.latest")}%`, t(`COVID peak ${v("headline.u_rate.max")}%; ${mo}`, `Puncak COVID ${v("headline.u_rate.max")}%; ${mo}`), LM.spark(tail("headline_monthly", "u_rate_calc", 72))),
-          stat(t("Employed", "Bekerja"), `${n(emp, 2)} M`, t(`${pp("headline.employed.yoy_pct")}% vs a year earlier`, `${pp("headline.employed.yoy_pct")}% berbanding setahun lalu`), LM.spark(tail("lfs_month", "lf_employed", 72))),
-          stat(t("Median monthly pay", "Gaji bulanan median"), `RM ${n(LM.val("wage.median.latest"), 0)}`, LM.per("wage.median.latest"), LM.spark(tail("an_real_wage_compare", "nominal_median", 16))),
-          stat(t("Consumer prices", "Harga pengguna"), `${v("cpi.overall.yoy_latest", 1)}%`, t(`Year on year, ${LM.pd("cpi.overall.yoy_latest")}`, `Tahun ke tahun, ${LM.pd("cpi.overall.yoy_latest")}`), LM.spark(tail("an_cpi_core_monthly", "headline_yoy_pct", 72))))),
+          stat(t("Unemployment rate", "Kadar pengangguran"), `${v("headline.u_rate.latest")}%`, t(`COVID peak ${v("headline.u_rate.max")}%; ${mo}`, `Puncak COVID ${v("headline.u_rate.max")}%; ${mo}`), LM.spark(tail("headline_monthly", "u_rate_calc", 72)), "jobs"),
+          stat(t("Employed", "Bekerja"), `${n(emp, 2)} M`, t(`${pp("headline.employed.yoy_pct")}% vs a year earlier`, `${pp("headline.employed.yoy_pct")}% berbanding setahun lalu`), LM.spark(tail("lfs_month", "lf_employed", 72)), "workforce"),
+          stat(t("Median monthly pay", "Gaji bulanan median"), `RM ${n(LM.val("wage.median.latest"), 0)}`, LM.per("wage.median.latest"), LM.spark(tail("an_real_wage_compare", "nominal_median", 16)), "pay"),
+          stat(t("Consumer prices", "Harga pengguna"), `${v("cpi.overall.yoy_latest", 1)}%`, t(`Year on year, ${LM.pd("cpi.overall.yoy_latest")}`, `Tahun ke tahun, ${LM.pd("cpi.overall.yoy_latest")}`), LM.spark(tail("an_cpi_core_monthly", "headline_yoy_pct", 72)), "prices"))),
+      LM.askList(),
       (() => {
         const st = LM.rows("an_status_shares").at(-1), sec = LM.rows("an_sector_share").at(-1);
         const g = h("div", { class: "grid" },
