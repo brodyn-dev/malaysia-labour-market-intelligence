@@ -444,11 +444,14 @@ async function meScenario(doc, win, lang, w) {
   var pay = doc.querySelector('input[name="me-mode"][value="pay"]'), house = doc.querySelector('input[name="me-mode"][value="house"]');
   if (!pay || !house) { add("personal page: mode choice missing", tag); return; }
   pay.click();
+  if (!doc.querySelector(".me-out .example")) add("personal page: empty form shows no example", tag);
+  doc.querySelectorAll(".me-form details").forEach(function (d) { d.open = true; });
   setField(doc, win, "me-pay", "3000", "input"); await wait(500);
   ["me-state", "me-age", "me-cert", "me-industry"].forEach(function (id) { setField(doc, win, id, firstOption(doc, id)); }); await wait(300);
   var cards = doc.querySelectorAll(".me-out section.card").length;
   if (cards < 5) add("personal page: pay answer has too few cards", tag + " " + cards);
   if (!doc.querySelector(".me-out svg .marker")) add("personal page: no position marker", tag);
+  if (doc.querySelectorAll(".me-out .glance button.gl-row").length < 5) add("personal page: the at-a-glance slide is missing comparisons", tag);
   layoutChecks(doc, win, "me-pay-filled/" + tag);
   if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-pay-filled/" + lang + "/light");
   setField(doc, win, "me-pay", "abc", "input"); await wait(500);

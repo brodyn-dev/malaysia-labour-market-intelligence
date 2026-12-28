@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **33** (punca kenaikan harga makanan).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **34** (rumusan Where do I stand).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 103 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -36,6 +36,13 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 34, rumusan dan borang pendek di Where do I stand
+- **Rumusan (`meGlance`, `meVerdict`):** slaid pertama bila ada 2+ keputusan: satu ayat kesimpulan, setiap perbandingan sebaris dengan bar kiri/kanan median, tekan baris untuk buka slaidnya. Tiada skor gabungan; amaran bila sumber berbeza (gaji formal lawan survei).
+- **Borang:** umur dan negeri KEKAL nampak (dahulu semua dibuka kerana orang tak tekan "optional"); pendidikan, industri, sektor dan gaji lama di belakang satu butang. Mod lain pendek, tiada yang disorok.
+- **Skrin kosong:** contoh orang rekaan bagi setiap mod, dikira daripada jadual yang sama dan dilabel contoh.
+- Dibetulkan: jenis kerja dan "pts" masih Inggeris dalam BM. Audit kini semak contoh dan rumusan.
+- Belum: telefon sebenar, pembaca skrin.
 
 ### 2026-12-28: Versi 33, punca kenaikan harga makanan
 - **3 sumber baharu** (kini 87): `cpi_3d`, `cpi_4d`, `cpi_5d` (kebangsaan sahaja). Kekal dalam `data/raw/`; laman hanya terima jadual terbitan `an_food_*`.
