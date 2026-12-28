@@ -91,18 +91,18 @@ Kedah,N.33 Merbau Pulas,2023-01-01,48.7,47.6,1.1,2.2,66.0,64.5,1,True,False,2.9,
 Kedah,N.34 Lunas,2023-01-01,74.3,72.7,1.5,2.1,67.2,65.7,2,True,False,2.9,-0.8,2021,,True,P.017 Padang Serai,
 Kedah,N.35 Kulim,2023-01-01,38.0,37.5,0.5,1.3,71.5,70.6,1,True,False,2.9,-1.6,2021,,True,P.018 Kulim-Bandar Baharu,
 Kedah,N.36 Bandar Baharu,2023-01-01,20.4,20.0,0.4,2.1,67.7,66.2,1,True,False,2.9,-0.8,2021,,True,P.018 Kulim-Bandar Baharu,
-Kelantan,N.01 Pengkalan Kubor,2023-01-01,15.3,14.7,0.6,4.1,57.8,55.7,0,False,False,3.5,0.6,2021,5.7,False,P.019 Tumpat,-1.6
-Kelantan,N.02 Kelaboran,2023-01-01,13.6,13.4,0.2,1.1,51.3,50.6,0,False,False,3.5,-2.4,2021,3.5,False,P.019 Tumpat,-2.4
-Kelantan,N.03 Pasir Pekan,2023-01-01,16.8,16.5,0.3,1.9,54.3,53.4,0,False,False,3.5,-1.6,2021,2.9,False,P.019 Tumpat,-1.0
-Kelantan,N.04 Wakaf Bharu,2023-01-01,16.5,15.9,0.5,3.1,57.7,55.6,0,False,False,3.5,-0.4,2021,3.9,False,P.019 Tumpat,-0.8
-Kelantan,N.05 Kijang,2023-01-01,14.5,14.0,0.6,3.8,60.7,58.6,0,False,False,3.5,0.3,2021,3.0,False,P.020 Pengkalan Chepa,0.8
-Kelantan,N.06 Chempaka,2023-01-01,21.8,20.6,1.2,5.5,60.8,57.4,1,True,False,3.5,2.0,2021,4.1,False,P.020 Pengkalan Chepa,1.4
-Kelantan,N.07 Panchor,2023-01-01,30.0,28.5,1.5,4.8,56.0,53.3,1,True,False,3.5,1.3,2021,3.3,False,P.020 Pengkalan Chepa,1.5
-Kelantan,N.08 Tanjong Mas,2023-01-01,29.3,27.8,1.5,5.0,63.9,60.7,1,True,False,3.5,1.5,2021,1.7,False,P.021 Kota Bharu,3.3
-Kelantan,N.09 Kota Lama,2023-01-01,8.6,8.5,0.1,1.4,64.7,63.9,0,False,False,3.5,-2.1,2021,2.2,False,P.021 Kota Bharu,-0.8
-Kelantan,N.10 Bunut Payong,2023-01-01,18.3,17.6,0.7,3.9,59.2,57.0,0,False,False,3.5,0.4,2021,2.5,False,P.021 Kota Bharu,1.4
-Kelantan,N.11 Tendong,2023-01-01,15.6,14.9,0.7,4.2,55.1,52.7,0,False,False,3.5,0.7,2021,2.3,False,P.022 Pasir Mas,1.9
-Kelantan,N.12 Pengkalan Pasir,2023-01-01,11.9,11.5,0.5,4.0,51.2,49.4,0,False,False,3.5,0.5,2021,1.3,False,P.022 Pasir Mas,2.7
+Kelantan,N.01 Pengkalan Kubor,2023-01-01,15.3,14.7,0.6,4.1,57.8,55.7,0,False,False,3.5,0.6,2021,,True,P.019 Tumpat,
+Kelantan,N.02 Kelaboran,2023-01-01,13.6,13.4,0.2,1.1,51.3,50.6,0,False,False,3.5,-2.4,2021,,True,P.019 Tumpat,
+Kelantan,N.03 Pasir Pekan,2023-01-01,16.8,16.5,0.3,1.9,54.3,53.4,0,False,False,3.5,-1.6,2021,,True,P.019 Tumpat,
+Kelantan,N.04 Wakaf Bharu,2023-01-01,16.5,15.9,0.5,3.1,57.7,55.6,0,False,False,3.5,-0.4,2021,,True,P.019 Tumpat,
+Kelantan,N.05 Kijang,2023-01-01,14.5,14.0,0.6,3.8,60.7,58.6,0,False,False,3.5,0.3,2021,,True,P.020 Pengkalan Chepa,
+Kelantan,N.06 Chempaka,2023-01-01,21.8,20.6,1.2,5.5,60.8,57.4,1,True,False,3.5,2.0,2021,,True,P.020 Pengkalan Chepa,
+Kelantan,N.07 Panchor,2023-01-01,30.0,28.5,1.5,4.8,56.0,53.3,1,True,False,3.5,1.3,2021,,True,P.020 Pengkalan Chepa,
+Kelantan,N.08 Tanjong Mas,2023-01-01,29.3,27.8,1.5,5.0,63.9,60.7,1,True,False,3.5,1.5,2021,,True,P.021 Kota Bharu,
+Kelantan,N.09 Kota Lama,2023-01-01,8.6,8.5,0.1,1.4,64.7,63.9,0,False,False,3.5,-2.1,2021,,True,P.021 Kota Bharu,
+Kelantan,N.10 Bunut Payong,2023-01-01,18.3,17.6,0.7,3.9,59.2,57.0,0,False,False,3.5,0.4,2021,,True,P.021 Kota Bharu,
+Kelantan,N.11 Tendong,2023-01-01,15.6,14.9,0.7,4.2,55.1,52.7,0,False,False,3.5,0.7,2021,,True,P.022 Pasir Mas,
+Kelantan,N.12 Pengkalan Pasir,2023-01-01,11.9,11.5,0.5,4.0,51.2,49.4,0,False,False,3.5,0.5,2021,,True,P.022 Pasir Mas,
 Kelantan,N.13 Meranti,2023-01-01,11.5,10.9,0.6,4.9,51.6,49.1,0,False,False,3.5,1.4,2021,5.7,False,P.022 Pasir Mas,-0.8
 Kelantan,N.14 Chetok,2023-01-01,12.2,11.6,0.6,5.2,58.1,55.2,0,False,False,3.5,1.7,2021,6.2,False,P.023 Rantau Panjang,-1.0
 Kelantan,N.15 Gual Periok,2023-01-01,15.9,15.0,0.9,5.7,59.1,55.8,0,False,False,3.5,2.2,2021,6.4,False,P.023 Rantau Panjang,-0.7

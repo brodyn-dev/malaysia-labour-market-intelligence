@@ -142,6 +142,7 @@ def run(t, add):
     gender(t, tables, I, add)
     geography(t, tables, I, add)
     constituencies(t, tables, I, add)
+    area_totals(t, tables, I, add)
     me_profile(t, tables, I, add)
     sectors_and_productivity(t, tables, I, add)
     wages(t, tables, I, add)
@@ -492,6 +493,7 @@ def geography(t, tables, I, add):
 
 
 # ----------------------------------------------------------------------------- 8c. parliamentary constituencies and state seats (DUN)
+ANNUAL_BASE_YEAR, SHORT_BASE_YEAR = 2020, 2024  # first year on the newer population base: annual files, then monthly and quarterly files (tested by check A35)
 SIZE_BANDS = ((0.0, MIN_LF_K), (MIN_LF_K, 50.0), (50.0, 100.0), (100.0, None))  # labour force, thousands; the first band is below the analysis cut-off
 COPY_MIN = 3  # identical level rows in one state and year: three or more is treated as copied values, not coincidence
 
@@ -503,11 +505,22 @@ def _median(xs):
 
 
 def _copied(rows, area_col):
-    """{(year, state, area)} for rows whose four level figures are identical to at least COPY_MIN-1 other rows of the same state and year."""
+    """{(year, state, area)} for rows whose four level figures are identical to at least COPY_MIN-1 other rows of the same state and year,
+    or that belong to a block of COPY_MIN or more rows found again under other areas in a later year (the later year is taken as the source)."""
     groups = {}
     for x in rows:
         groups.setdefault((x["date"][:4], x["state"], x["lf"], x["lf_employed"], x["lf_unemployed"], x["lf_outside"]), []).append(x)
-    return {(k[0], k[1], x[area_col]) for k, g in groups.items() if len(g) >= COPY_MIN for x in g}
+    out = {(k[0], k[1], x[area_col]) for k, g in groups.items() if len(g) >= COPY_MIN for x in g}
+    same = {}
+    for k, g in groups.items():
+        same.setdefault(k[2:], []).extend((k[0], k[1], x[area_col]) for x in g)
+    blocks = {}
+    for g in same.values():
+        for a in g:
+            for b in g:
+                if a[0] < b[0] and a[1:] != b[1:]:
+                    blocks.setdefault((a[:2], b[:2]), set()).add(a)
+    return out | {a for g in blocks.values() if len(g) >= COPY_MIN for a in g}
 
 
 def _band(lf):
@@ -642,6 +655,8 @@ def constituencies(t, tables, I, add):
         for x in t[name]:
             if x["u_rate"] is None or x["lf"] is None or (x["date"][:4], x["state"], x[col]) in cp_:
                 continue
+            if level == "district" and abs(x["lf"] - x["lf_employed"] - x["lf_unemployed"]) > 0.2 * x["lf"]:
+                continue  # the published labour force contradicts its own parts (Sabah 2020), so its size band would be wrong
             ser_.setdefault((x["state"], x.get("parlimen", ""), x[col]), {})[int(x["date"][:4])] = (x["u_rate"], x["lf"])
         steps_ = {i: ([], [], []) for i in range(len(SIZE_BANDS))}
         for ys in ser_.values():
@@ -682,7 +697,7 @@ def constituencies(t, tables, I, add):
             bad_years.append(f"{y}: {len(off)} of {len(diffs)} states off by more than {tol_state * 100:.0f}% (worst {wst}, {diffs[wst] * 100:+.0f}%)")
     add("A25", "analysis", "warning" if bad_years else "info", "warn" if bad_years else "pass",
         "Parliamentary seats added up against the state labour force",
-        ("; ".join(bad_years) + ". Only years that add up are used for levels and rankings; earlier-year rates are used for trends with care.") if bad_years
+        ("; ".join(bad_years) + ". In most states the earlier years are much closer to the older population base still used by the quarterly state file (A35); Kedah and Kelantan also have copied rows (A27). Only years that add up are used for levels and rankings.") if bad_years
         else f"All years within {tol_state * 100:.0f}% for every state.")
     msgs = []
     for y in years:
@@ -701,9 +716,82 @@ def constituencies(t, tables, I, add):
         ("; ".join(msgs) + ". The cause is not established.") if msgs else f"All years within {tol_dun * 100:.0f}% for every seat.")
     cp = [f"{name}: {per[lv]['copied_rows']} rows in {', '.join(per[lv]['copied_states'])}" for lv, name, _ in (("parliament", "lfs_parlimen", 0), ("dun", "lfs_dun", 0)) if per[lv]["copied_rows"]]
     add("A27", "analysis", "warning" if cp else "info", "warn" if cp else "pass",
-        "Constituency rows with identical values (likely copied, not estimated)",
-        (f"{COPY_MIN} or more rows of one state and year with the same labour force, employed, unemployed and outside-labour-force figures: " + "; ".join(cp)
+        "Constituency rows with repeated values (likely copied, not estimated)",
+        (f"{COPY_MIN} or more rows of one state and year with the same labour force, employed, unemployed and outside-labour-force figures, or a block of rows found again under other seats in a later year: " + "; ".join(cp)
          + ". These rows are shown but left out of trends and rankings. The cause is not established.") if cp else "No state-year has identical rows.")
+
+
+# ----------------------------------------------------------------------------- 8c-2. do the area files add up, and which population base do they use?
+def area_totals(t, tables, I, add):
+    """Districts and seats against the state files, and the annual against the quarterly state file (working-age people = labour force + outside)."""
+    wap = lambda x: x["lf"] + x["lf_outside"]
+    ann = {(x["state"], x["date"][:4]): x for x in t["lfs_state_sex"] if x["sex"] == "both"}
+    q = {}
+    for x in t["lfs_qtr_state"]:
+        q.setdefault((x["state"], x["date"][:4]), []).append(wap(x))
+    qa = {k: mean(v) for k, v in q.items() if len(v) == 4}
+    seats = {}
+    for x in t["lfs_parlimen"]:
+        k = (x["state"], x["date"][:4])
+        seats[k] = seats.get(k, 0) + wap(x)
+    rows = [{"state": s, "year": int(y), "annual_wap_k": r(wap(ann[(s, y)]), 1), "quarterly_wap_k": r(v, 1), "gap_pct": r(100 * (v / wap(ann[(s, y)]) - 1), 2),
+             "seats_wap_k": r(seats[(s, y)], 1) if (s, y) in seats else None} for (s, y), v in sorted(qa.items()) if (s, y) in ann]
+    tables["an_state_base_gap"] = rows
+    size = {}
+    for x in rows:
+        size.setdefault(x["year"], []).append(abs(x["gap_pct"]))
+    apart = [y for y, g in sorted(size.items()) if mean(g) > 2]
+    expected = list(range(ANNUAL_BASE_YEAR, SHORT_BASE_YEAR))
+    S = "lfs_state_sex,lfs_qtr_state"
+    calm = max((max(g) for y, g in size.items() if y not in apart), default=0)
+    worst = sorted((x for x in rows if x["year"] in apart or not apart), key=lambda x: (x["gap_pct"], x["state"]))
+    per = f"{apart[0]}..{apart[-1]}" if apart else "none"
+    I("base.gap.highest", "demography", worst[-1]["gap_pct"], "%", str(worst[-1]["year"]), S, label=worst[-1]["state"], note="Quarterly working-age population of a state above the annual file.")
+    I("base.gap.lowest", "demography", worst[0]["gap_pct"], "%", str(worst[0]["year"]), S, label=worst[0]["state"], note="Quarterly working-age population of a state below the annual file.")
+    I("base.gap.years", "demography", len(apart), "years", per, S, note="Years in which the two state files differ by more than 2% on average.")
+    I("base.gap.other_years_max", "demography", calm, "%", f"outside {per}", S, note="Largest gap of any state in the other years.")
+    add("A35", "analysis", "warning", "warn",
+        "Annual and quarterly state files move to a new population base in different years",
+        f"Working-age people by state: the two files agree within {calm:.1f}% except in {', '.join(map(str, apart)) or 'no year'}, when they differ by {worst[0]['gap_pct']:+.0f}% ({worst[0]['state']}) to {worst[-1]['gap_pct']:+.0f}% ({worst[-1]['state']}). "
+        f"The annual file steps to new state sizes in {ANNUAL_BASE_YEAR}; the quarterly file follows in {SHORT_BASE_YEAR}. Consistent with the 2020 Census base being applied to the annual file first (inferred from the data, not confirmed by DOSM). "
+        f"Growth in head counts across those steps is not a labour market change."
+        + ("" if apart == expected else f" Expected years {expected}: DOSM may have revised a file, so review ANNUAL_BASE_YEAR and SHORT_BASE_YEAR."))
+
+    # ---------- districts against the annual state file
+    tot, gone = {}, {}
+    for x in t["lfs_district"]:
+        k = (x["state"], x["date"][:4])
+        if x["lf_employed"] is None:
+            continue
+        tot[k] = tot.get(k, 0) + x["lf_employed"] + x["lf_unemployed"]
+        if x["lf"] is None or abs(x["lf"] - x["lf_employed"] - x["lf_unemployed"]) > 0.2 * x["lf"]:
+            gone[k] = gone.get(k, 0) + 1
+    diff = {k: 100 * (v / ann[k]["lf"] - 1) for k, v in tot.items() if k in ann}
+    far = max(diff, key=lambda k: (abs(diff[k]), k))
+    bad = [k for k, d in diff.items() if abs(d) > 2]
+    note = "; ".join(f"{k[0]} {k[1]}: {n} districts have a blank or contradictory labour force" for k, n in sorted(gone.items()))
+    I("geo.district.vs_state.max_gap", "geography", abs(diff[far]), "%", far[1], "lfs_district,lfs_state_sex", label=far[0], note="Largest gap between the sum of a state's districts and the state's labour force.")
+    I("geo.district.vs_state.states", "geography", len({k[0] for k in diff}), "states", "", "lfs_district,lfs_state_sex")
+    add("A36", "analysis", "warning" if bad or gone else "info", "warn" if bad or gone else "pass", "Districts add up to the state labour force",
+        f"{len(diff)} state-years, employed plus unemployed: largest gap {abs(diff[far]):.1f}% ({far[0]} {far[1]})." + (f" {note}." if note else ""))
+
+    # ---------- figures inside each row of the area files
+    msgs = []
+    for name in ("lfs_district", "lfs_parlimen", "lfs_dun"):
+        parts, outside = {}, {}
+        for x in t[name]:
+            if None in (x["lf"], x["lf_employed"], x["lf_unemployed"], x["lf_outside"], x["p_rate"]):
+                continue
+            k = f"{x['state']} {x['date'][:4]}"
+            if abs(x["lf"] - x["lf_employed"] - x["lf_unemployed"]) > max(0.5, 0.05 * x["lf"]):
+                parts[k] = parts.get(k, 0) + 1
+            if abs(100 * x["lf"] / wap(x) - x["p_rate"]) > 5:
+                outside[k] = outside.get(k, 0) + 1
+        for what, g in (("employed plus unemployed is not the labour force", parts), ("the outside-labour-force figure contradicts the participation rate", outside)):
+            if g:
+                msgs.append(f"{name}, {what}: " + ", ".join(f"{k} ({n})" for k, n in sorted(g.items())))
+    add("A37", "analysis", "warning" if msgs else "info", "warn" if msgs else "pass", "Figures inside each district and seat row agree with each other",
+        ("; ".join(msgs) + ". The seat pages use the rates and the labour force, not the employed or outside-labour-force columns.") if msgs else "All rows consistent.")
 
 
 # ----------------------------------------------------------------------------- 8d. "where do I stand": lookup tables for the personal comparison page
@@ -1890,7 +1978,7 @@ def macro_links(t, tables, I, add):
         "series is probably a population-weighting vintage effect (hypothesis, not confirmed by DOSM). Take RATES from the monthly series; take LEVELS "
         "(labour force, employed, unemployed) from the annual table where possible, otherwise quarterly, and never mix frequencies on one chart.")
 
-    # LF growth = population growth + participation change (log decomposition, avoids the 2025 census rebase)
+    # LF growth = population growth + participation change (log decomposition; the population base appears to change in 2020, check A35)
     y0, y1 = "2010", "2024"
     if y0 in lfy and y1 in lfy:
         w0, w1 = lfy[y0]["lf"] + lfy[y0]["lf_outside"], lfy[y1]["lf"] + lfy[y1]["lf_outside"]
@@ -1901,7 +1989,7 @@ def macro_links(t, tables, I, add):
                 "participation_log_change_pct": r(100 * pg, 2), "pop_share_of_growth_pct": r(100 * wg / lg, 1)}]
         tables["an_labour_force_growth_decomposition"] = dec
         I("pop.lf_growth.from_population_pct", "demography", 100 * wg / lg, "%", f"{y0}..{y1}", "lfs_year",
-          note="Share of labour-force growth explained by growth in the working-age population (log decomposition); the rest is participation. Ends 2024 to avoid the 2025 census rebase.")
+          note="Share of labour-force growth explained by growth in the working-age population (log decomposition); the rest is participation. The annual series appears to change its population base in 2020 (check A35), so the split is approximate.")
         I("pop.lf_growth.cagr", "demography", cagr(lfy[y0]["lf"], lfy[y1]["lf"], 14), "%/yr", f"{y0}..{y1}", "lfs_year")
         I("pop.wap_growth.cagr", "demography", cagr(w0, w1, 14), "%/yr", f"{y0}..{y1}", "lfs_year")
 
@@ -1928,8 +2016,9 @@ def macro_links(t, tables, I, add):
     I("gdp.okun.slope", "macro", b, "pp per 1pp GDP growth", f"{nrm[0]['date'][:4]}..{nrm[-1]['date'][:4]} excl. 2020-22", S,
       note=f"OLS of year-on-year change in the unemployment rate on year-on-year real GDP growth, n={n}, R2={r2:.2f}. Descriptive only; small sample, one country, and unemployment barely moves in this period.")
     I("gdp.okun.r2", "macro", r2, "R2", "", S)
-    b2, a2, r22, n2 = ols([x["gdp_yoy_pct"] for x in nrm], [x["employed_yoy_pct"] for x in nrm])
-    I("gdp.employment_response.slope", "macro", b2, "pp employment growth per 1pp GDP growth", f"excl. 2020-22", S,
+    nrj = [x for x in nrm if x["date"][:4] != str(SHORT_BASE_YEAR)]  # head counts in that year are compared with the old population base (check A35)
+    b2, a2, r22, n2 = ols([x["gdp_yoy_pct"] for x in nrj], [x["employed_yoy_pct"] for x in nrj])
+    I("gdp.employment_response.slope", "macro", b2, "pp employment growth per 1pp GDP growth", f"excl. 2020-22 and {SHORT_BASE_YEAR}", S,
       note=f"OLS of employed growth on GDP growth, n={n2}, R2={r22:.2f}. Not a causal elasticity.")
     I("gdp.employment_response.r2", "macro", r22, "R2", "", S)
     ql = qrows[-1]
@@ -1962,8 +2051,11 @@ def macro_links(t, tables, I, add):
     rw = {z["state"]: z for z in tables.get("an_state_real_growth", [])}
     for s in states:
         g = cagr(sg[(s, "2015")], sg[(s, "2024")], 9)
-        e = cagr(lse[(s, "2015")]["lf_employed"], lse[(s, "2024")]["lf_employed"], 9)
-        row = {"state": s, "gdp_cagr_pct": r(g, 2), "employed_cagr_pct": r(e, 2), "gdp_minus_employed_pp": r(g - e, 2),
+        # the annual state series changes its population base in 2020 (check A35), so the step into 2020 is left out of both growth rates
+        steps = [y for y in range(2016, 2025) if y != ANNUAL_BASE_YEAR]
+        same = lambda get: 100 * (math.exp(mean(math.log(get(str(y)) / get(str(y - 1))) for y in steps)) - 1)
+        e, gs = same(lambda y: lse[(s, y)]["lf_employed"]), same(lambda y: sg[(s, y)])
+        row = {"state": s, "gdp_cagr_pct": r(g, 2), "gdp_growth_same_years_pct": r(gs, 2), "employed_cagr_pct": r(e, 2), "gdp_minus_employed_pp": r(gs - e, 2),
                "gdp_per_employed_2024_rm": r(sg[(s, "2024")] * 1e6 / (lse[(s, "2024")]["lf_employed"] * 1e3), 0),
                "gdp_2024_rm_mil": r(sg[(s, "2024")], 0)}
         if s in rw:
@@ -1978,7 +2070,7 @@ def macro_links(t, tables, I, add):
     I("state.gdp.cagr.lowest", "macro", lo["gdp_cagr_pct"], "%/yr", pr, S, label=lo["state"])
     hi = max(sgr, key=lambda z: z["gdp_minus_employed_pp"])
     I("state.gdp_minus_employed.highest", "macro", hi["gdp_minus_employed_pp"], "pp/yr", pr, S, label=hi["state"],
-      note="Real GDP growth minus employment growth: output growth not matched by more jobs (productivity-led or capital-intensive growth).")
+      note=f"Average of yearly growth 2015-2024 without the step from {ANNUAL_BASE_YEAR - 1} to {ANNUAL_BASE_YEAR}, where the population base changes (check A35). Real GDP growth minus employment growth: output growth not matched by more jobs (productivity-led or capital-intensive growth).")
     lo = min(sgr, key=lambda z: z["gdp_minus_employed_pp"])
     I("state.gdp_minus_employed.lowest", "macro", lo["gdp_minus_employed_pp"], "pp/yr", pr, S, label=lo["state"])
     ok = [z for z in sgr if "real_wage_cagr_robust_pct" in z]
@@ -2217,7 +2309,7 @@ def labour_supply(t, tables, I, add):
     for x in t["lfs_year_sex"]:
         sx.setdefault(int(x["date"][:4]), {})[x["sex"]] = x
     S = "lfs_year,lfs_year_sex,population_malaysia"
-    y0, y1 = 2010, 2024  # ends before the 2025 census rebase (check W03), like the existing decomposition
+    y0, y1 = 2010, 2024  # same window as the log decomposition; the annual population base appears to change in 2020 (check A35)
 
     # ---------- A. midpoint decomposition by sex: more people of working age vs higher participation (adds up exactly, order-free)
     def split(a, b):

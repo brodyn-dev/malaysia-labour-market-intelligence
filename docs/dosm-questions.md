@@ -34,8 +34,11 @@ and would be grateful for clarification, so that we describe the data correctly.
   average of the four quarterly levels in 45 of 48 (worst 623.9 thousand). The gaps peak in 2020 to 2023.
 - **For context:** the annual table's working-age population (15 to 64) is within 1.4% of the population estimate in
   every year since 2010, while the quarterly series reaches +4.0% (2022) and the monthly series +4.8% (2022).
-- **Our hypothesis (not confirmed):** the monthly and quarterly series use a different population weighting vintage
-  from the annual table.
+- **By state (`lfs_state_sex` against `lfs_qtr_state`):** the two files agree within about 1.5% in 2017 to 2019 and again from 2024,
+  but in 2020 to 2023 the quarterly working-age population is about 25% to 30% higher in Sabah, 16% to 18% higher in Sarawak,
+  and 15% to 20% lower in Kuala Lumpur.
+- **Our hypothesis (not confirmed):** the annual files moved to the 2020 Census base from 2020, and the monthly and quarterly
+  files only from 2024 (January 2024 shows the step).
 - **Questions:** (a) Is the difference intended (different weights or revision schedule)? (b) Which series should be
   used for levels (people counts) and which for rates? (c) Will the monthly and quarterly levels be re-weighted to the
   same base, and when?
@@ -71,11 +74,19 @@ and would be grateful for clarification, so that we describe the data correctly.
   and 15.8 thousand); only P.004 Langkawi differs. In `lfs_dun`, 24 of the 36 Kedah state seats are identical in 2021
   (25.7, 24.3, 1.5 and 9.9 thousand) and in 2022 (14.1, 13.6, 0.5 and 7.8 thousand). No other state has three or more identical
   rows in any year, and 2023 has none.
+- **Observation (rows under another seat):** the 2021 and 2022 figures of P.019 to P.022 in Kelantan are the 2023 figures of seats in
+  Kedah (for example P.022 Pasir Mas 2021 equals P.016 Baling 2023: 66.9, 65.5, 1.4 and 30.3 thousand). The same happens
+  for N.01 to N.12 in Kelantan.
+- **Observation (columns):** in `lfs_dun` 2023, employed plus unemployed is far below the labour force in all 56 Johor seats
+  (N.01 Buloh Kasap: 7.7 + 0.7 against 16.2), and the outside-labour-force column repeats the labour force in Melaka and
+  Negeri Sembilan. In `lfs_district`, the labour force of Sabah in 2020 is blank for 25 districts and contradicts its parts in 2.
 - **Observation (totals):** the parliamentary seats add up to the state labour force in `lfs_state_sex` within 0.02% for every
   state in 2023, but not in 2021 (12 of 16 states differ by more than 2%, worst Sabah +26%) or 2022 (12 of 16, worst Kedah -52%).
   In `lfs_dun`, 207 of 209 parliamentary seats are matched by their state seats within 5% in 2023 (exceptions: P.040 Kemaman
   -27% and P.032 Gua Musang +18%); in 2021 18 seats and in 2022 14 seats differ by more than 5% (worst P.021 Kota Bharu +242% and
   P.019 Tumpat +266%).
+- **Likely reason for the totals (not confirmed):** in most states the 2021 and 2022 seats are close to the quarterly state file, which
+  still used the older population base (see question 1).
 - **Questions:** (a) Are the identical Kedah rows placeholders, a state-level value repeated, or genuine estimates? (b) Why do the
   2021 and 2022 constituency tables not add up to the state totals while 2023 does (different weights, a boundary change, a
   preliminary release)? (c) Will 2021 and 2022 be corrected or re-issued, or should only 2023 be used for levels?
@@ -99,9 +110,10 @@ and would be grateful for clarification, so that we describe the data correctly.
 
 ### 7. Census base of the labour force estimates
 
-- **Observation (from the earlier dashboard note, not verified against DOSM metadata):** estimates before 2025 use the 2010
-  Census population base and 2025 onward use the 2020 Census base.
-- **Questions:** please confirm the break year and whether earlier years will be revised to the new base.
+- **Observation:** the data shows a step in state sizes in 2020 in the annual files and in 2024 in the monthly and quarterly files
+  (for example, Sabah's annual working-age population falls 19.8% and Kuala Lumpur's rises 18.2% from 2019 to 2020). An
+  earlier note of ours placed the change to the 2020 Census base in 2025; we see no such step in 2025.
+- **Questions:** please confirm the break year of each file and whether earlier years will be revised to the new base.
 
 ### 8. Units and licence of two tables
 
@@ -149,8 +161,8 @@ interpolated in a way that explains it.
   year (districts 2018 to 2024, parliamentary seats and state seats 2021 to 2023). They have no standard error, confidence
   interval, sample size or flag for modelled values, and we found no description of the method in the files.
 - **What we measured (our own calculation, not a DOSM statement):** the unemployment rate of a seat is a very strong guide to its
-  rate two years earlier (correlation 0.92 across 195 parliamentary seats), and the year-to-year change is only slightly larger for
-  the smallest areas than for the largest (districts: 0.61 against 0.51 points on average; the gap is not consistent across
+  rate two years earlier (correlation 0.95 across 191 parliamentary seats), and the year-to-year change is only slightly larger for
+  the smallest areas than for the largest (districts: 0.62 against 0.51 points on average; the gap is not consistent across
   districts, parliamentary seats and state seats). A direct survey estimate for a seat with a small labour force would normally
   be expected to move more, so this may mean the figures are modelled or smoothed. This is a hypothesis; we cannot tell from the data.
 - **Questions:** (a) Are these direct survey estimates, or small-area model estimates (and if so, which method and inputs)?

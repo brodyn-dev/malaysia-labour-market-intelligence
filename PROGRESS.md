@@ -2,9 +2,9 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **29** (kesilapan ayat, kaveat BM, menu dikemas).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **30** (semakan silang daerah/kawasan/negeri, tahun putus asas penduduk dibetulkan).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
-- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 93 semakan (0 gagal, 24 amaran). Audit CI lulus pada commit terakhir kod.
+- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 96 semakan (0 gagal, 27 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
 
 ## Keputusan tetap
@@ -26,11 +26,11 @@
 | Telefon sebenar: gambar kongsi (versi 21+ teks muat penuh?), butang kongsi, pasang PWA/service worker; pembaca skrin; cetak | Belum diuji (`docs/manual-test.md`) |
 | A04: "gaji sebenar" DOSM tersirat harga lain daripada CPI | Guna kiraan sendiri (nominal / CPI); jangan guna `wage.real_median.cagr_dosm_2015` atau `pvw.gap_pts_dosm` sebagai fakta |
 | Produktiviti (dinyahflasi GDP) vs gaji (CPI) tak setara sepenuhnya | Kaveat kekal |
-| D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan | Punca belum disahkan; jangan campur frekuensi |
+| D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan | Punca hampir pasti (A35): fail tahunan guna asas penduduk baharu dari 2020, bulanan/suku tahun dari 2024. Belum disahkan DOSM; jangan campur frekuensi |
 | D13, D14, D16, D17: ketakpadanan kecil/lama | Direkod dalam `data/checks.csv` |
 | `productivity_state`: pekerja dikira ikut tempat kerja atau tempat tinggal? | Belum disahkan dengan DOSM; nota ada di halaman Sector productivity |
-| W03: trend break Census pada 2025 | Belum disahkan dengan metadata DOSM |
-| Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*` | Terbuka |
+| W03/A35: asas penduduk bertukar 2020 (tahunan) dan 2024 (bulanan/suku tahun), BUKAN 2025 | Disimpulkan daripada data; belum disahkan dengan metadata DOSM |
+| Belum disemak silang: `wages_*` vs `formal_wages_*`, identiti `productivity_*` | Terbuka |
 | `data.js` besar (~450KB mampat); BM tiada alamat sendiri | Boleh ditambah baik |
 | Semakan kod penuh (views/app/charts/build_data baris demi baris) | Separa |
 | `.pbix` DataModel belum diimbas; salinan sandaran lama di luar repo | Perlu keputusan user |
@@ -38,6 +38,13 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 30, semakan silang daerah, parlimen dan DUN dengan negeri
+- **Daerah:** sepadan dengan negeri (jurang terbesar 0.7%, A36). Sabah 2020: 25 daerah kosong tenaga buruh, 2 bercanggah.
+- **Punca jurang parlimen/DUN 2021-22:** asas penduduk. Fail tahunan negeri bertukar saiz pada 2020, fail suku tahun pada 2024 (A35); kawasan 2021-22 di kebanyakan negeri mengikut asas lama. Ini juga menjelaskan D07-D09/A16. Nota lama "2025" (dari dashboard v1) **salah**, dibetulkan di semua carta dan kaveat.
+- **Kesan pada laman:** pertumbuhan pekerjaan ikut negeri 2015-2024 dulu merentasi lonjakan 2020 (Sabah nampak hampir tak tumbuh). Kini langkah 2019-2020 ditinggalkan bagi KDNK dan pekerjaan.
+- **Kelantan:** P.019-P.022 dan N.01-N.12 (2021, 2022) ialah angka Kedah 2023. `_copied` kini mengesan blok baris yang muncul semula di kawasan lain; dikeluarkan daripada trend (korelasi 0.92 jadi 0.95, 191 kawasan).
+- **A37:** lajur bekerja DUN Johor 2023 dan lajur luar tenaga buruh Melaka/N. Sembilan 2023 bercanggah; laman tidak menggunakannya.
 
 ### 2026-12-28: Versi 29, semakan menu, halaman dan ayat
 - **Semakan 19 halaman (EN + BM)** jumpa 10 kesilapan yang audit automatik tak nampak. Paling penting: "Pemegang ijazah RM 4,571" sebenarnya semua tertiari (ijazah RM 5,276); korelasi berlabel "excl. 2020-21" turut membuang 2022 Q1 (`<=` jadi `<`), jadi angka r eksport/IPI berubah sedikit (eksport-pekerjaan 0.01 jadi 0.05).

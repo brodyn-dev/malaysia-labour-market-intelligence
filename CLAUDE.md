@@ -27,7 +27,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 - Browser tak boleh tarik CSV OpenDOSM terus (tiada CORS), jadi update guna build berjadual, bukan fetch live.
 - `data/checks.csv`: R* = integriti pipeline (mesti pass, skrip exit 1 kalau gagal), D* = konsistensi
   dalaman DOSM (amaran, jangan "betulkan" senyap), W* = liputan/kaveat.
-- Jangan campur siri bulanan, suku tahun dan tahunan dalam satu carta (lihat D07-D09). Tanda trend break Census (W03).
+- Jangan campur siri bulanan, suku tahun dan tahunan dalam satu carta (lihat D07-D09). Asas penduduk bertukar pada 2020 (fail tahunan) dan 2024 (bulanan/suku tahun), lihat A35: jangan kira pertumbuhan BILANGAN orang ikut negeri merentasi tahun itu; tanda dengan `censusNote(tahun)`.
 - Semua angka dalam teks laporan dikira dari data, bukan ditaip tangan. Teks UI/komen/commit = English.
 - Jangan push atau tukar visibiliti repo tanpa user minta jelas.
 - Semua dataset `formal_wages*` hanya pekerja warganegara: label gaji formal mesti sebut "Malaysian citizens" / "warganegara".
