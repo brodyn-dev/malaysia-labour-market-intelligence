@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **46** (tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **47** (tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 104 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -36,6 +36,12 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 47, nama kategori harga dalam BM
+- Halaman Harga BM kini guna nama kategori rasmi DOSM (`desc_bm` dalam kamus `mcoicop`, lajur `name_ms` dalam empat jadual CPI). Semua angka tidak berubah.
+- Ikon menu "Di mana kedudukan saya?" kini cerah apabila dipilih.
+- Belum: nama industri masih English di halaman BM Di mana kedudukan saya, Gaji mengikut kumpulan, Purata lawan median dan Produktiviti sektor. Kamus `msic` ada `desc_bm`, tetapi subsektor produktiviti perlu disemak berasingan.
+- Tangkapan skrin untuk direktori: `docs/screenshots/` (RM3,500 ialah contoh).
 
 ### 2026-12-28: Versi 46, borang laporan kesilapan
 - Borang GitHub EN dan BM (`.github/ISSUE_TEMPLATE/`): halaman, angka, jangkaan, sumber (pilihan). Pautan "Laporkan masalah" di bawah setiap halaman terus ke borang bahasa semasa dengan alamat halaman sudah diisi; tiada input pengguna dihantar. Masih perlu akaun GitHub.

@@ -17,6 +17,7 @@ COVID_END = "2021-12-01"
 
 MSIC = {}  # section letter -> name, loaded from the official DOSM dictionary at the start of run()
 DIVISION = {}  # CPI division code -> name, from the official COICOP dictionary
+DIVISION_MS = {}  # the same in Malay, also from that dictionary
 
 
 # ----------------------------------------------------------------------------- small maths
@@ -130,6 +131,8 @@ def run(t, add):
     MSIC.update({x["section"]: x["desc_en"] for x in t["msic"] if x["digits"] == "1" and x["canonical"] == "True"})
     DIVISION.clear()
     DIVISION.update({x["division"]: x["desc_en"] for x in t["mcoicop"] if x["digits"] in ("1", "2")})
+    DIVISION_MS.clear()
+    DIVISION_MS.update({x["division"]: x["desc_bm"] for x in t["mcoicop"] if x["digits"] in ("1", "2")})
 
     def I(key, theme, value=None, unit="", period="", source="", label="", note=""):
         assert key not in seen, f"duplicate insight key {key}"
@@ -1626,7 +1629,7 @@ def cost_of_living(t, tables, I, add):
         sr = nat[dv]
         a0, a1 = avg_year(sr, y0), avg_year(sr, y1)
         yoys = [v for v in (yoy(sr, d) for d in sorted(sr) if "2011-01-01" <= d) if v is not None]
-        rows.append({"division": dv, "name": DIVISION[dv], "latest_month": latest, "index_latest": sr[latest],
+        rows.append({"division": dv, "name": DIVISION[dv], "name_ms": DIVISION_MS[dv], "latest_month": latest, "index_latest": sr[latest],
                      "yoy_latest_pct": r(yoy(sr, latest), 2),
                      "avg_yoy_last12_pct": r(mean(yoy(sr, add_months(latest, -i)) for i in range(12)), 2),
                      "cum_change_pct": r(100 * (a1 / a0 - 1), 1) if a0 and a1 else None,
@@ -1699,7 +1702,7 @@ def cost_of_living(t, tables, I, add):
         a0, a1 = avg_year(low[dv], y0), avg_year(low[dv], y1)
         b0, b1 = avg_year(nat[dv], y0), avg_year(nat[dv], y1)
         yl, yn = yoy(low[dv], latest), yoy(nat[dv], latest)
-        li.append({"division": dv, "name": DIVISION[dv],
+        li.append({"division": dv, "name": DIVISION[dv], "name_ms": DIVISION_MS[dv],
                    "lowincome_cagr_pct": r(cagr(a0, a1, n), 2) if a0 and a1 else None, "all_cagr_pct": r(cagr(b0, b1, n), 2) if b0 and b1 else None,
                    "cagr_gap_pp": r(cagr(a0, a1, n) - cagr(b0, b1, n), 2) if a0 and a1 and b0 and b1 else None,
                    "lowincome_yoy_latest_pct": r(yl, 2), "all_yoy_latest_pct": r(yn, 2),
@@ -1720,7 +1723,7 @@ def cost_of_living(t, tables, I, add):
     for dv in ["overall"] + divs:
         a0, a1, b0, b1 = avg_year(urb[dv], y0), avg_year(urb[dv], y1), avg_year(rur[dv], y0), avg_year(rur[dv], y1)
         yu, yr_ = yoy(urb[dv], latest), yoy(rur[dv], latest)
-        ur.append({"division": dv, "name": DIVISION[dv], "urban_cagr_pct": r(cagr(a0, a1, n), 2), "rural_cagr_pct": r(cagr(b0, b1, n), 2),
+        ur.append({"division": dv, "name": DIVISION[dv], "name_ms": DIVISION_MS[dv], "urban_cagr_pct": r(cagr(a0, a1, n), 2), "rural_cagr_pct": r(cagr(b0, b1, n), 2),
                    "rural_minus_urban_cagr_pp": r(cagr(b0, b1, n) - cagr(a0, a1, n), 2),
                    "urban_yoy_latest_pct": r(yu, 2), "rural_yoy_latest_pct": r(yr_, 2)})
     tables["an_cpi_urban_rural"] = ur
@@ -1776,7 +1779,7 @@ def cost_of_living(t, tables, I, add):
             if a0 and a1:
                 g = cagr(a0, a1, n)
                 vals.append((g, st))
-                sd_rows.append({"state": st, "division": dv, "name": DIVISION[dv], "cagr_pct": r(g, 2)})
+                sd_rows.append({"state": st, "division": dv, "name": DIVISION[dv], "name_ms": DIVISION_MS[dv], "cagr_pct": r(g, 2)})
         if vals:
             spread[dv] = (max(vals), min(vals))
     tables["an_state_division_cagr"] = sd_rows
