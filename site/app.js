@@ -347,6 +347,7 @@
     moon: "M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z",
     language: "M3 5h12M9 3v2M5 5c1 5 4 8 8 9M13 5c-1 5-4 8-8 9M14 21l4-9 4 9M15.5 18h5",
   };
+  LM.SSM = "202603258174"; // business registration number of Brodyn Enterprise; also in make_pages.py
   LM.icon = (name) => sv("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", class: "ico" }, sv("path", { d: ICON[name] || ICON.overview }));
   const headLink = (rel, file) => { const l = document.querySelector(`link[rel="${rel}"]`); if (l && l.getAttribute("href") !== BASE + file) l.setAttribute("href", BASE + file); };
   function shell() {
@@ -398,7 +399,8 @@
         h("div", { class: "foot-col foot-brand" },
           h("div", { class: "foot-name" }, "Malaysia Labour Market Intelligence"),
           h("p", {}, LM.t("An independent look at jobs, pay and prices, built on official open data.", "Analisis bebas tentang pekerjaan, gaji dan harga, berasaskan data terbuka rasmi.")),
-          h("p", { class: "foot-by" }, LM.t("Built by ", "Dibangunkan oleh "), h("strong", {}, "BRODYN | Business Intelligence & Analytics"))),
+          h("p", { class: "foot-by" }, LM.t("Built by ", "Dibangunkan oleh "), h("strong", {}, "BRODYN | Business Intelligence & Analytics")),
+          h("p", { class: "foot-by" }, `Brodyn Enterprise (${LM.SSM}), Malaysia`)),
         h("div", { class: "foot-col" },
           h("div", { class: "foot-h" }, LM.t("Explore", "Terokai")),
           h("ul", {}, nav("me", "Where do I stand?", "Di mana kedudukan saya?"), nav("about", "About and method", "Tentang dan kaedah"), nav("research", "For researchers", "Untuk penyelidik"), nav("quality", "Data quality", "Kualiti data"), nav("about", "Install as an app", "Pasang sebagai aplikasi"),

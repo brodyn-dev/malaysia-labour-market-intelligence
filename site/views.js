@@ -1758,7 +1758,7 @@
           li(t("Small areas rest on small samples; read them as a rough guide.", "Kawasan kecil berasaskan sampel kecil; baca sebagai panduan kasar.")),
           li(t("The full list of checks and quirks is on the Data quality page.", "Senarai penuh semakan dan keanehan ada di halaman Kualiti data.")))),
         card(t("Who is behind it", "Siapa di sebalik laman ini"), "", h("div", {},
-          h("p", {}, t("Made by BRODYN | Business Intelligence & Analytics, a personal analytics project. It is independent of DOSM and of any employer or client.", "Dibuat oleh BRODYN | Business Intelligence & Analytics, projek analitik peribadi. Projek ini bebas dan tidak mewakili DOSM atau mana-mana majikan atau klien.")),
+          h("p", {}, t(`Made by BRODYN | Business Intelligence & Analytics, a brand of Brodyn Enterprise, a business registered in Malaysia (SSM no. ${LM.SSM}). The project is independent of DOSM and of any employer or client.`, `Dibuat oleh BRODYN | Business Intelligence & Analytics, jenama Brodyn Enterprise, perniagaan yang berdaftar di Malaysia (No. SSM ${LM.SSM}). Projek ini bebas dan tidak mewakili DOSM atau mana-mana majikan atau klien.`)),
           CONTACT_URL ? h("p", {}, t("Found a mistake or have a question? ", "Jumpa kesilapan atau ada soalan? "), ext(CONTACT_URL, t("Tell us here", "Beritahu di sini"))) : "")),
         card(t("Licences and credit", "Lesen dan kredit"), "", h("ul", {},
           li(t(`Data: DOSM via OpenDOSM, ${CCBY}. The data was changed here: filtered, aggregated, combined and deflated.`, `Data: DOSM melalui OpenDOSM, ${CCBY}. Data diubah di sini: ditapis, dikumpul, digabung dan dilaraskan mengikut harga.`)),

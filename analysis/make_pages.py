@@ -154,6 +154,7 @@ def texts() -> dict[str, tuple]:
             ("Cite the Department of Statistics Malaysia for the data and this site for the analysis.", "Petik Jabatan Perangkaan Malaysia untuk data dan laman ini untuk analisis.")]),
         "about": (("About and method", "Tentang dan kaedah"), [
             ("An independent analysis by BRODYN using open data from the Department of Statistics Malaysia. It is not an official product.", "Analisis bebas oleh BRODYN menggunakan data terbuka Jabatan Perangkaan Malaysia. Ia bukan produk rasmi."),
+            ("BRODYN is run by Brodyn Enterprise, a business registered in Malaysia (SSM no. 202603258174).", "BRODYN dikendalikan oleh Brodyn Enterprise, perniagaan yang berdaftar di Malaysia (No. SSM 202603258174)."),
             ("The figures are rebuilt automatically when new data is published.", "Angka dibina semula secara automatik apabila data baharu diterbitkan.")]),
         "quality": (("Data quality and sources", "Kualiti data dan sumber"), [
             ("Every build checks the data again. A failed check stops the update; quirks in the official data are reported, not silently corrected.", "Data disemak semula setiap kali laman dibina. Semakan yang gagal menghentikan kemas kini; keanehan data rasmi dilaporkan, bukan dibetulkan secara senyap.")]),

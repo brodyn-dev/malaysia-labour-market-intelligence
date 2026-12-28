@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **48** (tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **49** (tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 104 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -36,6 +36,9 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 49, nama perniagaan berdaftar
+- "Brodyn Enterprise (202603258174), Malaysia" di bahagian bawah laman dan halaman Tentang; ayat "projek analitik peribadi" diganti. User pilih nama dan nombor SSM sahaja: jangan papar alamat. Pendaftaran sah hingga 27 Sep 2027, perlu diperbaharui.
 
 ### 2026-12-28: Versi 48, nama industri dalam BM
 - Nama rasmi DOSM (kamus `msic` dan `productivity_lookup`) dalam jadual baharu `an_industry_names`; digunakan di Di mana kedudukan saya, Gaji mengikut kumpulan, Purata lawan median dan Produktiviti sektor. Hanya huruf besar diseragamkan. Tiada angka berubah.
