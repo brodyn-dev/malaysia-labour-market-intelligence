@@ -56,6 +56,39 @@ def spearman(a, b):
     return pearson(ranks(a), ranks(b))
 
 
+def fisher_range(rho, n, factor=1.0):
+    """Approximate 95% range of a correlation (Fisher z), treating the n points as independent. factor 1.06 is used for ranks."""
+    if n < 5 or abs(rho) >= 1:
+        return None, None
+    z, w = math.atanh(rho), 1.96 * math.sqrt(factor / (n - 3))
+    return math.tanh(z - w), math.tanh(z + w)
+
+
+def corr_row(labels, xs, ys):
+    """Correlation, its range, and what is left of it when the single point that supports it most is taken out."""
+    rho, n = pearson(xs, ys), len(xs)
+    lo, hi = fisher_range(rho, n)
+    side = 1 if rho >= 0 else -1
+    left = min(((pearson(xs[:i] + xs[i + 1:], ys[:i] + ys[i + 1:]), labels[i]) for i in range(n)), key=lambda z: (side * z[0], z[1]))
+    return {"n": n, "pearson": r(rho, 3), "spearman": r(spearman(xs, ys), 3), "range_low": r(lo, 3), "range_high": r(hi, 3),
+            "pearson_without_one": r(left[0], 3), "left_out": left[1]}
+
+
+def split_gap(a, b):
+    """Split the difference between two weighted averages (Kitagawa). a, b: {group: (weight, value)}.
+    mix: the groups have different sizes. within: the same group has a different value. Midpoint weights, so the two add up exactly."""
+    wa, wb = sum(x[0] for x in a.values()), sum(x[0] for x in b.values())
+    ma, mb = sum(x[0] * x[1] for x in a.values()) / wa, sum(x[0] * x[1] for x in b.values()) / wb
+    parts = {}
+    for k in sorted(set(a) | set(b)):
+        (na, va), (nb, vb) = a.get(k, (0, b.get(k, (0, 0))[1])), b.get(k, (0, a.get(k, (0, 0))[1]))
+        sa, sb = na / wa, nb / wb
+        # Mix is measured against the average level, so a below-average group that grows counts as negative; the sum is unchanged.
+        parts[k] = {"share_a": sa, "share_b": sb, "value_a": va, "value_b": vb,
+                    "mix": (sb - sa) * ((va + vb) / 2 - (ma + mb) / 2), "within": (vb - va) * (sa + sb) / 2}
+    return {"a": ma, "b": mb, "gap": mb - ma, "mix": sum(x["mix"] for x in parts.values()), "within": sum(x["within"] for x in parts.values()), "parts": parts}
+
+
 def cagr(a, b, years):
     return 100 * ((b / a) ** (1 / years) - 1) if a and b and years else None
 
@@ -121,6 +154,7 @@ def run(t, add):
     macro_links(t, tables, I, add)
     labour_supply(t, tables, I, add)
     activity_links(t, tables, I, add)
+    drivers(t, tables, I, add)
 
     bad = [i["key"] for i in ins if isinstance(i["value"], float) and not math.isfinite(i["value"])]
     add("A06", "analysis", "error" if bad else "info", "fail" if bad else "pass",
@@ -426,11 +460,15 @@ def geography(t, tables, I, add):
         for b, bn in vars_[i + 1:]:
             xs = [x[a] for x in rows]
             ys = [x[b] for x in rows]
-            cor.append({"var_a": a, "var_b": b, "n": len(rows), "pearson": r(pearson(xs, ys), 3), "spearman": r(spearman(xs, ys), 3)})
+            cor.append({"var_a": a, "var_b": b, **corr_row([x["state"] for x in rows], xs, ys)})
     tables["an_state_correlations"] = cor
     c = next(x for x in cor if x["var_a"] == "formal_wage_median" and x["var_b"] == "output_per_worker_rm")
     I("state.corr.wage_vs_productivity", "geography", c["spearman"], "rho", p, "state tables",
       note=f"Spearman rank correlation across {c['n']} states (Pearson {c['pearson']}). Small sample, correlation is not causation; WP Kuala Lumpur and Labuan can dominate.")
+    c = next(x for x in cor if x["var_a"] == "survey_wage_median" and x["var_b"] == "output_per_worker_rm")
+    I("state.corr.pay_vs_output", "geography", c["pearson"], "r", p, "wages_state,productivity_state", note=f"Pearson across {c['n']} states; approximate 95% range {c['range_low']} to {c['range_high']}.")
+    I("state.corr.pay_vs_output.without_one", "geography", c["pearson_without_one"], "r", p, "wages_state,productivity_state", label=c["left_out"],
+      note="The same correlation without the one state that supports it most.")
     c = next(x for x in cor if x["var_a"] == "u_rate" and x["var_b"] == "formal_wage_median")
     I("state.corr.u_rate_vs_wage", "geography", c["spearman"], "rho", p, "state tables",
       note=f"Spearman across {c['n']} states (Pearson {c['pearson']}). Small sample.")
@@ -1694,7 +1732,7 @@ def households(t, tables, I, add):
         for b, _ in vars_[i + 1:]:
             xs = [x[a] for x in srows]
             ys_ = [x[b] for x in srows]
-            cor.append({"var_a": a, "var_b": b, "n": len(srows), "pearson": r(pearson(xs, ys_), 3), "spearman": r(spearman(xs, ys_), 3)})
+            cor.append({"var_a": a, "var_b": b, **corr_row([x["state"] for x in srows], xs, ys_)})
     tables["an_household_state_correlations"] = cor
     for a, b, key in (("poverty_pct", "u_rate_avg_year", "poverty_vs_unemployment"), ("poverty_pct", "survey_wage_median", "poverty_vs_wage"),
                       ("poverty_pct", "income_median", "poverty_vs_income")):
@@ -1723,6 +1761,9 @@ def households(t, tables, I, add):
             xs, ys_ = [z[a] for z in use], [z[b] for z in use]
             I(f"district.corr.{key}", "households", spearman(xs, ys_), "rho", y_last, "hies_district,lfs_district",
               note=f"Spearman across {len(use)} districts (Pearson {pearson(xs, ys_):.2f}); unemployment from the labour force survey. Correlation is not causation.")
+            lo_r, hi_r = fisher_range(spearman(xs, ys_), len(use), 1.06)
+            I(f"district.corr.{key}.low", "households", lo_r, "rho", y_last, "hies_district,lfs_district", note=f"Lower end of the approximate 95% range, {len(use)} districts.")
+            I(f"district.corr.{key}.high", "households", hi_r, "rho", y_last, "hies_district,lfs_district", note=f"Upper end of the approximate 95% range, {len(use)} districts.")
     ext = []
     for kind, col, rev in (("poorest", "poverty_pct", True), ("richest", "income_median", True), ("lowest_income", "income_median", False)):
         for i, z in enumerate(sorted(joined, key=lambda z: (z[col], z["district"]), reverse=rev)[:10], 1):
@@ -2509,3 +2550,116 @@ def activity_links(t, tables, I, add):
     I("life_expectancy.gain_since_2010", "demography", r(l0["both"] - y10["both"], 1), "years", f"2010..{l0['year']}", S)
     add("A19", "analysis", "info", "pass", "Fertility and life expectancy cover the labour-market years",
         f"TFR {frows[0]['year']}..{frows[-1]['year']}, life expectancy {lrows[0]['year']}..{lrows[-1]['year']}.")
+
+
+# ----------------------------------------------------------------------------- 16. what lies behind the headline figures
+# Each block splits a difference into parts that add up to it exactly. A split shows where a difference sits; it does not prove a cause.
+def drivers(t, tables, I, add):
+    off = []  # (what, how far the parts are from the published figure, tolerance)
+
+    # ---------- A. unemployment: which states moved the national rate (same quarter, before COVID and now)
+    S = "lfs_qtr_state"
+    d1 = max(x["date"] for x in t[S])
+    d0 = "2019" + d1[4:]
+    cell = lambda d: {x["state"]: (x["lf"], 100 * x["lf_unemployed"] / x["lf"]) for x in t[S] if x["date"] == d}
+    g = split_gap(cell(d0), cell(d1))
+    rows = [{"state": k, "date_start": d0, "date_end": d1, "lf_share_start_pct": r(100 * x["share_a"], 2), "lf_share_end_pct": r(100 * x["share_b"], 2),
+             "u_rate_start": r(x["value_a"], 3), "u_rate_end": r(x["value_b"], 3), "own_rate_pp": r(x["within"], 4), "size_pp": r(x["mix"], 4),
+             "total_pp": r(x["within"] + x["mix"], 4)} for k, x in g["parts"].items()]
+    rows.sort(key=lambda x: (x["total_pp"], x["state"]))
+    tables["an_why_unemployment_states"] = rows
+    nat = {x["date"]: 100 * x["lf_unemployed"] / x["lf"] for x in t["lfs_qtr"]}
+    off += [("unemployment start", g["a"] - nat[d0], 0.02), ("unemployment end", g["b"] - nat[d1], 0.02), ("unemployment split", g["mix"] + g["within"] - g["gap"], 1e-6)]
+    pr = f"{ym(d0)}..{ym(d1)}"
+    I("why.unemployment.start", "drivers", g["a"], "%", ym(d0), S)
+    I("why.unemployment.end", "drivers", g["b"], "%", ym(d1), S)
+    I("why.unemployment.change", "drivers", g["gap"], "pp", pr, S)
+    top = max(rows, key=lambda x: (x["total_pp"] * (1 if g["gap"] > 0 else -1), x["state"]))
+    I("why.unemployment.top_state", "drivers", top["total_pp"], "pp", pr, S, label=top["state"], note="The state that moved the national rate most in the direction it went.")
+
+    # ---------- B. unemployment: young people and everyone else
+    S = "lfs_month_youth,lfs_month"
+    m = {x["date"]: x for x in t["lfs_month"]}
+    rows = []
+    for x in t["lfs_month_youth"]:
+        if x["date"] not in m or not x["u_rate_15_24"]:
+            continue
+        al, uy = m[x["date"]], x["unemployed_15_24"]
+        lfy = 100 * uy / x["u_rate_15_24"]  # the file has no youth labour force, so it is worked back from the published rate
+        rows.append({"date": x["date"], "youth_points": r(100 * uy / al["lf"], 3), "older_points": r(100 * (al["lf_unemployed"] - uy) / al["lf"], 3),
+                     "youth_lf_share_pct": r(100 * lfy / al["lf"], 1), "older_u_rate": r(100 * (al["lf_unemployed"] - uy) / (al["lf"] - lfy), 2),
+                     "youth_u_rate": x["u_rate_15_24"]})
+        off.append((f"age groups {x['date'][:7]}", rows[-1]["youth_points"] + rows[-1]["older_points"] - al["u_rate"], 0.06))
+    tables["an_why_unemployment_age"] = rows
+    b = rows[-1]
+    for k in ("youth_points", "older_points", "youth_lf_share_pct", "older_u_rate"):
+        I(f"why.age.{k}", "drivers", b[k], "%" if k.endswith(("pct", "rate")) else "pp", ym(b["date"]), S, note="Worked out from the published youth rate, which has one decimal.")
+
+    # ---------- C. pay gap between men and women, and D. growth in mean pay
+    def pay(name, col, year, sex):
+        return {x[col]: (x["recipients"], x["wages_mean"]) for x in t[name]
+                if x["date"][:4] == year and x["sex"] == sex and x[col] != "overall" and x["recipients"] and x["wages_mean"]}
+    y1 = max(x["date"] for x in t["wages_occupation"])[:4]
+    y0 = BASE_YEAR[:4]
+    pub = {(x["date"][:4], x["sex"]): x["wages_mean"] for x in t["wages_state"] if x["state"] == "Malaysia"}
+    rows = []
+    for dim, name, col in (("occupation", "wages_occupation", "occupation"), ("industry", "wages_industry", "section"),
+                           ("certificate", "wages_certificate", "certificate"), ("age", "wages_age", "age"), ("skill", "wages_skill", "skill")):
+        g = split_gap(pay(name, col, y1, "male"), pay(name, col, y1, "female"))
+        rows.append({"grouping": dim, "year": int(y1), "groups": len(g["parts"]), "men_mean": r(g["a"], 0), "women_mean": r(g["b"], 0),
+                     "gap_rm": r(g["gap"], 0), "mix_rm": r(g["mix"], 0), "within_rm": r(g["within"], 0)})
+        off += [(f"men {dim}", g["a"] - pub[(y1, "male")], 3), (f"women {dim}", g["b"] - pub[(y1, "female")], 3), (f"pay gap {dim}", g["mix"] + g["within"] - g["gap"], 1e-6)]
+    tables["an_why_gender_pay"] = rows
+    b, S = rows[0], "wages_occupation"
+    for k in ("gap_rm", "mix_rm", "within_rm"):
+        I(f"why.gender.{k}", "drivers", b[k], "RM", y1, S, note="Women's mean monthly pay minus men's, split by nine broad occupation groups. Hours and experience are not in the data.")
+    I("why.gender.groupings", "drivers", len(rows), "groupings", y1, "wages_*")
+    I("why.gender.groupings_within_negative", "drivers", sum(1 for x in rows if x["within_rm"] < 0), "groupings", y1, "wages_*",
+      note="Ways of grouping workers in which women earn less than men inside the same group.")
+
+    g = split_gap(pay("wages_occupation", "occupation", y0, "both"), pay("wages_occupation", "occupation", y1, "both"))
+    cpi = {x["date"][:4]: x["index"] for x in t["cpi_2d_annual"] if x["division"] == "overall"}
+    prices = g["a"] * (cpi[y1] / cpi[y0] - 1)
+    off += [("mean pay start", g["a"] - pub[(y0, "both")], 3), ("mean pay end", g["b"] - pub[(y1, "both")], 3), ("pay growth", g["mix"] + g["within"] - g["gap"], 1e-6)]
+    parts = [("prices", prices), ("mix", g["mix"]), ("beyond_prices", g["within"] - prices)]
+    tables["an_why_pay_growth"] = [{"part": k, "year_start": int(y0), "year_end": int(y1), "rm": r(x, 0), "share_of_rise_pct": r(100 * x / g["gap"], 1)} for k, x in parts]
+    S = "wages_occupation,cpi_2d_annual"
+    for k, x in [("start", g["a"]), ("end", g["b"]), ("rise", g["gap"])] + parts:
+        I(f"why.pay.{k}", "drivers", x, "RM", f"{y0}..{y1}", S)
+
+    # ---------- E. output per worker by state: the sectors it has, or the output inside them
+    have = lambda name: {x["date"] for x in t[name] if x["series"] == "abs"}
+    d = max(have("productivity_state") & have("gdp_state_real_supply"))
+    gdp = {(x["state"], x["sector"]): x["value"] for x in t["gdp_state_real_supply"] if x["series"] == "abs" and x["date"] == d and x["value"]}
+    out = {(x["state"], x["sector"]): x["output_employment"] for x in t["productivity_state"] if x["series"] == "abs" and x["date"] == d and x["output_employment"]}
+    cells = {}
+    for (st, sec), v in out.items():
+        if sec in ("p1", "p2", "p3", "p4", "p5") and (st, sec) in gdp and st not in ("Malaysia", "Supra"):
+            cells.setdefault(st, {})[sec] = (gdp[(st, sec)] / v, v)  # jobs worked back from GDP and output per worker
+    jobs, val = {}, {}
+    for c in cells.values():
+        for sec, (e, v) in c.items():
+            jobs[sec] = jobs.get(sec, 0) + e
+            val[sec] = val.get(sec, 0) + e * v
+    ref = {sec: (jobs[sec], val[sec] / jobs[sec]) for sec in jobs}
+    rows, far = [], []
+    for st in sorted(cells):
+        g = split_gap(ref, cells[st])
+        off.append((f"output {st}", (g["mix"] + g["within"] - g["gap"]) / g["a"], 1e-6))
+        apart = 100 * (g["b"] / out[(st, "p0")] - 1)
+        if abs(apart) > 3:
+            far.append(f"{st} {apart:+.1f}%")
+        rows.append({"state": st, "year": int(d[:4]), "sectors_published": len(cells[st]), "output_per_worker": r(g["b"], 0), "all_states": r(g["a"], 0),
+                     "gap_pct": r(100 * g["gap"] / g["a"], 1), "mix_pct": r(100 * g["mix"] / g["a"], 1), "within_pct": r(100 * g["within"] / g["a"], 1),
+                     "from_published_pct": r(apart, 2)})
+    tables["an_why_state_output"] = rows
+    S = "productivity_state,gdp_state_real_supply"
+    low = min(rows, key=lambda x: (x["gap_pct"], x["state"]))
+    for k in ("gap_pct", "mix_pct", "within_pct"):
+        I(f"why.output.lowest.{k}", "drivers", low[k], "%", d[:4], S, label=low["state"], note="Compared with all states together, excluding GDP not allocated to a state.")
+
+    bad = [f"{k}: {x:+.4f}" for k, x, tol in off if abs(x) > tol]
+    add("A33", "analysis", "error" if bad else "info", "fail" if bad else "pass", "The parts behind each headline figure add up to it and match the published totals",
+        "; ".join(bad[:8]) if bad else f"{len(off)} comparisons: unemployment by state and by age, pay by group, output per worker by state.")
+    add("A34", "analysis", "warning" if far else "info", "warn" if far else "pass", "Sector figures reproduce each state's published output per worker",
+        ("More than 3% apart: " + "; ".join(far) + ". ") if far else f"{len(rows)} states within 3%.")

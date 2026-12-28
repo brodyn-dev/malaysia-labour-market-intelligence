@@ -2,9 +2,9 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **27** (aliran antara halaman + kapsyen bernombor).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **28** (korelasi dibetulkan + lima analisis punca).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
-- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 91 semakan (0 gagal, 23 amaran). Audit CI lulus pada commit terakhir kod.
+- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 93 semakan (0 gagal, 24 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
 
 ## Keputusan tetap
@@ -28,6 +28,7 @@
 | Produktiviti (dinyahflasi GDP) vs gaji (CPI) tak setara sepenuhnya | Kaveat kekal |
 | D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan | Punca belum disahkan; jangan campur frekuensi |
 | D13, D14, D16, D17: ketakpadanan kecil/lama | Direkod dalam `data/checks.csv` |
+| `productivity_state`: pekerja dikira ikut tempat kerja atau tempat tinggal? | Belum disahkan dengan DOSM; nota ada di halaman Sector productivity |
 | W03: trend break Census pada 2025 | Belum disahkan dengan metadata DOSM |
 | Belum disemak silang: daerah/parlimen/DUN vs negeri, `wages_*` vs `formal_wages_*`, identiti `productivity_*` | Terbuka |
 | `data.js` besar (~450KB mampat); BM tiada alamat sendiri | Boleh ditambah baik |
@@ -37,6 +38,19 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 28, korelasi dibetulkan dan lima analisis punca
+- **Korelasi:** semua carta titik kini beri julat 95% (Fisher z) dan ujian "tanpa satu titik". Jika satu titik menyumbang >= 0.2 daripada r, ayat kata kaitan bergantung pada titik itu dan garis trend tidak dilukis. Produktiviti-gaji: 0.71 dengan semua negeri, 0.26 tanpa Putrajaya; kad lama ("negeri produktif cenderung membayar lebih") salah dan sudah diganti. Halaman daerah melabel Spearman sebagai r; kini rho.
+- **Lima punca (`drivers()` dalam `analyses.py`):** negeri mana ubah kadar pengangguran negara; belia lawan 25+; kenapa gaji min naik; jurang gaji min lelaki-wanita (5 cara kumpulan); produktiviti negeri (campuran sektor lawan dalam sektor). A33 sahkan jumlahnya tepat; A34 amaran: Selangor 3.5% lain daripada angka terbitan.
+- **Had:** pecahan tunjuk DI MANA perbezaan berlaku, bukan bukti sebab. 9 kumpulan pekerjaan luas; jam kerja dan pengalaman tiada.
+- **Dua ukuran produktiviti negeri:** KDNK / penduduk bekerja (LFS) lawan fail produktiviti DOSM memberi susunan berbeza (KL 2.57 juta pekerjaan tersirat pada 2024 lawan 1.15 juta penduduk bekerja). Mungkin ikut tempat kerja, belum disahkan dengan DOSM. Dinyatakan dalam nota carta.
+
+### 2026-12-28: Semakan kelengkapan analisis (prototaip sahaja, BELUM masuk laman)
+- Audit penuh CLEAN. Kelengkapan: "apa berlaku" dan "di mana" kuat; "kenapa" lemah. Penguraian punca sedia ada: shift-share produktiviti, pertumbuhan tenaga buruh.
+- Boleh dibuat dengan data sedia ada (diuji, jumlah tepat): sumbangan negeri kepada perubahan pengangguran; belia lawan dewasa; penguraian jurang gaji min lelaki-wanita (campuran pekerjaan lawan dalam pekerjaan); pertumbuhan gaji min (campuran lawan kenaikan); jurang produktiviti negeri (campuran sektor lawan dalam sektor).
+- Korelasi negeri (n=16) dalam laman tiada selang keyakinan dan ada yang bergantung pada satu negeri (produktiviti-gaji jatuh banyak tanpa Putrajaya). Perlu dibaiki dahulu.
+- Data rasmi belum digunakan (CSV disahkan boleh dicapai): `cpi_3d/4d/5d`, `population_state/district/parlimen`, `gdp_*_demand`, `gdp_district_real_supply` (2015-2020), `hh_income/poverty_*` ikut daerah/parlimen dari 2019, `services_subsector`, `ipi_2d/export/domestic`, `trade_sitc_1d`, `interest_rates`.
+- Tiada dalam katalog terbuka: LFS ikut pendidikan/etnik/pekerjaan/umur penuh, sebab luar tenaga buruh, jam kerja, kekosongan jawatan, ralat pensampelan. Papan PERKESO (hilang kerja): metadata terakhir Sept 2023, kesegaran belum disahkan.
 
 ### 2026-12-28: Versi 27, aliran laman dan kapsyen
 - **Semakan 19 halaman mendapati:** kapsyen terapung tanpa sempadan, ayat panjang 4-6 siri dalam satu perenggan, 5 baris kawalan bawah setiap carta, carta utama Ringkasan tiada tajuk, dan 0 pautan antara halaman berkaitan.

@@ -80,6 +80,11 @@
     return t(`${head(opts)}: from ${u.write(hi.value)} for ${hi.label} down to ${u.write(lo.value)} for ${lo.label}, across the ${list.length} shown.`,
       `${head(opts)}: daripada ${u.write(hi.value)} bagi ${hi.label} hingga ${u.write(lo.value)} bagi ${lo.label}, antara ${list.length} yang dipaparkan.`) + times;
   }
+  /** Parts that add up to a total: each part with its sign, then the total. opts.parts: { total } */
+  function sayParts(items, opts) {
+    const u = unitOf(opts), sign = (v) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + u.write(Math.abs(v)); // a true minus sign never breaks away from its number
+    return `${head(opts)}: ${items.map((i) => `${i.label} ${sign(i.value)}`).join("; ")}. ${t("Together", "Jumlah")}: ${sign(opts.parts.total)}.`;
+  }
   function sayGaps(items, opts) {
     const list = items.filter((i) => ok(i.a) && ok(i.b)).sort((x, y) => Math.abs(y.b - y.a) - Math.abs(x.b - x.a)), u = unitOf(opts), A = opts.aLabel || "A", B = opts.bLabel || "B";
     if (!list.length) return "";
@@ -94,13 +99,27 @@
     pts.forEach((p) => { xy += (p.x - mx) * (p.y - my); xx += (p.x - mx) ** 2; yy += (p.y - my) ** 2; });
     return xx && yy ? xy / Math.sqrt(xx * yy) : null;
   }
+  /** How far to trust a correlation: its approximate 95% range (Fisher z) and what is left when the point that supports it most is taken out. */
+  function trust(pts) {
+    const few = 5, r = pts.length >= few ? pearson(pts) : null;
+    if (r == null || Math.abs(r) >= 1) return { r };
+    const z = Math.atanh(r), w = 1.96 / Math.sqrt(pts.length - 3), side = r < 0 ? -1 : 1;
+    let left = null;
+    pts.forEach((p, i) => { const q = pearson(pts.filter((_, k) => k !== i)); if (q != null && (!left || side * q < side * left.r)) left = { r: q, label: p.label }; });
+    // A link leans on one point when leaving that point out takes away a fifth of the scale or turns the link around.
+    return { r, lo: Math.tanh(z - w), hi: Math.tanh(z + w), left, leans: !!left && !!left.label && Math.abs(r) >= 0.2 && side * (r - left.r) >= 0.2 };
+  }
   function sayPoints(pts, opts, mark) {
-    const few = 5, r = pts.length >= few ? pearson(pts) : null, fx = opts.fmtX || ((v) => n(v, 1)), fy = opts.fmtY || ((v) => n(v, 1)), a = Math.abs(r ?? 0);
+    const { r, lo, hi, left, leans } = trust(pts), fx = opts.fmtX || ((v) => n(v, 1)), fy = opts.fmtY || ((v) => n(v, 1)), a = Math.abs(r ?? 0);
     const word = a >= 0.7 ? t("strong", "kuat") : a >= 0.4 ? t("moderate", "sederhana") : a >= 0.2 ? t("weak", "lemah") : t("little or no", "sangat lemah atau tiada");
     const dir = a < 0.2 ? "" : r > 0 ? t(" positive", " positif") : t(" negative", " negatif"), hit = mark && pts.find((p) => p.label === mark);
-    return `${head(opts)}${opts.groupName ? `, ${opts.groupName}` : ""}: ` + (r == null
-      ? t(`${pts.length} points, too few for a correlation.`, `${pts.length} titik, terlalu sedikit untuk korelasi.`)
-      : t(`${word}${dir} linear association (Pearson r = ${n(r, 2)}, n = ${pts.length}). An association does not show that one causes the other.`, `perkaitan linear${dir} yang ${word} (Pearson r = ${n(r, 2)}, n = ${pts.length}). Perkaitan tidak membuktikan satu menyebabkan yang lain.`))
+    const range = lo == null ? "" : t(`, 95% range ${n(lo, 2)} to ${n(hi, 2)}`, `, julat 95% ${n(lo, 2)} hingga ${n(hi, 2)}`), none = lo != null && lo < 0 && hi > 0;
+    const main = r == null ? t(`${pts.length} points, too few for a correlation.`, `${pts.length} titik, terlalu sedikit untuk korelasi.`)
+      : leans ? t(`the link depends heavily on one point. With all ${pts.length} points, Pearson r = ${n(r, 2)}${range}; without ${left.label} it is ${n(left.r, 2)}, so do not read it as a general pattern.`, `kaitan ini banyak bergantung pada satu titik. Dengan semua ${pts.length} titik, Pearson r = ${n(r, 2)}${range}; tanpa ${left.label} ia ${n(left.r, 2)}, jadi jangan baca ia sebagai corak umum.`)
+      : t(`${word}${dir} linear association (Pearson r = ${n(r, 2)}, n = ${pts.length}${range}).`, `perkaitan linear${dir} yang ${word} (Pearson r = ${n(r, 2)}, n = ${pts.length}${range}).`);
+    return `${head(opts)}${opts.groupName ? `, ${opts.groupName}` : ""}: ` + main
+      + (r == null ? "" : (none ? t(" The range includes zero, so these figures do not show a clear link.", " Julat itu merangkumi sifar, jadi angka ini tidak menunjukkan kaitan yang jelas.") : "")
+        + t(" An association does not show that one causes the other.", " Perkaitan tidak membuktikan satu menyebabkan yang lain."))
       + (hit ? ` ${hit.label}: ${opts.xLabel} = ${fx(hit.x)}; ${opts.yLabel} = ${fy(hit.y)}.` : "");
   }
   function sayGrid(rows, cols, M, opts) {
@@ -181,12 +200,14 @@
       if (personal()) return draw(items, opts);
       const names = items.map((i) => i.label);
       const build = (st, change) => {
+        const small = opts.parts && items.length <= 4; // two to four parts of one total: hiding or reordering them would only confuse
+        if (small) return [];
         const row = [periodField(opts, st, change), items.length > 2 && field(t("Order", "Susunan"), select(orders(more ? more() : null), st.by, (v) => { st.by = v; change(); }))].filter(Boolean);
         return [row.length && h("div", { class: "xf-row" }, row), items.length > 3 && picker(t("Show only", "Papar hanya"), names, st.pick, change)];
       };
       return explorer(() => ({ p: 0, by: "", pick: new Set() }), build, (st) => {
         const now = opts.periods && st.p ? opts.periods[st.p].items() : items, shown = sorted(keep(now, st.pick), st.by, val), o = periodOpts(opts, st), active = st.p > 0 || !!st.by || st.pick.size > 0;
-        return shown.length ? { chart: draw(shown, o), say: say(shown, o), active } : { active };
+        return shown.length ? { chart: draw(shown, o), say: opts.say ? `${head(o)}: ${opts.say(shown)}` : opts.parts && !st.pick.size ? (shown.length <= 4 ? sayParts(shown, o) : `${say(shown, o)} ${t("Added together", "Dijumlahkan")}: ${unitOf(o).write(o.parts.total)}.`) : say(shown, o), active } : { active };
       });
     };
   }
@@ -215,7 +236,7 @@
       return [h("div", { class: "xf-row" }, groups.length > 1 && field(t("State", "Negeri"), select([["", t("All states", "Semua negeri")], ...groups.map((g) => [g, g])], st.group, (v) => { st.group = v; st.mark = ""; refill(); change(); })), names(st).length > 1 && field(t("Highlight", "Serlahkan"), find))];
     };
     return explorer(() => ({ group: "", mark: "" }), build, (st) => {
-      const shown = all.filter((p) => !st.group || p.group === st.group), o = { ...opts, mark: st.mark, groupName: st.group, trend: opts.trend && shown.length >= 5 };
+      const shown = all.filter((p) => !st.group || p.group === st.group), o = { ...opts, mark: st.mark, groupName: st.group, trend: opts.trend && shown.length >= 5 && !trust(shown).leans }; // no trend line when one point makes the trend
       return { chart: base.scatter(shown, o), say: sayPoints(shown, o, st.mark), active: !!(st.group || st.mark) };
     });
   };

@@ -222,6 +222,7 @@
       const all = items.flatMap((i) => [i.a, i.b]), lo = Math.min(...all), hi = Math.max(...all), room = Math.max(...all.map((v) => (fmt(v) + u).length)) * 8 + 16;
       const X = (v) => leftW + room + ((v - lo) / (hi - lo || 1)) * (W - leftW - 2 * room);
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": lbl(opts.title) });
+      if (lo < 0 && hi > 0) svg.append(sv("line", { class: "axis", x1: X(0), x2: X(0), y1: 0, y2: H }));
       items.forEach((it, i) => {
         const y = i * rowH + 3, cy = inline ? y + 14 : y + 28, xa = X(it.a), xb = X(it.b), aLow = it.a <= it.b;
         svg.append(sv("text", { class: "bar-l", x: 2, y: inline ? cy + 4 : y + 14 }, cut(it.label, inline ? Math.floor((leftW - 6) / 6.8) : Math.floor(W / 7))), sv("line", { class: "dumb", x1: xa, x2: xb, y1: cy, y2: cy }),

@@ -47,7 +47,7 @@
     openedForPrint.forEach((d) => { d.open = false; }); openedForPrint = [];
     hiddenForPrint.forEach((x) => { if (x.classList.contains("print-cut")) x.remove(); else x.hidden = false; }); hiddenForPrint = [];
   });
-  LM.n = (x, d = 1) => (x == null || Number.isNaN(x) ? "—" : new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(x));
+  LM.n = (x, d = 1) => (x == null || Number.isNaN(x) ? "—" : new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(Math.abs(x) < 0.5 * 10 ** -d ? 0 : x)); // no "-0.00"
   LM.date = (ms, kind) => {
     const dt = new Date(ms);
     if (kind === "y") return String(dt.getUTCFullYear());

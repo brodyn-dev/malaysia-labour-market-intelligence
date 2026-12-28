@@ -40,6 +40,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 - Uji saiz telefon, BM, dan buka halaman terus (bukan hanya navigasi dalaman).
 - Istilah BM: "real" = **benar** (istilah DOSM, bukan "sebenar"); "after prices" = **selepas inflasi**; elak terjemahan perkataan demi perkataan.
 - Setiap carta mesti ada `title` lengkap (metrik, kumpulan, unit; "Malaysian citizens" untuk gaji formal): ayat penerangan dibina daripadanya dan disalin tanpa konteks kad. Siri dengan putus siri mesti guna `breakYear`.
+- Korelasi dalam teks mesti datang dengan julat 95% dan semakan "tanpa satu titik" (`corr_row`, `trust`); jangan tulis "cenderung" jika satu negeri yang membentuk corak. Pecahan punca mesti berjumlah tepat (A33) dan tidak disebut sebagai bukti sebab.
 - Halaman baharu: tambah soalan dalam `ASKS` dan pautan berkaitan dalam `NEXT` (`flow.js`); kalau tidak, dia tiada dalam aliran laman.
 - Ubah UI: audit penuh (`python -I analysis/audit.py`) mesti bersih sebelum push, bukan `--static` sahaja.
 - Gambar kongsi (canvas): fon berbeza ikut peranti, jadi teks panjang mesti mengecil sampai muat (`fitLines` dalam `views.js`), jangan dipotong. Uji dengan fon lebar.

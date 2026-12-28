@@ -71,6 +71,8 @@ state.productivity.highest,geography,337569.0,W.P. Putrajaya,RM,2025,productivit
 state.productivity.lowest,geography,65967.0,Sabah,RM,2025,productivity_state,
 state.u_rate.biggest_rise_vs_2019,geography,0.78,W.P. Kuala Lumpur,pp,2026-07,lfs_qtr_state,
 state.corr.wage_vs_productivity,geography,0.48,,rho,2026-07,state tables,"Spearman rank correlation across 16 states (Pearson 0.104). Small sample, correlation is not causation; WP Kuala Lumpur and Labuan can dominate."
+state.corr.pay_vs_output,geography,0.713,,r,2026-07,"wages_state,productivity_state",Pearson across 16 states; approximate 95% range 0.336 to 0.893.
+state.corr.pay_vs_output.without_one,geography,0.258,W.P. Putrajaya,r,2026-07,"wages_state,productivity_state",The same correlation without the one state that supports it most.
 state.corr.u_rate_vs_wage,geography,-0.58,,rho,2026-07,state tables,Spearman across 16 states (Pearson -0.292). Small sample.
 geo.district.count_used,geography,118,,areas,2024,lfs_district,"162 areas published, 6 with suppressed values, 38 below the 20k labour-force cut-off (analyst choice)."
 geo.district.u_rate_highest,geography,11.1,Tenom (Sabah),%,2024,lfs_district,
@@ -380,7 +382,11 @@ state.corr.poverty_vs_unemployment,households,0.557,,rho,2024,"hies_state,lfs_qt
 state.corr.poverty_vs_wage,households,-0.839,,rho,2024,"hies_state,lfs_qtr_state,wages_state",Spearman across 16 states (Pearson -0.623). Small sample; correlation is not causation.
 state.corr.poverty_vs_income,households,-0.914,,rho,2024,"hies_state,lfs_qtr_state,wages_state",Spearman across 16 states (Pearson -0.71). Small sample; correlation is not causation.
 district.corr.poverty_vs_unemployment,households,0.5963,,rho,2024,"hies_district,lfs_district",Spearman across 114 districts (Pearson 0.73); unemployment from the labour force survey. Correlation is not causation.
+district.corr.poverty_vs_unemployment.low,households,0.4589,,rho,2024,"hies_district,lfs_district","Lower end of the approximate 95% range, 114 districts."
+district.corr.poverty_vs_unemployment.high,households,0.7059,,rho,2024,"hies_district,lfs_district","Upper end of the approximate 95% range, 114 districts."
 district.corr.income_vs_unemployment,households,-0.3899,,rho,2024,"hies_district,lfs_district",Spearman across 114 districts (Pearson -0.39); unemployment from the labour force survey. Correlation is not causation.
+district.corr.income_vs_unemployment.low,households,-0.5393,,rho,2024,"hies_district,lfs_district","Lower end of the approximate 95% range, 114 districts."
+district.corr.income_vs_unemployment.high,households,-0.2166,,rho,2024,"hies_district,lfs_district","Upper end of the approximate 95% range, 114 districts."
 district.poverty.highest,households,50.0,Pitas (Sabah),% households,2024,hies_district,
 district.income_median.lowest,households,2525.0,Pantu (Sarawak),RM/month,2024,hies_district,
 district.income_median.highest,households,11404.0,Ulu Langat (Selangor),RM/month,2024,hies_district,
@@ -499,3 +505,25 @@ pop.children_0_14.share_2010,demography,27.36,,%,2010,population_malaysia,
 life_expectancy.both.latest,demography,75.5,,years,2026,life_expectancy,Life expectancy at birth.
 life_expectancy.female_minus_male.latest,demography,4.9,,years,2026,life_expectancy,
 life_expectancy.gain_since_2010,demography,1.4,,years,2010..2026,life_expectancy,
+why.unemployment.start,drivers,3.2671,,%,2019-07,lfs_qtr_state,
+why.unemployment.end,drivers,2.9653,,%,2026-07,lfs_qtr_state,
+why.unemployment.change,drivers,-0.3018,,pp,2019-07..2026-07,lfs_qtr_state,
+why.unemployment.top_state,drivers,-0.169,Sabah,pp,2019-07..2026-07,lfs_qtr_state,The state that moved the national rate most in the direction it went.
+why.age.youth_points,drivers,1.685,,pp,2026-06,"lfs_month_youth,lfs_month","Worked out from the published youth rate, which has one decimal."
+why.age.older_points,drivers,1.301,,pp,2026-06,"lfs_month_youth,lfs_month","Worked out from the published youth rate, which has one decimal."
+why.age.youth_lf_share_pct,drivers,16.5,,%,2026-06,"lfs_month_youth,lfs_month","Worked out from the published youth rate, which has one decimal."
+why.age.older_u_rate,drivers,1.56,,%,2026-06,"lfs_month_youth,lfs_month","Worked out from the published youth rate, which has one decimal."
+why.gender.gap_rm,drivers,-286.0,,RM,2025,wages_occupation,"Women's mean monthly pay minus men's, split by nine broad occupation groups. Hours and experience are not in the data."
+why.gender.mix_rm,drivers,371.0,,RM,2025,wages_occupation,"Women's mean monthly pay minus men's, split by nine broad occupation groups. Hours and experience are not in the data."
+why.gender.within_rm,drivers,-657.0,,RM,2025,wages_occupation,"Women's mean monthly pay minus men's, split by nine broad occupation groups. Hours and experience are not in the data."
+why.gender.groupings,drivers,5,,groupings,2025,wages_*,
+why.gender.groupings_within_negative,drivers,5,,groupings,2025,wages_*,Ways of grouping workers in which women earn less than men inside the same group.
+why.pay.start,drivers,2487.38,,RM,2015..2025,"wages_occupation,cpi_2d_annual",
+why.pay.end,drivers,3802.8071,,RM,2015..2025,"wages_occupation,cpi_2d_annual",
+why.pay.rise,drivers,1315.4271,,RM,2015..2025,"wages_occupation,cpi_2d_annual",
+why.pay.prices,drivers,480.7171,,RM,2015..2025,"wages_occupation,cpi_2d_annual",
+why.pay.mix,drivers,110.2879,,RM,2015..2025,"wages_occupation,cpi_2d_annual",
+why.pay.beyond_prices,drivers,724.4221,,RM,2015..2025,"wages_occupation,cpi_2d_annual",
+why.output.lowest.gap_pct,drivers,-34.7,Sabah,%,2025,"productivity_state,gdp_state_real_supply","Compared with all states together, excluding GDP not allocated to a state."
+why.output.lowest.mix_pct,drivers,-18.7,Sabah,%,2025,"productivity_state,gdp_state_real_supply","Compared with all states together, excluding GDP not allocated to a state."
+why.output.lowest.within_pct,drivers,-16.0,Sabah,%,2025,"productivity_state,gdp_state_real_supply","Compared with all states together, excluding GDP not allocated to a state."
