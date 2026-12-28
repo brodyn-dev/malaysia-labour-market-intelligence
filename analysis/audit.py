@@ -678,7 +678,7 @@ def run_print(quick: bool) -> None:
                 bad.append(f"{v}/{lang}: page {i + 1} is nearly empty ({len(words)} words)")
             if "DOSM" not in text or ("not an official" not in text and "bukan produk rasmi" not in text):
                 bad.append(f"{v}/{lang}: page {i + 1} has no identifying footer")
-            if "/ " + str(len(doc)) not in text:
+            if f"/ {len(doc)}" not in text.replace("\u00a0", " "):
                 bad.append(f"{v}/{lang}: page {i + 1} has no page number")
             if any(x[2] > w - 8 or x[0] < 8 or x[3] > h_ - 8 for x in words):
                 bad.append(f"{v}/{lang}: page {i + 1} has text outside the margins")

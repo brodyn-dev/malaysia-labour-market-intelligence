@@ -24,7 +24,7 @@
     const q = (x) => '"' + x.replace(/["\\]/g, "") + '"';
     const id = LM.t("Malaysia Labour Market Intelligence. Independent analysis, not an official DOSM product. Checked automatically; not audited by an outside party. Contains DOSM data via OpenDOSM, CC BY 4.0, changed by this project.", "Analisis Pasaran Buruh Malaysia. Analisis bebas, bukan produk rasmi DOSM. Disemak secara automatik; belum diaudit oleh pihak luar. Mengandungi data DOSM melalui OpenDOSM, CC BY 4.0, diubah oleh projek ini.");
     const when = new Date().toLocaleDateString(locale(), { year: "numeric", month: "short", day: "numeric" });
-    printSheet.replaceSync("@page { @bottom-left { content: " + q(id) + "; font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; width: 80%; } @bottom-right { content: " + q(when + " | " + LM.t("Page ", "Halaman ")) + " counter(page) " + q(" / ") + " counter(pages); font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; } }");
+    printSheet.replaceSync("@page { @bottom-left { content: " + q(id) + "; font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; width: 72%; } @bottom-right { content: " + q((when + " | " + LM.t("Page ", "Halaman ")).replace(/ /g, "\u00a0")) + " counter(page) " + q("\u00a0/\u00a0") + " counter(pages); font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; } }");
     if (!document.adoptedStyleSheets.includes(printSheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, printSheet];
   };
   // Paper shows everything: notes and short data tables are opened for printing and closed again afterwards.
