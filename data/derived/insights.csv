@@ -491,12 +491,12 @@ coe_per_worker.latest,macro,41344.0,,RM/yr,2025,"gdp_annual_nominal_income,produ
 macro.median_wage_x12_over_coe_per_worker,macro,0.8533,,x,2025,"wages_state,gdp_annual_nominal_income","Annualised survey median wage / national-accounts compensation per worker. Compensation includes employer contributions, bonuses and covers all employed, so it is higher than a median wage."
 macro.mean_wage_x12_over_coe_per_worker,macro,1.1038,,x,2025,"wages_state,gdp_annual_nominal_income",
 macro.median_wage.cagr_same_period,macro,4.2341,,%/yr,2015..2025,wages_state,
-mei.best_lead_months,macro,0,,months,2011..latest excl. 2020-03..2021-12,"mei,lfs_month_sa","Lead (months) at which the leading index's year-on-year change correlates most strongly with the later 12-month change in the SA unemployment rate: r=-0.1, n=166. Descriptive; not a forecasting model."
-mei.best_lead_corr,macro,-0.1,,r,,"mei,lfs_month_sa",
-mei.leading_yoy.latest,macro,2.2046,,%,2026-08,mei,
-mei.leading_diffusion.latest,macro,85.7,,index,2026-08,mei,"Diffusion index: share of leading components rising; above 50 means most are rising (common convention, not verified in DOSM notes)."
-mei.coincident_diffusion.latest,macro,66.7,,index,2026-08,mei,
-mei.leading_yoy.avg_last6,macro,1.4545,,%,2026-03..2026-08,mei,
+mei.best_lead_months,macro,0,,months,2011..latest excl. 2020-03..2021-12,"mei,lfs_month_sa","Lead (months) at which the leading index's year-on-year change correlates most strongly with the later 12-month change in the SA unemployment rate: r=-0.098, n=168. Descriptive; not a forecasting model."
+mei.best_lead_corr,macro,-0.098,,r,,"mei,lfs_month_sa",
+mei.leading_yoy.latest,macro,1.1275,,%,2026-10,mei,
+mei.leading_diffusion.latest,macro,71.4286,,index,2026-10,mei,"Diffusion index: share of leading components rising; above 50 means most are rising (common convention, not verified in DOSM notes)."
+mei.coincident_diffusion.latest,macro,83.3333,,index,2026-10,mei,
+mei.leading_yoy.avg_last6,macro,1.7002,,%,2026-05..2026-10,mei,
 lfgrowth.change.total,demography,4599.5,,k,2010..2024,lfs_year_sex,"Labour force increase, men plus women."
 lfgrowth.population_effect_share,demography,69.1184,,%,2010..2024,lfs_year_sex,"Share of the increase from more people of working age (midpoint method, men and women summed). The log method used in pop.lf_growth.from_population_pct gives a slightly different split."
 lfgrowth.female_share_of_change,demography,42.8503,,%,2010..2024,lfs_year_sex,Women's share of the labour force increase.
@@ -545,8 +545,8 @@ trade.exports_vs_mfg_jobs.best_lag_corr_pre_covid,activity,0.4773,,r,before 2020
 trade.exports_vs_mfg_jobs.best_lag_corr_post_covid,activity,0.6781,,r,2022 onward,"trade_headline,productivity_qtr","Same delay and correlation, using only export quarters in that part of the sample, n=15."
 trade.corr.noise_floor,activity,0.3794,,r,excl. 2020-21,"trade_headline,productivity_qtr","Approximate size of correlation that could arise by chance at about 5% (n=27). Rough: assumes independent quarters, but growth rates overlap in time, so the true floor is higher."
 trade.exports_yoy.max_gap_to_dosm,activity,0.0494,,pp,last 24 months,trade_headline,Largest difference between exports growth computed here and DOSM's own year-on-year series.
-ppi.vs_cpi.best_corr,prices,0.446,,r,"2015..latest, PPI leading by 0 months","ppi,cpi_2d","Year-on-year producer prices vs consumer prices 0 months later, n=142; best of lags 0/3/6. Descriptive."
-ppi.yoy.latest,prices,13.966,,%,2026-10,ppi,
+ppi.vs_cpi.best_corr,prices,0.4391,,r,"2015..latest, PPI leading by 0 months","ppi,cpi_2d","Year-on-year producer prices vs consumer prices 0 months later, n=143; best of lags 0/3/6. Descriptive."
+ppi.yoy.latest,prices,13.408,,%,2026-11,ppi,
 fertility.tfr.latest,demography,1.5,,births per woman,2025,fertility,
 fertility.tfr.first,demography,6.28,,births per woman,1958,fertility,
 fertility.replacement_level,demography,2.1,,births per woman,,fertility,Common replacement-level convention used as a threshold; not a DOSM figure.

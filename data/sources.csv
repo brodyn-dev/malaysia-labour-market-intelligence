@@ -49,9 +49,9 @@ cpi_2d_state,45472,2010-01-01,2026-11-01,state|date|division|index,"Tue, 22 Dec 
 cpi_2d_lowincome,2842,2010-01-01,2026-11-01,date|division|index,"Tue, 22 Dec 2026 01:44:33 GMT",23bead6f7e782a5dab445268946368e2,f1d6f2bb308e969b9a0a23cec364c530bc94280b25b347a6502a60368a012559
 cpi_2d_strata,5684,2010-01-01,2026-11-01,strata|date|division|index,"Tue, 22 Dec 2026 01:44:33 GMT",8ddc0e71136c4addfc46e4903c21dc97,640fb7f17134d199ea1b859dec94c28e1d5271845115b82060aa70478d84753a
 cpi_2d_core,1498,2018-01-01,2026-11-01,date|division|index,"Tue, 22 Dec 2026 01:44:28 GMT",92ba12ab6352ee8dd6fe55efd3c53825,66a5e9aa116cfa129dc31e5fd107a5ac84e2503b131facd0174c19561e3c43ca
-cpi_3d,9541,2010-01-01,2026-11-01,date|group|index,,,49b62cfc08dfcc1cf7a8fb33b36c81a1ef2330f12db98af3b48e8828ed10b3d8
-cpi_4d,20503,2010-01-01,2026-11-01,date|class|index,,,c6e5528651ecbc0f3e977bc285f5fe5ba6ebf64aec9197ea8d356ad58c3b3285
-cpi_5d,36743,2010-01-01,2026-11-01,date|subclass|index,,,4311cd37eee4b907c5e096e91bc2acdc4891c53c9e4bea1615ea392158c57932
+cpi_3d,9541,2010-01-01,2026-11-01,date|group|index,"Tue, 22 Dec 2026 01:44:25 GMT",3959d2e0db5d1a59e51c83cc23d873ce,49b62cfc08dfcc1cf7a8fb33b36c81a1ef2330f12db98af3b48e8828ed10b3d8
+cpi_4d,20503,2010-01-01,2026-11-01,date|class|index,"Tue, 22 Dec 2026 01:44:26 GMT",8c2fbc19575d8e8f0ab3ad170da0c943,c6e5528651ecbc0f3e977bc285f5fe5ba6ebf64aec9197ea8d356ad58c3b3285
+cpi_5d,36743,2010-01-01,2026-11-01,date|subclass|index,"Tue, 22 Dec 2026 01:44:27 GMT",41b3e7c9bbefa8ab23ce4b5f308a8dc2,4311cd37eee4b907c5e096e91bc2acdc4891c53c9e4bea1615ea392158c57932
 msic,2009,,,digits|section|division|group|class|item|desc_en|exclude_en|include_en|desc_bm|exclude_bm|include_bm|canonical,"Fri, 13 Nov 2026 09:21:33 GMT",d4693e93da68e310d5df80899b4efbc2,8a5db4ea3b5dc4fe728c0ee2c1bee65b91c4f94b313bbacbd6a7f2a69b18bfa7
 mcoicop,343,,,digits|division|group|class|subclass|desc_en|desc_bm,"Fri, 13 Nov 2026 09:21:32 GMT",6158602d678b7d9fc647ae60cfb971e8,07fc0f8a7f17ca0356959feb41529653b3d1b68a9a810ebdad323865a062248d
 hh_income,22,1970-01-01,2024-01-01,date|income_mean|income_median,"Mon, 06 Jul 2026 01:07:02 GMT",213a927f97255bd093a8c06a848d722a,68233274f09d306f8ce832c63d8494288ae90ac060ec2bd0f0f6ca342a18ba58
@@ -64,10 +64,10 @@ hies_state,32,2022-01-01,2024-01-01,date|state|income_mean|income_median|expendi
 hies_district,322,2022-01-01,2024-01-01,date|state|district|income_mean|income_median|expenditure_mean|gini|poverty,"Mon, 06 Jul 2026 01:06:59 GMT",394f5cf8975401cbb484c4c023036d2c,7a2a6ec4cc0f107a6e8c8fec2affa4e06cff515c0c396de5f9ae209b4ee53e5b
 hies_malaysia_percentile,1200,2019-01-01,2024-01-01,date|percentile|variable|income,"Thu, 09 Oct 2025 07:55:37 GMT",424aea87e862384ae76e31abcb2ff469,c7b3632ba42e48b6813fad3a44669d9f58ad17188a4eab8fa0094e93b8ce2353
 hies_state_percentile,19200,2019-01-01,2024-01-01,date|state|percentile|variable|income,"Thu, 09 Oct 2025 08:03:53 GMT",ba147d611e60d28a75a7957e21d14922,781990407571bcfb6a6f374aad34694d89b276f4c41c6b6f9e648fa6c82676d5
-hh_income_district,480,2019-01-01,2024-01-01,state|district|date|income_mean|income_median,,,538054fb769e020f0ee2ba46a4166ba55d2eff1cb45e0d4545a96dff483e9f20
-hh_income_parlimen,666,2019-01-01,2024-01-01,date|state|parlimen|income_median|income_mean,,,96574fb5fde5754c19d9d363b2aeb12358a428c8dbb59c528f88093884bfdd1f
-hh_poverty_district,480,2019-01-01,2024-01-01,state|district|date|poverty_absolute|poverty_relative,,,bd7f2ed0d5da8a20c8cadefe6e2bd59f2e7fb25a0b3743aabb7e3937e9c3ffe5
-hh_poverty_parlimen,666,2019-01-01,2024-01-01,date|state|parlimen|poverty_absolute,,,aa41e51876d23d4c6fdc1a1594433174edeb02075cd15ff8ba05aae0fb40d493
+hh_income_district,480,2019-01-01,2024-01-01,state|district|date|income_mean|income_median,"Mon, 06 Jul 2026 01:07:00 GMT",d3f33727b1a404986ef99a79ed2544f1,538054fb769e020f0ee2ba46a4166ba55d2eff1cb45e0d4545a96dff483e9f20
+hh_income_parlimen,666,2019-01-01,2024-01-01,date|state|parlimen|income_median|income_mean,"Sun, 05 Jul 2026 23:09:28 GMT",953a006fb13305074466e9591f794ec6,96574fb5fde5754c19d9d363b2aeb12358a428c8dbb59c528f88093884bfdd1f
+hh_poverty_district,480,2019-01-01,2024-01-01,state|district|date|poverty_absolute|poverty_relative,"Mon, 06 Jul 2026 01:07:00 GMT",b6d9f4ac1fe1043f4479b793342526e1,bd7f2ed0d5da8a20c8cadefe6e2bd59f2e7fb25a0b3743aabb7e3937e9c3ffe5
+hh_poverty_parlimen,666,2019-01-01,2024-01-01,date|state|parlimen|poverty_absolute,"Sun, 05 Jul 2026 23:09:27 GMT",a067a527162b07c84fc694c5bd39d9a6,aa41e51876d23d4c6fdc1a1594433174edeb02075cd15ff8ba05aae0fb40d493
 population_malaysia,17814,1970-01-01,2026-01-01,date|sex|age|ethnicity|population,"Fri, 31 Jul 2026 04:48:25 GMT",8eea8354bdf678ab878f0e0bc390ada9,ed287ef3277e96e74d27fd65f2dc4ab88b37817780e265e11b0d478e6bc9fe04
 gdp_qtr_real,136,2015-01-01,2026-07-01,series|date|value,"Wed, 18 Nov 2026 05:02:41 GMT",35450804b1419ed36eeaf006a7fdf9c8,5757a70f47ddbb6d48f847c6b9dc6d826f365775d20baef34b9f50bd6c0dfee7
 gdp_qtr_real_sa,93,2015-01-01,2026-07-01,series|date|value,"Wed, 18 Nov 2026 05:02:42 GMT",5ab71ca55da8bd211e1279169606e796,fd1be4817186feb6dae1fa043c33fdb638b501305c8a3f97dc22f473ca322e93
@@ -75,7 +75,7 @@ gdp_annual_real_supply,147,2015-01-01,2025-01-01,series|date|sector|value,"Wed, 
 gdp_annual_nominal_income,156,2010-01-01,2025-01-01,series|date|component|value,"Wed, 29 Jul 2026 06:14:16 GMT",6f742d0f958f5932c0b85b8e1107e60f,993dc06c44ea51a68709cd4e07af4014e78b2c2dfd20832c2304e43f5fdb9182
 gdp_state_real_supply,2163,2015-01-01,2025-01-01,series|date|state|sector|value,"Wed, 22 Jul 2026 15:47:32 GMT",d787191ed0d108cde9268d0cd35ce3be,0478e221408f506167d2cbbd1b0e9a73881ccc7509fe59ff6b7b81cbffaf63cb
 gdp_lookup,174,,,method|code|desc_en|desc_bm,"Sun, 19 May 2024 11:33:04 GMT",a2800b6e44611d9e5bc9384e90115acd,ca3ba2dcbe5eb455de8d54105091be9a0c9d4d6514e12376812633b7875d09a2
-mei,428,1991-01-01,2026-08-01,date|leading|coincident|lagging|leading_diffusion|coincident_diffusion,"Mon, 02 Nov 2026 08:03:43 GMT",46a6e5517d19902bc5ccbca7bfcd2fa1,215f5226775925c7ef89ab7d2ceef5263666b593046f9f90cc0b2ca83b5202e2
+mei,430,1991-01-01,2026-10-01,date|leading|coincident|lagging|leading_diffusion|coincident_diffusion,"Mon, 28 Dec 2026 05:28:15 GMT",b62c9fb39d261afbc22e8e1b11ff3aab,ad81a71d5b1fdd7b11b392c571349fac6dbdd38728fdd8cc11858a2bbeb976c3
 ipi,413,2015-01-01,2026-10-01,series|date|index|index_sa,"Fri, 11 Dec 2026 04:12:58 GMT",fe8c7172a88350408c556292080d4343,c93722877c75e5475b150a72e8b25bf444294d3690323f58bb9c23d13a0cf837
 ipi_1d,1239,2015-01-01,2026-10-01,series|date|section|index|index_sa,"Fri, 11 Dec 2026 04:12:58 GMT",2ebae4a408a9433c9530303086955bf4,377e1a9908308bbe311feea6884129262b648c2c2462863675010aaf0eae14d8
 services_volume_headline,47,2015-01-01,2026-07-01,date|volume,"Fri, 13 Nov 2026 09:17:14 GMT",1f43eeded1179fb94cb30aad5443ea0f,9bed30200f65dea7f59db2ab7eafd3e7c1491e114cf9f069023990d9dcb70bcd
@@ -83,6 +83,6 @@ services_volume_subsector,517,2015-01-01,2026-07-01,date|subsector|volume,"Fri, 
 services_headline,31,2019-01-01,2026-07-01,date|revenue|employees|wages,"Fri, 13 Nov 2026 09:17:12 GMT",2ce58de491d0d88dfb63ecc6ee272ff2,49e6136fae22733b5b0909a89fdf667e74150d212c0696ecc3b6179bffe1a3a4
 iowrt,305,2018-01-01,2026-10-01,series|date|sales|volume|volume_sa,"Fri, 11 Dec 2026 04:05:38 GMT",cc84dce49c1d7be816135fe997e1ec8c,e37ee211039db209faff99188eff10c955ce89c0c7f9ebafdb5ded1f1d2c1995
 trade_headline,1316,1990-01-01,2026-11-01,series|date|exports|exports_domestic|re_exports|imports|imports_retained|total|balance,"Fri, 18 Dec 2026 04:28:19 GMT",2f27f1e6c635fc753e89c6dc49ba45d4,f19d31ebb45c63ae1c7d355f4d19be8b80fc073724b5a8e5892a192d86b6eb16
-ppi,593,2010-01-01,2026-10-01,series|date|index|index_sa,"Fri, 27 Nov 2026 04:09:56 GMT",325cb1143bf1a5968ae395b8a53734cf,f37af319b745ea8af5d8ec5d7526f476933879ed8f24999e3329a531fcdbda75
+ppi,596,2010-01-01,2026-11-01,series|date|index|index_sa,"Mon, 28 Dec 2026 05:29:08 GMT",e1248b92f7b880682a9a872594701be6,7c61756f3d294b32f10dc088ce683d2ed4414b2a441c242e1799c099c8ab6f0d
 fertility,544,1958-01-01,2025-01-01,date|age_group|fertility_rate,"Thu, 15 Oct 2026 05:00:16 GMT",f78154cdb796ddc4ab0a34c2b55001ba,621a72bfb51df6ac84f335ec73a71262bc9f5d1f790285463d293bf6d0bf2a69
 life_expectancy,1072,1957-01-01,2026-01-01,date|sex|ethnicity|life_expectancy,"Fri, 16 Oct 2026 00:56:36 GMT",12ca48f4044f2d9067eafb86f10efdf4,8a611f42f3b3e109e28020a4f328fc34b0b6addd00cc216174d81a7addeb2fee
