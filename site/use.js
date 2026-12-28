@@ -94,19 +94,24 @@
       try { await navigator.clipboard.writeText(text); say(done); }
       catch (e) { say(t("Copying is blocked here. Select the text below and copy it.", "Penyalinan disekat di sini. Pilih teks di bawah dan salin.")); status.after(h("textarea", { class: "use-text", readonly: true, rows: "4" }, text)); }
     };
-    const full = () => ({ ...info, period: periodOf(tablesOf(card)) });
+    // The description under each chart follows its filter, so the picture and the copied text say what is actually shown.
+    const described = () => [...card.querySelectorAll(".say")].map((p) => p.textContent.trim()).filter(Boolean).join(" ");
+    const full = () => ({ ...info, sub: described() || info.sub, period: periodOf(tablesOf(card)) });
     const btn = (text, run) => h("button", { type: "button", class: "tool", onclick: run }, text);
     const hasTable = !!card.querySelector("table"), hasChart = !!card.querySelector(".chart svg");
-    return h("details", { class: "use" }, h("summary", {}, hasChart ? t("Use this chart", "Guna carta ini") : t("Use this table", "Guna jadual ini")),
+    return h("div", { class: "use" },
       h("div", { class: "use-btns" },
-        hasTable ? btn(t("Download CSV", "Muat turun CSV"), () => LM.downloadCsv(tablesOf(card), slug(info.title) + ".csv")) : "",
-        hasChart ? btn(t("Download PNG", "Muat turun PNG"), async () => { try { save(await picture(card, full()), slug(info.title) + ".png"); } catch (e) { say(t("The picture could not be made in this browser.", "Gambar tidak dapat dibuat dalam pelayar ini.")); } }) : "",
-        hasTable ? btn(t("Copy data", "Salin data"), () => copy(joined(tablesOf(card), tsvCell, "\t"), t("Data copied. Paste it into a spreadsheet.", "Data disalin. Tampal dalam hamparan."))) : "",
-        btn(t("Copy citation", "Salin petikan"), () => copy(apa(full()), t("Citation copied (APA style).", "Petikan disalin (gaya APA)."))),
-        btn("BibTeX", () => copy(bibtex(full()), t("BibTeX entry copied.", "Entri BibTeX disalin."))),
-        btn(t("Copy link", "Salin pautan"), () => copy(info.url, t("Link copied.", "Pautan disalin.")))),
-      h("p", { class: "note" }, h("a", { href: meta("catalogue-url"), target: "_blank", rel: "noopener" }, t("Original tables: OpenDOSM data catalogue", "Jadual asal: katalog data OpenDOSM")),
-        t(". For a figure published by DOSM, cite DOSM; cite this site for what it calculated.", ". Bagi angka terbitan DOSM, petik DOSM; petik laman ini bagi kiraannya sendiri.")),
+        hasChart ? btn(t("Download picture", "Muat turun gambar"), async () => { try { save(await picture(card, full()), slug(info.title) + ".png"); say(t("Picture saved (PNG).", "Gambar disimpan (PNG).")); } catch (e) { say(t("The picture could not be made in this browser.", "Gambar tidak dapat dibuat dalam pelayar ini.")); } }) : "",
+        hasTable ? btn(t("Download data", "Muat turun data"), () => { LM.downloadCsv(tablesOf(card), slug(info.title) + ".csv"); say(t("Data saved (CSV), as shown on the page.", "Data disimpan (CSV), seperti yang dipaparkan.")); }) : ""),
+      h("details", { class: "use-more" }, h("summary", {}, t("Copy, cite or share", "Salin, petik atau kongsi")),
+        h("div", { class: "use-btns" },
+          hasChart ? btn(t("Copy description", "Salin penerangan"), () => copy(`${described() || info.title} ${t(`Data: Department of Statistics Malaysia (OpenDOSM). Chart and calculation: ${AUTHOR}, ${info.url}`, `Data: Jabatan Perangkaan Malaysia (OpenDOSM). Carta dan kiraan: ${AUTHOR}, ${info.url}`)}`, t("Description copied, with its source.", "Penerangan disalin, berserta sumber."))) : "",
+          hasTable ? btn(t("Copy data", "Salin data"), () => copy(joined(tablesOf(card), tsvCell, "\t"), t("Data copied. Paste it into a spreadsheet.", "Data disalin. Tampal dalam hamparan."))) : "",
+          btn(t("Copy citation", "Salin petikan"), () => copy(apa(full()), t("Citation copied (APA style).", "Petikan disalin (gaya APA)."))),
+          btn("BibTeX", () => copy(bibtex(full()), t("BibTeX entry copied.", "Entri BibTeX disalin."))),
+          btn(t("Copy link", "Salin pautan"), () => copy(info.url, t("Link copied.", "Pautan disalin.")))),
+        h("p", { class: "note" }, h("a", { href: meta("catalogue-url"), target: "_blank", rel: "noopener" }, t("Original tables: OpenDOSM data catalogue", "Jadual asal: katalog data OpenDOSM")),
+          t(". For a figure published by DOSM, cite DOSM; cite this site for what it calculated.", ". Bagi angka terbitan DOSM, petik DOSM; petik laman ini bagi kiraannya sendiri."))),
       status);
   }
 

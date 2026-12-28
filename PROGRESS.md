@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **24**.
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **25** (filter + penerangan setiap carta).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 91 semakan (0 gagal, 23 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -37,6 +37,15 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+## 2026-12-28 (sambungan 2) — Filter dan ayat penerangan pada setiap carta (versi 25)
+
+- Permintaan pengguna: mesra orang awam DAN researcher; setiap carta ada penerangan, filter yang sesuai, dan muat turun.
+- `site/explore.js` baharu membungkus semua fungsi carta (`LM.line`, `LM.bars`...), jadi carta baharu dapat filter + ayat secara automatik. Halaman `me` dikecualikan.
+- Filter ikut jenis: garis = tahun dan siri; bar/dumbbell = susunan dan item; peta negeri = tempoh (pengangguran suku tahun 2017+, Gini, kemiskinan 2019+) dan paparan bar; serakan = negeri dan serlahkan titik; haba = baris/lajur. Donut dan waffle tiada filter (bahagian daripada satu jumlah).
+- Ayat dikira daripada data yang dipaparkan dan berubah ikut filter; PNG, CSV dan salinan teks ikut sama. `breakYear` = jangan banding merentas putus siri (kemiskinan 2019); `breakNote` = amaran Banci 2025 (W03, belum disahkan).
+- Tajuk carta gaji formal kini sebut warganegara (ayat disalin tanpa konteks kad). Dibetulkan: tahun pada halaman min/median tersilap papar "Jan"; "Jul 2026" pada halaman negeri jadi "2026 Q3".
+- Diuji di pelayar PC: semua carta EN + BM, semua pilihan menu filter (senarai melebihi 25 pilihan disampel), reset, lebar telefon tanpa limpahan, tema gelap, PNG dan CSV. Belum: telefon sebenar, pembaca skrin, semakan BM oleh penutur asli.
 
 ## 2026-12-28 — Kad "Where do you stand?" lebih menonjol (versi 24)
 

@@ -10,7 +10,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 ## 2. Peta fail
 
 - `analysis/`: `build_data.py` (pipeline), `analyses.py` (jadual terbitan + semakan), `audit.py`, `make_pages.py`, `serve.py`.
-- `site/`: `app.js`, `views.js`, `charts.js`, `use.js`, `palette.js`, `style.css`, `sw.js`, `index.html`; halaman `*.html` lain dan `data*.js` dijana.
+- `site/`: `app.js`, `views.js`, `charts.js`, `explore.js` (filter + ayat penerangan setiap carta), `use.js`, `palette.js`, `style.css`, `sw.js`, `index.html`; halaman `*.html` lain dan `data*.js` dijana.
 - `data/`: output dijana. `docs/`: nota dan arkib.
 
 ## 3. Arahan lazim
@@ -39,6 +39,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 - Jangan edit tangan `site/<page>.html`, `sitemap.xml`, `robots.txt`.
 - Uji saiz telefon, BM, dan buka halaman terus (bukan hanya navigasi dalaman).
 - Istilah BM: "real" = **benar** (istilah DOSM, bukan "sebenar"); "after prices" = **selepas inflasi**; elak terjemahan perkataan demi perkataan.
+- Setiap carta mesti ada `title` lengkap (metrik, kumpulan, unit; "Malaysian citizens" untuk gaji formal): ayat penerangan dibina daripadanya dan disalin tanpa konteks kad. Siri dengan putus siri mesti guna `breakYear`.
 - Gambar kongsi (canvas): fon berbeza ikut peranti, jadi teks panjang mesti mengecil sampai muat (`fitLines` dalam `views.js`), jangan dipotong. Uji dengan fon lebar.
 
 ## 6. Legacy v1 (Power BI)

@@ -136,7 +136,7 @@
     const wrap = h("div", { class: "chart" });
     const fmt = opts.fmt || ((y) => LM.n(y, 1));
     const readout = h("div", { class: "readout", "aria-hidden": "true" });
-    const legend = h("ul", { class: "legend" }, series.map((s, i) => h("li", {}, h("span", { class: `sw s${s.cls ?? i} d${i % 4}`, "aria-hidden": "true" }), s.label)));
+    const legend = h("ul", { class: "legend" }, series.map((s, i) => h("li", {}, h("span", { class: `sw s${s.cls ?? i} d${(s.di ?? i) % 4}`, "aria-hidden": "true" }), s.label)));
     const holder = h("div", {});
     wrap.append(series.length > 1 || opts.legend ? legend : "", readout, holder, altTable(series, opts));
     const xs = [...new Set(series.flatMap((s) => s.pts.map((p) => p[0])))].sort((a, b) => a - b);
@@ -173,7 +173,7 @@
       if (opts.ref != null) svg.append(sv("line", { class: "ref", x1: m.l, x2: W - m.r, y1: Y(opts.ref), y2: Y(opts.ref) }));
       series.forEach((s, i) => {
         const d = s.pts.map((p, j) => (j ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
-        svg.append(sv("path", { class: `ln s${s.cls ?? i} d${series.length > 1 ? i % 4 : 0}${s.dash ? " dash" : ""}`, d }));
+        svg.append(sv("path", { class: `ln s${s.cls ?? i} d${series.length > 1 || s.di ? (s.di ?? i) % 4 : 0}${s.dash ? " dash" : ""}`, d }));
       });
       if (direct) {
         // Label each line at its last point; push labels apart so they never touch.
@@ -273,8 +273,10 @@
 
   // draw after attach and on resize
   const pending = new Set();
-  const ro = new ResizeObserver(() => { requestAnimationFrame(() => pending.forEach((f) => f())); });
+  // A chart replaced by a filter is dropped here instead of being redrawn off the page.
+  const ro = new ResizeObserver(() => { requestAnimationFrame(() => pending.forEach((f) => (f.el.isConnected ? f() : pending.delete(f)))); });
   LM.afterMount = (el, draw) => {
+    draw.el = el;
     pending.add(draw);
     (LM.mounted ||= []).push(() => { draw(); ro.observe(el); });
   };

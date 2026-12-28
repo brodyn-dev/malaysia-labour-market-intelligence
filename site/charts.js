@@ -100,7 +100,8 @@
     wrap.append(readout, holder, catTable([{ label: opts.xLabel || "x", vals: pts.map((p) => p.x) }, { label: opts.yLabel || "y", vals: pts.map((p) => p.y) }], pts.map((p) => p.label || ""), (v) => n(v, 2)));
     const mean = (a) => a.reduce((s, v) => s + v, 0) / (a.length || 1), sd = (a) => Math.sqrt(mean(a.map((v) => (v - mean(a)) ** 2))) || 1;
     const mx = mean(pts.map((p) => p.x)), my = mean(pts.map((p) => p.y)), sx = sd(pts.map((p) => p.x)), sy = sd(pts.map((p) => p.y));
-    const order = [...pts].sort((a, b) => Math.hypot((b.x - mx) / sx, (b.y - my) / sy) - Math.hypot((a.x - mx) / sx, (a.y - my) / sy));
+    const marked = (p) => (opts.mark && p.label === opts.mark ? 1 : 0); // a point the visitor asked to highlight is always labelled
+    const order = [...pts].sort((a, b) => marked(b) - marked(a) || Math.hypot((b.x - mx) / sx, (b.y - my) / sy) - Math.hypot((a.x - mx) / sx, (a.y - my) / sy));
     const draw = () => {
       const W = Math.max(240, holder.clientWidth || 320), H = opts.height || (W < 480 ? 260 : 320);
       const xt = LM.niceTicks(Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x)), W < 480 ? 4 : 6), yt = LM.niceTicks(Math.min(...pts.map((p) => p.y)), Math.max(...pts.map((p) => p.y)), 5);
@@ -118,7 +119,7 @@
         const xa = Math.min(...pts.map((p) => p.x)), xb = Math.max(...pts.map((p) => p.x)), ya = a + b * xa, yb = a + b * xb;
         if (ya >= y0 && ya <= y1 && yb >= y0 && yb <= y1) svg.append(sv("line", { class: "ref", x1: X(xa), x2: X(xb), y1: Y(ya), y2: Y(yb) }));
       }
-      pts.forEach((p) => svg.append(sv("circle", { class: "pt", r: 5, cx: X(p.x), cy: Y(p.y) })));
+      [...pts].sort((a, b) => marked(a) - marked(b)).forEach((p) => svg.append(sv("circle", { class: "pt" + (marked(p) ? " mark" : ""), r: marked(p) ? 7 : 5, cx: X(p.x), cy: Y(p.y) })));
       const placed = [];
       order.slice(0, opts.labelN ?? 4).forEach((p) => {
         if (!p.label) return;
