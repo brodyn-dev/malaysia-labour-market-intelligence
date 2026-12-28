@@ -2,6 +2,95 @@
 
 Older log entries moved from PROGRESS.md.
 
+## 2026-12-22 (sambungan 21) — Poster kongsi: setiap kotak faham sendiri
+
+- Aduan user: orang luar tak faham ("unemployed, against 3.0%" tanpa nama tempat, "you", baris jawapan terpotong, kotak kosong).
+- Setiap kotak ada tajuk + ayat lengkap suara "saya" (`_viz.post`), jawapan dibalut 2 baris, 1-2 kotak sokongan jadi baris penuh dengan bar perbandingan (amaun yang ditaip tidak dicetak). Versi aplikasi 5 -> 6.
+- Diuji: poster lima mod dijana dalam pelayar (EN). Poster BM selepas perubahan ini belum dilihat.
+
+## 2026-12-22 (sambungan 20) — Kongsi keputusan sebagai gambar (gaya Wrapped)
+
+- Permintaan user: ganti "Save as PDF" dengan "Share your result" sebagai gambar cantik untuk media sosial.
+- Slaid ringkasan kini papar poster 9:16 (1080x1920, canvas dalam pelayar), butang Share (Web Share, fallback simpan) dan Save picture. Butang PDF pada slaid dibuang (butang cetak di atas masih ada). Versi aplikasi 4 -> 5.
+- Privasi: jumlah RM yang ditaip tidak ditulis pada gambar (peratus perbandingan masih ada). Negeri/umur/sijil/industri ditulis.
+- Diuji pada emulasi fon (EN dan BM). Belum diuji: helaian share pada telefon sebenar (iOS/Android), butang simpan.
+
+## 2026-12-22 (sambungan 19) — Kad keputusan lebih personal
+
+- Aduan user: sesetengah kad sekadar papar data. Punca tambahan: ayat penerangan tersembunyi dalam "Notes".
+- Setiap kad kini ada ayat nampak (`_you`, `.sl-you`) yang baca angka balik pada jawapan pengguna: tahap seterusnya dalam RM, beza sebulan/setahun, "1 daripada N". Semua dikira dari data; bukan nasihat. Versi aplikasi 3 -> 4.
+- Diuji pada emulasi fon untuk 5 mod (EN); BM belum dilihat dalam pelayar. Semakan statik audit lulus; audit pelayar/PDF masih gagal pada mesin ni (isu sedia ada).
+
+## 2026-12-22 (sambungan 18) — Overview: kotak "Read this first" bercantum dengan kotak atas
+
+- Punca: kad `details.limits` diletak terus selepas grid carta, jarak 0. Peraturan `.grid + .card` ditambah dalam `site/style.css`. Versi aplikasi 2 -> 3.
+- Diuji dalam pelayar: jarak 24px pada lebar tablet (846px).
+
+## 2026-12-22 (sambungan 17) — "Di mana kedudukan saya?": buang auto-scroll pada fon
+
+- Aduan user: baru isi gaji, halaman dah scroll ke bawah; nak isi kotak pilihan kena scroll naik semula.
+- Ditukar: tiada lagi scroll automatik. Butang "Show my result / Tunjukkan keputusan saya" di hujung borang (fon sahaja, muncul bila dah ada keputusan); pengguna tekan bila selesai isi. Versi aplikasi 1 -> 2.
+- Diuji: emulasi fon 375px dalam pelayar. Belum diuji: telefon sebenar.
+- `audit.py --quick`: semakan statik lulus, tapi audit pelayar dan cetak PDF gagal pada mesin ni ("page did not finish"), sama juga tanpa perubahan ini. Punca belum disiasat.
+
+## 2026-12-22 (sambungan 16) — Audit terjemahan Bahasa Melayu
+
+- Sebab: user tegur BM macam Google Translate ("Perisikan" = intelligence, "Tempat orang bekerja"). Semak 1014 pasangan EN/BM dan banding dengan wording rasmi DOSM (Laporan Tenaga Buruh Apr 2025, Sorotan Pasaran Buruh ST1 2026, halaman OpenDOSM kemiskinan/ketaksamaan).
+- Ditukar (ikut DOSM): Tinjauan -> Survei, establisymen -> pertubuhan, TRU/SRU -> guna tenaga tidak penuh berkaitan masa/kemahiran, "Pekerja sendiri" -> Bekerja sendiri, Hardcore -> Tegar, Ketaksamaan -> Ketidaksamarataan, output setiap pekerja -> produktiviti setiap pekerja, kilang -> pembuatan, Pampasan pekerja, Imbangan perdagangan.
+- Pilihan penulis (tiada sumber disemak): Perisikan -> Analisis (tajuk), nyahflasi -> dilaraskan mengikut harga, sepersepuluh -> desil, "Tempat orang bekerja" -> Pekerjaan mengikut sektor. Dicatat dalam `docs/glossary-ms.md`.
+- Dikekalkan: "Median" (DOSM laporan buruh guna), "Kaveat" (DOSM guna), nama langkah "Install app / Add to Home screen" (nama UI pelayar).
+- Audit penuh CLEAN; semua halaman BM disemak teks tiada istilah lama. EN tidak berubah. Belum disemak oleh penutur asli / pegawai DOSM; sebahagian istilah (desil, imbangan) bergantung pada pengetahuan am, bukan carian.
+
+## 2026-12-22 (sambungan 15) — Nota pasang PWA, menu More jelas, slaid telefon padat
+
+- Nota pasang: kad "Install it on your phone" di halaman About (langkah Android, iPhone, komputer) dan butang "Install now" bila pelayar Chromium menawarkan `beforeinstallprompt`; pautan "Install as an app" di footer. Sebelum ini tiada nota langsung.
+- Menu More: tajuk kategori kini label senyap dengan garis (bukan butang), halaman ialah jubin berbingkai dengan anak panah. Rujukan: NN/g (pautan menu mesti jelas berbeza daripada latar; objek klik perlu petunjuk klik) dan Baymard (tajuk statik melanggar jangkaan, tapi kita memilih label senyap kerana tajuk memang tidak ada halaman sendiri). Hasil carian tidak merujuk artikel NN/g khusus, jadi ini penilaian.
+- Where do I stand pada telefon: slaid dipadatkan (nombor 3.25rem, waffle di sisi nombor pada >=24rem, pautan Full chart/Notes sebaris), bar Back/Next melekat di atas tab bar dengan Next berisi warna, skrol automatik ke keputusan bila keputusan pertama muncul, dan slaid baharu dibawa ke atas bila ditekan Next. Rujukan: Salt (bar butang tetap di bawah), Visa (kedudukan Back/Next boleh dijangka), Oracle (butang lebih baik daripada swipe). Tiada sumber untuk kedominanan butang; itu penilaian.
+- Pada <26rem kaunter "1 of 4" disembunyikan secara visual (dibaca skrin pembaca); bar kemajuan menunjukkan kedudukan.
+- Audit penuh CLEAN. Dilihat pada 390 px sahaja; belum diuji pada telefon sebenar atau mod gelap.
+
+## 2026-12-22 (sambungan 14) — Menu More berkumpulan, KPI atas carta, donut tengah, kontras kad
+
+- Lembaran "More" (telefon) kini berkumpulan seperti sidebar (Start, Work and pay, Cost of living, Places, Economy and people, Data).
+- Tile angka kini sentiasa di atas carta hero pada semua lebar (sebelum ini hanya >=80rem), dua sebaris pada telefon; nilai tile dikecilkan pada <60rem supaya tidak melimpah.
+- Donut dan legendanya ditengahkan.
+- Kontras kad mod cerah: latar halaman `#f1f2f4` ke `#e4e7ec`, kad ada garis 1px (`--color-edge`) dan bayang lembut (`--shadow-card`); mod gelap dan cetak tanpa bayang. Rujukan: WCAG 1.4.11 (sempadan komponen bukan interaktif tidak diwajibkan 3:1, dan sempadan yang bukan satu-satunya petunjuk tidak diukur); nisbah 3:1 antara kad putih dan latar tidak dicapai dan tidak diwajibkan, jadi ini penilaian reka bentuk. Audit penuh CLEAN.
+- Dilihat pada 390 dan 1920 px (cerah). Mod gelap dengan kad baharu belum dilihat.
+
+## 2026-12-22 (sambungan 13) — Default EN + cerah, skrin pertama baharu, header besar, tab bar telefon
+
+- Default: bahasa Inggeris dan tema cerah sehingga pelawat pilih (disimpan seperti dulu). Auto-pilih BM/gelap ikut peranti dibuang.
+- Skrin pertama Overview: tajuk kini menerangkan laman ("Malaysia's jobs, pay and prices, in official numbers") + satu ayat sumber/tarikh, kemudian CTA, kemudian empat tile (pengangguran, bekerja, gaji median, harga pengguna), kemudian carta. Sebelum ini tajuk ialah satu statistik ("Unemployment is 3.0%") yang tidak menerangkan laman. Rujukan online: panduan dashboard (headline KPI dahulu, peraturan lima saat, perbandingan lebih berguna daripada nombor kosong); tiada sumber khusus untuk portal statistik awam, jadi pilihan ini penilaian, bukan bukti.
+- Header: nama jenama `--text-xl` tebal 600, subtajuk `--text-sm`.
+- Telefon: butang "Menu" menurun diganti bar tab bawah (Overview, Compare, Jobs, Pay, More). "More" buka senarai penuh halaman sebagai lembaran di atas bar. Rujukan: NN/g (navigasi tersembunyi kurang ditemui daripada yang kelihatan; label teks lebih baik daripada ikon sahaja), Smashing (maksimum lima tab). Tiada kajian NN/g yang membandingkan terus bar bawah lawan hamburger, jadi ini juga penilaian. Butang cetak header disembunyikan pada telefon.
+- Audit penuh CLEAN. Belum diuji pada telefon sebenar; dilihat pada 390 dan 1920 px sahaja.
+
+## 2026-12-22 (sambungan 12) — Nama dibuang dari sejarah, repo dijadikan public
+
+- Atas arahan user: nama pengarang komit ditukar kepada `brodyn-dev` (semua 82 komit) dengan `git filter-branch`; pokok fail kekal sama (hash tree sama sebelum dan selepas). Sandaran cermin sebelum tulis semula disimpan di luar repo (folder sementara sesi). Push `--force-with-lease` terhadap SHA lama yang dijangka. SHA lama masih mungkin boleh dicapai di GitHub seketika melalui SHA langsung sehingga GitHub membersihkannya.
+- Audit: `must_stay_private_repo` ditukar kepada False kerana repo kini public.
+- URL: pilihan `labour-market-my` (belum ditukar di Vercel; perlu dibuat dalam papan pemuka, jangan simpan token dalam sesi).
+
+## 2026-12-22 (sambungan 11) — Butang PDF ikon, footer baharu, PWA, imbasan sebelum public
+
+- Butang `Save PDF` di header kini ikon pencetak (aria-label dan title kekal). Footer disusun semula: tiga lajur (jenama, Teroka, Data) dan satu baris penafian, dalam bekas 80rem di tengah.
+- PWA: `manifest.webmanifest`, ikon PNG (dilukis `analysis/make_icons.py`, perlu PyMuPDF, output di-commit), `sw.js` (rangkaian dahulu, cache hanya untuk luar talian; `data*.js` dan `checks.js` TIDAK pernah di-cache, ikut peraturan projek), CSP tambah `manifest-src` dan `worker-src`, `?v=1` pada aset (audit minta serasi dengan `VERSION` dalam sw.js). Luar talian: shell terbuka tetapi paparan angka memberi mesej "tidak dapat dimuatkan". Belum diuji pada telefon sebenar (pemasangan Android/iOS).
+- Imbasan sebelum public: 209 fail dijejak, 81 komit, satu pengarang. Tiada emel peribadi, laluan mesin, token atau fail .env dalam fail dan sejarah (corak gmail/hafiz/C:\Users/ghp_/github_pat/password dicari). Fail Power BI: metadata pptx hanya "Power BI" (lastModifiedBy "Brian Butler" ialah lalai templat), PDF "PDFium", tiada laluan/emel dalam bahagian pbix yang tidak termampat; model data pbix termampat jadi tidak dapat dibaca penuh. Tangkapan skrin dilihat: tiada maklumat peribadi. **Satu perkara:** nama sebenar pemilik ada sebagai nama pengarang komit (emel noreply sahaja).
+- Audit penuh CLEAN.
+
+## 2026-12-22 (sambungan 10) — Halaman About and method (kepercayaan dan akauntabiliti)
+
+- User: pelawat perlu nampak untuk apa laman ini, sumber, kekinian, pembuat, kaedah dan saluran hubungan. Halaman baharu `#/about` (kumpulan Data): tujuan, sumber DOSM, data terkini (dari `meta`, bukan ditaip), bilangan semakan, kaedah 4 langkah, perkara berhati-hati, pembuat (jenama BRODYN sahaja, keputusan user), lesen. Pautan di footer.
+- Saluran hubungan: user pilih GitHub Issues, tetapi repo masih PRIVATE, jadi pautan tidak dipaparkan (`CONTACT_URL` kosong dalam views.js; baris hubungan disembunyikan, bukan pautan rosak). Perlu keputusan: jadikan repo public atau sediakan saluran lain.
+- URL kekal vercel.app (keputusan user). Audit menangkap angka versi lesen dan pautan luar; lesen kini pemalar, sumber ditulis sebagai teks.
+
+## 2026-12-22 (sambungan 9) — Wrapped #/me direka semula: nombor besar + visual, poster ringkasan
+
+- User: slaid nampak bland, teks terlalu banyak. Kini setiap keputusan ada spesifikasi visual (`card._viz`): `rank` (nombor besar + waffle 100 petak), `vs` (nombor besar +/-% atau kadar + dua bar tebal, carta baharu `LM.versus`), `keep` (nombor besar + carta sedia ada). Teks penuh, nota dan carta asal dilipat di bawah "Notes"/"Full chart". `card()` kini menyimpan `_parts` (title, desc, body, note).
+- Slaid ringkasan = poster: pil jawapan, tile nombor besar (tile pertama sangat besar dengan meter), satu baris penafian, butang Save as PDF. PDF: halaman 1 ringkasan, lampiran penuh selepas itu.
+- Pelajaran: kelas `.chip` sudah dipakai pil mod (radio); kelas baharu langgar kelas lama (nama diubah `.ans`). Audit menangkap nombor ditaip dalam literal viewBox.
+- Audit penuh CLEAN, sloplint dijalankan. Dilihat: mod Pay (cerah, 1920 px). Mod lain (household, seek, grad, self), telefon dan mod gelap slaid baharu belum dilihat.
+
 ## 2026-12-22 (sambungan 8) — Kotak pilihan #/me terbuka secara lalai
 
 - User: orang tak tekan "Compare with more (optional)". Kini `details.more` dalam borang #/me sentiasa terbuka (tajuk "Add more to compare (optional)"), dan slaid ringkasan beri petunjuk bila hanya satu perbandingan. Audit penuh CLEAN. Dilihat pada telefon-lebar mod gelap sahaja; kesan pada kadar isian tidak boleh diukur (tiada analitik).

@@ -16,6 +16,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 ## 3. Arahan lazim
 
 - Bina data: `python analysis/build_data.py` (`--offline` guna `data/raw/`)
+- Jana semula halaman (selepas bina data atau ubah laman): `python analysis/make_pages.py`
 - Audit statik: `python -I analysis/audit.py --static` (audit penuh jalan di GitHub CI)
 - Preview: konfigurasi "site" dalam `.claude/launch.json` (`analysis/serve.py 8765`)
 
