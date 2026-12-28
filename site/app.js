@@ -283,7 +283,7 @@
   // draw after attach and on resize
   const pending = new Set();
   // A chart replaced by a filter is dropped here instead of being redrawn off the page.
-  const ro = new ResizeObserver(() => { requestAnimationFrame(() => pending.forEach((f) => (f.el.isConnected ? f() : pending.delete(f)))); });
+  const ro = new ResizeObserver(() => { requestAnimationFrame(() => pending.forEach((f) => { if (!f.el.isConnected) pending.delete(f); else if (f.el.clientWidth) f(); })); });
   LM.afterMount = (el, draw) => {
     draw.el = el;
     pending.add(draw);

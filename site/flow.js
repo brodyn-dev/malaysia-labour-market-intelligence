@@ -51,13 +51,30 @@
     h("div", { class: "asks-g" }, LM.groups.filter((g) => g.id !== "start" && g.id !== "data").map((g) => h("div", { class: "asks-c" }, h("h3", {}, LM.t(g.en, g.ms)),
       LM.routes.filter((r) => r.g === g.id && ASKS[r.id]).map((r) => go(r.id, say(ASKS[r.id]), LM.t(r.en, r.ms)))))));
 
+  // Groups the visitor opened stay open when the page is redrawn (language, theme) or visited again.
+  const opened = new Set();
+  /** Fold a long page into its groups. The charts are drawn first, so numbering, links and printing work the same as on other pages. */
+  function fold(main, route) {
+    const groups = [...main.querySelectorAll("details.grp")];
+    if (!groups.length) return;
+    const wanted = location.hash.slice(1), all = h("button", { type: "button", class: "tool" });
+    const label = () => { all.textContent = groups.every((g) => g.open) ? LM.t("Close all sections", "Tutup semua bahagian") : LM.t("Open all sections", "Buka semua bahagian"); };
+    groups.forEach((g) => {
+      const key = route.id + "#" + g.id;
+      g.open = opened.has(key) || (wanted !== "" && (g.id === wanted || [...g.querySelectorAll("section.card")].some((c) => c.id === wanted)));
+      g.addEventListener("toggle", () => { if (g.open) opened.add(key); else opened.delete(key); label(); });
+    });
+    all.addEventListener("click", () => { const open = !groups.every((g) => g.open); groups.forEach((g) => { g.open = open; }); label(); });
+    label();
+    groups[0].before(h("div", { class: "grp-bar" }, all));
+  }
   let watch = null;
   function onThisPage(main) {
-    const cards = [...main.querySelectorAll("section.card, .hero-chart")].filter((c) => c.querySelector("h2"));
+    const cards = [...main.querySelectorAll("section.card, .hero-chart, .grp")].filter((c) => c.querySelector("h2") && !c.parentElement.closest(".grp"));
     const few = 5, start = main.querySelector(".hero, .grid");
     if (cards.length < few || !start) return;
     cards.forEach((c, i) => { if (!c.id) c.id = "s" + (i + 1); });
-    const links = cards.map((c) => h("a", { href: "#" + c.id }, c.querySelector("h2").textContent));
+    const links = cards.map((c) => h("a", { href: "#" + c.id, onclick: () => { if (c.matches(".grp")) c.open = true; } }, c.querySelector("h2").textContent));
     const row = h("div", { class: "toc-r" }, links);
     start.before(h("nav", { class: "toc", "aria-label": LM.t("On this page", "Dalam halaman ini") }, h("span", { class: "toc-h" }, LM.t("On this page", "Dalam halaman ini")), row));
     const mark = (card) => links.forEach((a, i) => {
@@ -77,6 +94,7 @@
   }
   LM.flow = function (main, route) {
     if (watch) { watch.disconnect(); watch = null; }
+    fold(main, route);
     if (route.id !== "overview" && route.id !== "me") onThisPage(main);
     readNext(main, route);
   };

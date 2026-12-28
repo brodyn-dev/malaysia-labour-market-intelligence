@@ -146,7 +146,7 @@
       const lead = card.querySelector(".note.lead");
       card.append(bar(card, { title, sub: lead ? lead.textContent.trim() : "", url: `${new URL(LM.href(route.id), location.href).href.split("#")[0]}#${card.id}` }));
     });
-    const wanted = location.hash.slice(1), target = wanted && cards.find((c) => c.id === wanted);
+    const wanted = location.hash.slice(1), target = wanted && (cards.find((c) => c.id === wanted) || [...main.querySelectorAll(".grp")].find((g) => g.id === wanted));
     if (target && LM.toCard) setTimeout(() => target.scrollIntoView({ block: "start" }), 0);
     LM.toCard = false;
   };

@@ -45,6 +45,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 - Setiap carta mesti ada `title` lengkap (metrik, kumpulan, unit; "Malaysian citizens" untuk gaji formal): ayat penerangan dibina daripadanya dan disalin tanpa konteks kad. Siri dengan putus siri mesti guna `breakYear`.
 - Korelasi dalam teks mesti datang dengan julat 95% dan semakan "tanpa satu titik" (`corr_row`, `trust`); jangan tulis "cenderung" jika satu negeri yang membentuk corak. Pecahan punca mesti berjumlah tepat (A33) dan tidak disebut sebagai bukti sebab.
 - Kaveat di halaman topik datang daripada `CAUTIONS` (`views.js`), bahasa mudah EN dan BM; jangan papar teks semakan (`checks.csv`) terus kepada pembaca. Halaman yang digabung/dibuang mesti dialihkan (`vercel.json` + `MOVED` dalam `app.js`).
+- Halaman panjang (lebih 10 kad): bungkus kad dalam `group()` (`views.js`), carta utama kekal di luar. Jangan ubah urutan kad: nombor carta dan pautan kongsi `#c9` ikut urutan.
 - Halaman baharu: tambah soalan dalam `ASKS` dan pautan berkaitan dalam `NEXT` (`flow.js`); kalau tidak, dia tiada dalam aliran laman.
 - Ubah UI: audit penuh (`python -I analysis/audit.py`) mesti bersih sebelum push, bukan `--static` sahaja.
 - Gambar kongsi (canvas): fon berbeza ikut peranti, jadi teks panjang mesti mengecil sampai muat (`fitLines` dalam `views.js`), jangan dipotong. Uji dengan fon lebar.
