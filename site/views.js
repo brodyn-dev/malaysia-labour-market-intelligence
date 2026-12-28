@@ -494,7 +494,7 @@
   // ------------------------------------------------------------------ where do I stand: a personal comparison.
   // It runs only in the browser: what the visitor types is never sent, saved or put in the address. The state below lives in memory only,
   // so switching language keeps the answers but leaving the page forgets them.
-  const me = { mode: "pay", pay: "", state: "", age: "", cert: "", industry: "", hh: "", hhState: "", hhDistrict: "", skTime: "", sector: "", thenPay: "", thenYear: "", skAge: "", skState: "", skDistrict: "", grCert: "", grAge: "", grState: "", sfGroup: "" };
+  const me = { mode: "pay", pay: "", state: "", age: "", cert: "", industry: "", hh: "", hhState: "", hhDistrict: "", skTime: "", sector: "", thenPay: "", thenYear: "", skAge: "", skState: "", skDistrict: "", grCert: "", grAge: "", grState: "", sfGroup: "", target: "" };
   const SVGNS = "http://www.w3.org/2000/svg";
   const svgEl = (tag, attrs, ...kids) => {
     const e = document.createElementNS(SVGNS, tag);
@@ -585,18 +585,51 @@
       post: [t("My pay after prices", "Gaji saya selepas inflasi"), t(`change in what my pay can buy since ${pi.year}`, `perubahan kuasa beli gaji saya berbanding ${pi.year}`)] };
     return c;
   };
+  // The same old pay restated at today's food prices: how much food a month of pay buys, then and now.
+  const meFood = (now, then, pi) => {
+    const need = then * pi.food_factor, d = (now / need - 1) * 100, dAway = pi.away_factor ? (now / (then * pi.away_factor) - 1) * 100 : null, month = LM.dstr(pi.latest, "m"), rose = (f) => n((f - 1) * 100, 1);
+    const tone = (x) => (Math.abs(x) < 2 ? "flat" : x > 0 ? "up" : "down"), amount = (x) => ({ flat: t("about as much", "lebih kurang sama banyak"), up: t(`about ${n(Math.abs(x), 0)}% more`, `kira-kira ${n(Math.abs(x), 0)}% lebih banyak`), down: t(`about ${n(Math.abs(x), 0)}% less`, `kira-kira ${n(Math.abs(x), 0)}% kurang`) }[tone(x)]);
+    const title = t("Your pay against food prices", "Gaji anda berbanding harga makanan"), ref = t(`Your ${pi.year} pay at today's food prices`, `Gaji ${pi.year} anda pada harga makanan kini`);
+    const bars = [{ label: `${t("You now", "Anda sekarang")} (RM)`, value: now }, { label: `${ref} (RM)`, value: need }];
+    if (dAway != null) bars.push({ label: t("At today's eating-out prices (RM)", "Pada harga makan di luar kini (RM)"), value: then * pi.away_factor });
+    const c = card(title, t(`From the ${pi.year} average to ${month}, food prices rose ${rose(pi.food_factor)}%${dAway == null ? "" : `, eating out ${rose(pi.away_factor)}%`} and all prices ${rose(pi.factor)}%.`, `Dari purata ${pi.year} hingga ${month}, harga makanan naik ${rose(pi.food_factor)}%${dAway == null ? "" : `, makan di luar ${rose(pi.away_factor)}%`} dan semua harga ${rose(pi.factor)}%.`),
+      LM.bars(bars, { fmt: (x) => n(x, 0), title }),
+      t("Uses DOSM's national food and beverages price index. It asks how much food a month of pay could buy, not how much you spend on food.", "Menggunakan indeks harga makanan dan minuman nasional DOSM. Ia mengira berapa banyak makanan yang boleh dibeli dengan gaji sebulan, bukan perbelanjaan makanan anda."));
+    c._you = t(`A month of your pay buys ${amount(d)} food ${tone(d) === "flat" ? "as" : "than"} in ${pi.year}.`, `Gaji sebulan anda membeli makanan ${amount(d)} berbanding ${pi.year}.`)
+      + (dAway == null ? "" : t(` Counting eating out only: ${amount(dAway)}.`, ` Jika dikira makan di luar sahaja: ${amount(dAway)}.`));
+    c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: now }, b: { label: ref, value: need }, refShort: String(pi.year), secret: true, fmt: rm, tone: tone(d), gap: d, growth: true, row: title,
+      big: tone(d) === "flat" ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "\u2212"}${n(Math.abs(d), 0)}%`, cap: t(`food your pay can buy since ${pi.year}`, `makanan yang mampu dibeli sejak ${pi.year}`),
+      post: [t("My pay against food prices", "Gaji saya berbanding harga makanan"), t(`change in the food my pay can buy since ${pi.year}`, `perubahan makanan yang mampu dibeli sejak ${pi.year}`)] };
+    return c;
+  };
   const unempSpec = (la, va, lb, vb) => ({ kind: "vs", a: { label: la, value: va }, b: { label: lb, value: vb }, fmt: (x) => n(x, 1) + "%", tone: va > vb ? "down" : va < vb ? "up" : "flat", big: `${n(va, 1)}%`, cap: t(`unemployed, against ${n(vb, 1)}% for ${lb}`, `menganggur, berbanding ${n(vb, 1)}% bagi ${lb}`),
     post: [t(`Unemployment: ${la}`, `Pengangguran: ${la}`), t(`of the labour force is out of work (${lb}: ${n(vb, 1)}%)`, `tenaga buruh tidak bekerja (${lb}: ${n(vb, 1)}%)`)] });
 
   // Each result carries one visible line (_you) that reads the figure back against the visitor's own answers.
   const oneIn = (pct) => Math.max(1, Math.round(100 / pct));
-  const youLine = (c) => (c._you ? h("p", { class: "sl-you" }, c._you) : "");
+  const youLine = (c) => (c._goal ? c._goal() : c._you ? h("p", { class: "sl-you" }, c._you) : "");
   // The next published point above an amount: what "one step up" means in ringgit.
   const nextStep = (knots, x) => knots.find((k) => k.x > x);
   const stepLine = (knots, x, who) => {
     const up = nextStep(knots, x);
     if (!up) return t(`You are above the highest point DOSM publishes here, so there is no next step to show.`, `Anda melebihi titik tertinggi yang diterbitkan DOSM di sini, jadi tiada tahap seterusnya untuk ditunjukkan.`);
     return t(`Next step up: about ${rm(up.x)} a month would put you above ${n(up.c, 0)}% of ${who}, ${rm(up.x - x)} more than now.`, `Tahap seterusnya: kira-kira ${rm(up.x)} sebulan akan meletakkan anda di atas ${n(up.c, 0)}% ${who}, ${rm(up.x - x)} lebih daripada sekarang.`);
+  };
+
+  // "What would it take?": pick one of DOSM's published points above the pay typed in. The choice stays while other boxes change.
+  // Shown in more than one place, so a change in one updates the others. It restates today's table; it does not forecast pay.
+  const meTarget = (points, x, who, when) => {
+    const above = points.filter((k) => k.x > x), all = [];
+    if (!above.length) return null;
+    const pick = () => above.find((k) => String(k.c) === me.target) || above[0];
+    const show = () => { const k = pick(); all.forEach((o) => { o.sel.value = String(k.c); o.line.textContent = t(`${rm(k.x)} a month: ${rm(k.x - x)} more than now, a rise of ${n((k.x / x - 1) * 100, 1)}%.`, `${rm(k.x)} sebulan: ${rm(k.x - x)} lebih daripada sekarang, kenaikan ${n((k.x / x - 1) * 100, 1)}%.`); }); };
+    return () => {
+      const sel = h("select", { onchange: (e) => { me.target = e.target.value; show(); } }, above.map((k) => h("option", { value: String(k.c) }, `${n(k.c, 0)}%`))), line = h("strong", { role: "status" });
+      all.push({ sel, line });
+      const box = h("div", { class: "sl-you goal" }, h("label", {}, h("span", {}, t("Pay needed to earn more than", "Gaji untuk melebihi")), sel, h("span", {}, t(`of ${who}`, who))), line, h("small", {}, t(`Published figures for ${when}, not a forecast. They change as pay changes.`, `Angka terbitan bagi ${when}, bukan ramalan. Ia berubah apabila gaji berubah.`)));
+      show();
+      return box;
+    };
   };
 
   // Results as a short story: one result per slide, led by a big number and a picture, then a snapshot poster to save as a PDF.
@@ -657,7 +690,7 @@
     const said = answers.join("  \u00b7  "), saidSize = fitLines(said, 936, 26, 500, 2);
     wrap(said, 72, 310, 936, Math.round(saidSize * 1.4), 2);
 
-    const [hero, ...others] = specs.slice(0, 7), count = others.length;
+    const [hero, ...others] = specs.slice(0, 8), count = others.length;
     const first = 385, bottom = 1720, gap = 28;
     const rowH = count ? Math.min(190, Math.floor((bottom - first - 500 - gap - 32) / count)) : 0, listH = count ? rowH * count + 32 : 0;
     const heroH = count ? Math.min(820, bottom - first - gap - listH) : 900;
@@ -690,11 +723,12 @@
         if (i) { g.fillStyle = line; g.fillRect(110, y, 860, 2); }
         box(92, centre - 30, 6, 60, 3, toneOf(sp));
         g.textAlign = "left";
-        font(25, 500);
-        const sub = Math.min(lines(sp.post[1], 560).length, 2), block = 36 + sub * 31;
+        // Many results make short rows: then the small line gets one row, made smaller until it fits.
+        const room = rowH < 130 ? 1 : 2, subSize = fitLines(sp.post[1], 560, 25, 500, room);
+        const sub = Math.min(lines(sp.post[1], 560).length, room), block = 36 + sub * 31;
         const ty = centre - block / 2 + 26;
-        g.fillStyle = white; font(32, 700); wrap(sp.post[0], 122, ty, 560, 36, 1);
-        g.fillStyle = muted; font(25, 500); wrap(sp.post[1], 122, ty + 36, 560, 31, 2);
+        g.fillStyle = white; fitLines(sp.post[0], 560, 32, 700, 1); wrap(sp.post[0], 122, ty, 560, 36, 1);
+        g.fillStyle = muted; font(subSize, 500); wrap(sp.post[1], 122, ty + 36, 560, 31, room);
         g.textAlign = "right"; g.fillStyle = toneOf(sp); fit(sp.big, 970, centre + 22, 260, 62);
       });
       g.textAlign = "left";
@@ -705,7 +739,7 @@
     return cv;
   }
   function meShare(specs, answers, when) {
-    const img = h("img", { class: "share-img", width: "1080", height: "1920", alt: t("Your result as a picture: ", "Keputusan anda sebagai gambar: ") + specs.slice(0, 7).map((sp) => `${sp.post[0]}: ${sp.big} ${sp.post[1]}`).join("; ") + (specs[0]?.asOf ? `. ${specs[0].asOf}` : "") });
+    const img = h("img", { class: "share-img", width: "1080", height: "1920", alt: t("Your result as a picture: ", "Keputusan anda sebagai gambar: ") + specs.slice(0, 8).map((sp) => `${sp.post[0]}: ${sp.big} ${sp.post[1]}`).join("; ") + (specs[0]?.asOf ? `. ${specs[0].asOf}` : "") });
     const note = h("p", { class: "sum-d", role: "status" }, t("The amount you typed is not written on the picture, but it does show how you compare.", "Jumlah yang anda taip tidak ditulis pada gambar, tetapi kedudukan anda berbanding orang lain tetap kelihatan."));
     let file, url;
     const save = () => { if (!url) return; const a = h("a", { href: url, download: "where-do-i-stand.png" }); document.body.append(a); a.click(); a.remove(); };
@@ -737,8 +771,7 @@
       if (up && down) out.push(t("Both can be true at once, because each line compares you with a different group.", "Kedua-duanya boleh betul serentak, kerana setiap baris membandingkan anda dengan kumpulan berbeza."));
     }
     if (ranks.length && (!groups.length || groups[0].house)) out.unshift(...ranks.map((sp) => `${sp.big} ${sp.cap}.`));
-    const grew = cards.find((c) => c._viz && c._viz.growth);
-    if (grew) out.push(grew._you);
+    cards.filter((c) => c._viz && c._viz.growth).forEach((c) => out.push(c._you));
     return out.length ? out.join(" ") : cards[0]._you || "";
   }
   function meGlance(cards, jump) {
@@ -754,6 +787,7 @@
     return h("section", { class: "card slide glance" },
       h("h2", { tabindex: "-1" }, jump ? t("All your results at a glance", "Semua keputusan anda sepintas lalu") : t("Example: what you will see", "Contoh: apa yang anda akan lihat")),
       h("p", { class: "gl-say" }, meVerdict(cards)),
+      jump && cards[0]._goal ? cards[0]._goal() : "",
       h("ul", { class: "gl" }, rows.map((r) => h("li", {}, jump ? h("button", { type: "button", class: "gl-row", onclick: () => jump(r.i) }, ...inside(r)) : h("div", { class: "gl-row" }, ...inside(r))))),
       gaps.length ? h("p", { class: "note" }, t("Bars to the right of the middle line are above the comparison, bars to the left are below it.", "Bar di kanan garis tengah melebihi perbandingan, bar di kiri di bawahnya.")) : "",
       srcs.length > 1 ? h("p", { class: "note" }, t(`The groups come from different sources (${andList(srcs)}), so do not add or average the lines.`, `Kumpulan datang daripada sumber berbeza (${andList(srcs)}), jadi jangan campur atau puratakan baris ini.`)) : "");
@@ -823,10 +857,11 @@
       post: [t("My pay", "Gaji saya"), t("of Malaysian citizens in formal-sector jobs earn less than me", "warganegara dalam sektor formal berpendapatan kurang daripada saya")] };
     out[0]._viz.asOf = t(`Pay position: DOSM data, ${when}.`, `Kedudukan gaji: data DOSM, ${when}.`);
     out[0]._you = stepLine(knots.filter((k) => k.kind === "percentile"), x, who);
+    out[0]._goal = meTarget(knots.filter((k) => k.kind === "percentile"), x, who, when);
     const formal = t(`formal-sector pay, ${when}`, `gaji sektor formal, ${when}`);
     out[0]._viz.src = formal;
     const then = meNum(q.thenPay), pi = q.thenYear && LM.rows("an_me_price_index").find((r) => String(r.year) === q.thenYear);
-    if (then > 0 && then <= 1e6 && pi) out.push(meGrowth(x, then, pi));
+    if (then > 0 && then <= 1e6 && pi) { out.push(meGrowth(x, then, pi)); if (pi.food_factor) out.push(meFood(x, then, pi)); }
     if (q.sector && q.age) {
       const r0 = LM.rows("an_formal_sector_age").find((r) => r.sector === q.sector && r.age === q.age);
       if (r0) out.push(inGlance(meCompare(t("Same age, same sector", "Umur sama, sektor sama"),
@@ -1164,7 +1199,7 @@
         field("me-sector", t("Sector", "Sektor"), t("Needs an age group too: compares people of your age in the same sector.", "Perlukan kumpulan umur juga: membandingkan orang seumur anda dalam sektor sama."), sel("me-sector", me.sector, [...new Set(LM.rows("an_formal_sector_age").map((r) => r.sector))].map((s) => [s, sectorName(s)]), (val) => { me.sector = val; })),
         duo(field("me-then-pay", t("Old monthly pay (RM)", "Gaji bulanan lama (RM)"), "", money("me-then-pay", "thenPay")),
           field("me-then-year", t("In which year?", "Pada tahun berapa?"), "", sel("me-then-year", me.thenYear, LM.rows("an_me_price_index").map((r) => [String(r.year), String(r.year)]).reverse(), (val) => { me.thenYear = val; }, t("Choose", "Pilih")))),
-        h("p", { class: "note hint" }, t("Old pay shows whether your pay kept up with prices.", "Gaji lama menunjukkan sama ada gaji anda seiring dengan kenaikan harga."))));
+        h("p", { class: "note hint" }, t("Old pay shows whether your pay kept up with prices, and with food prices.", "Gaji lama menunjukkan sama ada gaji anda seiring dengan kenaikan harga, termasuk harga makanan."))));
     const hhFields = h("div", {},
       field("me-hh", t("Total monthly household income (RM)", "Jumlah pendapatan bulanan isi rumah (RM)"), t("Everyone together, not per person.", "Semua orang bersama, bukan per orang."), money("me-hh", "hh")),
       duo(

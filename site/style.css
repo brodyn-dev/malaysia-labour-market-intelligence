@@ -254,11 +254,15 @@ details.alt summary { font-size: var(--text-sm); }
 button.gl-row { cursor: pointer; border-radius: var(--radius-md, 12px); }
 button.gl-row:hover { background: var(--color-paper-3); }
 .gl-t strong { display: block; font-weight: 600; } .gl-t small { display: block; font-size: var(--text-sm); color: var(--color-muted); }
-.gl-n { font-size: var(--text-xl); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gl-n { max-width: 6.5rem; text-align: right; line-height: 1.2; font-size: var(--text-xl); font-weight: 600; font-variant-numeric: tabular-nums; }
 .gl-bar { grid-column: 1 / -1; width: 100%; height: 8px; border-radius: 4px; }
 .gl-bar .tr { fill: var(--color-rule); } .gl-bar .up { fill: var(--color-accent); } .gl-bar .mid { fill: var(--color-ink); }
 .gl-back { margin: var(--space-sm) 0 0; } .hero-slide > .gl-back { grid-column: 1 / -1; }
 .glance h2:focus, .slide h2:focus { outline: none; }
+.goal { display: grid; gap: var(--space-2xs); } .goal label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-xs); }
+.goal select { min-height: 2.25rem; padding: 0 var(--space-sm); font: inherit; font-weight: 600; color: var(--color-ink); background: var(--color-paper); border: 1px solid var(--color-muted); border-radius: var(--radius-pill); }
+.goal small { font-size: var(--text-sm); font-weight: 400; color: var(--color-muted); }
+.glance .goal { margin: 0 0 var(--space-md); }
 .example { border-style: dashed; min-height: 0; }
 .me-go { width: 100%; min-height: 3rem; border: 0; border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); font: inherit; font-weight: 600; cursor: pointer; }
 @media (min-width: 60rem) { .me-go { display: none; } }

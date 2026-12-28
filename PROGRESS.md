@@ -2,9 +2,9 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **34** (rumusan Where do I stand).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **35** (gaji lawan harga makanan, gaji sasaran).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
-- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 103 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
+- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 104 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
 
 ## Keputusan tetap
@@ -36,6 +36,12 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 35, gaji lawan harga makanan dan gaji sasaran
+- **Harga makanan (`meFood`):** gaji lama pada harga makanan kini, di sebelah harga semua barang. `an_me_price_index` dapat `food_factor` (sejak 2000) dan `away_factor` (makan di luar, sejak 2010); semakan A46.
+- **Gaji sasaran (`meTarget`):** pilih persentil 10-90 yang DOSM terbitkan, di atas gaji sekarang; ganti ayat "Next step up". HANYA titik terbitan, tiada anggaran antaranya, dan dilabel bukan ramalan. Di atas RM9,600 (persentil 90) tiada pilihan.
+- Gambar kongsi kini muat 8 keputusan; teks baris mengecil sampai muat.
+- Belum: telefon sebenar.
 
 ### 2026-12-28: Versi 34, rumusan dan borang pendek di Where do I stand
 - **Rumusan (`meGlance`, `meVerdict`):** slaid pertama bila ada 2+ keputusan: satu ayat kesimpulan, setiap perbandingan sebaris dengan bar kiri/kanan median, tekan baris untuk buka slaidnya. Tiada skor gabungan; amaran bila sumber berbeza (gaji formal lawan survei).

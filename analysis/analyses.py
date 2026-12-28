@@ -1343,14 +1343,26 @@ def formal_wages(t, tables, I, add):
                     "median_yoy_pct": r(pct(o["wages_median"], x["wages_median"]), 2) if o and o["wages_median"] else None})
     tables["an_formal_industry"] = ind
 
-    # What a ringgit of an earlier year buys now: latest monthly headline CPI over that year's average.
-    by_year = {}
-    for x in t["cpi_2d"]:
-        if x["division"] == "overall" and x["index"] is not None and x["date"][:4] >= "2000":
-            by_year.setdefault(x["date"][:4], []).append((x["date"], x["index"]))
-    latest_date, latest_index = max(max(v) for v in by_year.values())
-    tables["an_me_price_index"] = [{"year": int(y), "latest": latest_date, "factor": r(latest_index * len(v) / sum(i for _, i in v), 4)}
-                                   for y, v in sorted(by_year.items()) if len(v) == 12]
+    # What a ringgit of an earlier year buys now: latest monthly price index over that year's average, for all items, food, and food's three groups.
+    def price_factors(rows, col, code):
+        by_year = {}
+        for x in rows:
+            if x[col] == code and x["index"] is not None and x["date"][:4] >= "2000":
+                by_year.setdefault(x["date"][:4], []).append((x["date"], x["index"]))
+        end, last = max(max(v) for v in by_year.values())
+        return end, {int(y): last * len(v) / sum(i for _, i in v) for y, v in by_year.items() if len(v) == 12}
+
+    latest_date, all_items = price_factors(t["cpi_2d"], "division", "overall")
+    food_date, food = price_factors(t["cpi_2d"], "division", "01")
+    (away_date, away), *others = [price_factors(t["cpi_3d"], "group", g) for g in ("001", "011", "012")]
+    tables["an_me_price_index"] = [{"year": y, "latest": latest_date, "factor": r(f, 4), "food_factor": r(food[y], 4), "away_factor": r(away[y], 4) if y in away else None}
+                                   for y, f in sorted(all_items.items())]
+    dates = {latest_date, food_date, away_date, *(d for d, _ in others)}
+    odd = [str(y) for y in away if not min(away[y], *(o[y] for _, o in others)) - 0.002 <= food[y] <= max(away[y], *(o[y] for _, o in others)) + 0.002]
+    fine = len(dates) == 1 and not odd
+    add("A46", "analysis", "info" if fine else "error", "pass" if fine else "fail", "Food price factors on the personal page are consistent",
+        f"All items, food and the three food groups end in the same month ({ym(latest_date)}), and the food factor lies between its groups in every year from {min(away)} to {max(away)}."
+        if fine else f"End months: {', '.join(sorted(dates))}. Years where food lies outside its groups: {', '.join(odd) or 'none'}.")
 
     # Sector by age (the file has five broad sectors plus "unclassified", which carries head counts but no median).
     S3 = "formal_wages_msic_age"

@@ -448,10 +448,14 @@ async function meScenario(doc, win, lang, w) {
   doc.querySelectorAll(".me-form details").forEach(function (d) { d.open = true; });
   setField(doc, win, "me-pay", "3000", "input"); await wait(500);
   ["me-state", "me-age", "me-cert", "me-industry"].forEach(function (id) { setField(doc, win, id, firstOption(doc, id)); }); await wait(300);
+  setField(doc, win, "me-sector", firstOption(doc, "me-sector")); setField(doc, win, "me-then-pay", "2500", "input"); setField(doc, win, "me-then-year", "2019"); await wait(400);
+  var goal = doc.querySelector(".me-out .goal select");
+  if (!goal) add("personal page: no pay target choice", tag);
+  else { goal.value = "90"; goal.dispatchEvent(new win.Event("change", {bubbles: true})); doc.querySelectorAll(".me-out .goal").forEach(function (g) { if (g.querySelector("select").value !== "90" || !/RM/.test(g.querySelector("strong").textContent)) add("personal page: pay target does not update everywhere", tag); }); }
   var cards = doc.querySelectorAll(".me-out section.card").length;
   if (cards < 5) add("personal page: pay answer has too few cards", tag + " " + cards);
   if (!doc.querySelector(".me-out svg .marker")) add("personal page: no position marker", tag);
-  if (doc.querySelectorAll(".me-out .glance button.gl-row").length < 5) add("personal page: the at-a-glance slide is missing comparisons", tag);
+  if (doc.querySelectorAll(".me-out .glance button.gl-row").length < 7) add("personal page: the at-a-glance slide is missing comparisons", tag);
   layoutChecks(doc, win, "me-pay-filled/" + tag);
   if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-pay-filled/" + lang + "/light");
   setField(doc, win, "me-pay", "abc", "input"); await wait(500);
@@ -492,11 +496,12 @@ async function meScenario(doc, win, lang, w) {
   layoutChecks(doc, win, "me-grad-filled/" + tag);
   if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-grad-filled/" + lang + "/light");
   var stored = ""; try { stored = JSON.stringify(win.localStorage); } catch (e) { /* storage blocked */ }
-  if (win.location.hash !== hash0 || win.location.search !== search0 || /3000|8000/.test(win.location.hash + stored)) add("personal page: input reached the address or storage", tag);
+  if (win.location.hash !== hash0 || win.location.search !== search0 || /3000|2500|8000/.test(win.location.hash + stored)) add("personal page: input reached the address or storage", tag);
   setField(doc, win, "me-hh", "", "input"); setField(doc, win, "me-hh-state", "");
   ["me-sf-group", "me-sk-time", "me-sk-age", "me-sk-state", "me-gr-cert", "me-gr-age", "me-gr-state"].forEach(function (id) { setField(doc, win, id, ""); });
   pay.click(); setField(doc, win, "me-pay", "", "input");
-  ["me-state", "me-age", "me-cert", "me-industry"].forEach(function (id) { setField(doc, win, id, ""); }); await wait(400);
+  setField(doc, win, "me-then-pay", "", "input");
+  ["me-state", "me-age", "me-cert", "me-industry", "me-sector", "me-then-year"].forEach(function (id) { setField(doc, win, id, ""); }); await wait(400);
 }
 async function run() {
   for (var wi = 0; wi < CFG.widths.length; wi++) {
