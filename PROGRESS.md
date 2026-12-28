@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **25** (filter + penerangan setiap carta).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **26** (filter + penerangan setiap carta).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 91 semakan (0 gagal, 23 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -46,6 +46,7 @@
 - Ayat dikira daripada data yang dipaparkan dan berubah ikut filter; PNG, CSV dan salinan teks ikut sama. `breakYear` = jangan banding merentas putus siri (kemiskinan 2019); `breakNote` = amaran Banci 2025 (W03, belum disahkan).
 - Tajuk carta gaji formal kini sebut warganegara (ayat disalin tanpa konteks kad). Dibetulkan: tahun pada halaman min/median tersilap papar "Jan"; "Jul 2026" pada halaman negeri jadi "2026 Q3".
 - Diuji di pelayar PC: semua carta EN + BM, semua pilihan menu filter (senarai melebihi 25 pilihan disampel), reset, lebar telefon tanpa limpahan, tema gelap, PNG dan CSV. Belum: telefon sebenar, pembaca skrin, semakan BM oleh penutur asli.
+- Versi 25 gagal audit penuh di GitHub (ayat penerangan 14px, peraturan: teks bacaan satu saiz). Versi 26: 16px. Pengajaran: `--static` tidak semak susun atur; jalankan `python -I analysis/audit.py` penuh sebelum push bila UI berubah.
 
 ## 2026-12-28 — Kad "Where do you stand?" lebih menonjol (versi 24)
 

@@ -352,7 +352,7 @@ details.alt summary { font-size: var(--text-sm); }
 .chart .pt { fill: var(--series-1); fill-opacity: 0.7; stroke: var(--color-sheet); stroke-width: 1.5; }
 .chart .pt.mark { fill: var(--series-2); fill-opacity: 1; }
 /* Filter panel and description of each chart (explore.js) */
-.say { margin: var(--space-xs) 0; max-width: 75ch; font-size: var(--text-sm); line-height: 1.55; color: var(--color-ink); overflow-wrap: anywhere; }
+.say { margin: var(--space-xs) 0; max-width: 75ch; line-height: 1.55; color: var(--color-ink); overflow-wrap: anywhere; }
 .xf { margin: var(--space-xs) 0; }
 .xf > summary { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 2.5rem; padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); background: var(--color-paper-2); color: var(--color-ink); font-size: var(--text-sm); font-weight: 500; cursor: pointer; list-style: none; }
 .xf > summary::-webkit-details-marker { display: none; }
