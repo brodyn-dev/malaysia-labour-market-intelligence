@@ -833,12 +833,10 @@ def run_warnings(t):
 
     add("W03", "methodology", "warning", "warn", "Census trend break in labour force estimates",
         "The files show a step to new state sizes in 2020 (annual) and 2024 (monthly and quarterly), see A35. An earlier note in this project placed the break in 2025; the data does not support that. "
-        "Not yet verified against the DOSM metadata page.")
+        "DOSM's catalogue page for lfs_month says the 2020 Census base starts in 2025, so the page and the data differ.")
     add("W04", "methodology", "info", "pass", "Units",
         "LFS levels are in '000 persons (consistent with 17,406.8 = 17.4M labour force); rates in %. "
         "formal_wages_* employees are persons (not '000). Wages in RM.")
-    add("W05", "scope", "info", "warn", "Not yet cross-checked",
-        "wages_* vs formal_wages_*; productivity_* internal identities.")
 
 
 # --------------------------------------------------------------------------- output

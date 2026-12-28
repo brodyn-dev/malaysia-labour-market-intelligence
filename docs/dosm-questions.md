@@ -6,6 +6,11 @@ build of 2026-12-21, labour force data to October 2026). Where we only have a hy
 Replace the contact block, check each figure against the current files before sending, and choose the
 enquiry channel yourself (see the DOSM website).
 
+**Answered since this draft was written (2026-12-28), do not ask again:** question 3 (we divided citizens' pay by the all-employee real series; like for like,
+DOSM's real wages equal CPI deflation, check A04), question 5 (the ethnicity table's overall row includes non-citizens, A24), question 6 (new poverty line in 2019;
+technical notes put 2016 at 7.6% on it, W06), the unit in question 8 (`trade_headline` is in RM, per its catalogue page) and part (a) of question 13 for seats
+(survey data added up by seat, per the catalogue). Question 7: the `lfs_month` page says the new base starts in 2025, the data moves in 2024.
+
 Dataset names are the file names under `https://storage.dosm.gov.my/` (folders `labour/`, `cpi/`, `hies/` and others).
 
 ---

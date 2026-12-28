@@ -89,6 +89,10 @@ def split_gap(a, b):
     return {"a": ma, "b": mb, "gap": mb - ma, "mix": sum(x["mix"] for x in parts.values()), "within": sum(x["within"] for x in parts.values()), "parts": parts}
 
 
+# DOSM, technical notes "Poverty in Malaysia 2022": 2016 recalculated with the 2019 poverty line. Not in the open data file.
+POVERTY_2016_NEW_LINE = 7.6
+
+
 def cagr(a, b, years):
     return 100 * ((b / a) ** (1 / years) - 1) if a and b and years else None
 
@@ -149,6 +153,7 @@ def run(t, add):
     real_wages(t, tables, I, add)
     mean_median(t, tables, I, add)
     formal_wages(t, tables, I, add)
+    productivity_identities(t, add)
     productivity_vs_wages(t, tables, I, add)
     cost_of_living(t, tables, I, add)
     households(t, tables, I, add)
@@ -369,7 +374,7 @@ def gender(t, tables, I, add):
     I("gender.female_share_employed.latest", "gender", b["female_share_of_employed"], "%", p, S)
     wr = [x for x in rows if x["wage_median_ratio_f_over_m"] is not None]
     I("gender.wage_ratio.latest", "gender", wr[-1]["wage_median_ratio_f_over_m"], "ratio", ym(wr[-1]["date"]), "wages_state",
-      note="Female median monthly wage divided by male median (overall Malaysia).")
+      note="Female median monthly wage divided by male median (Malaysian citizens, all states).")
     I("gender.wage_ratio.first", "gender", wr[0]["wage_median_ratio_f_over_m"], "ratio", ym(wr[0]["date"]), "wages_state")
 
     dims = (("age", "wages_age"), ("education", "wages_education"), ("certificate", "wages_certificate"),
@@ -754,7 +759,7 @@ def area_totals(t, tables, I, add):
     add("A35", "analysis", "warning", "warn",
         "Annual and quarterly state files move to a new population base in different years",
         f"Working-age people by state: the two files agree within {calm:.1f}% except in {', '.join(map(str, apart)) or 'no year'}, when they differ by {worst[0]['gap_pct']:+.0f}% ({worst[0]['state']}) to {worst[-1]['gap_pct']:+.0f}% ({worst[-1]['state']}). "
-        f"The annual file steps to new state sizes in {ANNUAL_BASE_YEAR}; the quarterly file follows in {SHORT_BASE_YEAR}. Consistent with the 2020 Census base being applied to the annual file first (inferred from the data, not confirmed by DOSM). "
+        f"The annual file steps to new state sizes in {ANNUAL_BASE_YEAR}; the quarterly file follows in {SHORT_BASE_YEAR}. Consistent with the 2020 Census base being applied to the annual file first (inferred from the data). DOSM's catalogue page for lfs_month says its 2020 Census base starts in 2025, but the state sizes move in {SHORT_BASE_YEAR}. "
         f"Growth in head counts across those steps is not a labour market change."
         + ("" if apart == expected else f" Expected years {expected}: DOSM may have revised a file, so review ANNUAL_BASE_YEAR and SHORT_BASE_YEAR."))
 
@@ -1040,7 +1045,7 @@ def sectors_and_productivity(t, tables, I, add):
 # ----------------------------------------------------------------------------- 9. survey wages
 def wages(t, tables, I, add):
     ws = {x["date"]: x for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
-    rl = {x["date"]: x for x in t["wages_real_state"] if x["state"] == "Malaysia"}
+    rl = {x["date"]: x for x in t["wages_real_state_citizen"] if x["state"] == "Malaysia"}
     dates = sorted(ws)
     rows = []
     for d in dates:
@@ -1049,23 +1054,18 @@ def wages(t, tables, I, add):
                "mean_over_median": r(w["wages_mean"] / w["wages_median"], 3),
                "median_real": rl[d]["wages_median_real"] if d in rl else None,
                "mean_real": rl[d]["wages_mean_real"] if d in rl else None}
-        row["implied_deflator_median"] = r(w["wages_median"] / row["median_real"], 3) if row["median_real"] else None
         rows.append(row)
     tables["an_wage_trend"] = rows
     a, b = rows[0], rows[-1]
     n = yr(b["date"]) - yr(a["date"])
-    S, pr = "wages_state,wages_real_state", f"{yr(a['date'])}..{yr(b['date'])}"
+    S, pr = "wages_state,wages_real_state_citizen", f"{yr(a['date'])}..{yr(b['date'])}"
     I("wage.median.latest", "wages", b["median_nominal"], "RM", b["date"][:4], S)
     I("wage.mean.latest", "wages", b["mean_nominal"], "RM", b["date"][:4], S)
     I("wage.median.cagr_nominal", "wages", cagr(a["median_nominal"], b["median_nominal"], n), "%/yr", pr, S)
     I("wage.median.cagr_real", "wages", cagr(a["median_real"], b["median_real"], n), "%/yr", pr, S,
-      note="Real series as DOSM publishes it. It does NOT match CPI deflation (check A04); prefer wage.real_median.cagr_cpi.")
+      note="Real series for Malaysian citizens as DOSM publishes it; the same as deflating with the CPI (check A04).")
     I("wage.mean_over_median.latest", "wages", b["mean_over_median"], "x", b["date"][:4], S, note="Higher means more right-skewed pay (a few high earners lift the mean).")
     I("wage.mean_over_median.first", "wages", a["mean_over_median"], "x", a["date"][:4], S)
-    d0 = rows[0]["implied_deflator_median"]
-    dl = rows[-1]["implied_deflator_median"]
-    I("wage.implied_deflator.cagr", "wages", cagr(d0, dl, n), "%/yr", pr, S,
-      note="Price growth implied by the published real series (nominal median / real median). Compared with CPI in check A04.")
     # growth by year for the pandemic dip
     yoy = [(rows[i]["date"], pct(rows[i - 1]["median_nominal"], rows[i]["median_nominal"])) for i in range(1, len(rows))]
     lo = min(yoy, key=lambda x: x[1])
@@ -1122,14 +1122,14 @@ def wages(t, tables, I, add):
     ncl = nc[-1]
     I("wage.noncitizen.median_latest", "wages", ncl["wages_median"], "RM", ncl["date"][:4], "wages_noncitizen")
     I("wage.noncitizen.over_overall", "wages", ncl["wages_median"] / ws[ncl["date"]]["wages_median"], "x", ncl["date"][:4], "wages_noncitizen,wages_state",
-      note="Non-citizen median divided by the all-worker median.")
+      note="Non-citizen median divided by the median of Malaysian citizens.")
 
 
 # ----------------------------------------------------------------------------- 9b. real wages from CPI
 def real_wages(t, tables, I, add):
     cpi = {x["date"][:4]: x["index"] for x in t["cpi_2d_annual"] if x["division"] == "overall"}
     ws = {x["date"]: x for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
-    rl = {x["date"]: x for x in t["wages_real_state"] if x["state"] == "Malaysia"}
+    rl = {x["date"]: x for x in t["wages_real_state_citizen"] if x["state"] == "Malaysia"}
     rows = []
     for d in sorted(ws):
         y = d[:4]
@@ -1140,14 +1140,12 @@ def real_wages(t, tables, I, add):
         rows.append({"date": d, "cpi_index": cpi[y], "nominal_median": w["wages_median"], "nominal_mean": w["wages_mean"],
                      "real_median_cpi_2010rm": r(w["wages_median"] / defl, 1), "real_mean_cpi_2010rm": r(w["wages_mean"] / defl, 1),
                      "real_median_dosm": rl[d]["wages_median_real"], "real_mean_dosm": rl[d]["wages_mean_real"],
-                     "cpi_deflator": r(defl, 4), "dosm_implied_deflator": r(w["wages_median"] / rl[d]["wages_median_real"], 4)})
-    for x in rows:
-        x["dosm_over_cpi_real_median"] = r(x["real_median_dosm"] / x["real_median_cpi_2010rm"], 3)
+                     "cpi_deflator": r(defl, 4)})
     tables["an_real_wage_compare"] = rows
     a, b = rows[0], rows[-1]
     s15 = next(x for x in rows if x["date"] == BASE_YEAR)
     n, n15 = yr(b["date"]) - yr(a["date"]), yr(b["date"]) - yr(BASE_YEAR)
-    S = "wages_state,wages_real_state,cpi_2d_annual"
+    S = "wages_state,wages_real_state_citizen,cpi_2d_annual"
     per, per15 = f"{yr(a['date'])}..{yr(b['date'])}", f"{yr(BASE_YEAR)}..{yr(b['date'])}"
     I("cpi.cagr", "real_wages", cagr(a["cpi_index"], b["cpi_index"], n), "%/yr", per, "cpi_2d_annual")
     I("cpi.cagr_2015", "real_wages", cagr(s15["cpi_index"], b["cpi_index"], n15), "%/yr", per15, "cpi_2d_annual")
@@ -1157,17 +1155,24 @@ def real_wages(t, tables, I, add):
     I("wage.real_mean.cagr_cpi", "real_wages", cagr(a["real_mean_cpi_2010rm"], b["real_mean_cpi_2010rm"], n), "%/yr", per, S)
     I("wage.real_median.latest_cpi", "real_wages", b["real_median_cpi_2010rm"], "RM (2010 prices)", b["date"][:4], S)
     I("wage.real_median.cagr_dosm_2015", "real_wages", cagr(s15["real_median_dosm"], b["real_median_dosm"], n15), "%/yr", per15, S,
-      note="Published DOSM real series, shown only for comparison.")
-    I("wage.implied_deflator.cagr_2015", "real_wages", cagr(s15["dosm_implied_deflator"], b["dosm_implied_deflator"], n15), "%/yr", per15, S)
-    gap = cagr(s15["dosm_implied_deflator"], b["dosm_implied_deflator"], n15) - cagr(s15["cpi_index"], b["cpi_index"], n15)
-    I("wage.deflator_gap_vs_cpi", "real_wages", gap, "pp/yr", per15, S, note="Published implied deflator growth minus CPI growth.")
-    bad = abs(gap) > 0.5
+      note="Published DOSM real series for Malaysian citizens; agrees with our own CPI deflation (check A04).")
+    # DOSM publishes two real series: citizens (matches wages_state) and all employees (matches the ethnicity table's overall row).
+    # Each must be compared with the nominal series of the SAME people.
+    every = {x["date"]: x for x in t["wages_ethnicity"] if x["sex"] == "both" and x["ethnicity"] == "overall"}
+    rall = {x["date"]: x for x in t["wages_real_state"] if x["state"] == "Malaysia"}
+    far = []
+    for who, nominal, real in (("citizens", ws, rl), ("all employees", every, rall)):
+        for d in sorted(real):
+            for m in ("median", "mean"):
+                if d in nominal and d[:4] in cpi and real[d][f"wages_{m}_real"]:
+                    own = nominal[d][f"wages_{m}"] / (cpi[d[:4]] / cpi["2010"])
+                    far.append((abs(100 * (own / real[d][f"wages_{m}_real"] - 1)), who, d[:4], m))
+    top = max(far)
+    bad = top[0] > 0.25
     add("A04", "analysis", "warning" if bad else "info", "warn" if bad else "pass",
-        "Published real wages against plain CPI deflation",
-        f"Over {per15} the series DOSM publishes as real wages implies {cagr(s15['dosm_implied_deflator'], b['dosm_implied_deflator'], n15):.2f}%/yr price growth "
-        f"vs CPI {cagr(s15['cpi_index'], b['cpi_index'], n15):.2f}%/yr (gap {gap:+.2f}pp/yr). "
-        + ("The published series is therefore NOT plain CPI deflation (deflator not documented in the file). "
-           "This project uses its own CPI-deflated wages for real-wage claims." if bad else ""))
+        "DOSM's real wages equal nominal wages divided by the CPI",
+        f"{len(far)} comparisons, for citizens and for all employees: largest gap {top[0]:.2f}% ({top[1]}, {top[3]}, {top[2]}), "
+        + ("more than rounding explains." if bad else "within rounding. Each real series is compared with the nominal pay of the same people."))
 
     # Monthly formal wages deflated by monthly CPI (year-on-year)
     cm = {x["date"]: x["index"] for x in t["cpi_2d"] if x["division"] == "overall"}
@@ -1423,16 +1428,110 @@ def formal_wages(t, tables, I, add):
           note="Admin-based formal-sector median vs the labour-force-survey median. Different populations and methods; do not treat as a revision.")
         I("formal.vs_survey.coverage", "formal_wages", 100 * c["formal_avg_employees_k"] / c["survey_recipients_k"], "%", c["year"], "formal_wages,wages_state",
           note="Formal employees as a share of survey wage recipients.")
-        add("A05", "analysis", "info", "warn", "Formal-sector and survey wages measure different populations",
-            f"{c['year']}: formal median is {c['formal_avg_of_monthly_medians']:,.0f} vs survey {c['survey_median']:,.0f} RM; "
-            f"formal covers about {100 * c['formal_avg_employees_k'] / c['survey_recipients_k']:.0f}% of survey recipients.")
+        a = cmp_rows[0]
+        n = int(c["year"]) - int(a["year"])
+        per = f"{a['year']}..{c['year']}"
+        gs, gf = cagr(a["survey_median"], c["survey_median"], n), cagr(a["formal_avg_of_monthly_medians"], c["formal_avg_of_monthly_medians"], n)
+        I("formal.vs_survey.growth_survey", "formal_wages", gs, "%/yr", per, "wages_state", note="Survey median, Malaysian citizens, nominal.")
+        I("formal.vs_survey.growth_formal", "formal_wages", gf, "%/yr", per, "formal_wages", note="Average of the monthly formal medians, nominal.")
+
+        # same year, same group: sex, age and state
+        def yearly_formal(rows, key):
+            out = {}
+            for x in rows:
+                if x["date"][:4] == c["year"] and x["wages_median"] and x["employees"]:
+                    out.setdefault(x[key], []).append(x)
+            return {k: (mean(z["wages_median"] for z in xs), mean(z["employees"] for z in xs) / 1000) for k, xs in out.items() if len(xs) == 12}
+
+        flat = [x for x in fw if x["ethnicity"] == "overall"]
+        yd = f"{c['year']}-01-01"
+        dims = (("sex", yearly_formal([x for x in flat if x["age"] == "overall" and x["sex"] != "both"], "sex"),
+                 {x["sex"]: x for x in t["wages_state"] if x["date"] == yd and x["state"] == "Malaysia" and x["sex"] != "both"}),
+                ("age", yearly_formal([x for x in flat if x["sex"] == "both" and x["age"] != "overall"], "age"),
+                 {x["age"]: x for x in t["wages_age"] if x["date"] == yd and x["sex"] == "both" and x["age"] != "overall"}),
+                ("state", yearly_formal([x for x in t["formal_wages_state"] if x["state"] != "Malaysia"], "state"),
+                 {x["state"]: x for x in t["wages_state"] if x["date"] == yd and x["sex"] == "both" and x["state"] != "Malaysia"}))
+        groups = []
+        for dim, f, s in dims:
+            for k in sorted(set(f) & set(s)):
+                groups.append({"dimension": dim, "category": k, "year": c["year"], "survey_median": s[k]["wages_median"], "formal_median": r(f[k][0], 0),
+                               "formal_over_survey": r(f[k][0] / s[k]["wages_median"], 3), "survey_recipients_k": s[k]["recipients"], "formal_employees_k": r(f[k][1], 1),
+                               "coverage_pct": r(100 * f[k][1] / s[k]["recipients"], 1)})
+        tables["an_wage_sources_groups"] = groups
+        ages = [x for x in groups if x["dimension"] == "age"]
+        lo, hi = min(ages, key=lambda x: x["formal_over_survey"]), max(ages, key=lambda x: x["formal_over_survey"])
+        I("formal.vs_survey.age_lowest", "formal_wages", 100 * lo["formal_over_survey"] - 100, "%", c["year"], "formal_wages,wages_age", label=lo["category"], note="Formal median against the survey median of the same age.")
+        I("formal.vs_survey.age_highest", "formal_wages", 100 * hi["formal_over_survey"] - 100, "%", c["year"], "formal_wages,wages_age", label=hi["category"], note="Formal median against the survey median of the same age.")
+        sts = sorted((x for x in groups if x["dimension"] == "state"), key=lambda x: x["coverage_pct"])
+        I("formal.vs_survey.state_most", "formal_wages", sts[-1]["coverage_pct"] / 100, "x", c["year"], "formal_wages_state,wages_state", label=sts[-1]["category"],
+          note="Formal employees counted where the employer is, per survey employee counted where the household is.")
+        add("A05", "analysis", "info", "warn", "Formal-sector and survey wages measure different groups and different pay",
+            f"{c['year']}, both for Malaysian citizens: formal median {c['formal_avg_of_monthly_medians']:,.0f} vs survey {c['survey_median']:,.0f} RM, "
+            f"formal employees are {100 * c['formal_avg_employees_k'] / c['survey_recipients_k']:.0f}% of survey recipients. By age the formal median is {100 * lo['formal_over_survey'] - 100:+.0f}% to {100 * hi['formal_over_survey'] - 100:+.0f}% of the survey's. "
+            f"Growth {per}: survey {gs:.1f}%/yr, formal {gf:.1f}%/yr. Formal pay counts bonuses and leaves out overtime; the survey does the opposite and covers ages 15 to 64 (DOSM metadata).")
+        add("A41", "analysis", "info", "warn", "Formal pay by state follows the employer's address, not the worker's home",
+            f"{c['year']}: {sts[-1]['category']} has {sts[-1]['coverage_pct'] / 100:.2f} formal employees for each survey employee, {sts[0]['category']} {sts[0]['coverage_pct'] / 100:.2f}. "
+            "DOSM's metadata says the state is where the employer is located. Do not read it as pay of the people who live there.")
+
+    # the formal tables against each other
+    whole = {x["date"]: x for x in fw if x["sex"] == "both" and x["ethnicity"] == "overall" and x["age"] == "overall"}
+    splits = (("sex", [x for x in fw if x["sex"] != "both"]), ("age", [x for x in fw if x["age"] != "overall"]), ("ethnic group", [x for x in fw if x["ethnicity"] != "overall"]),
+              ("state", [x for x in t["formal_wages_state"] if x["state"] != "Malaysia"]), ("pay band", t["formal_wages_band"]))
+    gaps = []
+    for name, rows in splits:
+        tot = {}
+        for x in rows:
+            tot[x["date"]] = tot.get(x["date"], 0) + (x["employees"] or 0)
+        gaps += [(abs(100 * (v / whole[d]["employees"] - 1)), name, d[:7]) for d, v in tot.items()]
+    mid = [x["date"][:7] for x in t["formal_wages_percentile"] if x["p50"] != whole[x["date"]]["wages_median"]]
+    worst = max(gaps)
+    bad = worst[0] > 0.1 or mid
+    add("A42", "analysis", "warning" if bad else "info", "warn" if bad else "pass", "Formal wage tables agree with each other",
+        f"Sex, age, ethnic group, state and pay band each add up to all formal employees in {len(whole)} months (largest gap {worst[0]:.3f}%, {worst[1]} {worst[2]})."
+        + (f" The middle percentile differs from the median in: {', '.join(mid[:6])}." if mid else " The middle percentile equals the published median every month."))
+
+
+# ----------------------------------------------------------------------------- 10b. productivity tables against their own parts
+def productivity_identities(t, add):
+    """Output per worker and per hour must follow from GDP, jobs and hours in the same row. Jobs and hours are published in whole thousands and millions."""
+    off, n, short = [], 0, 0.0
+    for name in ("productivity_annual", "productivity_qtr"):
+        lvl = {(x["sector"], x["date"]): x for x in t[name] if x["series"] == "abs"}
+        for (sec, d), x in lvl.items():
+            n += 1
+            jobs, hours = 1000 * x["gdp"] / x["output_employment"], x["gdp"] / x["output_hour"]
+            if abs(jobs - x["employment"]) > 1 + 0.001 * x["employment"]:
+                off.append(f"{name} {sec} {d[:7]} jobs")
+            if abs(hours - x["hours"]) > 1 + 0.005 * x["hours"]:
+                off.append(f"{name} {sec} {d[:7]} hours")
+        for x in t[name]:
+            prev = (x["sector"], f"{int(x['date'][:4]) - 1}{x['date'][4:]}")
+            if x["series"] != "abs" and x["output_employment"] is not None and prev in lvl:
+                n += 1
+                if abs(pct(lvl[prev]["output_employment"], lvl[(x["sector"], x["date"])]["output_employment"]) - x["output_employment"]) > 0.11:
+                    off.append(f"{name} {x['sector']} {x['date'][:7]} growth")
+        for d in {k[1] for k in lvl}:
+            jobs = sum(lvl[(f"p{i}", d)]["employment"] for i in range(1, 6))
+            n += 1
+            if abs(jobs - lvl[("p0", d)]["employment"]) > 3:
+                off.append(f"{name} {d[:7]} jobs by sector")
+            short = max(short, 100 * (1 - sum(lvl[(f"p{i}", d)]["gdp"] for i in range(1, 6)) / lvl[("p0", d)]["gdp"]))
+    yearly = {x["date"][:4]: x["output_employment"] for x in t["productivity_annual"] if x["series"] == "abs" and x["sector"] == "p0"}
+    for x in t["productivity_state"]:
+        if x["series"] == "abs" and x["state"] == "Malaysia" and x["sector"] == "p0" and x["date"][:4] in yearly:
+            n += 1
+            if abs(x["output_employment"] - yearly[x["date"][:4]]) > 1:
+                off.append(f"productivity_state {x['date'][:4]}")
+    add("A43", "analysis", "warning" if off else "info", "warn" if off else "pass", "Productivity tables follow from their own GDP, jobs and hours",
+        f"{n} comparisons (output per worker and per hour, growth, jobs by sector, state file against national)" + (f"; {len(off)} do not match: {', '.join(off[:6])}." if off else ", all within rounding.")
+        + f" The five sectors together fall up to {short:.1f}% short of total GDP; import duties, which belong to no sector, are the usual reason.")
 
 
 # ----------------------------------------------------------------------------- 11. productivity vs wages
 def productivity_vs_wages(t, tables, I, add):
     pa = {x["date"]: x for x in t["productivity_annual"] if x["sector"] == "p0" and x["series"] == "abs"}
     ws = {x["date"]: x for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
-    rl = {x["date"]: x for x in t["wages_real_state"] if x["state"] == "Malaysia"}
+    rl = {x["date"]: x for x in t["wages_real_state_citizen"] if x["state"] == "Malaysia"}
     own = {x["date"]: x for x in tables["an_real_wage_compare"]}
     dates = [d for d in sorted(pa) if d in ws and d in rl and d in own and d >= BASE_YEAR]
     b = dates[0]
@@ -1442,12 +1541,10 @@ def productivity_vs_wages(t, tables, I, add):
                "output_per_worker_idx": r(100 * pa[d]["output_employment"] / pa[b]["output_employment"], 2),
                "output_per_hour_idx": r(100 * pa[d]["output_hour"] / pa[b]["output_hour"], 2),
                "real_median_wage_idx": r(100 * own[d]["real_median_cpi_2010rm"] / own[b]["real_median_cpi_2010rm"], 2),
-               "real_median_wage_idx_dosm": r(100 * rl[d]["wages_median_real"] / rl[b]["wages_median_real"], 2),
                "nominal_median_wage_idx": r(100 * ws[d]["wages_median"] / ws[b]["wages_median"], 2),
                "employment_idx": r(100 * pa[d]["employment"] / pa[b]["employment"], 2),
                "hours_per_worker_idx": r(100 * (pa[d]["hours"] / pa[d]["employment"]) / (pa[b]["hours"] / pa[b]["employment"]), 2)}
         row["gap_productivity_minus_real_wage_pts"] = r(row["output_per_worker_idx"] - row["real_median_wage_idx"], 2)
-        row["gap_vs_dosm_real_wage_pts"] = r(row["output_per_worker_idx"] - row["real_median_wage_idx_dosm"], 2)
         rows.append(row)
     tables["an_productivity_vs_wages"] = rows
     e = rows[-1]
@@ -1457,10 +1554,6 @@ def productivity_vs_wages(t, tables, I, add):
     I("pvw.output_per_worker.cagr", "pvw", cagr(100, e["output_per_worker_idx"], n), "%/yr", period, S)
     I("pvw.real_median_wage.cagr", "pvw", cagr(100, e["real_median_wage_idx"], n), "%/yr", period, S,
       note="Median wage deflated by CPI (own calculation).")
-    I("pvw.real_median_wage_dosm.cagr", "pvw", cagr(100, e["real_median_wage_idx_dosm"], n), "%/yr", period, "wages_real_state",
-      note="Published DOSM real series; inconsistent with CPI (check A04); shown for comparison only.")
-    I("pvw.gap_pts_dosm", "pvw", e["gap_vs_dosm_real_wage_pts"], "index pts", e["date"][:4], "wages_real_state",
-      note="Same gap using the published DOSM real series. Unreliable (A04).")
     I("pvw.nominal_median_wage.cagr", "pvw", cagr(100, e["nominal_median_wage_idx"], n), "%/yr", period, S)
     I("pvw.gap_pts", "pvw", e["gap_productivity_minus_real_wage_pts"], "index pts", e["date"][:4], S,
       note="Output-per-worker index minus CPI-deflated median wage index (base year = 100). Negative means real wages outgrew productivity. "
@@ -1771,10 +1864,12 @@ def households(t, tables, I, add):
     I("poverty.absolute.2020", "households", pov["2020"]["poverty_absolute"], "% households", "2020", "hh_poverty")
     I("poverty.absolute.2019", "households", pov["2019"]["poverty_absolute"], "% households", "2019", "hh_poverty")
     I("poverty.absolute.2016", "households", pov["2016"]["poverty_absolute"], "% households", "2016", "hh_poverty")
-    add("W06", "methodology", "warning", "warn", "Absolute poverty series jumps between 2016 and 2019",
+    add("W06", "methodology", "warning", "warn", "Absolute poverty uses a new poverty line from 2019",
         f"Absolute poverty is {pov['2016']['poverty_absolute']}% in 2016 and {pov['2019']['poverty_absolute']}% in 2019 while median income rose; "
-        "this looks like a methodology/poverty-line change, not a real 14x rise. Not verified in DOSM metadata. "
-        "Figures are comparable from 2019 onwards.")
+        f"DOSM revised the poverty line in 2019 and puts 2016 at {POVERTY_2016_NEW_LINE}% on the new line (technical notes, Poverty in Malaysia 2022). The open file still has the old 2016 figure, "
+        "so its figures are comparable from 2019 onwards.")
+    I("poverty.absolute.2016_new_line", "households", POVERTY_2016_NEW_LINE, "% households", "2016", "hh_poverty",
+      note="Published in DOSM's technical notes 'Poverty in Malaysia 2022', not in the open data file. 2016 recalculated with the 2019 poverty line.")
 
     # --- E. state household table with labour links
     hs = {(x["state"], x["date"][:4]): x for x in t["hies_state"]}
@@ -2383,15 +2478,13 @@ def mean_median(t, tables, I, add):
         + (f"Mean below median in: {', '.join(oddities[:6])}. " if oddities else "")
         + (f"{nk} overall-row comparisons within RM {tol}; mean above median in all {len(groups)} groups." if not bad else ""))
     eth = [x for x in t["wages_ethnicity"] if x["sex"] == "both" and x["ethnicity"] == "overall" and x["date"] in ws]
-    diffs = [(x["date"], x["wages_median"] - ws[x["date"]]["wages_median"], x["wages_mean"] - ws[x["date"]]["wages_mean"]) for x in eth]
-    off = [d for d in diffs if abs(d[1]) > tol or abs(d[2]) > tol]
-    if off:
-        lo_m, hi_m = min(d[1] for d in off), max(d[1] for d in off)
-        add("A24", "analysis", "warning", "warn", "Ethnicity table's overall row differs from the national pay",
-            f"In {len(off)} of {len(diffs)} years the 'overall' median differs from wages_state by RM {lo_m:.0f} to RM {hi_m:.0f} (same date, both sexes). "
-            "The cause is not established (population covered is not documented in the file); ethnic groups are compared only with each other, never with the national figure.")
-    else:
-        add("A24", "analysis", "info", "pass", "Ethnicity table's overall row equals the national pay", f"{len(diffs)} years compared.")
+    ncz = {x["date"]: x for x in t["wages_noncitizen"] if x["sex"] == "both" and x["strata"] == "overall"}
+    cit = {x["date"]: x for x in t["wages_ethnicity"] if x["sex"] == "both" and x["ethnicity"] == "citizen"}
+    off = [x["date"][:4] for x in eth if x["date"] in ncz and abs(ws[x["date"]]["recipients"] + ncz[x["date"]]["recipients"] - x["recipients"]) > 0.25]
+    off += [d[:4] for d, x in cit.items() if d in ws and (x["wages_median"], x["wages_mean"]) != (ws[d]["wages_median"], ws[d]["wages_mean"])]
+    add("A24", "analysis", "warning" if off else "info", "warn" if off else "pass", "Pay tables cover Malaysian citizens; the ethnicity table's overall row adds non-citizens",
+        f"Does not add up in: {', '.join(sorted(set(off)))}." if off else
+        f"In all {len(eth)} years, citizens plus non-citizens equal the overall row of the ethnicity table, and its citizen row equals the national pay in wages_state.")
 
 
 # ----------------------------------------------------------------------------- 14b. labour supply: population, participation and dependants
@@ -2584,7 +2677,7 @@ def activity_links(t, tables, I, add):
     I("trade.exports_vs_mfg_jobs.corr", "activity", pearson([x["exports_yoy_pct"] for x in tex], [x["mfg_employment_yoy_pct"] for x in tex]), "r", "excl. 2020-21",
       "trade_headline,productivity_qtr")
     ltd = max(x["date"] for x in tr)
-    I("trade.balance.latest", "activity", next(x["balance"] for x in tr if x["date"] == ltd), "RM", ym(ltd), "trade_headline", note="Monthly trade balance (value unit as published; not verified).")
+    I("trade.balance.latest", "activity", next(x["balance"] for x in tr if x["date"] == ltd), "RM", ym(ltd), "trade_headline", note="Monthly trade balance, in RM.")
 
     # ---------- C2. Exports and factory jobs in depth (annual path, domestic vs re-exports, lags)
     S2 = "trade_headline,productivity_qtr"

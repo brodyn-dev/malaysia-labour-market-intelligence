@@ -1,13 +1,13 @@
 # Message to DOSM (ready to send)
 
-Status: **not sent**. Fill in the brackets, then send one language version yourself through DOSM's official enquiry channel.
+Status: **not sent**. Shortened to three questions on 2026-12-28: the real wage and poverty questions were answered by DOSM's own metadata and technical notes. Fill in the brackets, then send one language version yourself through DOSM's official enquiry channel.
 Examples checked against the data files on 2026-12-28. Full evidence: [dosm-questions.md](dosm-questions.md).
 
 ---
 
 ## Bahasa Melayu
 
-**Tajuk:** Lima soalan tentang data tenaga buruh dan pendapatan di OpenDOSM
+**Tajuk:** Tiga soalan tentang data tenaga buruh di OpenDOSM
 
 Tuan/Puan,
 
@@ -18,7 +18,9 @@ beberapa fail, saya menemui perkara di bawah dan ingin memastikan saya mentafsir
 **1. Asas penduduk**
 Bilangan penduduk umur bekerja dalam fail tahunan (`lfs_state_sex`) dan suku tahun (`lfs_qtr_state`) hampir sama pada 2019 dan 2024,
 tetapi berbeza antara 2020 dan 2023. Contohnya, bagi Sabah pada 2022: 2,357.4 ribu (tahunan) berbanding 3,064.5 ribu (purata suku tahun).
-*Soalan:* Adakah fail tahunan menggunakan asas Banci 2020 mulai 2020, manakala fail bulanan dan suku tahun mulai 2024?
+Halaman katalog `lfs_month` menyatakan asas Banci 2020 digunakan mulai 2025, tetapi dalam fail suku tahun saiz negeri berubah pada suku pertama 2024
+(Sabah turun 17.5% dalam satu suku tahun), dan hampir tidak berubah pada 2025.
+*Soalan:* Mulai tahun berapakah asas Banci 2020 digunakan dalam fail tahunan, suku tahun dan bulanan?
 Adakah siri terdahulu akan disemak semula?
 
 **2. Baris berulang bagi kawasan parlimen dan DUN**
@@ -28,16 +30,9 @@ Dalam `lfs_dun` 2023, bekerja campur menganggur tidak sama dengan tenaga buruh b
 *Soalan:* Adakah baris ini perlu dibetulkan? Buat masa ini, adakah hanya data 2023 sesuai digunakan untuk bilangan orang?
 
 **3. Ketepatan angka kawasan kecil**
-*Soalan:* Adakah angka daerah, parlimen dan DUN (tenaga buruh, pendapatan dan kemiskinan) anggaran terus daripada survei atau hasil
-model? Di manakah saya boleh mendapatkan ralat piawai atau julat keyakinannya?
-
-**4. Gaji benar**
-Siri `wages_real_state` membayangkan kenaikan harga 0.82% setahun bagi 2015 hingga 2025, sedangkan indeks harga pengguna naik 1.78% setahun.
-*Soalan:* Apakah pendeflasi dan tahun asas yang digunakan?
-
-**5. Kemiskinan mutlak**
-Kadar kemiskinan mutlak ialah 0.4% pada 2016 dan 5.6% pada 2019.
-*Soalan:* Adakah ini kerana garis kemiskinan disemak semula? Mulai tahun berapakah siri ini boleh dibandingkan?
+Katalog menyatakan data survei tenaga buruh dijumlahkan mengikut kawasan parlimen dan DUN, dan nota teknikal pendapatan memberi ralat piawai bagi angka negara.
+*Soalan:* Adakah ralat piawai relatif diterbitkan bagi angka daerah, parlimen dan DUN (tenaga buruh, pendapatan dan kemiskinan)?
+Jika tidak, adakah saiz minimum yang dicadangkan sebelum dua kawasan dibandingkan?
 
 Jika tidak dapat menjawab semuanya, jawapan bagi soalan 1 dan 2 paling membantu. Saya boleh menghantar senarai penuh baris
 yang terlibat jika diperlukan.
@@ -51,7 +46,7 @@ Terima kasih.
 
 ## English
 
-**Subject:** Five questions about labour force and income data on OpenDOSM
+**Subject:** Three questions about labour force data on OpenDOSM
 
 Dear Sir or Madam,
 
@@ -62,7 +57,9 @@ and I would like to make sure I am interpreting them correctly.
 **1. Population base**
 The working-age population in the annual file (`lfs_state_sex`) and the quarterly file (`lfs_qtr_state`) is almost the same in 2019 and 2024,
 but differs from 2020 to 2023. For Sabah in 2022, for example: 2,357.4 thousand (annual) against 3,064.5 thousand (quarterly average).
-*Question:* Do the annual files use the 2020 Census base from 2020, and the monthly and quarterly files from 2024?
+The catalogue page for `lfs_month` says the 2020 Census base is used from 2025, but in the quarterly file the state sizes change in the first quarter of 2024
+(Sabah falls 17.5% in one quarter) and barely move in 2025.
+*Question:* From which year is the 2020 Census base used in the annual, quarterly and monthly files?
 Will earlier periods be revised?
 
 **2. Repeated rows for parliamentary and state seats**
@@ -72,16 +69,9 @@ In `lfs_parlimen`, 14 of the 15 seats in Kedah have identical figures in 2021, a
 *Question:* Do these rows need correcting? For now, is only the 2023 data suitable for numbers of people?
 
 **3. Precision of small-area figures**
-*Question:* Are the district, parliamentary and state seat figures (labour force, income and poverty) direct survey estimates or modelled?
-Where can I find their standard errors or confidence intervals?
-
-**4. Real wages**
-The `wages_real_state` series implies that prices rose 0.82% a year from 2015 to 2025, while the consumer price index rose 1.78% a year.
-*Question:* Which deflator and base year are used?
-
-**5. Absolute poverty**
-Absolute poverty is 0.4% in 2016 and 5.6% in 2019.
-*Question:* Is this because the poverty line was revised? From which year is the series comparable?
+The catalogue says labour force survey data is added up by parliamentary and state seat, and the income technical notes give a standard error for the national figure.
+*Question:* Are relative standard errors published for district, parliamentary and state seat figures (labour force, income and poverty)?
+If not, is there a minimum size you recommend before comparing two areas?
 
 If you cannot answer all of these, questions 1 and 2 would help most. I can send the full list of affected rows if useful.
 

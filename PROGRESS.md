@@ -2,9 +2,9 @@
 
 ## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **31** (trend pendapatan dan kemiskinan parlimen + daerah sejak 2019).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **32** (semakan gaji survei lawan formal, pembetulan gaji benar DOSM).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
-- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 99 semakan (0 gagal, 28 amaran). Audit CI lulus pada commit terakhir kod.
+- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 101 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
 
 ## Keputusan tetap
@@ -24,20 +24,25 @@
 | Kemas kini berjadual | Disahkan jalan: larian `schedule` 24-27 Dis 2026 semua lulus, tapi sekitar 08:46-09:10 UTC, bukan 02:17 (punca belum disiasat) |
 | Laluan commit bot dengan data DOSM baharu | Belum diuji |
 | Telefon sebenar: gambar kongsi (versi 21+ teks muat penuh?), butang kongsi, pasang PWA/service worker; pembaca skrin; cetak | Belum diuji (`docs/manual-test.md`) |
-| A04: "gaji sebenar" DOSM tersirat harga lain daripada CPI | Guna kiraan sendiri (nominal / CPI); jangan guna `wage.real_median.cagr_dosm_2015` atau `pvw.gap_pts_dosm` sebagai fakta |
 | Produktiviti (dinyahflasi GDP) vs gaji (CPI) tak setara sepenuhnya | Kaveat kekal |
 | D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan | Punca hampir pasti (A35): fail tahunan guna asas penduduk baharu dari 2020, bulanan/suku tahun dari 2024. Belum disahkan DOSM; jangan campur frekuensi |
 | D13, D14, D16, D17: ketakpadanan kecil/lama | Direkod dalam `data/checks.csv` |
 | `productivity_state`: pekerja dikira ikut tempat kerja atau tempat tinggal? | Belum disahkan dengan DOSM; nota ada di halaman Sector productivity |
-| W03/A35: asas penduduk bertukar 2020 (tahunan) dan 2024 (bulanan/suku tahun), BUKAN 2025 | Disimpulkan daripada data; belum disahkan dengan metadata DOSM |
-| Belum disemak silang: `wages_*` vs `formal_wages_*`, identiti `productivity_*` | Terbuka |
+| W03/A35: asas penduduk bertukar 2020 (tahunan) dan 2024 (bulanan/suku tahun), BUKAN 2025 | Data menunjukkan 2024; halaman katalog `lfs_month` DOSM kata 2025. Ditanya dalam mesej DOSM |
 | `data.js` besar (~450KB mampat); BM tiada alamat sendiri | Boleh ditambah baik |
 | Semakan kod penuh (views/app/charts/build_data baris demi baris) | Separa |
 | `.pbix` DataModel belum diimbas; salinan sandaran lama di luar repo | Perlu keputusan user |
-| Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (5 soalan, siap hantar) belum dihantar oleh user | Terbuka |
+| Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-28: Versi 32, gaji survei lawan gaji formal
+- **Kesilapan kita (sejak versi awal), dibetulkan:** laman kata siri gaji benar DOSM "melebihkan pertumbuhan". Salah. Kita bahagi gaji warganegara (`wages_state`) dengan gaji benar SEMUA pekerja (`wages_real_state`). Kumpulan sama: beza paling besar 0.04% (A04 kini lulus). Kiraan gaji benar sendiri tidak berubah.
+- **Kesilapan kedua:** laman kata survei meliputi "semua yang bergaji". Metadata: warganegara, 15-64, awam dan swasta. Label dibetulkan.
+- **Survei lawan formal (2025):** median RM2,940 lawan RM2,920; formal 67% bilangan; ikut umur -2% hingga +14%; sejak 2022 survei naik 6.6%/thn, formal 5.4%/thn. Formal kira bonus tanpa lebih masa; survei sebaliknya. Gaji formal negeri ikut alamat majikan (KL 1.86 pekerja formal setiap pekerja survei, A41).
+- **Lulus:** jadual formal sepadan sesama sendiri (A42); produktiviti ikut KDNK, pekerja dan jam sendiri (A43). W05 dibuang.
+- **Terjawab dari metadata DOSM:** A24 (baris overall etnik termasuk bukan warganegara), W06 (garis kemiskinan baharu 2019; 2016 = 7.6% dengan garis baharu), unit dagangan RM. Mesej DOSM dipendekkan jadi 3 soalan.
 
 ### 2026-12-28: Versi 31, trend pendapatan dan kemiskinan kawasan sejak 2019
 - **4 sumber baharu** (kini 84): `hh_income_district`, `hh_income_parlimen`, `hh_poverty_district`, `hh_poverty_parlimen` (2019, 2022, 2024). DUN ada juga di DOSM tetapi tidak dimasukkan (sampel terlalu kecil).

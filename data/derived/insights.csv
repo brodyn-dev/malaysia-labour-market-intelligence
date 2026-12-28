@@ -55,7 +55,7 @@ gender.p_rate_female.first,gender,44.5,,%,1982-01,lfs_year_sex,
 gender.p_gap.min,gender,25.2,,pp,2018-01,lfs_year_sex,
 gender.u_gap.latest,gender,0.1,,pp,2025-01,lfs_year_sex,Female minus male unemployment rate.
 gender.female_share_employed.latest,gender,37.35,,%,2025-01,lfs_year_sex,
-gender.wage_ratio.latest,gender,0.925,,ratio,2025-01,wages_state,Female median monthly wage divided by male median (overall Malaysia).
+gender.wage_ratio.latest,gender,0.925,,ratio,2025-01,wages_state,"Female median monthly wage divided by male median (Malaysian citizens, all states)."
 gender.wage_ratio.first,gender,0.999,,ratio,2010-01,wages_state,
 gender.pay.share_cells_female_lower,gender,93.6508,,%,latest year,wages_*,"59 of 63 category cells (age, education, industry, occupation, ...) have female median below male."
 gender.pay.min_ratio,gender,0.622,age: 60-64,ratio,2025,wages_*,
@@ -171,13 +171,12 @@ prod.qtr.output_per_worker_yoy,productivity,4.2,,%,2026-07,productivity_qtr,
 prod.qtr.output_per_hour_yoy,productivity,4.4,,%,2026-07,productivity_qtr,
 prod.qtr.gdp_yoy,productivity,5.5,,%,2026-07,productivity_qtr,
 prod.qtr.employment_yoy,productivity,1.2,,%,2026-07,productivity_qtr,
-wage.median.latest,wages,2940.0,,RM,2025,"wages_state,wages_real_state",
-wage.mean.latest,wages,3803.0,,RM,2025,"wages_state,wages_real_state",
-wage.median.cagr_nominal,wages,4.5885,,%/yr,2010..2025,"wages_state,wages_real_state",
-wage.median.cagr_real,wages,2.8377,,%/yr,2010..2025,"wages_state,wages_real_state",Real series as DOSM publishes it. It does NOT match CPI deflation (check A04); prefer wage.real_median.cagr_cpi.
-wage.mean_over_median.latest,wages,1.294,,x,2025,"wages_state,wages_real_state",Higher means more right-skewed pay (a few high earners lift the mean).
-wage.mean_over_median.first,wages,1.291,,x,2010,"wages_state,wages_real_state",
-wage.implied_deflator.cagr,wages,1.7,,%/yr,2010..2025,"wages_state,wages_real_state",Price growth implied by the published real series (nominal median / real median). Compared with CPI in check A04.
+wage.median.latest,wages,2940.0,,RM,2025,"wages_state,wages_real_state_citizen",
+wage.mean.latest,wages,3803.0,,RM,2025,"wages_state,wages_real_state_citizen",
+wage.median.cagr_nominal,wages,4.5885,,%/yr,2010..2025,"wages_state,wages_real_state_citizen",
+wage.median.cagr_real,wages,2.5362,,%/yr,2010..2025,"wages_state,wages_real_state_citizen",Real series for Malaysian citizens as DOSM publishes it; the same as deflating with the CPI (check A04).
+wage.mean_over_median.latest,wages,1.294,,x,2025,"wages_state,wages_real_state_citizen",Higher means more right-skewed pay (a few high earners lift the mean).
+wage.mean_over_median.first,wages,1.291,,x,2010,"wages_state,wages_real_state_citizen",
 wage.median.weakest_yoy,wages,-14.9877,,%,2020,wages_state,Weakest year-on-year change in the nominal median.
 wage.premium.tertiary_secondary.latest,wages,2.053,,x,2025,wages_education,
 wage.premium.tertiary_secondary.first,wages,2.04,,x,2010,wages_education,
@@ -191,16 +190,14 @@ wage.occupation.lowest,wages,1758.0,elementary,RM,2025,wages_occupation,
 wage.skill.skilled_over_low,wages,2.8766,,x,2025,wages_skill,
 wage.strata.urban_over_rural,wages,1.485,,x,2025,wages_strata,
 wage.noncitizen.median_latest,wages,1713.0,,RM,2025,wages_noncitizen,
-wage.noncitizen.over_overall,wages,0.5827,,x,2025,"wages_noncitizen,wages_state",Non-citizen median divided by the all-worker median.
+wage.noncitizen.over_overall,wages,0.5827,,x,2025,"wages_noncitizen,wages_state",Non-citizen median divided by the median of Malaysian citizens.
 cpi.cagr,real_wages,2.0007,,%/yr,2010..2025,cpi_2d_annual,
 cpi.cagr_2015,real_wages,1.7826,,%/yr,2015..2025,cpi_2d_annual,
-wage.real_median.cagr_cpi,real_wages,2.5369,,%/yr,2010..2025,"wages_state,wages_real_state,cpi_2d_annual",Nominal median wage deflated with the overall CPI (2010 = 100). Our own calculation.
-wage.real_median.cagr_cpi_2015,real_wages,2.4085,,%/yr,2015..2025,"wages_state,wages_real_state,cpi_2d_annual",
-wage.real_mean.cagr_cpi,real_wages,2.5522,,%/yr,2010..2025,"wages_state,wages_real_state,cpi_2d_annual",
-wage.real_median.latest_cpi,real_wages,2184.2,,RM (2010 prices),2025,"wages_state,wages_real_state,cpi_2d_annual",
-wage.real_median.cagr_dosm_2015,real_wages,3.3844,,%/yr,2015..2025,"wages_state,wages_real_state,cpi_2d_annual","Published DOSM real series, shown only for comparison."
-wage.implied_deflator.cagr_2015,real_wages,0.8218,,%/yr,2015..2025,"wages_state,wages_real_state,cpi_2d_annual",
-wage.deflator_gap_vs_cpi,real_wages,-0.9608,,pp/yr,2015..2025,"wages_state,wages_real_state,cpi_2d_annual",Published implied deflator growth minus CPI growth.
+wage.real_median.cagr_cpi,real_wages,2.5369,,%/yr,2010..2025,"wages_state,wages_real_state_citizen,cpi_2d_annual",Nominal median wage deflated with the overall CPI (2010 = 100). Our own calculation.
+wage.real_median.cagr_cpi_2015,real_wages,2.4085,,%/yr,2015..2025,"wages_state,wages_real_state_citizen,cpi_2d_annual",
+wage.real_mean.cagr_cpi,real_wages,2.5522,,%/yr,2010..2025,"wages_state,wages_real_state_citizen,cpi_2d_annual",
+wage.real_median.latest_cpi,real_wages,2184.2,,RM (2010 prices),2025,"wages_state,wages_real_state_citizen,cpi_2d_annual",
+wage.real_median.cagr_dosm_2015,real_wages,2.4052,,%/yr,2015..2025,"wages_state,wages_real_state_citizen,cpi_2d_annual",Published DOSM real series for Malaysian citizens; agrees with our own CPI deflation (check A04).
 formal.cpi_yoy.latest,real_wages,1.93,,%,2026-06,"formal_wages_percentile,cpi_2d",
 formal.real_p10_yoy.latest,real_wages,0.23,,%,2026-06,"formal_wages_percentile,cpi_2d",Nominal year-on-year change deflated by overall CPI year-on-year.
 formal.real_p50_yoy.latest,real_wages,2.76,,%,2026-06,"formal_wages_percentile,cpi_2d",Nominal year-on-year change deflated by overall CPI year-on-year.
@@ -279,10 +276,13 @@ formal.ethnicity.lowest,formal_wages,2300.0,other,RM,2026-06,formal_wages,
 formal.age.highest,formal_wages,3945.0,45-49,RM,2026-06,formal_wages,
 formal.vs_survey.median_ratio,formal_wages,0.9932,,x,2025,"formal_wages,wages_state",Admin-based formal-sector median vs the labour-force-survey median. Different populations and methods; do not treat as a revision.
 formal.vs_survey.coverage,formal_wages,67.1053,,%,2025,"formal_wages,wages_state",Formal employees as a share of survey wage recipients.
+formal.vs_survey.growth_survey,formal_wages,6.5712,,%/yr,2022..2025,wages_state,"Survey median, Malaysian citizens, nominal."
+formal.vs_survey.growth_formal,formal_wages,5.3831,,%/yr,2022..2025,formal_wages,"Average of the monthly formal medians, nominal."
+formal.vs_survey.age_lowest,formal_wages,-1.8,20-24,%,2025,"formal_wages,wages_age",Formal median against the survey median of the same age.
+formal.vs_survey.age_highest,formal_wages,14.2,60-64,%,2025,"formal_wages,wages_age",Formal median against the survey median of the same age.
+formal.vs_survey.state_most,formal_wages,1.862,W.P. Kuala Lumpur,x,2025,"formal_wages_state,wages_state","Formal employees counted where the employer is, per survey employee counted where the household is."
 pvw.output_per_worker.cagr,pvw,2.1991,,%/yr,2015..2025,"productivity_annual,wages_state,cpi_2d_annual",
 pvw.real_median_wage.cagr,pvw,2.4085,,%/yr,2015..2025,"productivity_annual,wages_state,cpi_2d_annual",Median wage deflated by CPI (own calculation).
-pvw.real_median_wage_dosm.cagr,pvw,3.3842,,%/yr,2015..2025,wages_real_state,Published DOSM real series; inconsistent with CPI (check A04); shown for comparison only.
-pvw.gap_pts_dosm,pvw,-15.19,,index pts,2025,wages_real_state,Same gap using the published DOSM real series. Unreliable (A04).
 pvw.nominal_median_wage.cagr,pvw,4.2341,,%/yr,2015..2025,"productivity_annual,wages_state,cpi_2d_annual",
 pvw.gap_pts,pvw,-2.57,,index pts,2025,"productivity_annual,wages_state,cpi_2d_annual","Output-per-worker index minus CPI-deflated median wage index (base year = 100). Negative means real wages outgrew productivity. Caveat: productivity is deflated with GDP prices and wages with CPI, so the two are not strictly like-for-like."
 pvw.employment.cagr,pvw,1.7316,,%/yr,2015..2025,"productivity_annual,wages_state,cpi_2d_annual",
@@ -373,6 +373,7 @@ poverty.relative.latest,households,16.7,,% households,2024,hh_poverty,
 poverty.absolute.2020,households,8.4,,% households,2020,hh_poverty,
 poverty.absolute.2019,households,5.6,,% households,2019,hh_poverty,
 poverty.absolute.2016,households,0.4,,% households,2016,hh_poverty,
+poverty.absolute.2016_new_line,households,7.6,,% households,2016,hh_poverty,"Published in DOSM's technical notes 'Poverty in Malaysia 2022', not in the open data file. 2016 recalculated with the 2019 poverty line."
 state.hh.income_median.highest,households,10802.0,W.P. Kuala Lumpur,RM/month,2024,hies_state,
 state.hh.income_median.lowest,households,4083.0,Kelantan,RM/month,2024,hies_state,
 state.hh.poverty.highest,households,17.7,Sabah,% households,2024,hies_state,
@@ -506,7 +507,7 @@ services.volume_vs_gdp.corr,activity,0.9281,,r,excl. 2020-21,"services_volume_he
 wrt.volume.latest_yoy,activity,4.493,,%,2026-10,iowrt,"Wholesale and retail trade volume index, year-on-year."
 trade.exports_vs_mfg_output.corr,activity,0.8586,,r,excl. 2020-21,"trade_headline,productivity_qtr","Nominal exports growth vs real manufacturing value added growth, n=35 (nominal vs real, so prices add noise)."
 trade.exports_vs_mfg_jobs.corr,activity,0.0546,,r,excl. 2020-21,"trade_headline,productivity_qtr",
-trade.balance.latest,activity,41973039091.0,,RM,2026-11,trade_headline,Monthly trade balance (value unit as published; not verified).
+trade.balance.latest,activity,41973039091.0,,RM,2026-11,trade_headline,"Monthly trade balance, in RM."
 trade.exports.cagr,activity,7.5485,,%/yr,2015..2025,trade_headline,"Nominal exports, calendar years (not adjusted for prices)."
 trade.mfg_output.cagr,activity,4.2903,,%/yr,2015..2025,productivity_qtr,"Real manufacturing value added, sum of four quarters."
 trade.mfg_jobs.cagr,activity,1.78,,%/yr,2015..2025,productivity_qtr,"Manufacturing employment, average of four quarters."

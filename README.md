@@ -71,11 +71,10 @@ python -I analysis/audit.py --static        # audit without the browser part
 - Monthly and quarterly labour force levels run above the population base that the annual table matches (check A16).
   The report takes rates from the monthly series and levels from the annual series, and never mixes frequencies in one chart.
 - The open data has no household spending weights, so no personal inflation rate or contribution to inflation is computed.
-- DOSM's "real wage" series is not deflated with the consumer price index; the report uses its own CPI-deflated wages
-  and shows both.
+- Survey and formal-sector pay both cover Malaysian citizens, but count different jobs and different kinds of pay, so they are not mixed.
 - Household income is per household, not comparable with individual wages.
 - State price indices each use 2010 = 100, so only growth is comparable between states.
-- Some definitions and series breaks (for example the poverty series) are noted in the report as not verified.
+- Some definitions are noted in the report as not verified. DOSM changed the poverty line in 2019, so poverty is compared from 2019 onwards.
 - Not tested: screen readers, real phones, printing. The audit is a smoke test, not a substitute.
 
 ## Project layout
