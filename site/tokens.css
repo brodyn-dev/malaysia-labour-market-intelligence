@@ -14,6 +14,8 @@
   --color-accent: #30496e; --color-accent-2: #16202d; --color-accent-ink: #fefefe; --color-focus: #30496e; --color-tint: #e6ebf2;
   --color-fill: #30496e; --color-on-fill: #fefefe;
   --color-sheet: #fefefe; --color-deep: #16202d; --color-on-deep: #f1f2f4; --color-on-deep-dim: #9fa5ab;
+  /* Call to action only: the one warm colour on the page. Do not reuse it for data or status. */
+  --color-cta: #ffc24b; --color-on-cta: #16202d; --color-on-cta-2: #453612;
   --color-error: #a3231b; --color-success: #1d6b3a; --color-warn: #8a4b00;
   --series-1: #30496e; --series-2: #b84a00; --series-3: #00836b; --series-4: #a8467c; --series-5: #8c6d00; --series-6: #5b6470; --color-on-series: #fefefe;
   --font-display: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
@@ -31,6 +33,7 @@
   --color-accent: #e8808c; --color-accent-2: #f2a0a9; --color-accent-ink: #0f1115; --color-focus: #f2a0a9; --color-tint: #2e1a20;
   --color-fill: #b23a4e; --color-on-fill: #ffffff;
   --color-sheet: #171a21; --color-deep: #4d1a26; --color-on-deep: #f4f1f2; --color-on-deep-dim: #e6d6d9;
+  --color-cta: #e6b45e; --color-on-cta: #0f1115; --color-on-cta-2: #3a2c0c;
   --color-error: #f08a96; --color-success: #6cd08f; --color-warn: #e6b45e;
   --series-1: #e8808c; --series-2: #e4e6ec; --series-3: #e6b45e; --series-4: #5cc4b6; --series-5: #b5a2f0; --series-6: #8d94a6; --color-on-series: #0f1115;
 }

@@ -1,8 +1,8 @@
 # Progress Log
 
-## Status semasa (kemas kini 2026-12-22)
+## Status semasa (kemas kini 2026-12-28)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **23**.
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **24**.
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 91 semakan (0 gagal, 23 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -21,7 +21,7 @@
 
 | Isu | Status / tindakan |
 |---|---|
-| Kemas kini berjadual (02:17 UTC) belum pernah diperhatikan | Semak tab Actions; kalau 2026-12-23 masih tiada larian `schedule`, siasat |
+| Kemas kini berjadual | Disahkan jalan: larian `schedule` 24-27 Dis 2026 semua lulus, tapi sekitar 08:46-09:10 UTC, bukan 02:17 (punca belum disiasat) |
 | Laluan commit bot dengan data DOSM baharu | Belum diuji |
 | Telefon sebenar: gambar kongsi (versi 21+ teks muat penuh?), butang kongsi, pasang PWA/service worker; pembaca skrin; cetak | Belum diuji (`docs/manual-test.md`) |
 | A04: "gaji sebenar" DOSM tersirat harga lain daripada CPI | Guna kiraan sendiri (nominal / CPI); jangan guna `wage.real_median.cagr_dosm_2015` atau `pvw.gap_pts_dosm` sebagai fakta |
@@ -37,6 +37,11 @@
 | Nama industri pada gambar kongsi BM masih nama rasmi Inggeris DOSM | Kekal buat masa ni |
 
 ## Log Round (terbaru atas)
+
+## 2026-12-28 — Kad "Where do you stand?" lebih menonjol (versi 24)
+
+- Maklum balas pengguna: kad navy tenggelam, tak menarik untuk ditekan. Kini kuning ambar (token `--color-cta*`), butang gelap lebih besar, anak panah dibetulkan. Warna ini khas untuk ajakan bertindak: jangan guna untuk data atau status.
+- Diuji di pelayar PC: desktop EN cerah/gelap, saiz telefon BM gelap, pautan ke `/me`. Kontras 7.2:1 ke atas. Audit statik bersih. Belum di telefon sebenar.
 
 ## 2026-12-22 (sambungan 34) — Semakan silang ChatGPT, label warganegara, BM dan gambar kongsi
 
