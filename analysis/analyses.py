@@ -134,6 +134,15 @@ def run(t, add):
     DIVISION_MS.clear()
     DIVISION_MS.update({x["division"]: x["desc_bm"] for x in t["mcoicop"] if x["digits"] in ("1", "2")})
 
+    # Official Malay names of the industries and sectors, looked up by their English name. DOSM capitalises some of them differently, so all use sentence case.
+    names_ms = {}
+    for x in [x for x in t["msic"] if x["digits"] == "1" and x["canonical"] == "True" and x["section"] <= "S"] + list(t["productivity_lookup"]):
+        en, ms = x["desc_en"], x["desc_bm"]
+        if x.get("section"):
+            ms = ms[0] + ms[1:].lower()
+        assert names_ms.setdefault(en, ms) == ms, f"two Malay names for {en}"
+    tables["an_industry_names"] = [{"name": k, "name_ms": names_ms[k]} for k in sorted(names_ms)]
+
     def I(key, theme, value=None, unit="", period="", source="", label="", note=""):
         assert key not in seen, f"duplicate insight key {key}"
         seen.add(key)

@@ -514,6 +514,11 @@ async function plainText(doc, view, lang) {
   if (page.title !== doc.title) add("title in the file differs from the app", tag);
   var facts = [].map.call(page.querySelectorAll("main .facts li"), function (e) { return e.textContent; }), all = " " + doc.querySelector("main").textContent.replace(/\s+/g, " ") + " ";
   if (!facts.length) add("plain text has no facts", tag);
+  if (lang === "ms") { // DOSM has a Malay name for every industry and price category, so no English one should be drawn
+    var LM = doc.defaultView.LM, english = {};
+    LM.rows("an_industry_names").concat(LM.rows("an_coicop_inflation")).forEach(function (r) { if (r.name !== r.name_ms) english[r.name] = 1; });
+    [].forEach.call(doc.querySelectorAll("main *"), function (e) { if (!e.children.length && english[e.textContent.trim()]) add("English category name on a Malay page", tag + " " + e.textContent.trim()); });
+  }
   facts.join(" ").match(/\d[\d,.]*\d|\d/g)?.forEach(function (x) { if (all.indexOf(x) < 0) add("plain text number not on the page", tag + " " + x); });
 }
 async function run() {
