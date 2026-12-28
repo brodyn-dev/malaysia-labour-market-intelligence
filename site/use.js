@@ -88,13 +88,13 @@
 
   // ---------- the bar
   /** Buttons that open the card's own folded parts (data table, notes), so every action sits in one row. */
-  function toggle(card, text, find) {
-    const b = h("button", { type: "button", class: "tool", "aria-expanded": "false", onclick: () => {
+  function toggle(card, icon, text, find) {
+    const b = h("button", { type: "button", class: "tool look", "aria-expanded": "false", onclick: () => {
       const parts = find(), open = !parts.some((d) => d.open);
       parts.forEach((d) => { d.open = open; });
       b.setAttribute("aria-expanded", String(open));
       if (open && parts[0]) parts[0].scrollIntoView({ block: "nearest" });
-    } }, text);
+    } }, LM.icon(icon), h("span", {}, text));
     return find().length ? b : "";
   }
   function bar(card, info) {
@@ -108,6 +108,8 @@
     const described = () => [...card.querySelectorAll(".cap")].map((c) => c._text).filter(Boolean).join(" ");
     const full = () => ({ ...info, sub: described() || info.sub, period: periodOf(tablesOf(card)) });
     const btn = (text, run) => h("button", { type: "button", class: "tool", onclick: run }, text);
+    // The icon carries the word "download" for the eye; the full name is there for screen readers and on hover.
+    const get = (icon, text, name, run) => h("button", { type: "button", class: "tool get", "aria-label": name, title: name, onclick: run }, LM.icon(icon), h("span", {}, text));
     const hasTable = !!card.querySelector("table"), hasChart = !!card.querySelector(".chart svg");
     const more = h("details", { class: "use-more" }, h("summary", {}, t("Cite or share", "Petik atau kongsi")),
       h("div", { class: "use-btns" },
@@ -120,12 +122,12 @@
         t(". For a figure published by DOSM, cite DOSM; cite this site for what it calculated.", ". Bagi angka terbitan DOSM, petik DOSM; petik laman ini bagi kiraannya sendiri.")));
     return h("div", { class: "use" },
       h("div", { class: "use-btns" },
-        hasChart ? btn(t("Download picture", "Muat turun gambar"), async () => { try { save(await picture(card, full()), slug(info.title) + ".png"); say(t("Picture saved (PNG).", "Gambar disimpan (PNG).")); } catch (e) { say(t("The picture could not be made in this browser.", "Gambar tidak dapat dibuat dalam pelayar ini.")); } }) : "",
-        hasTable ? btn(hasChart ? t("Download data", "Muat turun data") : t("Download table", "Muat turun jadual"), () => { LM.downloadCsv(tablesOf(card), slug(info.title) + ".csv"); say(t("Data saved (CSV), as shown on the page.", "Data disimpan (CSV), seperti yang dipaparkan.")); }) : "",
+        toggle(card, "table", t("Table", "Jadual"), () => [...card.querySelectorAll("details.alt")]),
+        toggle(card, "notes", t("Notes", "Nota"), () => [...card.querySelectorAll(":scope > details.more")]),
+        toggle(card, "quote", t("Cite or share", "Petik atau kongsi"), () => (more ? [more] : [])),
         h("span", { class: "use-gap" }),
-        toggle(card, t("Table", "Jadual"), () => [...card.querySelectorAll("details.alt")]),
-        toggle(card, t("Notes", "Nota"), () => [...card.querySelectorAll(":scope > details.more")]),
-        toggle(card, t("Cite or share", "Petik atau kongsi"), () => (more ? [more] : []))),
+        hasChart ? get("picture", t("Picture", "Gambar"), t("Download picture", "Muat turun gambar"), async () => { try { save(await picture(card, full()), slug(info.title) + ".png"); say(t("Picture saved (PNG).", "Gambar disimpan (PNG).")); } catch (e) { say(t("The picture could not be made in this browser.", "Gambar tidak dapat dibuat dalam pelayar ini.")); } }) : "",
+        hasTable ? get("file", hasChart ? t("Data", "Data") : t("Download table", "Muat turun jadual"), hasChart ? t("Download data", "Muat turun data") : t("Download table", "Muat turun jadual"), () => { LM.downloadCsv(tablesOf(card), slug(info.title) + ".csv"); say(t("Data saved (CSV), as shown on the page.", "Data disimpan (CSV), seperti yang dipaparkan.")); }) : ""),
       more,
       status);
   }
