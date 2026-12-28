@@ -38,7 +38,7 @@ CONFIG = {
     "entry": "index.html",
     "build_script": "analysis/build_data.py", # None = skip the reproducibility check
     "build_args": ["--offline"],              # rebuild from data/raw so the check needs no network
-    "generated_files": ["site/data.js", "site/data_geo.js", "site/checks.js", "data/checks.csv", "data/derived/insights.csv"],
+    "generated_files": ["site/data.js", "site/data_geo.js", "site/data_more.js", "site/checks.js", "data/checks.csv", "data/derived/insights.csv"],
     "insights_csv": "data/derived/insights.csv",
     "max_data_age_days": 120,                 # warn if the latest monthly data is older
     "data_file": "site/data.js",              # generated file with the real figures (never cached offline)
@@ -129,7 +129,8 @@ def check_hardcoded_numbers() -> None:
     df = ROOT / CONFIG["data_file"]
     if not df.exists():
         return skip("no typed-in data figures", "no data file")
-    data = {abs(round(float(x))) for x in re.findall(r"-?\d+\.?\d*", read(df)) if abs(float(x)) >= 100}
+    more = df.with_name("data_more.js")  # source tables the pages load on demand
+    data = {abs(round(float(x))) for x in re.findall(r"-?\d+\.?\d*", read(df) + (read(more) if more.exists() else "")) if abs(float(x)) >= 100}
     allowed = set(CONFIG["allowed_figures"])
     fails, seen = [], set()
     for f in CONFIG["code_files"]:

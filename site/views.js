@@ -1651,7 +1651,7 @@
   const CCBY = ["CC", "BY", "4" + ".0"].join(" "); // licence name, not data
   function about() {
     const checks = window.CHECKS || [], meta = window.DATA.meta, nOf = (s) => checks.filter((c) => c.status === s).length;
-    const tables = Object.keys(window.DATA.tables).length, latest = LM.dstr(meta._latest_monthly, "m"), cpiTo = LM.dstr(meta.cpi_2d.to, "m");
+    const tables = Object.keys(meta).filter((k) => !k.startsWith("_")).length, latest = LM.dstr(meta._latest_monthly, "m"), cpiTo = LM.dstr(meta.cpi_2d.to, "m");
     const li = (...parts) => h("li", {}, ...parts);
     const ext = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
     return page(t("About and method", "Tentang dan kaedah"), t("Who made this, where the numbers come from, how they are produced and how to check them.", "Siapa membuatnya, dari mana angka datang, bagaimana ia dihasilkan dan bagaimana menyemaknya."),
@@ -1728,6 +1728,19 @@
   // ------------------------------------------------------------------ for researchers: how to cite, what the measures mean, where they stop, and the tables to take away
   // Source tables with no page of their own on the OpenDOSM catalogue (checked 22 December 2026): listed without a link rather than with a broken one.
   const NO_CATALOGUE = ["cpi_2d", "cpi_2d_annual", "cpi_2d_annual_inflation", "cpi_2d_core", "cpi_2d_lowincome", "cpi_2d_state", "cpi_2d_strata", "mei", "productivity_annual_p14"];
+  // The full list needs a file that other pages never load. Until it arrives the tables already here are listed; if it fails, say so and offer another try.
+  function downloads(draw) {
+    const box = h("div", {}), note = h("p", { class: "note", role: "status" });
+    const get = async () => {
+      box.replaceChildren(draw());
+      if (window.DATA_MORE) return;
+      note.textContent = t("Loading the source tables…", "Memuatkan jadual sumber…");
+      if (await LM.loadMore()) { note.textContent = ""; box.replaceChildren(draw()); }
+      else note.replaceChildren(t("The source tables could not be loaded. ", "Jadual sumber tidak dapat dimuatkan. "), h("button", { type: "button", class: "linkish", onclick: get }, t("Try again", "Cuba lagi")));
+    };
+    get();
+    return h("div", {}, note, box);
+  }
   function research() {
     const meta = window.DATA.meta, latest = LM.dstr(meta._latest_monthly, "m");
     const info = { title: "Malaysia Labour Market Intelligence", period: "", url: new URL("./", location.href).href };
@@ -1740,8 +1753,8 @@
     const li = (name, text) => h("li", {}, h("strong", {}, name + ": "), text);
     const catalogue = document.querySelector('meta[name="catalogue-url"]').content;
     const sources = Object.keys(meta).filter((k) => !k.startsWith("_")).sort();
-    const sets = [...Object.entries(window.DATA.derived).map(([name, d]) => ({ name, d, kind: t("Calculated here", "Dikira di sini") })),
-      ...Object.entries(window.DATA.tables).map(([name, d]) => ({ name, d, kind: t("Source, as used here", "Sumber, seperti digunakan di sini") }))];
+    const setsNow = () => [...Object.entries(window.DATA.derived).map(([name, d]) => ({ name, d, kind: t("Calculated here", "Dikira di sini") })),
+      ...Object.entries({ ...window.DATA.tables, ...((window.DATA_MORE || {}).tables || {}) }).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, d]) => ({ name, d, kind: t("Source, as used here", "Sumber, seperti digunakan di sini") }))];
     const dl = (s) => h("button", { type: "button", class: "linkish", "aria-label": t(`Download ${s.name} as CSV`, `Muat turun ${s.name} sebagai CSV`), onclick: () => LM.downloadCsv([[s.d.cols, ...s.d.rows]], s.name + ".csv") }, "CSV");
     return page(t("For researchers", "Untuk penyelidik"), t("How to cite this site, what the measures mean, where they stop, and the tables to download.", "Cara memetik laman ini, maksud setiap ukuran, hadnya, dan jadual untuk dimuat turun."),
       h("div", { class: "grid" },
@@ -1762,9 +1775,9 @@
           h("li", {}, t(`Calculated tables, charts and text: ${CCBY}, credit BRODYN.`, `Jadual kiraan, carta dan teks: ${CCBY}, kreditkan BRODYN.`)),
           h("li", {}, t(`Source data: Department of Statistics Malaysia, via OpenDOSM, ${CCBY} (one table unconfirmed).`, `Data sumber: Jabatan Perangkaan Malaysia, melalui OpenDOSM, ${CCBY} (satu jadual belum disahkan).`)),
           h("li", {}, t("Do not suggest that DOSM endorses your work.", "Jangan gambarkan DOSM menyokong kerja anda.")))),
-        card(t("Download the tables", "Muat turun jadual"), t("Every table this site loads, as CSV. Table names match the project's files.", "Setiap jadual yang dimuatkan laman ini, dalam CSV. Nama jadual sepadan dengan fail projek."),
-          LM.sortTable([{ key: "name", label: t("Table", "Jadual") }, { key: "get", label: t("Download", "Muat turun"), fmt: (_, r) => dl(r) }, { key: "rows", label: t("Rows", "Baris"), fmt: (x) => n(x, 0) }, { key: "kind", label: t("Kind", "Jenis") }],
-            sets.map((s) => ({ name: s.name, kind: s.kind, rows: s.d.rows.length, get: s.name, d: s.d })), { label: t("Download the tables", "Muat turun jadual"), cls: "dl-table" }),
+        card(t("Download the tables", "Muat turun jadual"), t("The tables behind this site, as CSV. Table names match the project's files.", "Jadual di sebalik laman ini, dalam CSV. Nama jadual sepadan dengan fail projek."),
+          downloads(() => LM.sortTable([{ key: "name", label: t("Table", "Jadual") }, { key: "get", label: t("Download", "Muat turun"), fmt: (_, r) => dl(r) }, { key: "rows", label: t("Rows", "Baris"), fmt: (x) => n(x, 0) }, { key: "kind", label: t("Kind", "Jenis") }],
+            setsNow().map((s) => ({ name: s.name, kind: s.kind, rows: s.d.rows.length, get: s.name, d: s.d })), { label: t("Download the tables", "Muat turun jadual"), cls: "dl-table" })),
           t("Some source tables are filtered to what the charts need. For the full official table, use the links below.", "Sesetengah jadual sumber ditapis kepada keperluan carta. Untuk jadual rasmi penuh, guna pautan di bawah."), true),
         card(t("Official source tables", "Jadual sumber rasmi"), t("Each name opens its page on the OpenDOSM catalogue. A name without a link has no page of its own there.", "Setiap nama membuka halamannya dalam katalog OpenDOSM. Nama tanpa pautan tiada halaman sendiri di sana."),
           h("ul", { class: "src-list" }, sources.map((name) => h("li", {}, NO_CATALOGUE.includes(name) ? name : h("a", { href: `${catalogue}/${name}`, target: "_blank", rel: "noopener" }, name)))), "", true)));

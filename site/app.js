@@ -107,6 +107,15 @@
     return t;
   };
   LM.rows = (name) => LM.table(name).objs;
+  // Source tables that no chart uses are fetched once, when the download list is opened. Resolves to true when they are ready.
+  let extra = null;
+  LM.loadMore = () => (extra = extra || new Promise((done) => {
+    const s = document.createElement("script"), core = document.querySelector('script[src*="data.js"]');
+    s.src = core.getAttribute("src").replace("data.js", "data_more.js");
+    s.onload = () => done(Boolean(window.DATA_MORE));
+    s.onerror = () => { s.remove(); extra = null; done(false); };
+    document.head.append(s);
+  }));
   LM.ins = null;
   LM.raw = (key) => {
     if (!LM.ins) LM.ins = new Map(LM.rows("insights").map((r) => [r.key, r]));

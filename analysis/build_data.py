@@ -82,6 +82,9 @@ fertility life_expectancy
 # Large geographic tables go to a separate data_geo.js so the core page loads fast.
 GEO = {"lfs_district", "lfs_parlimen", "lfs_dun", "cpi_2d", "cpi_2d_state", "cpi_2d_lowincome", "cpi_2d_strata", "cpi_2d_core",
        "hies_district", "hh_income_district", "hh_income_parlimen", "hh_poverty_district", "hh_poverty_parlimen", "hies_malaysia_percentile", "hies_state_percentile", "population_malaysia"}  # large tables, loaded lazily by the site
+# Source tables that a page draws from: they load with every page (data.js). All other source tables are only offered as downloads,
+# so they go to data_more.js, which the "For researchers" page fetches when it is opened. The audit fails if a page names a table missing here.
+SITE_PAGES = {"hh_income_state", "hh_inequality_state", "hh_poverty_state", "lfs_month", "lfs_qtr_state"}
 # Used by the pipeline only; the site gets the derived food tables instead.
 SITE_SKIP = {"cpi_3d", "cpi_4d", "cpi_5d"}
 # The site only needs the headline CPI series by state; the 13 division series stay in data/raw/.
@@ -896,16 +899,17 @@ def write_outputs(t, derived, meta_rows):
 
     core = {"meta": {n["name"]: {"rows": n["rows"], "from": n["date_min"], "to": n["date_max"]} for n in meta_rows},
             "tables": {}, "derived": {}}
-    geo = {"tables": {}}
+    geo, extra = {"tables": {}}, {"tables": {}}
     cols_of = {n["name"]: n["columns"].split("|") for n in meta_rows}
     for n in sorted(set(t) - SITE_SKIP):
-        (geo if n in GEO else core)["tables"][n] = table_json(site_rows(n, t[n]), SITE_COLS.get(n, cols_of[n]))
+        (geo if n in GEO else core if n in SITE_PAGES else extra)["tables"][n] = table_json(site_rows(n, t[n]), SITE_COLS.get(n, cols_of[n]))
     for n, rows in derived.items():
         core["derived"][n] = table_json(rows, union_cols(rows))
     # Static metadata only: the source dates make the file change when data changes, never otherwise.
     core["meta"]["_latest_monthly"] = t["lfs_month"][-1]["date"]
     write_text(SITE / "data.js", "window.DATA=" + js(core) + ";\n")
     write_text(SITE / "data_geo.js", "window.DATA_GEO=" + js(geo) + ";\n")
+    write_text(SITE / "data_more.js", "window.DATA_MORE=" + js(extra) + ";\n")
 
 
 def verify_outputs(t, derived):
@@ -913,11 +917,12 @@ def verify_outputs(t, derived):
     problems = []
     core = json.loads((SITE / "data.js").read_text(encoding="utf-8")[len("window.DATA="):-2])
     geo = json.loads((SITE / "data_geo.js").read_text(encoding="utf-8")[len("window.DATA_GEO="):-2])
+    extra = json.loads((SITE / "data_more.js").read_text(encoding="utf-8")[len("window.DATA_MORE="):-2])
     for n, rows in t.items():
         if n in SITE_SKIP:
             continue
         rows = site_rows(n, rows)
-        tab = (geo if n in GEO else core)["tables"].get(n)
+        tab = (geo if n in GEO else core if n in SITE_PAGES else extra)["tables"].get(n)
         if tab is None or len(tab["rows"]) != len(rows):
             problems.append(f"{n}: row count")
             continue
@@ -935,7 +940,7 @@ def verify_outputs(t, derived):
     if problems:
         add("R06", "pipeline", "error", "fail", "Output files do not match source", "; ".join(problems))
     else:
-        add("R06", "pipeline", "info", "pass", "data.js, data_geo.js and derived tables round-trip to the source",
+        add("R06", "pipeline", "info", "pass", "data.js, data_more.js, data_geo.js and derived tables round-trip to the source",
             f"{len(set(t) - SITE_SKIP)} tables verified; derived rates reproduce the official latest month.")
 
 
