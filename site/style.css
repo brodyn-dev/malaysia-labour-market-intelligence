@@ -194,6 +194,8 @@ th button:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 details.alt { margin-top: var(--space-xs); }
 details.alt summary, .more > summary, .limits > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 500; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 0.15em; }
 details.alt summary { font-size: var(--text-sm); }
+/* A wide table on a phone: headings wrap, and the first column stays in view while the rest scrolls. */
+@media (max-width: 40rem) { .tablewrap.tight th, .tablewrap.tight td { padding-inline: var(--space-2xs, 4px); } .tablewrap.tight thead th { white-space: normal; vertical-align: bottom; } .tablewrap.tight th:first-child { position: sticky; left: 0; z-index: 1; } }
 .tablewrap.tall { max-height: 70vh; } .tablewrap.tall td { overflow-wrap: anywhere; } .tablewrap.tall th, .tablewrap.tall td { vertical-align: top; }
 .dl-table small { display: block; font-size: var(--text-sm); font-weight: 400; color: var(--color-muted); min-width: 14rem; }
 .tag { display: inline-block; padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-full); font-size: var(--text-xs); border: var(--rule-hair) solid currentColor; }

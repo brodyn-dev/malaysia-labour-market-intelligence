@@ -64,7 +64,9 @@
   function describe(series, opts) {
     const u = unitOf(opts, series.map((s) => s.label)), kind = opts.xKind || "m", xs = series.flatMap((s) => s.pts.map((p) => p[0])), whole = [Math.min(...xs), Math.max(...xs)];
     const span = t(`${LM.date(whole[0], kind)} to ${LM.date(whole[1], kind)}`, `${LM.date(whole[0], kind)} hingga ${LM.date(whole[1], kind)}`);
-    const items = series.map((s) => ({ label: s.label, cls: s.swatch ?? s.cls, rest: (opts.ref === 0 && u.pct && s.pts.length > 2 ? averaged(s, u, kind) : moved(s, u, kind, whole)).slice(s.label.length) }));
+    // opts.sameMonth: the series has a yearly rhythm, so its change is told from the first point in the same month as the last one.
+    const month = (x) => new Date(x).getUTCMonth(), told = opts.sameMonth ? series.map((s) => ({ ...s, pts: s.pts.slice(Math.max(0, s.pts.findIndex((p) => month(p[0]) === month(s.pts.at(-1)[0])))) })) : series;
+    const items = told.map((s) => ({ label: s.label, cls: s.swatch ?? s.cls, rest: (opts.ref === 0 && u.pct && s.pts.length > 2 ? averaged(s, u, kind) : moved(s, u, kind, whole)).slice(s.label.length) }));
     let text = "";
     if (series.length === 1 && series[0].pts.length > 3 && opts.ref !== 0) {
       const by = [...series[0].pts].sort((a, b) => a[1] - b[1]), lo = by[0], hi = by[by.length - 1];
