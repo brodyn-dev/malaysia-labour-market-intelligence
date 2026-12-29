@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-29)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **61** (v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **62** (v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 105 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,14 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-29: v62, 14 pembetulan halaman Gaji
+
+- Gaji selepas inflasi kini dalam ringgit tahun terkini (RM 2,317 pada 2015 dalam duit 2025, kini RM 2,940), bukan ringgit 2010. Kadar pertumbuhan tidak berubah. Carta 1 bermula 2015 supaya satu tahun mula sahaja dipakai dalam ayat.
+- Kejatuhan 14% pada 2020 ditanda pada carta 1 dan dijelaskan dalam Nota (`worstFall`, dikira daripada data). Label nota carta boleh diletak di bawah garisan: `notes[].under` (`app.js`).
+- Carta 3 tanpa garis pekerjaan; carta 2, 7 dan jadual 8 bertajuk soalan baharu; jadual 8 dua lajur (pecahan penuh kekal dalam `an_why_gender_pay`).
+- Nisbah gaji wanita ditulis "RM 93 bagi setiap RM 100"; pada 2010 RM 100. Sebab penurunan tidak diketahui, jadi laman tidak meneka.
+- Diuji: audit penuh bersih; BM di telefon dan komputer, EN di komputer. Belum diuji: EN di telefon dan tema gelap (dilihat sendiri), pembaca sebenar.
 
 ### 2026-12-29: 14 pembetulan di Pekerjaan, dan takrif penganggur di Ringkasan (v61)
 

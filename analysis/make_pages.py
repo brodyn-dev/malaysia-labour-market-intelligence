@@ -87,6 +87,8 @@ def texts() -> dict[str, tuple]:
     def month(text, i):
         y, m = text.split("-")[:2]
         return f"{MONTHS[int(m) - 1][i]} {y}"
+    y0, y1 = ins["wage.real_median.cagr_cpi_2015"]["period"].split("..")
+    grown = 100 * ((1 + float(ins["wage.real_median.cagr_cpi_2015"]["value"]) / 100) ** (int(y1) - int(y0)) - 1)
     one_in = lambda key: int(100 / float(ins[key]["value"]) + 0.5)
     mon = lambda key, i: month(ins[key]["period"], i)
     qtr = lambda text: f"{text[:4]} Q{(int(text[5:7]) + 2) // 3}"
@@ -111,9 +113,9 @@ def texts() -> dict[str, tuple]:
         "jobs": ((f"About 1 in {one_in('youth.u_rate_15_24.latest')} young people in the labour force have no job", f"Kira-kira 1 daripada {one_in('youth.u_rate_15_24.latest')} belia dalam tenaga buruh tiada kerja"), [
             (f"The unemployment rate for ages 15-24 was {v('youth.u_rate_15_24.latest')}% in {mon('youth.u_rate_15_24.latest', 0)}, {v('youth.ratio.latest')} times the overall rate. It peaked at {v('youth.u_rate_15_24.max')}% in {mon('youth.u_rate_15_24.max', 0)}.", f"Kadar pengangguran bagi umur 15-24 ialah {v('youth.u_rate_15_24.latest')}% pada {mon('youth.u_rate_15_24.latest', 1)}, {v('youth.ratio.latest')} kali kadar keseluruhan. Kadar tertinggi ialah {v('youth.u_rate_15_24.max')}% pada {mon('youth.u_rate_15_24.max', 1)}."),
             (f"People aged 15-24 are {v('youth.share_of_unemployed.latest')}% of everyone unemployed.", f"Mereka yang berumur 15-24 ialah {v('youth.share_of_unemployed.latest')}% daripada semua penganggur.")]),
-        "pay": ((f"Median pay is {rm('wage.median.latest')}, growing {v('wage.real_median.cagr_cpi_2015')}% a year after prices since {year0('wage.real_median.cagr_cpi_2015')}", f"Gaji median {rm('wage.median.latest')}, tumbuh {v('wage.real_median.cagr_cpi_2015')}% setahun selepas inflasi sejak {year0('wage.real_median.cagr_cpi_2015')}"), [
+        "pay": ((f"The middle worker earns {rm('wage.median.latest')} a month, {'up' if grown > 0 else 'down'} {abs(grown):.0f}% since {year0('wage.real_median.cagr_cpi_2015')} after inflation", f"Pekerja di tengah bergaji {rm('wage.median.latest')} sebulan, {'naik' if grown > 0 else 'turun'} {abs(grown):.0f}% sejak {year0('wage.real_median.cagr_cpi_2015')} selepas inflasi"), [
             (f"This is the monthly pay of the middle earner among Malaysian citizens in {pay_year}.", f"Ini gaji bulanan pekerja di tengah-tengah dalam kalangan warganegara pada {pay_year}."),
-            (f"Median pay with tertiary education: {rm('wage.tertiary.median_latest')}; with secondary education: {rm('wage.secondary.median_latest')}.", f"Gaji median berpendidikan tertiari: {rm('wage.tertiary.median_latest')}; berpendidikan menengah: {rm('wage.secondary.median_latest')}."),
+            (f"Median pay with a diploma, degree or higher: {rm('wage.tertiary.median_latest')}; with secondary education: {rm('wage.secondary.median_latest')}.", f"Gaji median dengan diploma, ijazah atau lebih tinggi: {rm('wage.tertiary.median_latest')}; berpendidikan menengah: {rm('wage.secondary.median_latest')}."),
             (f"Employees receive {v('labour_share.latest')}% of GDP ({per('labour_share.latest')}).", f"Pampasan pekerja ialah {v('labour_share.latest')}% daripada KDNK ({per('labour_share.latest')}).")]),
         "wages": ((f"Formal-sector citizens' median pay is {rm('formal.median.latest')}, and the top tenth starts at {rm('formal.p90.latest')}", f"Gaji median warganegara sektor formal {rm('formal.median.latest')}, dan sepersepuluh teratas bermula pada {rm('formal.p90.latest')}"), [
             (f"The formal-sector figures are for {mon('formal.median.latest', 0)}.", f"Angka sektor formal ialah untuk {mon('formal.median.latest', 1)}."),

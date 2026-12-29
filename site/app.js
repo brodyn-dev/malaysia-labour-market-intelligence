@@ -211,7 +211,7 @@
       (opts.notes || []).forEach((nt) => {
         const nx = X(nt.x), ny = nt.y != null ? Y(nt.y) : m.t + 8, right = nx + 10 + nt.text.length * 6.6 <= W - m.r;
         if (nt.y != null) svg.append(sv("circle", { class: "note-dot", r: 4.5, cx: nx, cy: ny }));
-        svg.append(sv("text", { class: "note-t", x: right ? nx + 10 : nx - 10, y: Math.max(m.t + 8, ny - 6), "text-anchor": right ? "start" : "end" }, nt.text));
+        svg.append(sv("text", { class: "note-t", x: right ? nx + 10 : nx - 10, y: nt.under != null ? Y(nt.under) + 18 : Math.max(m.t + 8, ny - 6), "text-anchor": right ? "start" : "end" }, nt.text));
       });
       const cross = sv("line", { class: "cross", y1: m.t, y2: m.t + ph, visibility: "hidden" });
       const dots = series.map((s, i) => sv("circle", { class: `dot s${s.cls ?? i}`, r: 4, visibility: "hidden" }));
