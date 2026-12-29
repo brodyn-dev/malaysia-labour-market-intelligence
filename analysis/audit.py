@@ -451,7 +451,11 @@ function menuChecks(doc, win, tag) {
   if (btn.getAttribute("aria-expanded") !== "false") add("Back does not close the menu", tag);
   var here = doc.getElementById("here"), on = nav.querySelector("a[aria-current=page]");
   if (!here || !here.getBoundingClientRect().height || !on || here.textContent.trim() !== on.textContent.trim()) add("phone header does not name the page", tag);
-  btn.click();
+  btn.lastElementChild.dispatchEvent(new win.MouseEvent("click", { bubbles: true, composed: true }));
+  if (btn.getAttribute("aria-expanded") !== "true") add("tapping the menu label does not leave the menu open", tag);
+  if (btn.getAttribute("aria-expanded") !== "true") btn.click();
+  var bg = function (el) { return win.getComputedStyle(el).backgroundColor; };
+  if (here && on && (bg(here) !== bg(on) || bg(here) === bg(doc.querySelector(".top")))) add("current page is not marked by a solid band", tag);
   doc.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   if (btn.getAttribute("aria-expanded") !== "false") add("Escape does not close the menu", tag);
   if (doc.activeElement !== btn) add("focus not returned to the menu button after Escape", tag);

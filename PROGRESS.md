@@ -2,9 +2,9 @@
 
 ## Status semasa (kemas kini 2026-12-29)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **65** (v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **66** (v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
-- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 105 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
+- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 106 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
 
 ## Keputusan tetap
@@ -41,6 +41,21 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-29: v66, kedudukan halaman di telefon dibuat jelas, dan menu Lagi yang rosak
+
+- Aduan user (kali kedua): di telefon masih tidak nampak berada di halaman mana. Penanda v64 hanya teks tebal, terlalu halus. Kini blok pejal yang sama di tiga tempat: jalur nama halaman di bawah pengepala (kekal semasa menatal), tab bawah, dan baris dalam senarai halaman.
+- Pepijat ditemui: menekan ikon atau tulisan "Lagi" membuka menu lalu terus menutupnya, kerana butang dilukis semula dan sasaran klik sudah hilang. Dibaiki dengan `composedPath()`. Audit lama terlepas kerana memanggil `btn.click()`; kini ia menekan tulisan di dalam butang, dan menyemak jalur itu pejal.
+- Diuji pada lebar 320 dan 375 dalam pelayar, cerah dan gelap. Telefon sebenar BELUM.
+
+### 2026-12-29: v66, 14 pembetulan halaman Isi rumah dan kemiskinan
+
+- **Pembetulan angka:** tajuk besar kata sepersepuluh teratas bermula RM 16,202; sebenarnya RM 16,517 (`hh.top10.start`, pendapatan minimum kumpulan persentil ke-91). RM 16,202 ialah median DALAM kumpulan ke-90.
+- Carta jangka panjang (3, 4, 5) kini bermula 1976: survei 1970 dan 1974 hanya Semenanjung (katalog `hh_income`). Mulai 1989 warganegara sahaja; kedua-duanya disebut dalam Nota.
+- Garis kemiskinan RM (purata RM 2,705 dan mengikut negeri, 2024; makanan RM 1,236) ditambah daripada terbitan DOSM "Poverty in Malaysia, 2024" jadual 1.1. TIADA dalam fail terbuka: pemalar `POVERTY_LINE*` dalam `analyses.py`, kemas kini dengan tangan bagi setiap survei baharu. Lajur negeri hilang sendiri jika tahun data tidak sepadan. Nilai 2019 dan 2020 tidak dijumpai dalam sumber DOSM yang dibaca.
+- Baharu: bahagian pendapatan sepersepuluh terkaya dan separuh termiskin (`hh.share.*`, disahkan oleh A48: purata kumpulan sepadan dengan purata negara), serta nisbah tinggi/rendah setiap negeri.
+- Carta 4 dalam ringgit terkini, carta 10 menerangkan Sabah (dipilih oleh data), carta 11 paksi dari sifar, jadual 13 hanya pasangan dengan kemiskinan dan lajur "Apa yang ditunjukkan".
+- Diuji: EN dan BM, telefon, komputer, PDF, audit penuh.
 
 ### 2026-12-29: v65, 14 pembetulan halaman Harga
 

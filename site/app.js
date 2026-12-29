@@ -527,7 +527,7 @@
     mbtn.addEventListener("click", () => setMenu(!top.classList.contains("menu-open")));
     navEl.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false, true); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && top.classList.contains("menu-open")) setMenu(false, true); });
-    document.addEventListener("click", (e) => { if (top.classList.contains("menu-open") && !top.contains(e.target) && !e.target.closest("#tabbar")) setMenu(false); });
+    document.addEventListener("click", (e) => { if (top.classList.contains("menu-open") && !e.composedPath().some((x) => x === top || x.id === "tabbar")) setMenu(false); }); // the path, not the target: opening redraws the button, so the tapped icon is already gone
     document.getElementById("tabs").addEventListener("click", () => setMenu(false));
     document.getElementById("btn-lang").addEventListener("click", (e) => { if (e.target.closest(".opt.on")) return; setMenu(false); LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); tidy(); LM.render(); LM.say(LM.lang === "ms" ? "Bahasa Melayu" : "English"); });
     document.getElementById("btn-theme").addEventListener("click", (e) => { if (e.target.closest(".opt.on")) return; setMenu(false); LM.theme = LM.theme === "dark" ? "light" : "dark"; store.set("lm.theme", LM.theme); applyTheme(LM.theme); LM.render(); LM.say(LM.theme === "dark" ? LM.t("Dark theme", "Tema gelap") : LM.t("Light theme", "Tema cerah")); });

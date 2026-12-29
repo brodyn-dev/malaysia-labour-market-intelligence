@@ -92,6 +92,11 @@ def split_gap(a, b):
 
 # DOSM, technical notes "Poverty in Malaysia 2022": 2016 recalculated with the 2019 poverty line. Not in the open data file.
 POVERTY_2016_NEW_LINE = 7.6
+# DOSM, "Poverty in Malaysia, 2024" (released 8 October 2025), table 1.1: average poverty line income a month, RM. Not in the open data files.
+# https://www.dosm.gov.my/portal-main/release-content/poverty-in-malaysia-2024 (update by hand with each new survey).
+POVERTY_LINE_YEAR, POVERTY_LINE, FOOD_LINE = "2024", 2705, 1236
+POVERTY_LINE_STATE = {"Johor": 2775, "Kedah": 2362, "Kelantan": 2374, "Melaka": 2751, "Negeri Sembilan": 2493, "Pahang": 2560, "Pulau Pinang": 2399, "Perak": 2364,
+                      "Perlis": 2217, "Selangor": 2949, "Terengganu": 2841, "Sabah": 2843, "Sarawak": 2718, "W.P. Kuala Lumpur": 3011, "W.P. Labuan": 2723, "W.P. Putrajaya": 2628}
 
 
 def cagr(a, b, years):
@@ -1993,6 +1998,7 @@ def households(t, tables, I, add):
         if y in cpi:
             row["income_median_real_2010rm"] = r(hi[y]["income_median"] / (cpi[y] / 100), 1)
             row["income_mean_real_2010rm"] = r(hi[y]["income_mean"] / (cpi[y] / 100), 1)
+            row["income_median_latest_prices_rm"] = r(hi[y]["income_median"] * cpi[y_last] / cpi[y], 0)
         rows.append(row)
     tables["an_household_income_national"] = rows
     S = "hh_income,cpi_2d_annual"
@@ -2049,6 +2055,21 @@ def households(t, tables, I, add):
     I("hh.p90_over_p10.latest", "households", pr[90]["income_latest"] / pr[10]["income_latest"], "x", y_last, "hies_malaysia_percentile")
     I("hh.p90_over_p10.2019", "households", pr[90]["income_2019"] / pr[10]["income_2019"], "x", "2019", "hies_malaysia_percentile")
     I("hh.p50_over_p10.latest", "households", pr[50]["income_latest"] / pr[10]["income_latest"], "x", y_last, "hies_malaysia_percentile")
+    # The top tenth is percentile groups 91 to 100, so it starts at the lowest income of group 91 (the 90th group's own figure lies below that).
+    low = {int(x["percentile"]): x["income"] for x in t["hies_malaysia_percentile"] if x["variable"] == "minimum" and x["date"][:4] == y_last}
+    I("hh.top10.start", "households", low[91], "RM/month", y_last, "hies_malaysia_percentile", note="Lowest income in the 91st of 100 equal groups of households.")
+    # Each percentile holds the same number of households, so its mean is its share of all income.
+    sums = {}
+    for x in t["hies_malaysia_percentile"]:
+        if x["variable"] == "mean" and x["income"] is not None:
+            sums.setdefault(x["date"][:4], {})[int(x["percentile"])] = x["income"]
+    for tag, y in (("latest", y_last), ("2019", d19)):
+        g = sums[y]
+        I(f"hh.share.top10.{tag}", "households", 100 * sum(g[p] for p in range(91, 101)) / sum(g.values()), "% of household income", y, "hies_malaysia_percentile", note="From the mean income of each percentile group.")
+        I(f"hh.share.bottom50.{tag}", "households", 100 * sum(g[p] for p in range(1, 51)) / sum(g.values()), "% of household income", y, "hies_malaysia_percentile")
+    off = max(abs(pct(hi[y]["income_mean"], sum(g.values()) / len(g))) for y, g in sums.items() if y in (y_last, d19) and len(g) == 100)
+    add("A48", "analysis", "info" if off < 0.5 else "warning", "pass" if off < 0.5 else "warn", "Income groups add up to the national average",
+        f"The mean of the 100 percentile groups is within {off:.2f}% of the published mean household income in 2019 and {y_last}, so shares of income can be worked out from them.")
     best = max((x for x in prow if 5 <= x["percentile"] <= 95), key=lambda x: x["real_change_pct"])
     worst = min((x for x in prow if 5 <= x["percentile"] <= 95), key=lambda x: x["real_change_pct"])
     I("hh.pct.best_real_change", "households", best["real_change_pct"], "%", f"2019..{y_last}", "hies_malaysia_percentile", label=f"percentile {best['percentile']}")
@@ -2067,6 +2088,8 @@ def households(t, tables, I, add):
         f"Absolute poverty is {pov['2016']['poverty_absolute']}% in 2016 and {pov['2019']['poverty_absolute']}% in 2019 while median income rose; "
         f"DOSM revised the poverty line in 2019 and puts 2016 at {POVERTY_2016_NEW_LINE}% on the new line (technical notes, Poverty in Malaysia 2022). The open file still has the old 2016 figure, "
         "so its figures are comparable from 2019 onwards.")
+    I("poverty.line.average", "households", POVERTY_LINE, "RM/month", POVERTY_LINE_YEAR, "hh_poverty", note="Average poverty line income, from DOSM's release 'Poverty in Malaysia, 2024' (table 1.1), not in the open data file. It differs by state.")
+    I("poverty.line.food", "households", FOOD_LINE, "RM/month", POVERTY_LINE_YEAR, "hh_poverty", note="Average food poverty line income, from the same DOSM release.")
     I("poverty.absolute.2016_new_line", "households", POVERTY_2016_NEW_LINE, "% households", "2016", "hh_poverty",
       note="Published in DOSM's technical notes 'Poverty in Malaysia 2022', not in the open data file. 2016 recalculated with the 2019 poverty line.")
 
@@ -2081,12 +2104,14 @@ def households(t, tables, I, add):
     cpa = {k: mean(v) for k, v in cs.items() if len(v) == 12}
     w = {(x["state"], x["date"][:4]): x for x in t["wages_state"] if x["sex"] == "both"}
     srows = []
+    sp = {(x["state"], int(x["percentile"])): x["income"] for x in t["hies_state_percentile"] if x["variable"] == "median" and x["date"][:4] == y_last}
     for st in states:
         cur, old = hs[(st, y_last)], hs.get((st, d22))
         u = [x["u_rate"] for x in ql if x["state"] == st]
         row = {"state": st, "year": int(y_last), "income_median": cur["income_median"], "income_mean": cur["income_mean"],
                "expenditure_mean": cur["expenditure_mean"], "spend_share_of_mean_income_pct": r(100 * cur["expenditure_mean"] / cur["income_mean"], 1),
-               "monthly_surplus_rm": r(cur["income_mean"] - cur["expenditure_mean"], 0), "gini": cur["gini"], "poverty_pct": cur["poverty"],
+               "monthly_surplus_rm": r(cur["income_mean"] - cur["expenditure_mean"], 0), "gini": cur["gini"], "p90_over_p10": r(sp[(st, 90)] / sp[(st, 10)], 2), "poverty_pct": cur["poverty"],
+               "poverty_line_rm": POVERTY_LINE_STATE[st] if y_last == POVERTY_LINE_YEAR else None,
                "u_rate_avg_year": r(mean(u), 2) if u else None, "survey_wage_median": w[(st, y_last)]["wages_median"] if (st, y_last) in w else None}
         if old and (st, d22) in cpa and (st, y_last) in cpa:
             row["income_median_real_change_2022_latest_pct"] = r(pct(old["income_median"] / cpa[(st, d22)], cur["income_median"] / cpa[(st, y_last)]), 1)

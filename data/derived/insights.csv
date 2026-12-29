@@ -385,6 +385,11 @@ hh.pct90.real_change,households,0.6,,%,2019..2024,"hies_malaysia_percentile,cpi_
 hh.p90_over_p10.latest,households,5.715,,x,2024,hies_malaysia_percentile,
 hh.p90_over_p10.2019,households,6.0188,,x,2019,hies_malaysia_percentile,
 hh.p50_over_p10.latest,households,2.4586,,x,2024,hies_malaysia_percentile,
+hh.top10.start,households,16517.0,,RM/month,2024,hies_malaysia_percentile,Lowest income in the 91st of 100 equal groups of households.
+hh.share.top10.latest,households,29.5455,,% of household income,2024,hies_malaysia_percentile,From the mean income of each percentile group.
+hh.share.bottom50.latest,households,23.7357,,% of household income,2024,hies_malaysia_percentile,
+hh.share.top10.2019,households,30.7505,,% of household income,2019,hies_malaysia_percentile,From the mean income of each percentile group.
+hh.share.bottom50.2019,households,22.7208,,% of household income,2019,hies_malaysia_percentile,
 hh.pct.best_real_change,households,11.8,percentile 32,%,2019..2024,hies_malaysia_percentile,
 hh.pct.worst_real_change,households,-0.6,percentile 95,%,2019..2024,hies_malaysia_percentile,
 poverty.absolute.latest,households,5.1,,% households,2024,hh_poverty,
@@ -393,6 +398,8 @@ poverty.relative.latest,households,16.7,,% households,2024,hh_poverty,
 poverty.absolute.2020,households,8.4,,% households,2020,hh_poverty,
 poverty.absolute.2019,households,5.6,,% households,2019,hh_poverty,
 poverty.absolute.2016,households,0.4,,% households,2016,hh_poverty,
+poverty.line.average,households,2705,,RM/month,2024,hh_poverty,"Average poverty line income, from DOSM's release 'Poverty in Malaysia, 2024' (table 1.1), not in the open data file. It differs by state."
+poverty.line.food,households,1236,,RM/month,2024,hh_poverty,"Average food poverty line income, from the same DOSM release."
 poverty.absolute.2016_new_line,households,7.6,,% households,2016,hh_poverty,"Published in DOSM's technical notes 'Poverty in Malaysia 2022', not in the open data file. 2016 recalculated with the 2019 poverty line."
 state.hh.income_median.highest,households,10802.0,W.P. Kuala Lumpur,RM/month,2024,hies_state,
 state.hh.income_median.lowest,households,4083.0,Kelantan,RM/month,2024,hies_state,
