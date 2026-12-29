@@ -141,7 +141,7 @@
   };
 
   // Fill strength for a cell: a clear light-to-strong ramp. The strongest cells jump to a solid fill so their text can flip to the contrasting colour (never mid-tone, where neither text colour reads well).
-  const heatFill = (norm) => { const x = Math.min(1, Math.max(0, norm)); return x < 0.6 ? { o: 0.1 + 0.85 * x * 0.9, hi: false } : { o: 0.85 + 0.15 * ((x - 0.6) / 0.4), hi: true }; };
+  const heatFill = (norm) => { const x = Math.min(1, Math.max(0, norm)); return x < 0.6 ? { o: 0.1 + 0.85 * x * 0.9, hi: false } : { o: 0.77 + 0.23 * ((x - 0.6) / 0.4), hi: true }; };
   const rampEl = (lo, hi, fmt, unit) => h("div", { class: "ramp", "aria-hidden": "true" }, h("span", {}, fmt(lo) + (unit || "")), [1, 2, 3, 4, 5].map((i) => h("span", { class: "sq r" + i })), h("span", {}, fmt(hi) + (unit || "")));
 
   /** Colour grid. rows, cols: label arrays ; M[row][col] number or null ; opts {fmt, unit, cellH, diverge, title} */
@@ -211,10 +211,10 @@
     return wrap;
   };
 
-  /** Change between two points for each item. items: [{label, a, b}] ; opts {aLabel, bLabel, fmt, unit, title} */
+  /** Change between two points for each item: a hollow ring for the first, a full dot for the second, so shape tells them apart as well as colour. items: [{label, a, b}] ; opts {aLabel, bLabel, fmt, unit, title} */
   LM.dumbbell = function (items, opts = {}) {
     const { wrap, holder } = mk(), fmt = opts.fmt || ((v) => n(v, 1)), u = opts.unit || "";
-    wrap.append(h("ul", { class: "legend" }, h("li", {}, h("span", { class: "sq s5", "aria-hidden": "true" }), opts.aLabel || "A"), h("li", {}, h("span", { class: "sq s0", "aria-hidden": "true" }), opts.bLabel || "B")), holder,
+    wrap.append(h("ul", { class: "legend" }, h("li", {}, h("span", { class: "sq ring s1", "aria-hidden": "true" }), opts.aLabel || "A"), h("li", {}, h("span", { class: "sq disc s0", "aria-hidden": "true" }), opts.bLabel || "B")), holder,
       catTable([{ label: opts.aLabel || "A", vals: items.map((i) => i.a) }, { label: opts.bLabel || "B", vals: items.map((i) => i.b) }], items.map((i) => i.label), (v) => fmt(v) + u));
     const draw = () => {
       const W = Math.max(240, holder.clientWidth || 320), inline = W >= 440, rowH = inline ? 30 : 44, H = items.length * rowH + 6;
@@ -226,7 +226,7 @@
       items.forEach((it, i) => {
         const y = i * rowH + 3, cy = inline ? y + 14 : y + 28, xa = X(it.a), xb = X(it.b), aLow = it.a <= it.b;
         svg.append(sv("text", { class: "bar-l", x: 2, y: inline ? cy + 4 : y + 14 }, cut(it.label, inline ? Math.floor((leftW - 6) / 6.8) : Math.floor(W / 7))), sv("line", { class: "dumb", x1: xa, x2: xb, y1: cy, y2: cy }),
-          sv("circle", { class: "dot s5", r: 6, cx: xa, cy }), sv("circle", { class: "dot s0", r: 6, cx: xb, cy }),
+          sv("circle", { class: "ring s1", r: 6.5, cx: xa, cy }), sv("circle", { class: "dot s0", r: 6, cx: xb, cy }),
           sv("text", { class: "bar-v", x: aLow ? xa - 11 : xa + 11, y: cy + 4, "text-anchor": aLow ? "end" : "start" }, fmt(it.a) + u),
           sv("text", { class: "bar-v", x: aLow ? xb + 11 : xb - 11, y: cy + 4, "text-anchor": aLow ? "start" : "end" }, fmt(it.b) + u));
       });

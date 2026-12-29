@@ -22,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import http.server
 import json
+import math
 import os
 import re
 import shutil
@@ -184,6 +185,49 @@ def check_versions() -> None:
     if re.search(name + r"\?v=\" \+ VERSION", sw):
         fails.append("sw.js caches the data file (real figures must stay off the device)")
     area("cache versions", fails, note=f"v{v.group(1)}" if v else "")
+
+
+def check_series_colours() -> None:
+    """Any two chart colours can meet in one chart, so every pair must be easy to tell apart. Distance is OKLab x 100: at least 15 for full colour
+    vision and 8 for red-blind and green-blind readers (Machado et al. 2009, full severity). Every colour also needs 3:1 against the card."""
+    path = SITE / "tokens.css"
+    if not path.exists():
+        return skip("chart colours", "no tokens.css")
+    blind = (((.152286, 1.052583, -.204868), (.114503, .786281, .099216), (-.003882, -.048116, 1.051998)),
+             ((.367322, .860646, -.227968), (.280085, .672501, .047413), (-.011820, .042940, .968881)))
+
+    def light(h: str) -> list[float]:
+        return [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in (int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))]
+
+    def lab(c: list[float]) -> tuple[float, float, float]:
+        x, y, z = (max(a * c[0] + b * c[1] + d * c[2], 0) ** (1 / 3) for a, b, d in (
+            (.4122214708, .5363325363, .0514459929), (.2119034982, .6806995451, .1073969566), (.0883024619, .2817188376, .6299787005)))
+        return (.2104542553 * x + .7936177850 * y - .0040720468 * z, 1.9779984951 * x - 2.4285922050 * y + .4505937099 * z, .0259040371 * x + .7827717662 * y - .8086757660 * z)
+
+    def seen(c: list[float], m: tuple) -> list[float]:
+        return [min(1.0, max(0.0, sum(k * v for k, v in zip(row, c)))) for row in m]
+
+    fails, worst = [], [999.0, 999.0]
+    blocks = [b for b in re.findall(r"\{([^{}]*)\}", read(path)) if "--series-1" in b]
+    if len(blocks) != 3:
+        fails.append(f"expected light, dark and print colours, found {len(blocks)} sets")
+    for mode, b in zip(("light", "dark", "print"), blocks):
+        cols = [light(h) for h in re.findall(r"--series-\d: (#[0-9a-f]{6});", b)]
+        sheet = re.search(r"--color-sheet: (#[0-9a-f]{6});", b)
+        if len(cols) != 6 or not sheet:
+            fails.append(f"{mode}: six series colours and a card colour are needed")
+            continue
+        lum = lambda c: .2126 * c[0] + .7152 * c[1] + .0722 * c[2] + .05
+        for i, c in enumerate(cols):
+            ls, lc = lum(light(sheet.group(1))), lum(c)
+            if max(ls, lc) / min(ls, lc) < 3:
+                fails.append(f"{mode}: series {i + 1} is too faint on the card")
+            for j, d in enumerate(cols[:i]):
+                near = 100 * math.dist(lab(c), lab(d)), min(100 * math.dist(lab(seen(c, m)), lab(seen(d, m))) for m in blind)
+                worst = [min(a, b) for a, b in zip(worst, near)]
+                if near[0] < 15 or near[1] < 8:
+                    fails.append(f"{mode}: series {j + 1} and {i + 1} look alike ({near[0]:.1f}, colour-blind {near[1]:.1f})")
+    area("chart colours", fails, note=f"closest pair {worst[0]:.1f}, colour-blind {worst[1]:.1f}")
 
 
 def check_i18n() -> None:
@@ -736,7 +780,7 @@ def check_pages() -> None:
 
 def main() -> int:
     static_only, quick = "--static" in sys.argv, "--quick" in sys.argv
-    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_pages, check_i18n, check_privacy, check_deploy_config):
+    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_series_colours, check_pages, check_i18n, check_privacy, check_deploy_config):
         try:
             fn()
         except Exception as e:  # a broken check must not hide as a pass

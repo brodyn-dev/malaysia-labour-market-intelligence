@@ -58,7 +58,7 @@
     const keys = [...card.querySelectorAll(".legend:not([hidden]) li")].map((li) => {
       const sw = li.querySelector(".sw, .sq"), cs = sw && getComputedStyle(sw);
       const text = [...li.childNodes].map((c) => c.textContent.trim()).filter(Boolean).join(" ");
-      return { text, colour: cs ? cs.getPropertyValue("--swc").trim() || cs.backgroundColor : null };
+      return { text, colour: cs ? cs.getPropertyValue("--swc").trim() || cs.backgroundColor : null, ring: !!sw && sw.classList.contains("ring") };
     });
     const pad = 32, inner = Math.max(640, ...parts.map((p) => p.w)), W = inner + pad * 2;
     const face = getComputedStyle(document.body).fontFamily, ink = getComputedStyle(document.body).color;
@@ -81,7 +81,7 @@
     let y = pad;
     const write = (lines) => lines.forEach((l) => { font(l.size, l.weight); g.fillStyle = ink; g.fillText(l.line, pad, y); y += Math.round(l.size * 1.4); });
     write(head); y += 12;
-    keys.forEach((k) => { font(14); if (k.colour) { g.fillStyle = k.colour; g.fillRect(pad, y + 3, 12, 12); } g.fillStyle = ink; g.fillText(k.text, pad + 20, y + 1); y += 22; });
+    keys.forEach((k) => { font(14); if (k.ring) { g.strokeStyle = k.colour; g.lineWidth = 3; g.beginPath(); g.arc(pad + 6, y + 9, 5, 0, Math.PI * 2); g.stroke(); } else if (k.colour) { g.fillStyle = k.colour; g.fillRect(pad, y + 3, 12, 12); } g.fillStyle = ink; g.fillText(k.text, pad + 20, y + 1); y += 22; });
     parts.forEach((p) => { g.drawImage(p.img, pad + (inner - p.w) / 2, y, p.w, p.h); y += p.h + 16; });
     y += 12; write(foot);
     return new Promise((ok) => cv.toBlob(ok, "image/png"));

@@ -51,6 +51,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 - Kaveat di halaman topik datang daripada `CAUTIONS` (`views.js`), bahasa mudah EN dan BM; jangan papar teks semakan (`checks.csv`) terus kepada pembaca. Halaman yang digabung/dibuang mesti dialihkan (`vercel.json` + `MOVED` dalam `app.js`).
 - Halaman panjang (lebih 10 kad): bungkus kad dalam `group()` (`views.js`), carta utama kekal di luar. Jangan ubah urutan kad: nombor carta dan pautan kongsi `#c9` ikut urutan.
 - Halaman baharu: tambah soalan dalam `ASKS` dan pautan berkaitan dalam `NEXT` (`flow.js`), serta jawapan ringkas dalam `answers()` (`views.js`); kalau tidak, dia tiada dalam aliran laman.
+- Warna carta: hanya melalui `--series-1` hingga `--series-6` (`tokens.css`; cerah, gelap, cetak) dan `--color-heat` untuk peta haba. Pembaca boleh gandingkan mana-mana dua siri, jadi setiap pasangan mesti lulus audit "chart colours". Entiti sama = warna sama (lelaki 0, wanita 1). Jangan guna warna UI (`--color-accent`, `--color-rule-2`) sebagai warna data.
 - Butang bawah carta (`use.js`): `.look` (ikon + garis bawah) = buka maklumat; `.get` (berbingkai) = simpan fail. Ikon sentiasa bersama nama; jangan bezakan dengan warna sahaja.
 - Ubah UI: audit penuh (`python -I analysis/audit.py`) mesti bersih sebelum push, bukan `--static` sahaja.
 - Gambar kongsi (canvas): fon berbeza ikut peranti, jadi teks panjang mesti mengecil sampai muat (`fitLines` dalam `views.js`), jangan dipotong. Uji dengan fon lebar.

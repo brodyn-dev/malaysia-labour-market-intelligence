@@ -66,7 +66,7 @@ Print always uses the light theme, even if the screen is in dark mode.
 
 - Charts are images with a text alternative; the values are in the data table below each chart, not in the chart itself.
   The hover and tap readout is visual only.
-- Lines in a chart differ by colour and by dash pattern.
+- Lines in a chart differ by colour and by dash pattern. Two-point charts use a hollow ring and a full dot.
 - The report is not independently audited.
 
 ## E. "Where do I stand?" (personal comparison)
