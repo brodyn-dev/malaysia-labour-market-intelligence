@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-29)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **53** (ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **54** (ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 105 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -29,7 +29,7 @@
 | Pendaftaran SSM Brodyn Enterprise | Sah hingga 27 Sep 2027; user perlu perbaharui |
 | Kemas kini berjadual | Disahkan jalan: larian `schedule` 24-27 Dis 2026 semua lulus, tapi sekitar 08:46-09:10 UTC, bukan 02:17 (punca belum disiasat) |
 | Laluan commit bot dengan data DOSM baharu | Diuji 28 Dis 2026 (`b429d1d`, PPI dan MEI). Larian gagal jika kita push ke analysis/, data/ atau site/ semasa ia berjalan: jalankan semula |
-| Telefon sebenar: gambar kongsi (versi 21+ teks muat penuh?), butang kongsi, pasang PWA/service worker; pembaca skrin; cetak; butang bawah carta versi 50 (muat turun Gambar dan Data) | Belum diuji (`docs/manual-test.md`) |
+| Telefon sebenar: gambar kongsi (versi 21+ teks muat penuh?), butang kongsi, pasang PWA/service worker; pembaca skrin; cetak; butang bawah carta versi 54 (Kongsi terus ke aplikasi, Gambar, Data, Petik) | Belum diuji (`docs/manual-test.md`) |
 | Produktiviti (dinyahflasi GDP) vs gaji (CPI) tak setara sepenuhnya | Kaveat kekal |
 | D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan | Punca hampir pasti (A35): fail tahunan guna asas penduduk baharu dari 2020, bulanan/suku tahun dari 2024. Belum disahkan DOSM; jangan campur frekuensi |
 | D13, D14, D16, D17: ketakpadanan kecil/lama | Direkod dalam `data/checks.csv` |
@@ -41,6 +41,15 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-29: Versi 54, ayat semua kad, gambar kongsi dan fail untuk penerbitan
+
+- 136 kad (EN dan BM): tajuk biasanya soalan, ayat pertama menjawab dalam bahasa biasa dengan angka dan tempoh. r, R², persentil dan takrif dipindah ke kotak ayat dan Nota. Tajuk rasmi carta kini ada metrik, kumpulan, unit dan tempoh. Jawapan "adakah dua perkara ini berkait" dikira oleh `linked()` daripada ujian yang sama dengan kotak ayat (`LM.trust`), jadi berubah sendiri bila data berubah.
+- Kongsi / Gambar: PNG 1400 px yang lengkap sendiri (soalan, jawapan, legend, carta, ukuran, nota, sumber, alamat). Jika pelayar tiada fungsi kongsi: gambar disimpan dan teks disalin.
+- Petik: rajah PNG 2250 px 300 dpi dan SVG tanpa tajuk di dalam, kapsyen rajah, petikan APA, BibTeX, nota data.
+- Peta haba menamakan semua lajur dan semua nilai; peta petak guna nama penuh negeri jika muat; garis putus-putus kekal dalam legend gambar. Carta 5 di Harga: unit betul ialah mata, bukan %.
+- Audit baharu "wordingChecks": setiap kad ada tajuk dan jawapan, tiada istilah statistik di situ, setiap kapsyen ada tahun.
+- Syarat jurnal yang dibaca: PLOS ONE sahaja (terima TIFF/EPS sahaja, jadi PNG/SVG perlu ditukar). Halaman Nature dan APA tidak dapat dibaca: jangan dakwa patuh semua jurnal.
 
 ### 2026-12-29: Versi 53, carta produktiviti lawan gaji untuk orang awam dan penyelidik
 - Maklum balas pengguna: kad 4 halaman Negeri tidak difahami orang awam (ayat pertama ialah nilai r). Kini dua lapisan: tajuk soalan + jawapan biasa + contoh; r, julat 95% dan kesan tanpa Putrajaya kekal dalam kotak "dalam ayat" (teks yang disalin).

@@ -456,6 +456,10 @@ main section[id], main .hero-chart[id] { scroll-margin-top: 5rem; }
 .stat.to:hover { border-color: var(--color-accent); }
 @media (min-width: 40.01rem) { .hero .stats.six { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .use-gap { flex: 1 1 0; }
+/* Where a chart is drawn again for a picture: a fixed width, out of sight, so a phone and a wide screen give the same image. */
+.fig-host { position: absolute; top: 0; left: -200vw; width: 32.5rem; visibility: visible; }
+.fig-host.paper { width: 40rem; }
+.use-more h3 { margin: var(--space-sm) 0 0; font-size: var(--text-md); }
 /* Two kinds of button: plain ones with an underline open something on the card, framed ones save a file. */
 .use .look, .use .get { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 2.75rem; }
 .use .look { padding: 0 var(--space-xs); border-color: transparent; background: transparent; }

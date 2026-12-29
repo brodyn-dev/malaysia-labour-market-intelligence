@@ -408,6 +408,16 @@ function layoutChecks(doc, win, tag) {
   doc.querySelectorAll("button, a[href], input, select").forEach(function (e) { if (!e.getBoundingClientRect().width) return; var n = (e.getAttribute("aria-label") || e.textContent || e.getAttribute("title") || "").trim() || (e.labels && e.labels[0] && e.labels[0].textContent.trim()); if (!n) add("control without a name", tag + " " + label(e) + "#" + e.id); });
   if (/undefined|NaN|\[object/.test(doc.querySelector("main").innerText)) add("undefined/NaN in text", tag);
 }
+// Every card answers in plain words first; the statistic, its range and its method wait in the caption and the notes.
+function wordingChecks(doc, tag) {
+  doc.querySelectorAll("main section.card, main .hero-chart").forEach(function (c) {
+    if (!/^c\d+$/.test(c.id)) return;
+    var lead = c.querySelector(":scope > .note.lead"), h2 = c.querySelector("h2"), at = tag + " #" + c.id;
+    if (!h2 || !lead || !lead.textContent.trim()) { add("card without a title or an answer", at); return; }
+    if (/(^|[\s(])(r|\u03c1) ?=? ?-?\d|R\u00b2|Pearson|Spearman|percentile|persentil|deflated|dilaraskan IHP|p-value/.test(h2.textContent + " " + lead.textContent)) add("statistical term in a card's title or answer", at);
+    c.querySelectorAll(".cap").forEach(function (cap) { if (!/(19|20)\d\d/.test(cap._head || "")) add("chart caption without a period", at); });
+  });
+}
 function menuChecks(doc, win, tag) {
   var top = doc.querySelector(".top"), btn = doc.querySelector(CFG.menuSel), nav = doc.querySelector(CFG.navSel);
   if (!top || !btn || !nav) { add("page menu missing", tag); return; }
@@ -576,6 +586,7 @@ async function run() {
         win.location.hash = "#/" + VIEWS[vi]; await wait(CFG.settle); res.n++;
         if (!wi) await plainText(doc, VIEWS[vi], lang);
         layoutChecks(doc, win, VIEWS[vi] + "/" + lang + "/" + w);
+        if (!wi && VIEWS[vi] !== "me" && VIEWS[vi] !== "research") wordingChecks(doc, VIEWS[vi] + "/" + lang);
         if (w === CFG.contrastWidth) { contrastChecks(doc, win, VIEWS[vi] + "/" + lang + "/light"); }
         if (VIEWS[vi] === "me") await meScenario(doc, win, lang, w);
         if (VIEWS[vi] === "overview") await paletteScenario(doc, win, lang, w);

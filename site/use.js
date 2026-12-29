@@ -27,64 +27,131 @@
 
   // ---------- citation. A card that also draws on another source names it in _credit.
   const sourceOf = (info) => "Department of Statistics Malaysia (OpenDOSM)" + (info.credit ? `; ${info.credit}` : "");
+  const sourceHere = (info) => t("Department of Statistics Malaysia (OpenDOSM)", "Jabatan Perangkaan Malaysia (OpenDOSM)") + (info.credit ? `; ${info.credit}` : "");
   const today = () => new Date().toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
+  const todayHere = () => new Date().toLocaleDateString(LM.lang === "ms" ? "ms-MY" : "en-GB", { year: "numeric", month: "long", day: "numeric" });
   const periodOf = (tables) => {
     const rows = tables[0];
     if (!rows || rows.length < 3) return "";
     const a = String(rows[1][0]), b = String(rows[rows.length - 1][0]);
     return /^(19|20)\d\d/.test(a) && /^(19|20)\d\d/.test(b) ? `${a} to ${b}` : "";
   };
-  const apa = (info) => `${AUTHOR}. (${new Date().getFullYear()}). ${info.title}${info.period ? `, ${info.period}` : ""} [Chart]. ${SITE_NAME}. Data source: ${sourceOf(info)}. Retrieved ${today()}, from ${info.url}`;
-  const bibtex = (info) => ["@misc{" + `brodyn_${slug(info.title).replace(/-/g, "_")}_${new Date().getFullYear()},`,
-    `  author = {{${AUTHOR}}},`, `  title = {${info.title.replace(/[{}]/g, "")}},`, `  year = {${new Date().getFullYear()}},`,
+  const named = (info) => info.formal || info.title; // a reference names the measure, not the question on the card
+  /** The measure with its unit, unless the name already gives the unit. */
+  const measured = (info, dated) => named(info) + (dated && info.period ? `, ${info.period}` : "") + (info.unit && !/\([^)]*(RM|%|points|mata peratus|index|indeks)|percentage points|mata peratus/.test(named(info)) ? ` (${info.unit})` : "");
+  const apa = (info) => `${AUTHOR}. (${new Date().getFullYear()}). ${named(info)}${info.period ? `, ${info.period}` : ""} [${info.kind || "Chart"}]. ${SITE_NAME}. Data source: ${sourceOf(info)}. Retrieved ${today()}, from ${info.url}`;
+  const bibtex = (info) => ["@misc{" + `brodyn_${slug(named(info)).replace(/-/g, "_")}_${new Date().getFullYear()},`,
+    `  author = {{${AUTHOR}}},`, `  title = {${named(info).replace(/[{}]/g, "").replace(/([%&#$_])/g, "\\$1")}},`, `  year = {${new Date().getFullYear()}},`,
     `  howpublished = {${SITE_NAME}},`, `  url = {${info.url}},`, `  note = {Data source: ${sourceOf(info)}${info.period ? `, ${info.period}` : ""}. Accessed ${today()}}`, "}"].join("\n");
+  /** The text that goes under the figure in a paper: what it shows, the figures in words, the limits, the source and its licence. */
+  const legend = (info) => `${t(`${info.kind === "Table" ? "Table" : "Figure"} X.`, `${info.kind === "Table" ? "Jadual" : "Rajah"} X.`)} ${measured(info, true)}. ${info.words ? info.words + " " : ""}${info.notes ? `${t("Note:", "Nota:")} ${info.notes} ` : ""}`
+    + t(`Source: ${AUTHOR} (${new Date().getFullYear()}), ${SITE_NAME}, calculated from ${sourceHere(info)} data, ${LICENCE} (${meta("licence-url")}). Not an official DOSM figure. ${info.url}, accessed ${todayHere()}.`,
+      `Sumber: ${AUTHOR} (${new Date().getFullYear()}), ${SITE_NAME}, dikira daripada data ${sourceHere(info)}, ${LICENCE} (${meta("licence-url")}). Bukan angka rasmi DOSM. ${info.url}, dicapai pada ${todayHere()}.`);
+  /** A post: the question, the answer, what was measured, the source and the way back. */
+  const post = (info) => [info.title, info.answer || info.words, "", named(info) === info.title ? null : `${measured(info)}.`, `${t("Data", "Data")}: ${sourceHere(info)}. ${t("Chart and calculation", "Carta dan kiraan")}: ${AUTHOR}.`, info.url].filter((x) => x != null).join("\n");
 
   LM.citeApa = (info) => apa(info).replace("[Chart]", info.period || info.title !== SITE_NAME ? "[Chart]" : "[Website]").replace(`${info.title} [Website]. ${SITE_NAME}.`, `${SITE_NAME} [Website].`);
   LM.citeBibtex = bibtex;
 
-  // ---------- picture
-  const PROPS = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "fill-opacity", "stroke-opacity", "opacity", "font-family", "font-size", "font-weight", "font-variant-numeric"];
+  // ---------- pictures. The chart is drawn again out of sight, in the light colours and at one width, so every device gives the same picture.
+  const PROPS = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "fill-opacity", "stroke-opacity", "opacity", "font-size", "font-weight", "font-variant-numeric"];
+  const FACE = "Arial, Helvetica, sans-serif", NS = "http://www.w3.org/2000/svg", INK = "#16202d", PAPER = "#ffffff";
   const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("image")); i.src = src; });
-  async function svgImage(svg) {
-    const box = svg.getBoundingClientRect(), copy = svg.cloneNode(true);
-    const from = [svg, ...svg.querySelectorAll("*")], to = [copy, ...copy.querySelectorAll("*")];
-    from.forEach((el, i) => { const cs = getComputedStyle(el); PROPS.forEach((p) => { const v = cs.getPropertyValue(p); if (v) to[i].setAttribute(p, v); }); });
-    copy.setAttribute("width", box.width); copy.setAttribute("height", box.height);
-    return { img: await image("data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(copy))), w: box.width, h: box.height };
-  }
-  const chartsOf = (card) => [...card.querySelectorAll(".chart svg")].filter((s) => !s.classList.contains("spark") && s.getBoundingClientRect().width > 0);
-  async function picture(card, info) {
-    const parts = await Promise.all(chartsOf(card).map(svgImage));
-    const keys = [...card.querySelectorAll(".legend:not([hidden]) li")].map((li) => {
-      const sw = li.querySelector(".sw, .sq"), cs = sw && getComputedStyle(sw);
-      const text = [...li.childNodes].map((c) => c.textContent.trim()).filter(Boolean).join(" ");
-      return { text, colour: cs ? cs.getPropertyValue("--swc").trim() || cs.backgroundColor : null, ring: !!sw && sw.classList.contains("ring") };
+  const svgText = (svg) => new XMLSerializer().serializeToString(svg);
+  const svgUrl = (svg) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText(svg));
+  function still(svg) {
+    const box = svg.getBoundingClientRect(), copy = svg.cloneNode(true), from = [svg, ...svg.querySelectorAll("*")], to = [copy, ...copy.querySelectorAll("*")];
+    from.forEach((el, i) => {
+      const cs = getComputedStyle(el);
+      PROPS.forEach((p) => { const v = cs.getPropertyValue(p); if (v) to[i].setAttribute(p, v); });
+      ["class", "tabindex", "style"].forEach((a) => to[i].removeAttribute(a));
+      if (cs.display === "none" || cs.visibility === "hidden") to[i].setAttribute("display", "none");
     });
-    const pad = 32, inner = Math.max(640, ...parts.map((p) => p.w)), W = inner + pad * 2;
-    const face = getComputedStyle(document.body).fontFamily, ink = getComputedStyle(document.body).color;
-    let paper = getComputedStyle(card).backgroundColor;
-    if (/rgba\(.*, 0\)|transparent/.test(paper)) paper = getComputedStyle(document.body).backgroundColor;
-    const cv = document.createElement("canvas"), g = cv.getContext("2d"), font = (size, weight) => { g.font = `${weight || 400} ${size}px ${face}`; };
-    const wrap = (text, size, weight) => {
-      font(size, weight);
-      const out = [""];
-      for (const w of text.split(" ")) { const next = (out[out.length - 1] + " " + w).trim(); if (g.measureText(next).width > inner && out[out.length - 1]) out.push(w); else out[out.length - 1] = next; }
-      return out.map((line) => ({ line, size, weight }));
-    };
-    const head = [...wrap(info.title, 26, 700), ...(info.sub ? wrap(info.sub, 16) : [])];
-    const foot = [...wrap(`Data source: ${sourceOf(info)}, ${LICENCE}.`, 13), ...wrap(`Chart: ${AUTHOR}, ${SITE_NAME}. Retrieved ${today()}.`, 13), ...wrap(info.url, 13)];
-    const textH = (lines) => lines.reduce((a, l) => a + Math.round(l.size * 1.4), 0);
-    const H = pad * 2 + textH(head) + 12 + keys.length * 22 + parts.reduce((a, p) => a + p.h + 16, 0) + 12 + textH(foot);
-    const scale = 2;
-    cv.width = W * scale; cv.height = H * scale; g.scale(scale, scale);
-    g.fillStyle = paper; g.fillRect(0, 0, W, H); g.textBaseline = "top";
+    copy.setAttribute("font-family", FACE); copy.setAttribute("width", box.width); copy.setAttribute("height", box.height);
+    return { svg: copy, w: box.width, h: box.height };
+  }
+  const DASH = { d1: "7 4", d2: "2 4", d3: "9 3 2 3" }; // as in style.css: a line keeps its dashes in the key, so the figure still works in black and white
+  /** The card's charts and colour keys, copied out as plain SVG with every style written in. */
+  function copyOf(card, paper) {
+    const root = document.documentElement, theme = root.getAttribute("data-theme"), host = h("div", { class: "fig-host" + (paper ? " paper" : ""), "aria-hidden": "true" });
+    const made = [...card.querySelectorAll(".xp")].map((x) => x._draw && x._draw()).filter(Boolean);
+    host.append(...(made.length ? made : [...card.querySelectorAll(".chart")].map((c) => c.cloneNode(true))));
+    document.body.append(host); LM.flushMount();
+    root.setAttribute("data-theme", "light");
+    try {
+      const parts = [...host.querySelectorAll("svg")].filter((s) => !s.closest("ul, li, button, details") && s.getBoundingClientRect().width > 0).map(still);
+      const keys = [...host.querySelectorAll(".legend:not([hidden]) li")].map((li) => {
+        const sw = li.querySelector(".sw, .sq"), cs = sw && getComputedStyle(sw);
+        return { text: [...li.childNodes].map((c) => c.textContent.trim()).filter(Boolean).join(" "), colour: cs ? cs.getPropertyValue("--swc").trim() || cs.backgroundColor : null, ring: !!sw && sw.classList.contains("ring"), dash: sw && sw.classList.contains("sw") ? DASH[["d1", "d2", "d3"].find((d) => sw.classList.contains(d))] || "none" : "" };
+      });
+      return { parts, keys, room: host.getBoundingClientRect().width };
+    } finally {
+      if (theme) root.setAttribute("data-theme", theme); else root.removeAttribute("data-theme");
+      host.remove();
+    }
+  }
+  const ruler = document.createElement("canvas").getContext("2d");
+  const wide = (text, size, weight) => { ruler.font = `${weight || 400} ${size}px ${FACE}`; return ruler.measureText(text).width; };
+  function wrap(text, size, width, weight) {
+    const out = [""];
+    for (const w of text.split(" ")) { const last = out[out.length - 1], next = (last + " " + w).trim(); if (last && wide(next, size, weight) > width) out.push(w); else out[out.length - 1] = next; }
+    return out;
+  }
+  /** One SVG page: lines of text, the colour keys side by side, then the charts. blocks: before and after the charts, [{ text, size, weight, gap }] */
+  function sheet({ parts, keys, room }, before, after, pad) {
+    const inner = Math.max(room, ...parts.map((p) => p.w)), W = inner + pad * 2, // a small ring or grid keeps its size in the middle
+      el = (name, at, text) => { const e = document.createElementNS(NS, name); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); if (text != null) e.textContent = text; return e; };
+    const root = el("svg", { "font-family": FACE });
     let y = pad;
-    const write = (lines) => lines.forEach((l) => { font(l.size, l.weight); g.fillStyle = ink; g.fillText(l.line, pad, y); y += Math.round(l.size * 1.4); });
-    write(head); y += 12;
-    keys.forEach((k) => { font(14); if (k.ring) { g.strokeStyle = k.colour; g.lineWidth = 3; g.beginPath(); g.arc(pad + 6, y + 9, 5, 0, Math.PI * 2); g.stroke(); } else if (k.colour) { g.fillStyle = k.colour; g.fillRect(pad, y + 3, 12, 12); } g.fillStyle = ink; g.fillText(k.text, pad + 20, y + 1); y += 22; });
-    parts.forEach((p) => { g.drawImage(p.img, pad + (inner - p.w) / 2, y, p.w, p.h); y += p.h + 16; });
-    y += 12; write(foot);
-    return new Promise((ok) => cv.toBlob(ok, "image/png"));
+    const write = (blocks) => blocks.filter((b) => b.text).forEach((b) => { y += b.gap || 0; wrap(b.text, b.size, inner, b.weight).forEach((line) => { root.append(el("text", { x: pad, y: y + b.size, "font-size": b.size, "font-weight": b.weight || 400, fill: INK }, line)); y += Math.round(b.size * 1.35); }); });
+    write(before);
+    if (keys.length) {
+      y += before.length ? 14 : 0;
+      let x = pad;
+      keys.forEach((k) => {
+        const mark = k.dash ? 30 : 18, w = mark + wide(k.text, 13) + 20;
+        if (x > pad && x + w - 20 > pad + inner) { x = pad; y += 21; }
+        if (k.ring) root.append(el("circle", { cx: x + 6, cy: y + 8, r: 5, fill: "none", stroke: k.colour, "stroke-width": 3 })); else if (k.dash) root.append(el("line", { x1: x, x2: x + 24, y1: y + 8, y2: y + 8, stroke: k.colour, "stroke-width": 3, "stroke-dasharray": k.dash })); else if (k.colour) root.append(el("rect", { x, y: y + 2, width: 12, height: 12, fill: k.colour }));
+        root.append(el("text", { x: x + mark, y: y + 13, "font-size": 13, fill: INK }, k.text)); x += w;
+      });
+      y += 21;
+    }
+    y += before.length || keys.length ? 8 : 0;
+    parts.forEach((p) => { p.svg.setAttribute("x", pad + (inner - p.w) / 2); p.svg.setAttribute("y", y); root.append(p.svg); y += p.h + 10; });
+    write(after); y += pad - (after.length ? 4 : 10);
+    [["viewBox", `0 0 ${W} ${y}`], ["width", W], ["height", y]].forEach(([k, v]) => root.setAttribute(k, v));
+    root.prepend(el("rect", { width: W, height: y, fill: PAPER }));
+    return { svg: root, W, H: y };
+  }
+  async function toPng({ svg, W, H }, width) {
+    const k = width / W, copy = svg.cloneNode(true), cv = document.createElement("canvas");
+    copy.setAttribute("width", width); copy.setAttribute("height", Math.round(H * k));
+    cv.width = width; cv.height = Math.round(H * k);
+    const g = cv.getContext("2d", { alpha: false }); g.fillStyle = PAPER; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(await image(svgUrl(copy)), 0, 0, cv.width, cv.height);
+    return new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error("png"))), "image/png"));
+  }
+  /** Whole sentences up to a length; a mark says when there is more on the page. */
+  function shortened(text, most) {
+    if (text.length <= most) return text;
+    let out = "";
+    for (const s of text.split(/(?<=(?<!W\.P)[.!?])\s+/)) { if ((out + " " + s).length > most) break; out = (out + " " + s).trim(); }
+    return (out + " " + t("More notes at the link below.", "Nota lanjut di pautan di bawah.")).trim();
+  }
+  /** The picture people post: it must make sense with no page around it, so it carries the question, the answer, what was measured, the limits and the source. */
+  const poster = (card, info) => toPng(sheet(copyOf(card), [{ text: info.title, size: 26, weight: 700 }, { text: info.answer, size: 17, gap: 8 }],
+    [{ text: info.words && info.words.length + info.formal.length < 460 ? `${measured(info)}. ${info.words}` : `${measured(info)}.`, size: 13, gap: 8 }, { text: info.notes && shortened(info.notes, 300), size: 12, gap: 8 },
+      { text: `${t("Data", "Data")}: ${sourceHere(info)}, ${LICENCE}. ${t("Chart and calculation", "Carta dan kiraan")}: ${AUTHOR}, ${todayHere()}. ${t("Not an official DOSM figure.", "Bukan angka rasmi DOSM.")}`, size: 12, weight: 700, gap: 8 }, { text: info.url, size: 12 }], 32), 1400);
+  // Journals want the figure alone: the number, title and source go in the paper's own caption.
+  const PRINT_W = 2250, DPI = 300;
+  const forPaper = (card) => sheet(copyOf(card, true), [], [], 12);
+  /** Write the resolution into a PNG (its pHYs chunk), so layout programs place it at its printed size. */
+  async function withDpi(blob, dpi) {
+    const src = new Uint8Array(await blob.arrayBuffer()), chunk = new Uint8Array(21), view = new DataView(chunk.buffer), perMetre = Math.round(dpi / 0.0254);
+    view.setUint32(0, 9); chunk.set([112, 72, 89, 115], 4); view.setUint32(8, perMetre); view.setUint32(12, perMetre); chunk[16] = 1;
+    let crc = -1;
+    for (const b of chunk.subarray(4, 17)) { crc ^= b; for (let k = 0; k < 8; k++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1; }
+    view.setUint32(17, (crc ^ -1) >>> 0);
+    return new Blob([src.subarray(0, 33), chunk, src.subarray(33)], { type: "image/png" }); // 33 = signature + IHDR
   }
 
   // ---------- the bar
@@ -105,19 +172,50 @@
       try { await navigator.clipboard.writeText(text); say(done); }
       catch (e) { say(t("Copying is blocked here. Select the text below and copy it.", "Penyalinan disekat di sini. Pilih teks di bawah dan salin.")); status.after(h("textarea", { class: "use-text", readonly: true, rows: "4" }, text)); }
     };
-    // The description under each chart follows its filter, so the picture and the copied text say what is actually shown.
-    const described = () => [...card.querySelectorAll(".cap")].map((c) => c._text).filter(Boolean).join(" ");
-    const full = () => ({ ...info, sub: described() || info.sub, period: periodOf(tablesOf(card)) });
+    // Everything below follows the chart's filter, so a picture, a copy or a citation says what is actually shown.
+    const full = () => {
+      const caps = [...card.querySelectorAll(".cap")].filter((c) => c._text), heads = [...new Set(caps.map((c) => c._head).filter(Boolean))], drawn = card.querySelector(".chart svg[aria-label]"), formal = heads.join("; ") || (drawn ? drawn.getAttribute("aria-label").split(". ")[0] : info.title);
+      const words = caps.map((c) => (c._text.startsWith(c._head + ": ") ? c._text.slice(c._head.length + 2) : c._text)).map((x) => x.charAt(0).toUpperCase() + x.slice(1)).join(" ");
+      // The answer on the card is about the whole chart; with a filter on, the figures in words take its place.
+      return { ...info, formal, words, unit: [...new Set(caps.map((c) => c._unit).filter(Boolean))].join(", "), answer: caps.some((c) => c._active) ? "" : info.lead, period: /(19|20)\d\d/.test(formal) ? "" : periodOf(tablesOf(card)) };
+    };
+    const name = (ext) => slug(full().formal) + ext;
+    const aboutData = () => { const f = full(); return [measured(f), "", f.lead, f.words, f.notes && `${t("Notes", "Nota")}: ${f.notes}`, "", `${t("Source", "Sumber")}: ${sourceHere(f)}`,
+      `${t("Licence", "Lesen")}: ${LICENCE}, ${meta("licence-url")}`, t(`Changes: selected, combined or calculated by ${AUTHOR}. Not an official DOSM file.`, `Perubahan: dipilih, digabung atau dikira oleh ${AUTHOR}. Bukan fail rasmi DOSM.`), `${t("Page", "Halaman")}: ${f.url}`, `${t("Retrieved", "Dicapai")}: ${todayHere()}`,
+      ...tablesOf(card).map((rows) => `${t("Columns", "Lajur")}: ${rows[0].join(" | ")}`), "", apa(f)].filter((x) => x !== undefined && x !== null).join("\r\n"); };
+    const failed = () => say(t("The picture could not be made in this browser.", "Gambar tidak dapat dibuat dalam pelayar ini."));
+    const picture = async () => { try { save(await poster(card, full()), name(".png")); say(t("Picture saved (PNG), with its answer, notes and source.", "Gambar disimpan (PNG), berserta jawapan, nota dan sumber.")); } catch (e) { failed(); } };
+    // Phones and most desktop browsers can hand a picture straight to an app. Where they cannot, save it and copy the words.
+    const share = async () => {
+      const f = full(), text = post(f);
+      try {
+        const file = hasChart && new File([await poster(card, f)], name(".png"), { type: "image/png" });
+        const pack = file ? { files: [file], title: f.title, text } : { title: f.title, text };
+        if (navigator.share && (!file || (navigator.canShare && navigator.canShare(pack)))) {
+          try { await navigator.share(pack); say(""); return; } catch (e) { if (e.name === "AbortError") return; }
+        }
+        if (file) save(file, file.name);
+        await copy(text, file ? t("Picture saved and text copied. Attach the picture to your post and paste the text.", "Gambar disimpan dan teks disalin. Lampirkan gambar pada hantaran anda dan tampal teksnya.") : t("Text copied. Paste it into your post.", "Teks disalin. Tampal dalam hantaran anda."));
+      } catch (e) { failed(); }
+    };
     const btn = (text, run) => h("button", { type: "button", class: "tool", onclick: run }, text);
     // The icon carries the word "download" for the eye; the full name is there for screen readers and on hover.
     const get = (icon, text, name, run) => h("button", { type: "button", class: "tool get", "aria-label": name, title: name, onclick: run }, LM.icon(icon), h("span", {}, text));
     const hasTable = !!card.querySelector("table"), hasChart = !!card.querySelector(".chart svg");
-    const more = h("details", { class: "use-more" }, h("summary", {}, t("Cite or share", "Petik atau kongsi")),
+    const more = h("details", { class: "use-more" }, h("summary", {}, t("Cite or reuse", "Petik atau guna semula")),
+      h("h3", {}, t("For a paper or report", "Untuk kertas kajian atau laporan")),
       h("div", { class: "use-btns" },
-        hasChart ? btn(t("Copy description", "Salin penerangan"), () => copy(`${described() || info.title} ${t(`Data: ${sourceOf(info)}. Chart and calculation: ${AUTHOR}, ${info.url}`, `Data: Jabatan Perangkaan Malaysia (OpenDOSM)${info.credit ? `; ${info.credit}` : ""}. Carta dan kiraan: ${AUTHOR}, ${info.url}`)}`, t("Description copied, with its source.", "Penerangan disalin, berserta sumber."))) : "",
-        hasTable ? btn(t("Copy data", "Salin data"), () => copy(joined(tablesOf(card), tsvCell, "\t"), t("Data copied. Paste it into a spreadsheet.", "Data disalin. Tampal dalam hamparan."))) : "",
+        hasChart ? btn(t("Figure, PNG 300 dpi", "Rajah, PNG 300 dpi"), async () => { try { save(await withDpi(await toPng(forPaper(card), PRINT_W), DPI), name("-figure.png")); say(t("Figure saved. It has no title or source inside; copy the figure caption too.", "Rajah disimpan. Tiada tajuk atau sumber di dalamnya; salin juga kapsyen rajah.")); } catch (e) { failed(); } }) : "",
+        hasChart ? btn(t("Figure, SVG", "Rajah, SVG"), () => { try { save(new Blob([svgText(forPaper(card).svg)], { type: "image/svg+xml" }), name("-figure.svg")); say(t("Figure saved as SVG. It stays sharp at any size and can be edited; copy the figure caption too.", "Rajah disimpan sebagai SVG. Ia kekal tajam pada sebarang saiz dan boleh disunting; salin juga kapsyen rajah.")); } catch (e) { failed(); } }) : "",
+        btn(hasChart ? t("Copy figure caption", "Salin kapsyen rajah") : t("Copy table caption", "Salin kapsyen jadual"), () => copy(legend(full()), t("Caption copied, with notes, source and licence.", "Kapsyen disalin, berserta nota, sumber dan lesen."))),
         btn(t("Copy citation", "Salin petikan"), () => copy(apa(full()), t("Citation copied (APA style).", "Petikan disalin (gaya APA)."))),
         btn("BibTeX", () => copy(bibtex(full()), t("BibTeX entry copied.", "Entri BibTeX disalin."))),
+        hasTable ? btn(t("Data notes", "Nota data"), () => { save(new Blob(["\ufeff" + aboutData()], { type: "text/plain" }), name("-notes.txt")); say(t("Data notes saved: measure, columns, source and licence.", "Nota data disimpan: ukuran, lajur, sumber dan lesen.")); }) : ""),
+      h("p", { class: "note" }, t(`You may reuse this under ${LICENCE} if you name the source and say what you changed. Journals differ on file type and size, so check yours.`, `Anda boleh guna semula di bawah ${LICENCE} jika menyebut sumber dan menyatakan perubahan. Syarat fail dan saiz berbeza antara jurnal, jadi semak jurnal anda.`)),
+      h("h3", {}, t("Copy", "Salin")),
+      h("div", { class: "use-btns" },
+        hasChart ? btn(t("Copy description", "Salin penerangan"), () => { const f = full(); copy(`${f.formal}: ${f.words} ${t("Data", "Data")}: ${sourceHere(f)}. ${t("Chart and calculation", "Carta dan kiraan")}: ${AUTHOR}, ${f.url}`, t("Description copied, with its source.", "Penerangan disalin, berserta sumber.")); }) : "",
+        hasTable ? btn(t("Copy data", "Salin data"), () => copy(joined(tablesOf(card), tsvCell, "\t"), t("Data copied. Paste it into a spreadsheet.", "Data disalin. Tampal dalam hamparan."))) : "",
         btn(t("Copy link", "Salin pautan"), () => copy(info.url, t("Link copied.", "Pautan disalin.")))),
       h("p", { class: "note" }, h("a", { href: meta("catalogue-url"), target: "_blank", rel: "noopener" }, t("Original tables: OpenDOSM data catalogue", "Jadual asal: katalog data OpenDOSM")),
         t(". For a figure published by DOSM, cite DOSM; cite this site for what it calculated.", ". Bagi angka terbitan DOSM, petik DOSM; petik laman ini bagi kiraannya sendiri.")));
@@ -125,10 +223,11 @@
       h("div", { class: "use-btns" },
         toggle(card, "table", t("Table", "Jadual"), () => [...card.querySelectorAll("details.alt")]),
         toggle(card, "notes", t("Notes", "Nota"), () => [...card.querySelectorAll(":scope > details.more")]),
-        toggle(card, "quote", t("Cite or share", "Petik atau kongsi"), () => (more ? [more] : [])),
+        toggle(card, "quote", t("Cite", "Petik"), () => (more ? [more] : [])),
         h("span", { class: "use-gap" }),
-        hasChart ? get("picture", t("Picture", "Gambar"), t("Download picture", "Muat turun gambar"), async () => { try { save(await picture(card, full()), slug(info.title) + ".png"); say(t("Picture saved (PNG).", "Gambar disimpan (PNG).")); } catch (e) { say(t("The picture could not be made in this browser.", "Gambar tidak dapat dibuat dalam pelayar ini.")); } }) : "",
-        hasTable ? get("file", hasChart ? t("Data", "Data") : t("Download table", "Muat turun jadual"), hasChart ? t("Download data", "Muat turun data") : t("Download table", "Muat turun jadual"), () => { LM.downloadCsv(tablesOf(card), slug(info.title) + ".csv"); say(t("Data saved (CSV), as shown on the page.", "Data disimpan (CSV), seperti yang dipaparkan.")); }) : ""),
+        get("share", t("Share", "Kongsi"), hasChart ? t("Share this chart", "Kongsi carta ini") : t("Share this table", "Kongsi jadual ini"), share),
+        hasChart ? get("picture", t("Picture", "Gambar"), t("Download picture", "Muat turun gambar"), picture) : "",
+        hasTable ? get("file", hasChart ? t("Data", "Data") : t("Download table", "Muat turun jadual"), hasChart ? t("Download data", "Muat turun data") : t("Download table", "Muat turun jadual"), () => { LM.downloadCsv(tablesOf(card), name(".csv")); say(t("Data saved (CSV), as shown on the page. Its source and column notes are under Cite.", "Data disimpan (CSV), seperti yang dipaparkan. Sumber dan nota lajurnya ada di bawah Petik.")); }) : ""),
       more,
       status);
   }
@@ -146,8 +245,11 @@
       if (heading && heading.parentElement === card) { const top = h("div", { class: "card-head" }); heading.before(top); top.append(h("div", {}, h("div", { class: "card-n" }, label), heading), filter || ""); }
       card.querySelectorAll(".cap-h").forEach((p) => { p.textContent = t(`${label} in words`, `${label} dalam ayat`); });
       card.classList.add("barred");
-      const lead = card.querySelector(".note.lead");
-      card.append(bar(card, { title, sub: lead ? lead.textContent.trim() : "", credit: card._credit || "", url: `${new URL(LM.href(route.id), location.href).href.split("#")[0]}#${card.id}` }));
+      const lead = card.querySelector(":scope > .note.lead");
+      // Notes travel with the figure, without the parts that only make sense on the page.
+      const notes = [...card.querySelectorAll(":scope > .note:not(.lead), :scope > details.more .note")].map((p) => p.textContent.trim()).join(" ")
+        .replace(/\s*\((see|lihat) [^)]*\)/g, "").replace(/(Click a column heading to sort|Klik tajuk lajur untuk menyusun jadual)\.\s*/g, "").trim();
+      card.append(bar(card, { title, kind: svg ? "Chart" : "Table", lead: lead ? lead.textContent.trim() : "", notes, credit: card._credit || "", url: `${new URL(LM.href(route.id), location.href).href.split("#")[0]}#${card.id}` }));
     });
     const wanted = location.hash.slice(1), target = wanted && (cards.find((c) => c.id === wanted) || [...main.querySelectorAll(".grp")].find((g) => g.id === wanted));
     if (target && LM.toCard) setTimeout(() => target.scrollIntoView({ block: "start" }), 0);

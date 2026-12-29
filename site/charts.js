@@ -159,11 +159,12 @@
     const ramp = rampEl(opts.diverge ? -amax : lo, opts.diverge ? amax : hi, fmt, opts.unit);
     wrap.append(ramp, readout, holder, catTable(cols.map((c, ci) => ({ label: c, vals: rows.map((_, ri) => M[ri][ci]) })), rows, (v) => fmt(v) + (opts.unit || "")));
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320), cellH = opts.cellH || 26, top = 22, H = top + rows.length * cellH + 2;
+      const W = Math.max(240, holder.clientWidth || 320), cellH = opts.cellH || 26;
       const leftW = Math.min(W * 0.36, Math.max(...rows.map((r) => r.length)) * 6.8 + 12), cw = (W - leftW - 2) / cols.length;
+      // Every column is named: a saved picture has no hover to tell the reader what an unnamed one is. Names that do not fit side by side stand upright.
+      const longest = Math.max(...cols.map((c) => c.length)) * 6.6, upright = longest + 6 > cw, top = upright ? longest + 12 : 22, H = top + rows.length * cellH + 2;
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": lbl(opts.title) });
-      const k = Math.max(1, Math.ceil((Math.max(...cols.map((c) => c.length)) * 6.6 + 6) / cw));
-      cols.forEach((c, ci) => { const cx = leftW + cw * ci + cw / 2; if (ci % k === 0 && cx + (c.length * 6.6) / 2 <= W - 1) svg.append(sv("text", { x: cx, y: 14, "text-anchor": "middle" }, c)); });
+      cols.forEach((c, ci) => { const cx = leftW + cw * ci + cw / 2 - 1; svg.append(upright ? sv("text", { x: cx + 4, y: top - 6, transform: `rotate(-90 ${cx + 4} ${top - 6})` }, c) : sv("text", { x: cx, y: 14, "text-anchor": "middle" }, c)); });
       rows.forEach((r, ri) => {
         const y = top + ri * cellH;
         svg.append(sv("text", { class: "bar-l", x: 0, y: y + cellH / 2 + 4 }, cut(r, Math.floor(leftW / 6.8))));
@@ -173,7 +174,7 @@
           const norm = opts.diverge ? Math.abs(v) / amax : (v - lo) / (hi - lo || 1);
           svg.append(sv("rect", { class: "cell" + (opts.diverge && v < 0 ? " neg" : ""), "fill-opacity": heatFill(norm).o.toFixed(3), x, y, width: Math.max(cw - 2, 1), height: cellH - 2, rx: 3 }));
           const s = fmt(v);
-          if (cw - 2 >= s.length * 6.8 + 8) svg.append(sv("text", { class: "cell-t" + (heatFill(norm).hi ? " hi" : ""), x: x + (cw - 2) / 2, y: y + cellH / 2 + 3, "text-anchor": "middle" }, s));
+          if (cw - 6 >= s.replace(/[^\d]/g, "").length * 6.4 + s.replace(/\d/g, "").length * 4) svg.append(sv("text", { class: "cell-t" + (heatFill(norm).hi ? " hi" : ""), x: x + (cw - 2) / 2, y: y + cellH / 2 + 3, "text-anchor": "middle" }, s));
         });
       });
       const show = (cx, cy) => {
@@ -203,8 +204,9 @@
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": lbl(opts.title) });
       rows.forEach((it) => {
         const [c, r, ab] = TILES[it.state], x = ox + c * s, y = r * s, norm = (it.value - lo) / (hi - lo || 1);
+        const words = s >= 80 ? it.state.replace("W.P. ", "").split(" ") : [ab]; // the full name where it fits, so a saved picture needs no key
         svg.append(sv("rect", { class: "cell", "fill-opacity": heatFill(norm).o.toFixed(3), x: x + 2, y: y + 2, width: s - 4, height: s - 4, rx: 8 }),
-          sv("text", { class: "cell-t tile-a" + (heatFill(norm).hi ? " hi" : ""), x: x + s / 2, y: y + s / 2 - 1, "text-anchor": "middle" }, ab), sv("text", { class: "cell-t" + (heatFill(norm).hi ? " hi" : ""), x: x + s / 2, y: y + s / 2 + 14, "text-anchor": "middle" }, fmt(it.value)));
+          ...words.map((w, i) => sv("text", { class: "cell-t tile-a" + (heatFill(norm).hi ? " hi" : ""), x: x + s / 2, y: y + s / 2 - 1 - (words.length - 1 - i) * 13, "text-anchor": "middle" }, w)), sv("text", { class: "cell-t" + (heatFill(norm).hi ? " hi" : ""), x: x + s / 2, y: y + s / 2 + 14, "text-anchor": "middle" }, fmt(it.value)));
       });
       const show = (cx, cy) => {
         const r = svg.getBoundingClientRect(), px = ((cx - r.left) / r.width) * W, py = ((cy - r.top) / r.height) * H, c = Math.floor((px - ox) / s), rr = Math.floor(py / s);

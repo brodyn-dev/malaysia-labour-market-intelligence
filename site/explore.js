@@ -23,7 +23,7 @@
     const text = [opts.title, opts.valueLabel, ...(labels || [])].join(" "), fmt = opts.fmt || ((v) => n(v, 1));
     const pct = /^%/.test(opts.unit || ""), money = !pct && (opts.unit === "RM" || /\bRM\b/.test(text)), bn = /RM (billion|bilion)/.test(text);
     const write = (v) => (money ? `${v < 0 ? "-" : ""}RM ${fmt(Math.abs(v)).replace(/^RM\s*/, "")}${bn ? t(" billion", " bilion") : ""}` : fmt(v) + (opts.unit || ""));
-    return { pct: pct && opts.unit === "%", money, write, grows: money || /index|indeks|= 100/i.test(text) };
+    return { pct: (pct && opts.unit === "%") || /^ (points|mata)$/.test(opts.unit || ""), money, write, grows: money || /index|indeks|= 100/i.test(text) };
   }
   const signed = (v, d = 1) => (v > 0 ? "+" : "") + n(v, d);
 
@@ -109,6 +109,7 @@
     // A link leans on one point when leaving that point out takes away a fifth of the scale or turns the link around.
     return { r, lo: Math.tanh(z - w), hi: Math.tanh(z + w), left, leans: !!left && !!left.label && Math.abs(r) >= 0.2 && side * (r - left.r) >= 0.2 };
   }
+  LM.trust = trust; // the pages word their answers from the same test
   function sayPoints(pts, opts, mark) {
     const { r, lo, hi, left, leans } = trust(pts), fx = opts.fmtX || ((v) => n(v, 1)), fy = opts.fmtY || ((v) => n(v, 1)), a = Math.abs(r ?? 0);
     const word = a >= 0.7 ? t("strong", "kuat") : a >= 0.4 ? t("moderate", "sederhana") : a >= 0.2 ? t("weak", "lemah") : t("little or no", "sangat lemah atau tiada");
@@ -137,8 +138,9 @@
     labels.map((l) => h("label", { class: "chip" }, h("input", { type: "checkbox", value: l, onchange: (e) => { if (e.target.checked) chosen.add(l); else chosen.delete(l); change(); } }), h("span", {}, l))));
 
   /** build(state, change) returns the controls; view(state) returns { chart, say, active }. */
-  function explorer(fresh, build, view) {
+  function explorer(opts, fresh, build, view) {
     let state = fresh();
+    const unit = (/\((RM|%)\)\s*$/.exec(opts.title || "") || [])[1] || (opts.unit || "").trim();
     const slot = h("div", {}), cap = h("div", { class: "cap" }), said = h("div", {}), body = h("div", { class: "xf-body", hidden: true }), note = h("span", { class: "xf-on" });
     // use.js moves the button beside the card's title, and numbers the caption to match the card.
     const button = h("button", { type: "button", class: "xf-b", "aria-expanded": "false", onclick: () => { body.hidden = !body.hidden; button.setAttribute("aria-expanded", String(!body.hidden)); } }, t("Filter", "Tapis"), note);
@@ -148,6 +150,8 @@
       const v = view(state), blocks = blocksOf(v.say), text = flat(blocks), wasOpen = !!slot.querySelector("details.alt[open]");
       if (wasOpen && v.chart) v.chart.querySelector("details.alt").open = true;
       said.replaceChildren(...paint(blocks)); cap._text = text; cap.hidden = !text;
+      // What a citation, a paper or a shared picture calls this figure: measure, group and period, whatever the card's plain title says.
+      Object.assign(cap, { _head: blocks[0]?.head || tidy(opts.title), _unit: unit, _active: !!v.active });
       slot.replaceChildren(v.chart || h("p", { class: "note" }, t("No figures for this choice. Widen the period or press Reset.", "Tiada angka untuk pilihan ini. Luaskan tempoh atau tekan Set semula.")));
       note.textContent = v.active ? t("on", "aktif") : "";
       reset.disabled = !v.active;
@@ -157,7 +161,9 @@
     const fill = () => { const c = build(state, change).filter(Boolean); body.replaceChildren(...c, reset); return c.length; };
     const any = fill();
     draw(false);
-    return h("div", { class: "xp" }, any ? button : "", any ? body : "", slot, cap);
+    const root = h("div", { class: "xp" }, any ? button : "", any ? body : "", slot, cap);
+    root._draw = () => view(state).chart; // a fresh copy of what is on show, for pictures
+    return root;
   }
   const personal = () => LM.current().id === "me"; // that page has its own form
   const keep = (list, chosen, key = (i) => i.label) => (chosen.size ? list.filter((i) => chosen.has(key(i))) : list);
@@ -178,7 +184,7 @@
         return [years.length > 2 && h("div", { class: "xf-row" }, field(t("From", "Dari"), from), field(t("To", "Hingga"), to), [5, 10].filter((k) => y1 - y0 > k).map(last)),
           canPick && all.length > 1 && picker(t("Show only", "Papar hanya"), all.map((s) => s.label), st.pick, change)];
       };
-      return explorer(fresh, build, (st) => {
+      return explorer(opts, fresh, build, (st) => {
         const cut = keep(all, st.pick).map((s) => ({ ...s, pts: s.pts.filter((p) => yearOf(p[0]) >= st.from && yearOf(p[0]) <= st.to) })).filter((s) => s.pts.length), active = st.from !== y0 || st.to !== y1 || st.pick.size > 0;
         if (!cut.length) return { active };
         const xs = cut.flatMap((s) => s.pts.map((p) => p[0])), lo = Math.min(...xs), hi = Math.max(...xs);
@@ -205,7 +211,7 @@
         const row = [periodField(opts, st, change), items.length > 2 && field(t("Order", "Turutan"), select(orders(more ? more() : null), st.by, (v) => { st.by = v; change(); }))].filter(Boolean);
         return [row.length && h("div", { class: "xf-row" }, row), items.length > 3 && picker(t("Show only", "Papar hanya"), names, st.pick, change)];
       };
-      return explorer(() => ({ p: 0, by: "", pick: new Set() }), build, (st) => {
+      return explorer(opts, () => ({ p: 0, by: "", pick: new Set() }), build, (st) => {
         const now = opts.periods && st.p ? opts.periods[st.p].items() : items, shown = sorted(keep(now, st.pick), st.by, val), o = periodOpts(opts, st), active = st.p > 0 || !!st.by || st.pick.size > 0;
         return shown.length ? { chart: draw(shown, o), say: opts.say ? `${head(o)}: ${opts.say(shown)}` : opts.parts && !st.pick.size ? (shown.length <= 4 ? sayParts(shown, o) : `${say(shown, o)} ${t("Added together", "Dijumlahkan")}: ${unitOf(o).write(o.parts.total)}.`) : say(shown, o), active } : { active };
       });
@@ -218,7 +224,7 @@
   LM.tilemap = (items, opts = {}) => {
     if (personal()) return base.tilemap(items, opts);
     const build = (st, change) => [h("div", { class: "xf-row" }, periodField(opts, st, change), field(t("View", "Paparan"), select([["map", t("Map", "Peta")], ["bars", t("Ranked bars", "Bar mengikut turutan")]], st.view, (v) => { st.view = v; change(); })))];
-    return explorer(() => ({ p: 0, view: "map" }), build, (st) => {
+    return explorer(opts, () => ({ p: 0, view: "map" }), build, (st) => {
       const now = (opts.periods && st.p ? opts.periods[st.p].items() : items).filter((i) => ok(i.value)), o = periodOpts(opts, st), list = now.map((i) => ({ label: i.state, value: i.value })), active = st.p > 0 || st.view !== "map";
       if (!now.length) return { active };
       return { chart: st.view === "map" ? base.tilemap(now, o) : base.bars(sorted(list, "hi", (i) => i.value), { ...o, title: tidy(o.title) }), say: sayItems(list, o), active };
@@ -235,7 +241,7 @@
       const refill = () => find.replaceChildren(...[none, ...names(st).map((l) => [l, l])].map(([v, text]) => h("option", { value: v }, text)));
       return [h("div", { class: "xf-row" }, groups.length > 1 && field(t("State", "Negeri"), select([["", t("All states", "Semua negeri")], ...groups.map((g) => [g, g])], st.group, (v) => { st.group = v; st.mark = ""; refill(); change(); })), names(st).length > 1 && field(t("Highlight", "Serlahkan"), find))];
     };
-    return explorer(() => ({ group: "", mark: "" }), build, (st) => {
+    return explorer(opts, () => ({ group: "", mark: "" }), build, (st) => {
       const shown = all.filter((p) => !st.group || p.group === st.group), o = { ...opts, mark: st.mark, groupName: st.group, trend: opts.trend && shown.length >= 5 && !trust(shown).leans }; // no trend line when one point makes the trend
       return { chart: base.scatter(shown, o), say: sayPoints(shown, o, st.mark), active: !!(st.group || st.mark) };
     });
@@ -243,14 +249,14 @@
 
   LM.heat = (rows, cols, M, opts = {}) => {
     if (personal()) return base.heat(rows, cols, M, opts);
-    return explorer(() => ({ r: new Set(), c: new Set() }), (st, change) => [picker(t("Show only these rows", "Papar baris ini sahaja"), rows, st.r, change), picker(t("Show only these columns", "Papar lajur ini sahaja"), cols, st.c, change)], (st) => {
+    return explorer(opts, () => ({ r: new Set(), c: new Set() }), (st, change) => [picker(t("Show only these rows", "Papar baris ini sahaja"), rows, st.r, change), picker(t("Show only these columns", "Papar lajur ini sahaja"), cols, st.c, change)], (st) => {
       const ri = rows.map((_, i) => i).filter((i) => !st.r.size || st.r.has(rows[i])), ci = cols.map((_, i) => i).filter((i) => !st.c.size || st.c.has(cols[i])), R = ri.map((i) => rows[i]), C = ci.map((i) => cols[i]), X = ri.map((i) => ci.map((j) => M[i][j]));
       return { chart: base.heat(R, C, X, opts), say: sayGrid(R, C, X, opts), active: st.r.size + st.c.size > 0 };
     });
   };
 
   // A share of a whole has nothing sensible to filter, so it only gets its description.
-  LM.donut = (items, opts = {}) => (personal() ? base.donut(items, opts) : explorer(() => ({}), () => [], () => {
+  LM.donut = (items, opts = {}) => (personal() ? base.donut(items, opts) : explorer(opts, () => ({}), () => [], () => {
     const u = unitOf(opts);
     return { chart: base.donut(items, opts), say: `${head(opts)}: ${join([...items].sort((a, b) => b.value - a.value).map((i) => `${i.label} ${u.write(i.value)}`))}` };
   }));
