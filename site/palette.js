@@ -23,12 +23,11 @@
   function buildItems() {
     const out = [], pages = t("Pages", "Halaman"), acts = t("Actions", "Tindakan");
     LM.groups.forEach((g) => LM.routes.filter((r) => r.g === g.id).forEach((r) => {
-      out.push({ kind: pages, icon: r.id, label: t(r.en, r.ms), hint: t(g.en, g.ms), words: WORDS[r.id] || "", run: () => { location.hash = "#/" + r.id; } });
+      out.push({ kind: pages, icon: r.id, label: t(r.en, r.ms), hint: t(g.en, g.ms), words: WORDS[r.id] || "", run: () => LM.go(LM.href(r.id)) });
     }));
     const dark = LM.theme === "dark";
     out.push({ kind: acts, icon: dark ? "sun" : "moon", label: dark ? t("Switch to light theme", "Tukar ke tema cerah") : t("Switch to dark theme", "Tukar ke tema gelap"), words: "theme dark light mode tema gelap cerah", run: () => click("btn-theme") });
     out.push({ kind: acts, icon: "language", label: LM.lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu", words: "language bahasa english melayu BM EN", run: () => click("btn-lang") });
-    out.push({ kind: acts, icon: "print", label: t("Print this page", "Cetak halaman ini"), words: "print cetak pdf", run: () => window.print() });
     return out;
   }
 
@@ -106,11 +105,12 @@
     input.setAttribute("aria-label", t("Search pages and settings", "Cari halaman dan tetapan"));
     input.placeholder = t("Search pages and settings\u2026", "Cari halaman dan tetapan\u2026");
     input.value = ""; shown = match(""); active = 0;
-    overlay.hidden = false; render(); input.focus();
+    overlay.hidden = false; render(); input.focus(); LM.layer.open(fold);
   }
+  const fold = () => { overlay.hidden = true; };
   function close(restore) {
     if (!overlay || overlay.hidden) return;
-    overlay.hidden = true;
+    fold(); LM.layer.closed();
     if (restore && returnTo && returnTo.focus && document.contains(returnTo)) returnTo.focus();
   }
 

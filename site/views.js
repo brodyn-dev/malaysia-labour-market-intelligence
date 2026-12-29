@@ -673,7 +673,7 @@
     const wrap = h("div", { class: "chart" }), holder = h("div", {});
     const pos = rank.kind === "under" ? 0 : rank.kind === "over" ? 100 : rank.c;
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320), bx = 16, bw = W - 32, X = (c) => bx + (c / 100) * bw, H = 90;
+      const W = LM.room(holder), bx = 16, bw = W - 32, X = (c) => bx + (c / 100) * bw, H = 90;
       const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": aria });
       svg.append(svgEl("rect", { class: "track", x: bx, y: 40, width: bw, height: 14, rx: 7 }));
       const placed = [];  // label extents already drawn; a label that would touch one is left out (the data table has every value)
@@ -1332,7 +1332,7 @@
       const money = mode === "pay" || mode === "house", raw = mode === "pay" ? me.pay : me.hh, x = money ? meNum(raw) : null;
       const chosen = mode === "seek" ? me.skTime : mode === "grad" ? me.grCert : mode === "self" ? me.sfGroup : String(raw).trim();
       let cards, isResult = false;
-      const noIncome = h("p", {}, t("No pay or income right now? ", "Tiada gaji atau pendapatan sekarang? "),
+      const noIncome = h("p", { class: "screen" }, t("No pay or income right now? ", "Tiada gaji atau pendapatan sekarang? "),
         h("button", { type: "button", class: "linkish", onclick: () => document.querySelector('input[name="me-mode"][value="seek"]').click() }, t("Compare your job search instead", "Bandingkan tempoh anda mencari kerja")));
       if (!chosen) cards = [card(t("Start with one answer", "Mulakan dengan mengisi satu kotak"), prompts[mode][0]), ...(money ? [noIncome] : []), example(mode)];
       else if (money && x === 0) cards = [card(t("No income to compare", "Tiada pendapatan untuk dibandingkan"),

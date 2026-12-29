@@ -25,7 +25,7 @@
     const readout = h("div", { class: "readout", "aria-hidden": "true" });
     wrap.append(readout, holder, catTable([{ label: opts.valueLabel || t("Value", "Nilai"), vals: items.map((i) => i.value) }], items.map((i) => i.label), fmt));
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320), H = opts.height || (W < 480 ? 220 : 260);
+      const W = LM.room(holder), H = LM.tall(opts.height || (W < 480 ? 220 : 260));
       const vals = items.map((i) => i.value), ticks = LM.niceTicks(Math.min(0, ...vals), Math.max(0, ...vals), 4), lo = ticks[0], hi = ticks[ticks.length - 1];
       const m = { l: Math.max(40, Math.max(...ticks.map((k) => fmt(k).length)) * 8 + 14), r: 8, t: 12, b: 26 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
       const Y = (v) => m.t + ph - ((v - lo) / (hi - lo || 1)) * ph, step = pw / items.length, bw = Math.max(1.5, step * 0.7);
@@ -60,6 +60,7 @@
       svg.append(sv("path", { class: `slice s${i % 6}`, d: `M${pt(a0, R)} A${R} ${R} 0 ${big} 1 ${pt(a1, R)} L${pt(a1, r)} A${r} ${r} 0 ${big} 0 ${pt(a0, r)} Z` }));
       a0 += f * 2 * Math.PI;
     });
+    wrap.classList.add("said");
     if (opts.center) svg.append(sv("text", { class: "c-v", x: C, y: C + 4, "text-anchor": "middle" }, opts.center.value), sv("text", { class: "c-l", x: C, y: C + 24, "text-anchor": "middle" }, cut(opts.center.label || "", 16)));
     const list = h("ul", { class: "legend vert" }, items.map((it, i) => h("li", {}, sq(i), h("span", { class: "lt" }, it.label), h("strong", {}, fmt(it.value) + (opts.unit || "")))));
     wrap.append(h("div", { class: "dn" }, svg, list), catTable([{ label: opts.valueLabel || t("Value", "Nilai"), vals: items.map((i) => i.value) }], items.map((i) => i.label), fmt));
@@ -71,7 +72,7 @@
     const { wrap, holder } = mk(), fmt = opts.fmt || ((v) => n(v, 0));
     wrap.append(legendOf(keys), holder, catTable(keys.map((k, ki) => ({ label: k, vals: rows.map((r) => r.vals[ki]) })), rows.map((r) => r.label), (v) => n(v, 1) + (opts.unit || "")));
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320), rowH = opts.rowH || 48, H = rows.length * rowH + 4, bw = W - 4;
+      const W = LM.room(holder), rowH = opts.rowH || 48, H = rows.length * rowH + 4, bw = W - 4;
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": lbl(opts.title) });
       rows.forEach((r, ri) => {
         const y = ri * rowH + 2, tot = r.vals.reduce((a, v) => a + (v || 0), 0) || 1;
@@ -103,7 +104,7 @@
     const marked = (p) => (opts.mark && p.label === opts.mark ? 1 : 0); // a point the visitor asked to highlight is always labelled
     const order = [...pts].sort((a, b) => marked(b) - marked(a) || Math.hypot((b.x - mx) / sx, (b.y - my) / sy) - Math.hypot((a.x - mx) / sx, (a.y - my) / sy));
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320), H = opts.height || (W < 480 ? 260 : 320);
+      const W = LM.room(holder), H = LM.paper ? 250 : opts.height || (W < 480 ? 260 : 320);
       const xt = LM.niceTicks(Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x)), W < 480 ? 4 : 6), yt = LM.niceTicks(Math.min(...pts.map((p) => p.y)), Math.max(...pts.map((p) => p.y)), 5);
       const xl = opts.xLabel || "", at = xl.lastIndexOf(", "), two = at > 0 && xl.length * 7 > W - 40; // a long axis name goes on two lines: the measure, then its unit
       const m = { l: Math.max(46, Math.max(...yt.map((k) => fy(k).length)) * 8 + 14), r: 30, t: 24, b: two ? 60 : 44 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
@@ -130,7 +131,7 @@
         const spot = [[cx + 9, cy + 4, "start", cx + 9], [cx - 9, cy + 4, "end", cx - 9 - w], [cx, cy - 10, "middle", cx - w / 2], [cx, cy + 19, "middle", cx - w / 2]]
           .map(([x, y, anchor, left]) => ({ x, y, anchor, box: [left, y - 11, left + w, y + 3] }))
           .find(({ box }) => box[0] >= m.l && box[2] <= W - 2 && box[1] >= 14 && box[3] <= m.t + ph && !placed.some((q) => meets(box, q))
-            && !(pts.length <= 40 && pts.some((q) => q !== p && meets(box, [X(q.x) - 5, Y(q.y) - 5, X(q.x) + 5, Y(q.y) + 5]))));
+            && !pts.some((q) => q !== p && meets(box, [X(q.x) - 5, Y(q.y) - 5, X(q.x) + 5, Y(q.y) + 5])));
         if (!spot) return;
         placed.push(spot.box);
         svg.append(sv("text", { class: "dlab", x: spot.x, y: spot.y, "text-anchor": spot.anchor }, p.label));
@@ -159,12 +160,13 @@
     const ramp = rampEl(opts.diverge ? -amax : lo, opts.diverge ? amax : hi, fmt, opts.unit);
     wrap.append(ramp, readout, holder, catTable(cols.map((c, ci) => ({ label: c, vals: rows.map((_, ri) => M[ri][ci]) })), rows, (v) => fmt(v) + (opts.unit || "")));
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320), cellH = opts.cellH || 26;
+      const W = LM.room(holder), cellH = opts.cellH || 26;
       const leftW = Math.min(W * 0.36, Math.max(...rows.map((r) => r.length)) * 6.8 + 12), cw = (W - leftW - 2) / cols.length;
       // Every column is named: a saved picture has no hover to tell the reader what an unnamed one is. Names that do not fit side by side stand upright.
       const longest = Math.max(...cols.map((c) => c.length)) * 6.6, upright = longest + 6 > cw, top = upright ? longest + 12 : 22, H = top + rows.length * cellH + 2;
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": lbl(opts.title) });
       cols.forEach((c, ci) => { const cx = leftW + cw * ci + cw / 2 - 1; svg.append(upright ? sv("text", { x: cx + 4, y: top - 6, transform: `rotate(-90 ${cx + 4} ${top - 6})` }, c) : sv("text", { x: cx, y: 14, "text-anchor": "middle" }, c)); });
+      let written = true;
       rows.forEach((r, ri) => {
         const y = top + ri * cellH;
         svg.append(sv("text", { class: "bar-l", x: 0, y: y + cellH / 2 + 4 }, cut(r, Math.floor(leftW / 6.8))));
@@ -174,9 +176,12 @@
           const norm = opts.diverge ? Math.abs(v) / amax : (v - lo) / (hi - lo || 1);
           svg.append(sv("rect", { class: "cell" + (opts.diverge && v < 0 ? " neg" : ""), "fill-opacity": heatFill(norm).o.toFixed(3), x, y, width: Math.max(cw - 2, 1), height: cellH - 2, rx: 3 }));
           const s = fmt(v);
-          if (cw - 6 >= s.replace(/[^\d]/g, "").length * 6.4 + s.replace(/\d/g, "").length * 4) svg.append(sv("text", { class: "cell-t" + (heatFill(norm).hi ? " hi" : ""), x: x + (cw - 2) / 2, y: y + cellH / 2 + 3, "text-anchor": "middle" }, s));
+          const fits = cw - 6 >= s.replace(/[^\d]/g, "").length * 6.4 + s.replace(/\d/g, "").length * 4;
+          if (!fits) written = false;
+          if (fits) svg.append(sv("text", { class: "cell-t" + (heatFill(norm).hi ? " hi" : ""), x: x + (cw - 2) / 2, y: y + cellH / 2 + 3, "text-anchor": "middle" }, s));
         });
       });
+      wrap.classList.toggle("said", written);
       const show = (cx, cy) => {
         const r = svg.getBoundingClientRect(), px = ((cx - r.left) / r.width) * W, py = ((cy - r.top) / r.height) * H, ci = Math.floor((px - leftW) / cw), ri = Math.floor((py - top) / cellH);
         if (rows[ri] != null && cols[ci] != null && M[ri][ci] != null) readout.textContent = `${rows[ri]} · ${cols[ci]}: ${fmt(M[ri][ci])}${opts.unit || ""}`;
@@ -197,10 +202,11 @@
   /** items: [{state, value}] using the states' names as in the data ; opts {fmt, unit, title, valueLabel} */
   LM.tilemap = function (items, opts = {}) {
     const { wrap, holder } = mk(), fmt = opts.fmt || ((v) => n(v, 1)), readout = h("div", { class: "readout", "aria-hidden": "true" });
+    wrap.classList.add("said");
     const rows = items.filter((i) => TILES[i.state] && i.value != null), vals = rows.map((i) => i.value), lo = Math.min(...vals), hi = Math.max(...vals);
     wrap.append(rampEl(lo, hi, fmt, opts.unit), readout, holder, catTable([{ label: opts.valueLabel || t("Value", "Nilai"), vals: items.map((i) => i.value) }], items.map((i) => i.state), (v) => fmt(v) + (opts.unit || "")));
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320), s = Math.min(Math.floor(W / 6), opts.max || 112), ox = Math.floor((W - 6 * s) / 2), H = 4 * s;
+      const W = LM.room(holder), s = Math.min(Math.floor(W / 6), LM.paper ? 82 : opts.max || 112), ox = Math.floor((W - 6 * s) / 2), H = 4 * s;
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": lbl(opts.title) });
       rows.forEach((it) => {
         const [c, r, ab] = TILES[it.state], x = ox + c * s, y = r * s, norm = (it.value - lo) / (hi - lo || 1);
@@ -223,17 +229,18 @@
   /** Change between two points for each item: a hollow ring for the first, a full dot for the second, so shape tells them apart as well as colour. items: [{label, a, b}] ; opts {aLabel, bLabel, fmt, unit, title} */
   LM.dumbbell = function (items, opts = {}) {
     const { wrap, holder } = mk(), fmt = opts.fmt || ((v) => n(v, 1)), u = opts.unit || "";
+    wrap.classList.add("said");
     wrap.append(h("ul", { class: "legend" }, h("li", {}, h("span", { class: "sq ring s1", "aria-hidden": "true" }), opts.aLabel || "A"), h("li", {}, h("span", { class: "sq disc s0", "aria-hidden": "true" }), opts.bLabel || "B")), holder,
       catTable([{ label: opts.aLabel || "A", vals: items.map((i) => i.a) }, { label: opts.bLabel || "B", vals: items.map((i) => i.b) }], items.map((i) => i.label), (v) => fmt(v) + u));
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320), inline = W >= 440, rowH = inline ? 30 : 44, H = items.length * rowH + 6;
-      const leftW = inline ? Math.min(W * 0.3, Math.max(...items.map((i) => i.label.length)) * 7 + 10) : 0;
+      const W = LM.room(holder), inline = W >= 440, rowH = LM.paper ? 22 : inline ? 30 : 44, H = items.length * rowH + 6;
+      const leftW = inline ? Math.min(W * (LM.paper ? 0.4 : 0.3), Math.max(...items.map((i) => i.label.length)) * 7 + 10) : 0;
       const all = items.flatMap((i) => [i.a, i.b]), lo = Math.min(...all), hi = Math.max(...all), room = Math.max(...all.map((v) => (fmt(v) + u).length)) * 8 + 16;
       const X = (v) => leftW + room + ((v - lo) / (hi - lo || 1)) * (W - leftW - 2 * room);
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": lbl(opts.title) });
       if (lo < 0 && hi > 0) svg.append(sv("line", { class: "axis", x1: X(0), x2: X(0), y1: 0, y2: H }));
       items.forEach((it, i) => {
-        const y = i * rowH + 3, cy = inline ? y + 14 : y + 28, xa = X(it.a), xb = X(it.b), aLow = it.a <= it.b;
+        const y = i * rowH + 3, cy = inline ? y + (LM.paper ? 10 : 14) : y + 28, xa = X(it.a), xb = X(it.b), aLow = it.a <= it.b;
         svg.append(sv("text", { class: "bar-l", x: 2, y: inline ? cy + 4 : y + 14 }, cut(it.label, inline ? Math.floor((leftW - 6) / 6.8) : Math.floor(W / 7))), sv("line", { class: "dumb", x1: xa, x2: xb, y1: cy, y2: cy }),
           sv("circle", { class: "ring s1", r: 6.5, cx: xa, cy }), sv("circle", { class: "dot s0", r: 6, cx: xb, cy }),
           sv("text", { class: "bar-v", x: aLow ? xa - 11 : xa + 11, y: cy + 4, "text-anchor": aLow ? "end" : "start" }, fmt(it.a) + u),
@@ -251,7 +258,7 @@
     const xs = [...new Set(series.flatMap((s) => s.pts.map((p) => p[0])))].sort((a, b) => a - b), maps = series.map((s) => new Map(s.pts));
     wrap.append(legendOf(series.map((s) => s.label), slots), readout, holder, LM.altTable(series, { xKind: opts.xKind, fmt: (v) => fmt(v) + (opts.unit || "") }));
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320), H = opts.height || (W < 480 ? 220 : 280);
+      const W = LM.room(holder), H = LM.tall(opts.height || (W < 480 ? 220 : 280));
       const tops = xs.map((x) => maps.reduce((a, m) => a + (m.get(x) || 0), 0)), ticks = LM.niceTicks(0, opts.max ?? Math.max(...tops), 4), lo = ticks[0], hi = ticks[ticks.length - 1];
       const m = { l: Math.max(40, Math.max(...ticks.map((k) => (fmt(k) + (opts.unit || "")).length)) * 8 + 14), r: 18, t: 12, b: 26 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
       const x0 = xs[0], x1 = xs[xs.length - 1], X = (x) => m.l + (x1 === x0 ? pw / 2 : ((x - x0) / (x1 - x0)) * pw), Y = (v) => m.t + ph - ((v - lo) / (hi - lo || 1)) * ph;
@@ -294,9 +301,10 @@
   /** Two values side by side as thick bars. a, b: {label, value}. opts {fmt, title}. */
   LM.versus = function (a, b, opts = {}) {
     const { wrap, holder } = mk(), fmt = opts.fmt || ((x) => n(x, 0));
+    wrap.classList.add("said");
     wrap.append(holder, LM.altTable([{ label: opts.title || "", pts: [[0, a.value], [1, b.value]], cats: [a.label, b.label] }], { cat: true, fmt }));
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320), room = Math.max(fmt(a.value).length, fmt(b.value).length) * 12 + 16, H = 128, max = Math.max(a.value, b.value, 1e-9);
+      const W = LM.room(holder), room = Math.max(fmt(a.value).length, fmt(b.value).length) * 12 + 16, H = 128, max = Math.max(a.value, b.value, 1e-9);
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": lbl(opts.title) });
       [a, b].forEach((it, i) => {
         const y = 4 + i * 62, w = Math.max(6, (W - room) * (it.value / max));
@@ -311,6 +319,7 @@
 
   LM.waffle = function (pct, opts = {}) {
     const { wrap } = mk(), on = Math.max(0, Math.min(100, Math.round(pct)));
+    wrap.classList.add("said");
     const svg = sv("svg", { viewBox: "0 0 120 120", class: "waffle", role: "img", "aria-label": lbl(opts.title || opts.label) });
     for (let i = 0; i < 100; i++) svg.append(sv("rect", { class: "wf" + (i < on ? " on" : ""), x: (i % 10) * 12, y: (9 - Math.floor(i / 10)) * 12, width: 10, height: 10, rx: 2 }));
     wrap.append(svg, LM.altTable([{ label: opts.label || t("Share", "Bahagian"), pts: [[0, pct]], cats: [opts.label || t("Share", "Bahagian")] }], { cat: true, fmt: (x) => n(x, 1) + "%" }));

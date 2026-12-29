@@ -447,6 +447,11 @@ function menuChecks(doc, win, tag) {
     if (nav.querySelectorAll("a[aria-current=page]").length !== 1) add("menu does not mark exactly one current page", tag);
     var sh = nav.scrollHeight > nav.clientHeight + 1 ? "scrolls" : "fits"; if (r.bottom > win.innerHeight + 1 && sh === "fits") add("open menu runs below the screen", tag);
   }
+  win.dispatchEvent(new win.PopStateEvent("popstate"));
+  if (btn.getAttribute("aria-expanded") !== "false") add("Back does not close the menu", tag);
+  var here = doc.getElementById("here"), on = nav.querySelector("a[aria-current=page]");
+  if (!here || !here.getBoundingClientRect().height || !on || here.textContent.trim() !== on.textContent.trim()) add("phone header does not name the page", tag);
+  btn.click();
   doc.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   if (btn.getAttribute("aria-expanded") !== "false") add("Escape does not close the menu", tag);
   if (doc.activeElement !== btn) add("focus not returned to the menu button after Escape", tag);
@@ -744,16 +749,26 @@ def run_print(quick: bool) -> None:
         doc = pymupdf.open(stream=raw, filetype="pdf")
         n += 1
         want = "bukan produk rasmi" if lang == "ms" else "not an official"
-        if want not in doc[0].get_text():
+        if want not in " ".join(doc[0].get_text().split()):
             bad.append(f"{v}/{lang}: printed in the wrong language")
         w, h_ = doc[0].rect.width, doc[0].rect.height
         if not 590 < w < 600:
             bad.append(f"{v}/{lang}: page is not A4 ({round(w)}pt wide)")
         for i, page in enumerate(doc):
             words = page.get_text("words")
-            text = page.get_text()
-            if len(words) < 25:
-                bad.append(f"{v}/{lang}: page {i + 1} is nearly empty ({len(words)} words)")
+            text = " ".join(page.get_text().split())
+            body = [x for x in words if x[3] < h_ - 55]  # without the footer, which is on every sheet
+            if len(body) < 12:
+                bad.append(f"{v}/{lang}: page {i + 1} is nearly empty ({len(body)} words above the footer)")
+            hits = [f"{a[4]} / {b[4]}" for k, a in enumerate(body) for b in body[k + 1:]
+                    if a[4] != b[4] and min(a[2], b[2]) - max(a[0], b[0]) > 1.5 and min(a[3], b[3]) - max(a[1], b[1]) > 0.35 * min(a[3] - a[1], b[3] - b[1])]
+            if hits:
+                bad.append(f"{v}/{lang}: page {i + 1} has {len(hits)} pairs of words printed over each other ({hits[0]})")
+            if any(x[2] > w - 33 or x[0] < 33 for x in body):
+                bad.append(f"{v}/{lang}: page {i + 1} has words past the edge of the sheet's text area")
+            sizes = [z["size"] for b in page.get_text("dict")["blocks"] for ln in b.get("lines", []) for z in ln["spans"] if z["text"].strip() and z["bbox"][3] < h_ - 55]
+            if sizes and (min(sizes) < 5 or max(sizes) > 32):
+                bad.append(f"{v}/{lang}: page {i + 1} has letters of {min(sizes):.1f} to {max(sizes):.1f}pt")
             if "DOSM" not in text or ("not an official" not in text and "bukan produk rasmi" not in text):
                 bad.append(f"{v}/{lang}: page {i + 1} has no identifying footer")
             if f"/ {len(doc)}" not in text.replace("\u00a0", " "):

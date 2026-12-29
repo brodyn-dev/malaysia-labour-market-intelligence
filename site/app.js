@@ -24,18 +24,42 @@
     const q = (x) => '"' + x.replace(/["\\]/g, "") + '"';
     const id = LM.t("Malaysia Labour Market Intelligence. Independent analysis, not an official DOSM product. Checked automatically; not audited by an outside party. Contains DOSM data via OpenDOSM and KPDN PriceCatcher data, CC BY 4.0, changed by this project.", "Analisis Pasaran Buruh Malaysia. Analisis bebas, bukan produk rasmi DOSM. Disemak secara automatik; belum diaudit oleh pihak luar. Mengandungi data DOSM melalui OpenDOSM dan data PriceCatcher KPDN, CC BY 4.0, diubah oleh projek ini.");
     const when = new Date().toLocaleDateString(locale(), { year: "numeric", month: "short", day: "numeric" });
-    printSheet.replaceSync("@page { @bottom-left { content: " + q(id) + "; font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; width: 72%; } @bottom-right { content: " + q((when + " | " + LM.t("Page ", "Halaman ")).replace(/ /g, "\u00a0")) + " counter(page) " + q("\u00a0/\u00a0") + " counter(pages); font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; } }");
+    const page = new URL(document.querySelector('link[rel="canonical"]').href).origin + LM.href(LM.current().id); // where this paper came from
+    printSheet.replaceSync("@page { @bottom-left { content: " + q(page.replace(/^https?:\/\//, "") + ". " + id) + "; font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; width: 72%; } @bottom-right { content: " + q((when + " | " + LM.t("Page ", "Halaman ")).replace(/ /g, "\u00a0")) + " counter(page) " + q("\u00a0/\u00a0") + " counter(pages); font: 7.5pt system-ui, sans-serif; color: #444; vertical-align: top; padding-top: 3mm; } }");
     if (!document.adoptedStyleSheets.includes(printSheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, printSheet];
   };
   // Paper shows everything: notes and short data tables are opened for printing and closed again afterwards.
   // Long series tables (many rows) stay closed so the page count stays reasonable.
-  let openedForPrint = [], hiddenForPrint = [], themeBeforePrint = null;
+  // Charts are drawn again at the width of the paper: one drawn for a phone would print with giant letters, one drawn for a wide screen with tiny ones.
+  let openedForPrint = [], hiddenForPrint = [], wordsForPrint = [], movedForPrint = [], themeBeforePrint = null;
+  const PAPER = 640, SCREEN_ONLY = /(Click a column heading to sort|Klik tajuk lajur untuk menyusun jadual)\.\s*/;
+  LM.paper = 0;
+  LM.room = (el) => LM.paper || Math.max(240, el.clientWidth || 320);
+  LM.tall = (px) => (LM.paper ? Math.min(px, 215) : px);
+  /** A table of years lies down on paper: the years run across, at most twelve to a row, so a chart and its numbers share one sheet. */
+  const across = (tb) => {
+    const rows = [...tb.tBodies[0].rows].map((r) => [...r.cells].map((c) => c.textContent)), heads = [...tb.tHead.rows[0].cells].map((c) => c.textContent);
+    if (rows.length > 24) return null;
+    const per = rows.length > 12 ? Math.ceil(rows.length / 2) : rows.length, el = (tag, text, scope) => { const e = document.createElement(tag); e.textContent = text; if (scope) e.scope = scope; return e; };
+    const box = document.createElement("div"); box.className = "print-cut lying";
+    for (let i = 0; i < rows.length; i += per) {
+      const part = rows.slice(i, i + per), table = document.createElement("table"), top = document.createElement("tr"), body = document.createElement("tbody"), head = document.createElement("thead");
+      top.append(el("th", heads[0], "col"), ...part.map((r) => el("th", r[0], "col"))); head.append(top);
+      heads.slice(1).forEach((name, k) => { const tr = document.createElement("tr"); tr.append(el("th", name, "row"), ...part.map((r) => el("td", r[k + 1]))); body.append(tr); });
+      for (let gap = part.length; gap < per; gap++) [top, ...body.rows].forEach((tr) => tr.append(el("td", ""))); // both rows of years keep the same column widths
+      table.append(head, body); box.append(table);
+    }
+    return box;
+  };
   window.addEventListener("beforeprint", () => {
     // Paper is always light, whatever the screen theme is.
     themeBeforePrint = document.documentElement.getAttribute("data-theme");
     document.documentElement.setAttribute("data-theme", "light");
-    openedForPrint = [...document.querySelectorAll("main details")].filter((d) => !d.open && (!d.classList.contains("alt") || d.querySelectorAll("tbody tr").length <= 24));
+    openedForPrint = [...document.querySelectorAll("main details")].filter((d) => !d.open && !d.classList.contains("years") && (!d.classList.contains("alt") || d.querySelectorAll("tbody tr").length <= 24));
     openedForPrint.forEach((d) => { d.open = true; });
+    LM.paper = PAPER; redraw();
+    document.querySelectorAll("main details.years").forEach((d) => { const t = across(d.querySelector("table")); if (t) { d.after(t); hiddenForPrint.push(t); } });
+    document.querySelectorAll("main .note").forEach((p) => p.childNodes.forEach((x) => { if (x.nodeType === 3 && SCREEN_ONLY.test(x.data)) { wordsForPrint.push([x, x.data]); x.data = x.data.replace(SCREEN_ONLY, ""); } }));
     // A very long table would run to dozens of pages: paper gets the first rows (in the order on screen) and a pointer to the website.
     document.querySelectorAll("main .tablewrap table").forEach((tb) => {
       const rows = [...tb.tBodies[0].rows], cap = 100;
@@ -46,10 +70,20 @@
       note.textContent = LM.t(`Showing the first ${cap} of ${rows.length} rows, in the order shown on screen. The full table is on the website.`, `Menunjukkan ${cap} baris pertama daripada ${rows.length}, mengikut susunan di skrin. Jadual penuh ada di laman web.`);
       tb.closest(".tablewrap").after(note); hiddenForPrint.push(note);
     });
+    // Short cells keep to one line on paper, long names may wrap, so a wide table fits the sheet with even rows.
+    document.querySelectorAll("main .tablewrap tbody :is(td, th)").forEach((c) => c.classList.toggle("keep", c.textContent.length <= 28));
+    // Notes under a table of several sheets go above it; left below, they can end up alone on a last sheet.
+    document.querySelectorAll("main .card > .tablewrap").forEach((box) => {
+      if (box.querySelectorAll("tbody tr").length <= 24) return;
+      while (box.nextElementSibling) { const x = box.nextElementSibling; movedForPrint.push([x, box]); box.before(x); }
+    });
   });
   window.addEventListener("afterprint", () => {
     if (themeBeforePrint) document.documentElement.setAttribute("data-theme", themeBeforePrint); else document.documentElement.removeAttribute("data-theme");
     openedForPrint.forEach((d) => { d.open = false; }); openedForPrint = [];
+    LM.paper = 0; redraw();
+    movedForPrint.reverse().forEach(([x, box]) => box.after(x)); movedForPrint = [];
+    wordsForPrint.forEach(([x, was]) => { x.data = was; }); wordsForPrint = [];
     hiddenForPrint.forEach((x) => { if (x.classList.contains("print-cut")) x.remove(); else x.hidden = false; }); hiddenForPrint = [];
   });
   LM.n = (x, d = 1) => (x == null || Number.isNaN(x) ? "—" : new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(Math.abs(x) < 0.5 * 10 ** -d ? 0 : x)); // no "-0.00"
@@ -157,7 +191,7 @@
     wrap.append(series.length > 1 || opts.legend ? legend : "", readout, holder, altTable(series, opts));
     const xs = [...new Set(series.flatMap((s) => s.pts.map((p) => p[0])))].sort((a, b) => a - b);
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || wrap.clientWidth || 320), H = opts.height || (W < 480 ? 240 : 300);
+      const W = LM.room(holder), H = LM.tall(opts.height || (W < 480 ? 240 : 300));
       // Direct labels at the end of each line (no legend to look up) when there is room; otherwise the legend stays.
       const longest = Math.max(...series.map((s) => s.label.length)), need = longest * 8.5 + 26;
       const direct = opts.direct !== false && series.length > 1 && series.length <= 4 && need <= W * 0.3;
@@ -243,15 +277,16 @@
   LM.bars = function (items, opts = {}) {
     const wrap = h("div", { class: "chart" });
     const holder = h("div", {});
+    wrap.classList.add("said"); // every value is written on the chart, so paper leaves the data table out
     const fmt = opts.fmt || ((v) => LM.n(v, 1));
     wrap.append(holder, altTable([{ label: opts.valueLabel || LM.t("Value", "Nilai"), pts: items.map((it, i) => [i, it.value]), cats: items.map((i) => i.label) }], { cat: true, fmt }));
     const draw = () => {
-      const W = Math.max(240, holder.clientWidth || 320);
+      const W = LM.room(holder);
       // On a wide chart the label sits left of its bar (one tight row); on a narrow one it sits above.
-      const inline = W >= 440, leftW = inline ? Math.min(W * 0.42, Math.max(...items.map((i) => i.label.length)) * 7 + 10) : 0, rowH = inline ? 30 : 44, bx = leftW + 4;
-      // On a narrow chart a long name takes a second line instead of being cut.
+      const inline = W >= 440, leftW = inline ? Math.min(W * 0.42, Math.max(...items.map((i) => i.label.length)) * 7 + 10) : 0, rowH = LM.paper ? 22 : inline ? 30 : 44, up = LM.paper ? 4 : 0, bx = leftW + 4;
+      // On a narrow chart, and on paper, a long name takes a second line instead of being cut.
       const maxc = inline ? Math.floor((leftW - 6) / 6.8) : Math.floor(W / 7), cut = (x) => (x.length > maxc ? x.slice(0, maxc - 1) + "…" : x);
-      const names = items.map(({ label }) => { const at = !inline && label.length > maxc ? label.lastIndexOf(" ", maxc) : -1; return at > 0 ? [label.slice(0, at), cut(label.slice(at + 1))] : [cut(label)]; });
+      const names = items.map(({ label }) => { const at = (!inline || LM.paper) && label.length > maxc ? label.lastIndexOf(" ", maxc) : -1; return at > 0 ? [label.slice(0, at), cut(label.slice(at + 1))] : [cut(label)]; });
       const tops = []; let H = 3; names.forEach((l) => { tops.push(H); H += rowH + (l.length - 1) * 16; }); H += 3;
       const vals = items.map((i) => i.value);
       // Value labels use the mono face (about 8px a character on wide fallback fonts), so room is reserved by the longest one.
@@ -261,8 +296,8 @@
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": (opts.title || "") + ". " + LM.t("The data table below has the values.", "Jadual data di bawah mengandungi nilai.") });
       items.forEach((it, i) => {
         const y = tops[i], x = Math.min(z, X(it.value)), w = Math.abs(X(it.value) - z);
-        const by = inline ? y + 7 : y + 20 + (names[i].length - 1) * 16;
-        svg.append(...names[i].map((line, k) => sv("text", { class: "bar-l", x: inline ? 0 : bx, y: inline ? y + 19 : y + 14 + k * 16 }, line)),
+        const by = inline ? y + 7 - up + (names[i].length - 1) * 8 : y + 20 + (names[i].length - 1) * 16;
+        svg.append(...names[i].map((line, k) => sv("text", { class: "bar-l", x: inline ? 0 : bx, y: inline ? y + 19 - up + k * 16 : y + 14 + k * 16 }, line)),
           sv("rect", { class: "bar" + (it.value < 0 ? " neg" : ""), x, y: by, width: Math.max(w, 1), height: 14, rx: 3 }),
           sv("text", { class: "bar-v", x: Math.max(X(it.value), z) + 6, y: by + 12 }, fmt(it.value) + (opts.unit || "")),
           // The zero line is drawn only beside each bar, so it never strikes through a label.
@@ -283,7 +318,7 @@
     // Unformatted copy for downloads: ISO dates and plain numbers.
     const iso = (x) => new Date(x).toISOString().slice(0, opts.xKind === "y" ? 4 : 10);
     const raw = [[opts.cat ? "item" : "date", ...series.map((s) => s.label)], ...xs.map((x) => [opts.cat ? series[0].cats[x] : iso(x), ...maps.map((m) => (m.has(x) ? m.get(x) : ""))])];
-    const out = h("details", { class: "alt" }, h("summary", {}, LM.t("Data table", "Jadual data")), h("div", { class: "tablewrap", tabindex: "0", role: "region", "aria-label": LM.t("Data table", "Jadual data") }, h("table", {}, h("thead", {}, head), h("tbody", {}, body))));
+    const out = h("details", { class: opts.cat ? "alt" : "alt years" }, h("summary", {}, LM.t("Data table", "Jadual data")), h("div", { class: "tablewrap", tabindex: "0", role: "region", "aria-label": LM.t("Data table", "Jadual data") }, h("table", {}, h("thead", {}, head), h("tbody", {}, body))));
     out.querySelector("table")._raw = raw;
     return out;
   }
@@ -294,6 +329,7 @@
   const pending = new Set();
   // A chart replaced by a filter is dropped here instead of being redrawn off the page.
   const ro = new ResizeObserver(() => { requestAnimationFrame(() => pending.forEach((f) => { if (!f.el.isConnected) pending.delete(f); else if (f.el.clientWidth) f(); })); });
+  function redraw() { pending.forEach((f) => { if (f.el.isConnected && (LM.paper || f.el.clientWidth)) f(); }); }
   LM.afterMount = (el, draw) => {
     draw.el = el;
     pending.add(draw);
@@ -331,6 +367,7 @@
     overview: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
     me: "M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6",
     more: "M4 12h2M11 12h2M18 12h2",
+    close: "M6 6l12 12M18 6L6 18",
     print: "M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2M7 14h10v7H7z",
     jobs: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
     pay: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v10M15 9.5c-.6-.9-1.7-1.3-3-1.3-1.7 0-3 .8-3 2.1s1.3 1.9 3 2.2 3 .8 3 2.2-1.3 2.1-3 2.1c-1.3 0-2.4-.4-3-1.3",
@@ -372,8 +409,7 @@
     document.getElementById("brand-title").textContent = LM.t("Malaysia Labour Market", "Pasaran Buruh Malaysia");
     document.getElementById("brand-sub").textContent = LM.t("Labour market intelligence", "Analisis pasaran buruh");
     const mb = document.getElementById("btn-menu");
-    mb.replaceChildren(LM.icon("more"), h("span", {}, LM.t("More", "Lagi")));
-    mb.setAttribute("aria-label", LM.t("More pages", "Lagi halaman"));
+    drawMenuButton(mb.getAttribute("aria-expanded") === "true");
     const pb = document.getElementById("btn-print");
     pb.replaceChildren(LM.icon("print"));
     pb.setAttribute("aria-label", LM.t("Save this page as a PDF or print it", "Simpan halaman ini sebagai PDF atau cetak"));
@@ -385,6 +421,10 @@
     const skip = document.querySelector(".skip");
     if (skip) skip.textContent = LM.t("Skip to content", "Langkau ke kandungan");
     const cur = LM.current();
+    // Phones have no sidebar, so the header names the page on screen and stays in view while scrolling.
+    document.getElementById("here").replaceChildren(LM.icon(cur.id), h("span", {}, LM.t(cur.en, cur.ms)));
+    const TABS = ["overview", "me", "jobs", "pay"];
+    mb.classList.toggle("on", !TABS.includes(cur.id)); // the page on screen is one of those behind "More"
     const link = (r) => h("a", { href: LM.href(r.id), "data-route": r.id, class: r.id === "me" ? "feat" : null, "aria-current": r.id === cur.id ? "page" : null }, LM.t(r.en, r.ms));
     // The phone sheet groups pages under the same headings as the wide-screen sidebar.
     const navKids = [];
@@ -445,6 +485,20 @@
     const want = LM.href(LM.current().id) + (old ? (card ? "#" + card : "") : location.search + location.hash);
     if (want !== location.pathname + location.search + location.hash) history.replaceState(null, "", want);
   };
+  // A menu or search box that covers the page takes one step in the history, so the phone's Back button closes it instead of leaving the page.
+  let closer = null;
+  const layered = () => !!(history.state && history.state.layer);
+  LM.layer = {
+    open(close) { if (closer && closer !== close) closer(); closer = close; if (!layered()) history.pushState({ layer: true }, ""); },
+    // Closed some other way: give the step back, unless a page was opened in its place meanwhile.
+    closed() { closer = null; setTimeout(() => { if (!closer && layered()) history.back(); }, 0); },
+  };
+  LM.go = (url) => { closer = null; history[layered() ? "replaceState" : "pushState"](null, "", url); arrive(); };
+  const drawMenuButton = (open) => {
+    const mb = document.getElementById("btn-menu");
+    mb.replaceChildren(LM.icon(open ? "close" : "more"), h("span", {}, open ? LM.t("Close", "Tutup") : LM.t("More", "Lagi")));
+    mb.setAttribute("aria-label", open ? LM.t("Close the page list", "Tutup senarai halaman") : LM.t("More pages", "Lagi halaman"));
+  };
   let shown = "";
   const arrive = () => { LM.toCard = true; LM.render(); const h1 = document.querySelector("main h1"); (h1 || document.getElementById("main")).focus(); window.scrollTo(0, 0); };
   LM.render = function () {
@@ -463,7 +517,13 @@
   LM.start = function () {
     // Page menu: a disclosure button. Escape and a click outside close it; picking a page closes it and the page heading takes focus.
     const top = document.querySelector(".top"), mbtn = document.getElementById("btn-menu"), navEl = document.getElementById("nav");
-    const setMenu = (open, refocus) => { top.classList.toggle("menu-open", open); mbtn.setAttribute("aria-expanded", String(open)); if (!open && refocus) mbtn.focus(); };
+    const showMenu = (open) => { top.classList.toggle("menu-open", open); mbtn.setAttribute("aria-expanded", String(open)); drawMenuButton(open); };
+    const foldMenu = () => showMenu(false);
+    const setMenu = (open, refocus) => {
+      if (open === top.classList.contains("menu-open")) return;
+      showMenu(open);
+      if (open) { LM.layer.open(foldMenu); const on = navEl.querySelector("[aria-current]"); if (on) navEl.scrollTop = Math.max(0, on.offsetTop - navEl.clientHeight / 2); } else { LM.layer.closed(); if (refocus) mbtn.focus(); }
+    };
     mbtn.addEventListener("click", () => setMenu(!top.classList.contains("menu-open")));
     navEl.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false, true); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && top.classList.contains("menu-open")) setMenu(false, true); });
@@ -472,17 +532,21 @@
     document.getElementById("btn-lang").addEventListener("click", (e) => { if (e.target.closest(".opt.on")) return; setMenu(false); LM.lang = LM.lang === "ms" ? "en" : "ms"; store.set("lm.lang", LM.lang); tidy(); LM.render(); LM.say(LM.lang === "ms" ? "Bahasa Melayu" : "English"); });
     document.getElementById("btn-theme").addEventListener("click", (e) => { if (e.target.closest(".opt.on")) return; setMenu(false); LM.theme = LM.theme === "dark" ? "light" : "dark"; store.set("lm.theme", LM.theme); applyTheme(LM.theme); LM.render(); LM.say(LM.theme === "dark" ? LM.t("Dark theme", "Tema gelap") : LM.t("Light theme", "Tema cerah")); });
     window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) { tidy(); arrive(); } });
-    window.addEventListener("popstate", () => { if (location.hash.startsWith("#/")) return; tidy(); if (LM.current().id !== shown) arrive(); });
+    window.addEventListener("popstate", () => {
+      if (closer) { const close = closer; closer = null; close(); }
+      if (layered()) history.replaceState(null, ""); // reached with Forward: nothing is open here any more
+      if (location.hash.startsWith("#/")) return; tidy(); if (LM.current().id !== shown) arrive();
+    });
     // Page links are real addresses (so they can be opened in a new tab and followed by search engines); a plain click stays in the app.
     document.addEventListener("click", (e) => {
       const a = e.target.closest("a[data-route]");
       if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      history.pushState(null, "", a.getAttribute("href"));
-      arrive();
+      LM.go(a.getAttribute("href"));
     });
     if (!window.DATA) { document.getElementById("main").replaceChildren(h("p", { class: "err", role: "alert" }, LM.t("The figures could not be loaded. Check your connection and reload; the data is never kept offline.", "Angka tidak dapat dimuatkan. Semak sambungan anda dan muat semula; data tidak disimpan luar talian."))); return; }
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register(BASE + "sw.js").catch(() => {});
+    if (layered()) history.replaceState(null, ""); // reloaded while a menu was open
     tidy();
     LM.toCard = true;
     LM.render();
