@@ -157,14 +157,39 @@
     };
   }
 
+  const everyone = (now) => LM.rows("an_population_structure").find((r) => String(r.year) === LM.dstr(now.date, "y"));
+  /** Everyone in the country as one bar, so that each count and rate on the front page has something to be measured against. */
+  function wholeCountry(now) {
+    const y = LM.dstr(now.date, "y"), pop = everyone(now);
+    if (!pop) return ""; // the two sources do not always reach the same year
+    const mil = (k) => t(`${n(k / 1000, 1)} million`, `${n(k / 1000, 1)} juta`), hundred = n(100, 0), share = n((now.lf_employed / pop.total_k) * 100, 0);
+    const parts = [[now.lf_employed, "a", t("have a job", "bekerja")], [now.lf_unemployed, "b", t("are looking for a job (unemployed)", "sedang mencari kerja (menganggur)")],
+      [now.lf_outside, "c", t("not working or looking for work", "tidak bekerja dan tidak mencari kerja"), t("Aged 15 to 64: students, homemakers, early retirees and others", "Umur 15 hingga 64: pelajar, suri rumah, pesara awal dan lain-lain")],
+      [pop.age_0_14_k, "d", t("under 15 years old", "bawah 15 tahun")], [pop.age_65_plus_k, "e", t("65 or over", "65 tahun ke atas")]];
+    const line = ([k, c, text, who]) => h("li", {}, h("span", { class: `sq g-${c}`, "aria-hidden": "true" }), h("strong", {}, mil(k)), h("span", {}, " " + text, who ? h("small", {}, " " + who) : ""));
+    const wide = (k) => `flex-grow:${k.toFixed(0)}`, rest = parts.slice(2);
+    const seg = ([k, c]) => { const e = h("span", { class: `sq g-${c}` }); e.style.cssText = wide(k); return e; };
+    const tag = h("span", { class: "big-lf" }, t("Labour force", "Tenaga buruh")), gap = h("span", {});
+    tag.style.cssText = wide(now.lf); gap.style.cssText = wide(rest.reduce((a, p) => a + p[0], 0));
+    return h("section", { class: "big", "aria-labelledby": "big-h" },
+      h("h2", { id: "big-h" }, t("How many people in Malaysia work?", "Berapa ramai penduduk Malaysia yang bekerja?")),
+      h("p", {}, t(`About ${share} in every ${hundred}: ${mil(now.lf_employed)} of ${mil(pop.total_k)} people (${y}).`, `Kira-kira ${share} daripada setiap ${hundred}: ${mil(now.lf_employed)} daripada ${mil(pop.total_k)} penduduk (${y}).`)),
+      h("div", { class: "big-tags", "aria-hidden": "true" }, tag, gap), h("div", { class: "big-bar", "aria-hidden": "true" }, parts.map(seg)),
+      h("div", { class: "big-g" },
+        h("div", {}, h("h3", {}, t(`Labour force: ${mil(now.lf)}`, `Tenaga buruh: ${mil(now.lf)}`)), h("p", {}, t("People aged 15 to 64 who have a job or are looking for one.", "Orang berumur 15 hingga 64 yang bekerja atau sedang mencari kerja.")), h("ul", {}, parts.slice(0, 2).map(line)),
+          h("p", { class: "big-rate" }, t(`Unemployment rate: ${n(now.u_rate, 0)} in every ${hundred} of this group.`, `Kadar pengangguran: ${n(now.u_rate, 0)} daripada setiap ${hundred} orang dalam kumpulan ini.`))),
+        h("div", {}, h("h3", {}, t("Everyone else", "Yang selebihnya")), h("ul", {}, rest.map(line)))),
+      more([t(`Two DOSM sources for ${y}: the labour force survey for ages 15 to 64 and the population estimate for the other ages, so the parts may differ slightly from the total. People aged 65 or over who still work are not in the number with a job.`, `Dua sumber DOSM bagi ${y}: survei tenaga buruh untuk umur 15 hingga 64 dan anggaran penduduk untuk umur lain, jadi jumlah bahagian mungkin berbeza sedikit daripada jumlah penduduk. Orang berumur 65 tahun ke atas yang masih bekerja tidak dikira dalam bilangan yang bekerja.`)]));
+  }
+
   function overview() {
     const mo = LM.pd("headline.u_rate.latest"), peak = LM.val("headline.u_rate.max"), peakAt = ms(String(LM.raw("headline.u_rate.max").period).slice(0, 10));
     const upp = LM.val("headline.u_rate.yoy_pp"), small = Math.abs(upp) < 0.05, cpi = LM.val("cpi.overall.yoy_latest"), real = LM.val("wage.real_median.cagr_cpi_2015"), first = LM.per("wage.real_median.cagr_cpi_2015").slice(0, 4), payYear = LM.per("wage.median.latest");
     const yearAgo = small ? t("the same as a year earlier", "sama seperti setahun lalu") : t(`${upp > 0 ? "up" : "down"} ${n(Math.abs(upp), 1)} points in a year`, `${upp > 0 ? "naik" : "turun"} ${n(Math.abs(upp), 1)} mata dalam setahun`);
     // Head counts come from the yearly survey, rates from the monthly one (see check A16).
-    const work = LM.rows("lfs_year"), now = work.at(-1), before = work.at(-2), jobs = (now.lf_employed / before.lf_employed - 1) * 100, year = (r) => LM.dstr(r.date, "y");
+    const work = LM.rows("lfs_year"), now = work.at(-1), all = everyone(now), year = (r) => LM.dstr(r.date, "y");
     // The small line in a tile, with the years it covers.
-    const trend = (table, key, k) => { const r = LM.rows(table).slice(-k), a = LM.dstr(r[0].date, "y"), b = LM.dstr(r.at(-1).date, "y"); return h("div", { class: "stat-s" }, LM.spark(r.map((x) => x[key])), h("div", { class: "stat-d" }, t(`Line: ${a} to ${b}`, `Garis: ${a} hingga ${b}`))); };
+    const trend = (table, key, k) => { const r = LM.rows(table).slice(-k), a = LM.dstr(r[0].date, "y"), b = LM.dstr(r.at(-1).date, "y"); return h("div", { class: "stat-s" }, LM.spark(r.map((x) => x[key])), h("div", { class: "stat-d" }, `${a}–${b}`)); };
     // Pay and prices from the same start, so the two lines can be compared.
     const wages = LM.rows("an_real_wage_compare").filter((r) => LM.dstr(r.date, "y") >= first), w0 = wages[0], w1 = wages.at(-1), rise = (key) => (w1[key] / w0[key] - 1) * 100;
     const index = (key, label, cls) => ({ label, cls, pts: wages.map((r) => [ms(r.date), (r[key] / w0[key]) * 100]) });
@@ -175,14 +200,15 @@
       h("p", { class: "note" }, t(`An independent look at open data from the Department of Statistics Malaysia. Unemployment is for ${mo}, pay for ${payYear} and prices for ${LM.pd("cpi.overall.yoy_latest")}.`, `Analisis bebas menggunakan data terbuka Jabatan Perangkaan Malaysia. Data pengangguran ialah untuk ${mo}, gaji untuk ${payYear} dan harga untuk ${LM.pd("cpi.overall.yoy_latest")}.`)),
       h("div", { class: "cta" },
         h("div", { class: "cta-t", role: "heading", "aria-level": "2" }, t("Where do you stand?", "Di mana kedudukan anda?")),
-        h("p", { class: "cta-d" }, t("Type your pay or household income, or say how long you have been looking for work, and see where you fall among Malaysians. Nothing you type leaves your browser.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sudah berapa lama mencari kerja, dan lihat kedudukan anda dalam kalangan rakyat Malaysia. Apa yang anda taip tidak keluar dari pelayar anda.")),
+        h("p", { class: "cta-d" }, t("Type your pay or household income and see where you fall among Malaysians. Nothing you type leaves your browser.", "Taip gaji atau pendapatan isi rumah anda dan lihat kedudukan anda dalam kalangan rakyat Malaysia. Apa yang anda taip tidak keluar dari pelayar anda.")),
         h("a", { class: "cta-go", href: "#/me" }, t("Try it", "Cuba"))),
+      wholeCountry(now),
       h("div", { class: "hero" },
         h("div", { class: "stats" },
-          stat(t("Unemployment rate", "Kadar pengangguran"), `${v("headline.u_rate.latest")}%`, t(`of people working or looking for work (${mo})`, `daripada mereka yang bekerja atau mencari kerja (${mo})`), trend("headline_monthly", "u_rate_calc", 72), "jobs"),
-          stat(t("People with a job", "Orang yang bekerja"), h("span", {}, n(now.lf_employed / 1000, 1), h("small", {}, t(" million", " juta"))), t(`in ${year(now)}; ${move(jobs)} from ${year(before)}`, `pada ${year(now)}; ${move(jobs)} berbanding ${year(before)}`), trend("lfs_year", "lf_employed", 16), "people"),
-          stat(t("Middle monthly pay (median)", "Gaji bulanan di tengah (median)"), `RM ${n(LM.val("wage.median.latest"), 0)}`, t(`Half of Malaysian citizens in paid jobs earn less, half earn more (${payYear})`, `Separuh pekerja warganegara bergaji lebih rendah, separuh lebih tinggi (${payYear})`), trend("an_real_wage_compare", "nominal_median", 16), "pay"),
-          stat(t("Change in prices", "Perubahan harga"), `${cpi > 0 ? "+" : ""}${n(cpi, 1)}%`, t(`Prices ${move(cpi)} in a year (${LM.pd("cpi.overall.yoy_latest")})`, `Harga ${move(cpi)} dalam setahun (${LM.pd("cpi.overall.yoy_latest")})`), trend("an_cpi_core_monthly", "headline_yoy_pct", 72), "prices"))),
+          stat(t("Unemployment rate", "Kadar pengangguran"), `${v("headline.u_rate.latest")}%`, t(`About ${n(LM.val("headline.u_rate.latest"), 0)} in every ${n(100, 0)} people in the labour force, ${mo}`, `Kira-kira ${n(LM.val("headline.u_rate.latest"), 0)} daripada setiap ${n(100, 0)} orang dalam tenaga buruh, ${mo}`), trend("headline_monthly", "u_rate_calc", 72), "jobs"),
+          stat(t("People with a job", "Orang yang bekerja"), h("span", {}, n(now.lf_employed / 1000, 1), h("small", {}, t(" million", " juta"))), t(`${all ? `of ${n(all.total_k / 1000, 1)} million people ` : ""}in ${year(now)}`, `${all ? `daripada ${n(all.total_k / 1000, 1)} juta penduduk ` : ""}pada ${year(now)}`), trend("lfs_year", "lf_employed", 16), "people"),
+          stat(t("Middle monthly pay", "Gaji bulanan di tengah"), `RM ${n(LM.val("wage.median.latest"), 0)}`, t(`Half of citizen employees earn less, ${payYear}`, `Separuh pekerja warganegara bergaji lebih rendah, ${payYear}`), trend("an_real_wage_compare", "nominal_median", 16), "pay"),
+          stat(t("Change in prices", "Perubahan harga"), `${cpi > 0 ? "+" : ""}${n(cpi, 1)}%`, t(`RM ${n(100, 0)} of goods a year earlier costs about RM ${n(100 + Number(n(cpi, 1)), 2)}, ${LM.pd("cpi.overall.yoy_latest")}`, `Barang RM ${n(100, 0)} setahun lalu kini kira-kira RM ${n(100 + Number(n(cpi, 1)), 2)}, ${LM.pd("cpi.overall.yoy_latest")}`), trend("an_cpi_core_monthly", "headline_yoy_pct", 72), "prices"))),
       h("p", { class: "keep" }, h("strong", {}, t("Keep in mind: ", "Perlu diingat: ")), t("pay here covers Malaysian citizens only, some figures are newer than others, and small areas are a rough guide. ", "gaji di sini meliputi warganegara sahaja, sesetengah angka lebih baharu daripada yang lain, dan angka kawasan kecil ialah panduan kasar. "), h("a", { href: "#/quality" }, t("How far can you trust these numbers?", "Sejauh mana angka ini boleh dipercayai?"))),
       LM.askList(answers()),
       h("div", { class: "hero" },
