@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-29)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **55** (halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **56** (24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 105 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,14 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-29: Versi 56, 24 kad dan 2 tajuk besar ditulis semula
+
+- 125 kad dibaca sebagai orang awam (BM); 24 yang lemah kini menjawab soalan dahulu, kemudian angka. "Berubah +N%" diganti dengan naik atau turun (`move`, `moves` dalam `views.js`).
+- Tajuk besar gaji formal dan isi rumah: P90/P10 ialah nisbah dua had, bukan "desil teratas memperoleh 5.7 kali". Kini "sepersepuluh teratas bermula pada RM X".
+- Isi rumah carta 1: yang paling meningkat antara lima persentil ialah ke-25, bukan ke-50. Jawapan kini dipilih daripada semua bar yang dipaparkan.
+- Sektor carta 11: jawapan dahulu diuji dengan pertumbuhan KDNK termasuk 2020, sedangkan carta mengecualikannya; kini siri yang sama.
+- Belum disemak dengan cara ini: halaman "Di mana kedudukan saya?" dan halaman rujukan.
 
 ### 2026-12-29: Versi 55, halaman Gaji purata lawan median menerangkan maksud
 
