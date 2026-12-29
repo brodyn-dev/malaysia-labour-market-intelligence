@@ -516,6 +516,8 @@ async function meScenario(doc, win, lang, w) {
   if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-pay-filled/" + lang + "/light");
   setField(doc, win, "me-pay", "abc", "input"); await wait(500);
   if (!doc.querySelector(".me-out .err")) add("personal page: unreadable input shows no message", tag);
+  setField(doc, win, "me-pay", "-5", "input"); await wait(500);
+  if (!doc.querySelector(".me-out .err")) add("personal page: a negative amount is accepted", tag);
   house.click();
   setField(doc, win, "me-hh", "8000", "input"); await wait(500);
   setField(doc, win, "me-hh-state", firstOption(doc, "me-hh-state")); await wait(150);

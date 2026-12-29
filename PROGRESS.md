@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-29)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **56** (24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **57** (16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 105 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,15 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-29: 16 pembetulan di "Di mana kedudukan saya?" (v57)
+
+- Serius: tanda tolak kini ditolak (dahulu `-5` dibaca RM 5); angka "bekerja di bawah kelayakan" menyebut umur; pecahan dipilih oleh `inWords()` (64% = 2 daripada 3, dahulu 1 daripada 2); gaji ikut sijil dilabel "semua umur, bukan gaji permulaan".
+- Jawapan utama dahulu: `middleLine()` menyebut atas/bawah orang di tengah dan beza RM. Ayat guna "orang di tengah", carta kekal "median", dengan satu nota maksud median.
+- Belanja purata negeri ditulis sebagai beza RM; industri dan sektor luas dibezakan; kumpulan perbandingan gaji dan ketiadaan angka pendapatan kerja sendiri dinyatakan pada borang; ribu ditukar ke juta melalui `heads()`.
+- Turut dibaiki: pendapatan melebihi titik tertinggi dahulu memaparkan ">100%", kini ">99%".
+- Kumpulan tempoh mencari kerja DOSM memang bertemu di hujung (katalog: 6-12 bulan, bawah 3, lebih 12); label dikekalkan, borang menerangkan.
+- Audit penuh bersih; ujian baharu untuk jumlah negatif dalam `audit.py`.
 
 ### 2026-12-29: Versi 56, 24 kad dan 2 tajuk besar ditulis semula
 

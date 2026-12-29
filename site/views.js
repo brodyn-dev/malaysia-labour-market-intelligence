@@ -571,21 +571,21 @@
     kids.flat().forEach((c) => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
     return e;
   };
-  // Whole ringgit; a comma or a dot used as a thousands separator is accepted.
+  // Whole ringgit; a comma or a dot used as a thousands separator is accepted. A minus sign is kept, so it is refused instead of ignored.
   const meNum = (s) => {
     const str = String(s).trim();
     const x = parseFloat(/^\d{1,3}(\.\d{3})+$/.test(str) ? str.replace(/\./g, "") : str.replace(/[^0-9.]/g, ""));
-    return Number.isFinite(x) ? x : null;
+    return !Number.isFinite(x) ? null : /^(rm)?\s*[-\u2212]/i.test(str) ? -x : x;
   };
   // knots: [{x, c}] ascending in x, c = share (0 to 100) at or below x. Linear between published points.
   function meRank(knots, x) {
     if (x < knots[0].x) return { kind: "under", c: knots[0].c };
     const last = knots[knots.length - 1];
-    if (x > last.x) return { kind: "over", c: last.c };
+    if (x > last.x) return { kind: "over", c: Math.min(last.c, 99) };
     for (let i = 1; i < knots.length; i++) {
       if (x <= knots[i].x) { const a = knots[i - 1], b = knots[i]; return { kind: "est", c: b.x > a.x ? a.c + ((b.c - a.c) * (x - a.x)) / (b.x - a.x) : b.c }; }
     }
-    return { kind: "over", c: last.c };
+    return { kind: "over", c: Math.min(last.c, 99) };
   }
   const meGap = (you, ref) => {
     const d = (you / ref - 1) * 100;
@@ -623,21 +623,24 @@
     wrap.append(holder, table);
     return wrap;
   }
-  const meCompare = (title, desc, you, ref, refLabel, note) => {
+  const meCompare = (title, desc, you, ref, refLabel, note, plain) => {
+    // refLabel names the bar (median); plain says the same thing in the sentences.
     const c = card(title, desc, LM.bars([{ label: `${t("You", "Anda")} (RM)`, value: you }, { label: `${refLabel} (RM)`, value: ref }], { fmt: (x) => n(x, 0), title }), note);
-    const d = (you / ref - 1) * 100, diff = Math.abs(you - ref), g = refLabel.toLowerCase();
+    const d = (you / ref - 1) * 100, diff = Math.abs(you - ref), g = plain;
     c._you = Math.abs(d) < 2 ? t(`Your ${rm(you)} is within ${rm(diff)} of the ${g}.`, `Jumlah anda, ${rm(you)}, beza tidak lebih ${rm(diff)} daripada ${g}.`)
       : t(`Your ${rm(you)} is ${rm(diff)} a month ${d > 0 ? "more" : "less"} than the ${g}, about ${rm(diff * 12)} over a year.`, `Jumlah anda, ${rm(you)}, ${d > 0 ? "lebih" : "kurang"} ${rm(diff)} sebulan daripada ${g}, kira-kira ${rm(diff * 12)} setahun.`);
     c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: you }, b: { label: refLabel, value: ref }, fmt: rm, tone: d >= 2 ? "up" : d <= -2 ? "down" : "flat", gap: d,
-      big: Math.abs(d) < 2 ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "\u2212"}${n(Math.abs(d), 0)}%`, cap: t(`against the ${refLabel.toLowerCase()}`, `berbanding ${refLabel.toLowerCase()}`) };
+      big: Math.abs(d) < 2 ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "\u2212"}${n(Math.abs(d), 0)}%`, cap: t(`against the ${g}`, `berbanding ${g}`) };
     const mine = me.mode === "house" ? t("my household income", "pendapatan isi rumah saya") : t("my pay", "gaji saya");
     c._viz.secret = true;
-    c._viz.post = [refLabel, Math.abs(d) < 2 ? t(`${mine} is about the same as the ${g}`, `${mine} hampir sama dengan ${g}`)
-      : t(`${mine} is ${d > 0 ? "higher" : "lower"} than the ${g}`, `${mine} ${d > 0 ? "lebih tinggi" : "lebih rendah"} daripada ${g}`)];
+    // On the shared picture "your" would point at the reader, so the group is named in the row title instead.
+    const all = me.mode === "house" ? t("the middle household there", "isi rumah di tengah di situ") : t("the middle pay in this group", "gaji orang di tengah dalam kumpulan ini");
+    c._viz.post = [refLabel, Math.abs(d) < 2 ? t(`${mine} is about the same as ${all}`, `${mine} hampir sama dengan ${all}`)
+      : t(`${mine} is ${d > 0 ? "higher" : "lower"} than ${all}`, `${mine} ${d > 0 ? "lebih tinggi" : "lebih rendah"} daripada ${all}`)];
     return c;
   };
   // How a comparison reads on the "at a glance" slide: its short name, the phrase used in the sentence, and where the figure comes from.
-  const inGlance = (c, row, phrase, src, extra) => { Object.assign(c._viz, { row, phrase, src, sub: t(`median ${rm(c._viz.b.value)}, ${src}`, `median ${rm(c._viz.b.value)}, ${src}`) }, extra); return c; };
+  const inGlance = (c, row, phrase, src, extra) => { Object.assign(c._viz, { row, phrase, src, post: [row, c._viz.post[1]], sub: t(`median ${rm(c._viz.b.value)}, ${src}`, `median ${rm(c._viz.b.value)}, ${src}`) }, extra); return c; };
   // Past pay restated at today's prices, against pay now. National average prices, not one person's spending.
   const meGrowth = (now, then, pi) => {
     const need = then * pi.factor, d = (now / need - 1) * 100, flat = Math.abs(d) < 2, month = LM.dstr(pi.latest, "m");
@@ -676,7 +679,21 @@
 
   // Each result carries one visible line (_you) that reads the figure back against the visitor's own answers.
   const oneIn = (pct) => Math.max(1, Math.round(100 / pct));
-  const youLine = (c) => (c._goal ? c._goal() : c._you ? h("p", { class: "sl-you" }, c._you) : "");
+  // A share as people: "2 in 3". Small shares read best as 1 in N; larger ones take the simplest fraction that stays close.
+  const inWords = (pct) => {
+    let a = 1, b = oneIn(pct);
+    if (pct >= 20) { const near = [2, 3, 4, 5, 10].map((d) => [Math.max(1, Math.min(d - 1, Math.round((pct * d) / 100))), d]), off = ([x, d]) => Math.abs((x / d) * 100 - pct); [a, b] = near.find((f) => off(f) < 3) || near.sort((x, y) => off(x) - off(y))[0]; }
+    return t(`${a} in ${b}`, `${a} daripada ${b}`);
+  };
+  // Published in thousands; from a million upwards that is written in millions.
+  const heads = (k) => (k >= 1000 ? t(`${n(k / 1000, 1)} million`, `${n(k / 1000, 1)} juta`) : t(`${n(k, 0)} thousand`, `${n(k, 0)} ribu`));
+  const youLine = (c) => (c._goal ? h("div", { class: "sl-says" }, h("p", { class: "sl-you" }, c._lead), c._goal()) : c._you ? h("p", { class: "sl-you" }, c._lead ? `${c._lead} ${c._you}` : c._you) : "");
+  // The first thing a visitor wants to know: above or below the middle, and by how much.
+  const middleLine = (x, mid, what, group) => {
+    const d = x - mid, near = Math.abs(d) / mid < 0.02;
+    return near ? t(`${what} is about the same as the middle ${group}, ${rm(mid)} a month: half have less, half have more.`, `${what} hampir sama dengan ${group}, ${rm(mid)} sebulan: separuh kurang daripada itu, separuh lebih.`)
+      : t(`${what} is ${d > 0 ? "above" : "below"} the middle ${group} by ${rm(Math.abs(d))} a month. The middle is ${rm(mid)}: half have less, half have more.`, `${what} ${d > 0 ? "melebihi" : "di bawah"} ${group}, beza ${rm(Math.abs(d))} sebulan. Nilai di tengah itu ${rm(mid)}: separuh kurang daripadanya, separuh lebih.`);
+  };
   // The next published point above an amount: what "one step up" means in ringgit.
   const nextStep = (knots, x) => knots.find((k) => k.x > x);
   const stepLine = (knots, x, who) => {
@@ -691,7 +708,9 @@
     const above = points.filter((k) => k.x > x), all = [];
     if (!above.length) return null;
     const pick = () => above.find((k) => String(k.c) === me.target) || above[0];
-    const show = () => { const k = pick(); all.forEach((o) => { o.sel.value = String(k.c); o.line.textContent = t(`${rm(k.x)} a month: ${rm(k.x - x)} more than now, a rise of ${n((k.x / x - 1) * 100, 1)}%.`, `${rm(k.x)} sebulan: ${rm(k.x - x)} lebih daripada sekarang, kenaikan ${n((k.x / x - 1) * 100, 1)}%.`); }); };
+    // From double upwards a multiple is easier to picture than a percentage.
+    const rise = (k) => (k.x / x >= 2 ? t(`about ${n(k.x / x, 0)} times your pay now`, `kira-kira ${n(k.x / x, 0)} kali gaji anda sekarang`) : k.x / x < 1.01 ? t("a very small rise", "kenaikan yang sangat kecil") : t(`a rise of ${n((k.x / x - 1) * 100, 0)}%`, `kenaikan ${n((k.x / x - 1) * 100, 0)}%`));
+    const show = () => { const k = pick(); all.forEach((o) => { o.sel.value = String(k.c); o.line.textContent = t(`${rm(k.x)} a month: ${rm(k.x - x)} more than now, ${rise(k)}.`, `${rm(k.x)} sebulan: ${rm(k.x - x)} lebih daripada sekarang, ${rise(k)}.`); }); };
     return () => {
       const sel = h("select", { onchange: (e) => { me.target = e.target.value; show(); } }, above.map((k) => h("option", { value: String(k.c) }, `${n(k.c, 0)}%`))), line = h("strong", { role: "status" });
       all.push({ sel, line });
@@ -809,7 +828,7 @@
   }
   function meShare(specs, answers, when) {
     const img = h("img", { class: "share-img", width: "1080", height: "1920", alt: t("Your result as a picture: ", "Keputusan anda sebagai gambar: ") + specs.slice(0, 8).map((sp) => `${sp.post[0]}: ${sp.big} ${sp.post[1]}`).join("; ") + (specs[0]?.asOf ? `. ${specs[0].asOf}` : "") });
-    const note = h("p", { class: "sum-d", role: "status" }, t("The amount you typed is not written on the picture, but it does show how you compare.", "Jumlah yang anda taip tidak ditulis pada gambar, tetapi kedudukan anda berbanding orang lain tetap kelihatan."));
+    const note = h("p", { class: "sum-d", role: "status" }, ["pay", "house"].includes(me.mode) ? t("The amount you typed is not written on the picture, but it does show how you compare.", "Jumlah yang anda taip tidak ditulis pada gambar, tetapi kedudukan anda berbanding orang lain tetap kelihatan.") : t("The picture shows the answers you chose. Check it before you share it.", "Gambar ini menunjukkan jawapan yang anda pilih. Semak dahulu sebelum berkongsi."));
     let file, url;
     const save = () => { if (!url) return; const a = h("a", { href: url, download: "where-do-i-stand.png" }); document.body.append(a); a.click(); a.remove(); };
     const share = async () => {
@@ -834,14 +853,15 @@
     const specs = cards.map((c) => c._viz).filter(Boolean), groups = specs.filter((sp) => sp.phrase), of = (tone) => andList(groups.filter((sp) => sp.tone === tone).map((sp) => sp.phrase));
     const ranks = specs.filter((sp) => sp.kind === "rank"), up = of("up"), down = of("down"), flat = of("flat"), out = [];
     if (groups.length) {
-      const bits = [up && t(`above the median for ${up}`, `melebihi median bagi ${up}`), down && t(`below the median for ${down}`, `di bawah median bagi ${down}`), flat && t(`about the same as the median for ${flat}`, `hampir sama dengan median bagi ${flat}`)].filter(Boolean);
+      const mid = groups[0].house ? t("the middle household in", "isi rumah di tengah di") : t("the middle for", "gaji orang di tengah bagi");
+      const bits = [up && t(`above ${mid} ${up}`, `melebihi ${mid} ${up}`), down && t(`below ${mid} ${down}`, `di bawah ${mid} ${down}`), flat && t(`about the same as ${mid} ${flat}`, `hampir sama dengan ${mid} ${flat}`)].filter(Boolean);
       const who = groups[0].house ? t("Your household income is", "Pendapatan isi rumah anda") : t("Your pay is", "Gaji anda");
       out.push(`${who} ${up && down ? bits.slice(0, 2).join(t(", but ", ", tetapi ")) + (flat ? `, ${t("and", "dan")} ${bits[2]}` : "") : bits.join(t(", and ", ", dan "))}.`);
-      if (up && down) out.push(t("Both can be true at once, because each line compares you with a different group.", "Kedua-duanya boleh benar pada masa yang sama, kerana setiap baris membandingkan anda dengan kumpulan berbeza."));
+      if (up && down) out.push(t("Each group has its own middle, so both can be true.", "Setiap kumpulan ada orang di tengahnya sendiri, jadi kedua-duanya boleh benar."));
     }
-    if (ranks.length && (!groups.length || groups[0].house)) out.unshift(...ranks.map((sp) => `${sp.big} ${sp.cap}.`));
+    if (ranks.length) out.unshift(...(cards[0]._lead ? [cards[0]._lead] : []), ...ranks.map((sp) => `${sp.say || sp.big} ${sp.cap}.`));
     cards.filter((c) => c._viz && c._viz.growth).forEach((c) => out.push(c._you));
-    return out.length ? out.join(" ") : cards[0]._you || "";
+    return out.length ? out.join(" ") : [cards[0]._you, cards[0]._also].filter(Boolean).join(" ");
   }
   function meGlance(cards, jump) {
     const rows = cards.map((c, i) => ({ c, i, sp: c._viz })).filter((r) => r.sp), gaps = rows.filter((r) => r.sp.gap != null), most = Math.max(...gaps.map((r) => Math.abs(r.sp.gap)), 1);
@@ -858,6 +878,7 @@
       h("p", { class: "gl-say" }, meVerdict(cards)),
       jump && cards[0]._goal ? cards[0]._goal() : "",
       h("ul", { class: "gl" }, rows.map((r) => h("li", {}, jump ? h("button", { type: "button", class: "gl-row", onclick: () => jump(r.i) }, ...inside(r)) : h("div", { class: "gl-row" }, ...inside(r))))),
+      rows.some((r) => r.sp.sub) ? h("p", { class: "note" }, t("Median is the middle: half are above it and half are below it.", "Median ialah nilai di tengah: separuh melebihinya dan separuh di bawahnya.")) : "",
       gaps.length ? h("p", { class: "note" }, t("Bars to the right of the middle line are above the comparison, bars to the left are below it.", "Bar di kanan garis tengah bermaksud anda melebihi perbandingan itu; bar di kiri bermaksud anda di bawahnya.")) : "",
       srcs.length > 1 ? h("p", { class: "note" }, t(`The groups come from different sources (${andList(srcs)}), so do not add or average the lines.`, `Kumpulan datang daripada sumber berbeza (${andList(srcs)}), jadi jangan jumlahkan atau puratakan baris ini.`)) : "");
   }
@@ -922,9 +943,10 @@
     const out = [card(t("Where your pay sits", "Kedudukan gaji anda"), "",
       h("div", {}, h("p", { role: "status" }, h("strong", {}, lead)), meStrip(ticks, rk, t("Where your pay falls among Malaysian citizens in formal-sector jobs. The data table has the values.", "Kedudukan gaji anda dalam kalangan warganegara dalam sektor formal. Jadual data mengandungi nilai."))),
       t(`An estimate for gross monthly pay of formal-sector employees who are Malaysian citizens, ${when}. The position can be off by about ${err} points. The median is ${rm(med)}.`, `Anggaran bagi gaji kasar bulanan pekerja sektor formal warganegara, ${when}. Kedudukan ini mungkin tersasar kira-kira ${err} mata. Mediannya ${rm(med)}.`))];
-    out[0]._viz = { kind: "rank", pct: rk.c, big: rk.kind === "est" ? `${n(rk.c, 0)}%` : rk.kind === "under" ? `<${n(rk.c, 0)}%` : `>${n(rk.c, 0)}%`, cap: t("of Malaysian citizens in formal-sector jobs earn less than you", "warganegara dalam sektor formal berpendapatan kurang daripada anda"),
+    out[0]._viz = { kind: "rank", pct: rk.c, say: rk.kind === "est" ? "" : rk.kind === "under" ? t(`Fewer than ${n(rk.c, 0)}%`, `Kurang daripada ${n(rk.c, 0)}%`) : t(`More than ${n(rk.c, 0)}%`, `Lebih daripada ${n(rk.c, 0)}%`), big: rk.kind === "est" ? `${n(rk.c, 0)}%` : rk.kind === "under" ? `<${n(rk.c, 0)}%` : `>${n(rk.c, 0)}%`, cap: t("of Malaysian citizens in formal-sector jobs earn less than you", "warganegara dalam sektor formal berpendapatan kurang daripada anda"),
       post: [t("My pay", "Gaji saya"), t("of Malaysian citizens in formal-sector jobs earn less than me", "warganegara dalam sektor formal berpendapatan kurang daripada saya")] };
     out[0]._viz.asOf = t(`Pay position: DOSM data, ${when}.`, `Kedudukan gaji: data DOSM, ${when}.`);
+    out[0]._lead = middleLine(x, med, t("Your pay", "Gaji anda"), t("pay", "gaji orang di tengah"));
     out[0]._you = stepLine(knots.filter((k) => k.kind === "percentile"), x, who);
     out[0]._goal = meTarget(knots.filter((k) => k.kind === "percentile"), x, who, when);
     const formal = t(`formal-sector pay, ${when}`, `gaji sektor formal, ${when}`);
@@ -936,29 +958,29 @@
       if (r0) out.push(inGlance(meCompare(t("Same age, same sector", "Umur sama, sektor sama"),
         t(`${sectorName(q.sector)}, age ${lab(q.age)} (${n(r0.employees, 0)} formal-sector citizen employees): median pay ${rm(r0.median)}. Your pay is ${meGap(x, r0.median)} this median.`, `${sectorName(q.sector)}, umur ${lab(q.age)} (${n(r0.employees, 0)} pekerja sektor formal warganegara): gaji median ${rm(r0.median)}. Gaji anda ${meGap(x, r0.median)} median ini.`),
         x, r0.median, t("Sector and age median", "Median sektor dan umur"),
-        t(`Formal-sector employees (Malaysian citizens), ${LM.dstr(r0.date, "m")}. A broad sector mixes many different jobs.`, `Pekerja sektor formal warganegara, ${LM.dstr(r0.date, "m")}. Sektor luas merangkumi banyak jenis kerja berbeza.`)), t("Same age, same sector", "Umur sama, sektor sama"), t("people your age in your sector", "orang seumur anda dalam sektor anda"), formal));
+        t(`Formal-sector employees (Malaysian citizens), ${LM.dstr(r0.date, "m")}. A broad sector mixes many different jobs.`, `Pekerja sektor formal warganegara, ${LM.dstr(r0.date, "m")}. Sektor luas merangkumi banyak jenis kerja berbeza.`), t("middle pay for your age and sector", "gaji orang di tengah bagi umur dan sektor anda")), t("Same age, same sector", "Umur sama, sektor sama"), t("people your age in your sector", "orang seumur anda dalam sektor anda"), formal));
     }
     if (q.age) {
       const r0 = q.fAge.find((r) => r.category === q.age);
       if (r0) out.push(inGlance(meCompare(t("Compared with your age group", "Berbanding kumpulan umur anda"),
         t(`Age ${lab(q.age)} (${n(r0.employees, 0)} formal-sector citizen employees): median pay ${rm(r0.median)}. Your pay is ${meGap(x, r0.median)} this median.`, `Umur ${lab(q.age)} (${n(r0.employees, 0)} pekerja sektor formal warganegara): gaji median ${rm(r0.median)}. Gaji anda ${meGap(x, r0.median)} median ini.`),
         x, r0.median, t("Age group median", "Median kumpulan umur"),
-        t(`Formal-sector employees (Malaysian citizens), ${LM.dstr(r0.date, "m")}. Age is only a rough stand-in for experience, which DOSM does not publish.`, `Pekerja sektor formal warganegara, ${LM.dstr(r0.date, "m")}. Umur hanya gambaran kasar tentang pengalaman; DOSM tidak menerbitkan angka pengalaman.`)), t(`Age ${lab(q.age)}`, `Umur ${lab(q.age)}`), t("your age group", "kumpulan umur anda"), formal));
+        t(`Formal-sector employees (Malaysian citizens), ${LM.dstr(r0.date, "m")}. Age is only a rough stand-in for experience, which DOSM does not publish.`, `Pekerja sektor formal warganegara, ${LM.dstr(r0.date, "m")}. Umur hanya gambaran kasar tentang pengalaman; DOSM tidak menerbitkan angka pengalaman.`), t("middle pay for your age group", "gaji orang di tengah bagi umur anda")), t(`Age ${lab(q.age)}`, `Umur ${lab(q.age)}`), t("your age group", "kumpulan umur anda"), formal));
     }
     if (q.state) {
       const r0 = q.stW.find((r) => r.state === q.state);
       if (r0) out.push(inGlance(meCompare(t("Compared with your state", "Berbanding negeri anda"),
         t(`${r0.state} (${n(r0.employees, 0)} formal-sector citizen employees): median pay ${rm(r0.median)}. Your pay is ${meGap(x, r0.median)} this median.`, `${r0.state} (${n(r0.employees, 0)} pekerja sektor formal warganegara): gaji median ${rm(r0.median)}. Gaji anda ${meGap(x, r0.median)} median ini.`),
         x, r0.median, t("State median", "Median negeri"),
-        t(`Formal-sector employees (Malaysian citizens), ${LM.dstr(r0.date, "m")}, by the state of the employer's registration, which can differ from where people live.`, `Pekerja sektor formal warganegara, ${LM.dstr(r0.date, "m")}, mengikut negeri pendaftaran majikan, yang mungkin berbeza daripada tempat tinggal.`)), q.state, t("your state", "negeri anda"), formal));
+        t(`Formal-sector employees (Malaysian citizens), ${LM.dstr(r0.date, "m")}, by the state of the employer's registration, which can differ from where people live.`, `Pekerja sektor formal warganegara, ${LM.dstr(r0.date, "m")}, mengikut negeri pendaftaran majikan, yang mungkin berbeza daripada tempat tinggal.`), t("middle pay for employers in that state", "gaji orang di tengah bagi majikan di negeri itu")), q.state, t("your state", "negeri anda"), formal));
     }
     for (const [key, dim, title] of [["cert", "certificate", t("Compared with your education", "Berbanding pendidikan anda")], ["industry", "industry", t("Compared with your industry", "Berbanding industri anda")]]) {
       if (!q[key]) continue;
       const r0 = q.dims.find((r) => r.dimension === dim && r.category === q[key]);
       if (r0) out.push(inGlance(meCompare(title,
-        t(`${lab(q[key])} (${n(r0.recipients_k, 0)} thousand employees): median pay ${rm(r0.median)}. Your pay is ${meGap(x, r0.median)} this median.`, `${lab(q[key])} (${n(r0.recipients_k, 0)} ribu pekerja): gaji median ${rm(r0.median)}. Gaji anda ${meGap(x, r0.median)} median ini.`),
+        t(`${lab(q[key])} (${heads(r0.recipients_k)} employees): median pay ${rm(r0.median)}. Your pay is ${meGap(x, r0.median)} this median.`, `${lab(q[key])} (${heads(r0.recipients_k)} pekerja): gaji median ${rm(r0.median)}. Gaji anda ${meGap(x, r0.median)} median ini.`),
         x, r0.median, key === "cert" ? t("Education median", "Median pendidikan") : t("Industry median", "Median industri"),
-        t(`DOSM Salaries and Wages Survey, ${String(r0.date).slice(0, 4)}. A different source and year from the position above, so the two are not exactly comparable.`, `Survei Gaji dan Upah DOSM, ${String(r0.date).slice(0, 4)}. Sumber dan tahun berbeza daripada kedudukan di atas, jadi kedua-duanya tidak setara sepenuhnya.`)), lab(q[key]), key === "cert" ? t("your education", "pendidikan anda") : t("your industry", "industri anda"), t(`pay survey, ${String(r0.date).slice(0, 4)}`, `survei gaji, ${String(r0.date).slice(0, 4)}`)));
+        t(`DOSM Salaries and Wages Survey, ${String(r0.date).slice(0, 4)}. A different source and year from the position above, so the two are not exactly comparable.`, `Survei Gaji dan Upah DOSM, ${String(r0.date).slice(0, 4)}. Sumber dan tahun berbeza daripada kedudukan di atas, jadi kedua-duanya tidak setara sepenuhnya.`), key === "cert" ? t("middle pay for your education", "gaji orang di tengah bagi pendidikan anda") : t("middle pay in your industry", "gaji orang di tengah dalam industri anda")), lab(q[key]), key === "cert" ? t("your education", "pendidikan anda") : t("your industry", "industri anda"), t(`pay survey, ${String(r0.date).slice(0, 4)}`, `survei gaji, ${String(r0.date).slice(0, 4)}`)));
     }
     return out;
   }
@@ -975,10 +997,11 @@
     const out = [card(t("Your household in Malaysia", "Isi rumah anda di Malaysia"), "",
       h("div", {}, h("p", { role: "status" }, h("strong", {}, sentence(rkMy, t("in Malaysia", "di Malaysia")))), stripOf("Malaysia", rkMy, t("Where your household income falls among Malaysian households. The data table has the values.", "Kedudukan pendapatan isi rumah anda dalam kalangan isi rumah Malaysia. Jadual data mengandungi nilai."))),
       t(`${noteBase} The median household is ${rm(LM.val("me.hh.median"))}.`, `${noteBase} Isi rumah median ${rm(LM.val("me.hh.median"))}.`))];
-    out[0]._viz = { kind: "rank", pct: rkMy.c, big: rkMy.kind === "est" ? `${n(rkMy.c, 0)}%` : rkMy.kind === "under" ? `<${n(rkMy.c, 0)}%` : `>${n(rkMy.c, 0)}%`, cap: t("of Malaysian households have less income than yours", "isi rumah Malaysia berpendapatan kurang daripada anda"),
+    out[0]._viz = { kind: "rank", pct: rkMy.c, say: rkMy.kind === "est" ? "" : rkMy.kind === "under" ? t(`Fewer than ${n(rkMy.c, 0)}%`, `Kurang daripada ${n(rkMy.c, 0)}%`) : t(`More than ${n(rkMy.c, 0)}%`, `Lebih daripada ${n(rkMy.c, 0)}%`), big: rkMy.kind === "est" ? `${n(rkMy.c, 0)}%` : rkMy.kind === "under" ? `<${n(rkMy.c, 0)}%` : `>${n(rkMy.c, 0)}%`, cap: t("of Malaysian households have less income than yours", "isi rumah Malaysia berpendapatan kurang daripada anda"),
       post: [t("My household income", "Pendapatan isi rumah saya"), t("of Malaysian households have less income than mine", "isi rumah Malaysia berpendapatan kurang daripada saya")] };
     out[0]._viz.asOf = t(`Household position: DOSM survey, ${year}.`, `Kedudukan isi rumah: survei DOSM, ${year}.`);
     const quarters = (s) => knotsFor(s).filter((k) => [25, 50, 75, 90].includes(k.c));
+    out[0]._lead = middleLine(x, LM.val("me.hh.median"), t("Your household income", "Pendapatan isi rumah anda"), t("household in Malaysia", "isi rumah di tengah di Malaysia"));
     out[0]._you = stepLine(quarters("Malaysia"), x, t("Malaysian households", "isi rumah Malaysia"));
     if (q.hhState) {
       const rk = meRank(knotsFor(q.hhState), x), s0 = q.hhS.find((r) => r.state === q.hhState);
@@ -987,19 +1010,19 @@
           s0 ? h("p", {}, t(`In ${s0.state}: median household income ${rm(s0.income_median)}, mean ${rm(s0.income_mean)}, average household spending ${rm(s0.expenditure_mean)}, and the absolute poverty rate was ${n(s0.poverty_pct, 1)}%.`, `Di ${s0.state}: pendapatan isi rumah median ${rm(s0.income_median)}, purata ${rm(s0.income_mean)}, perbelanjaan purata isi rumah ${rm(s0.expenditure_mean)}, dan kadar kemiskinan mutlak ${n(s0.poverty_pct, 1)}%.`)) : ""),
         t(`${noteBase} Spending is what households report spending on average, not a price level.`, `${noteBase} Perbelanjaan ialah purata yang dilaporkan isi rumah, bukan paras harga.`)));
     }
-    if (q.hhState) { const rk2 = meRank(knotsFor(q.hhState), x); out[1]._viz = { kind: "rank", pct: rk2.c, big: rk2.kind === "est" ? `${n(rk2.c, 0)}%` : rk2.kind === "under" ? `<${n(rk2.c, 0)}%` : `>${n(rk2.c, 0)}%`, cap: t(`of households in ${q.hhState} have less income than yours`, `isi rumah di ${q.hhState} berpendapatan kurang daripada anda`),
+    if (q.hhState) { const rk2 = meRank(knotsFor(q.hhState), x); out[1]._viz = { kind: "rank", pct: rk2.c, say: rk2.kind === "est" ? "" : rk2.kind === "under" ? t(`Fewer than ${n(rk2.c, 0)}%`, `Kurang daripada ${n(rk2.c, 0)}%`) : t(`More than ${n(rk2.c, 0)}%`, `Lebih daripada ${n(rk2.c, 0)}%`), big: rk2.kind === "est" ? `${n(rk2.c, 0)}%` : rk2.kind === "under" ? `<${n(rk2.c, 0)}%` : `>${n(rk2.c, 0)}%`, cap: t(`of households in ${q.hhState} have less income than yours`, `isi rumah di ${q.hhState} berpendapatan kurang daripada anda`),
       post: [t(`In ${q.hhState}`, `Di ${q.hhState}`), t(`of households in ${q.hhState} have less income than mine`, `isi rumah di ${q.hhState} berpendapatan kurang daripada saya`)] }; }
     if (q.hhState) {
       const s1 = q.hhS.find((r) => r.state === q.hhState);
       out[1]._you = stepLine(quarters(q.hhState), x, t(`households in ${q.hhState}`, `isi rumah di ${q.hhState}`))
-        + (s1 ? t(` Average household spending there is ${rm(s1.expenditure_mean)} a month, ${n((s1.expenditure_mean / x) * 100, 0)}% of your income.`, ` Perbelanjaan purata isi rumah di sana ${rm(s1.expenditure_mean)} sebulan, ${n((s1.expenditure_mean / x) * 100, 0)}% daripada pendapatan anda.`) : "");
+        + (s1 ? t(` Households there spend ${rm(s1.expenditure_mean)} a month on average, ${rm(Math.abs(s1.expenditure_mean - x))} ${s1.expenditure_mean > x ? "more" : "less"} than your income. Bigger and richer households pull that average up, so it is not a minimum budget.`, ` Isi rumah di sana berbelanja purata ${rm(s1.expenditure_mean)} sebulan, ${rm(Math.abs(s1.expenditure_mean - x))} ${s1.expenditure_mean > x ? "lebih" : "kurang"} daripada pendapatan anda. Isi rumah yang besar dan berpendapatan tinggi menaikkan purata itu, jadi ia bukan belanja minimum.`) : "");
     }
     if (q.hhState && q.hhDistrict) {
       const d0 = q.hhD.find((r) => r.state === q.hhState && r.district === q.hhDistrict);
       if (d0) out.push(inGlance(meCompare(t(`Compared with ${d0.district}`, `Berbanding ${d0.district}`),
         t(`${d0.district}, ${d0.state}: median household income ${rm(d0.income_median)}, mean ${rm(d0.income_mean)}, average spending ${rm(d0.expenditure_mean)}, absolute poverty rate ${n(d0.poverty_pct, 1)}%. Your household income is ${meGap(x, d0.income_median)} the district median.`,
           `${d0.district}, ${d0.state}: pendapatan isi rumah median ${rm(d0.income_median)}, purata ${rm(d0.income_mean)}, perbelanjaan purata ${rm(d0.expenditure_mean)}, kadar kemiskinan mutlak ${n(d0.poverty_pct, 1)}%. Pendapatan isi rumah anda ${meGap(x, d0.income_median)} median daerah.`),
-        x, d0.income_median, t("District median", "Median daerah"), t(`Household Income Survey, ${d0.year}. District figures rest on fewer households, so read them as a rough guide.`, `Survei Pendapatan Isi Rumah, ${d0.year}. Angka daerah berasaskan lebih sedikit isi rumah, jadi baca sebagai panduan kasar.`)), d0.district, d0.district, t(`household survey, ${d0.year}`, `survei isi rumah, ${d0.year}`), { house: true }));
+        x, d0.income_median, t("District median", "Median daerah"), t(`Household Income Survey, ${d0.year}. District figures rest on fewer households, so read them as a rough guide.`, `Survei Pendapatan Isi Rumah, ${d0.year}. Angka daerah berasaskan lebih sedikit isi rumah, jadi baca sebagai panduan kasar.`), t("middle household in your district", "isi rumah di tengah di daerah anda")), d0.district, d0.district, t(`household survey, ${d0.year}`, `survei isi rumah, ${d0.year}`), { house: true }));
     }
     return out;
   }
@@ -1063,8 +1086,8 @@
       t(`Among people actively looking for work, about ${n(same, 0)}% have been looking for about as long as you, about ${n(longer, 0)}% for longer and about ${n(shorter, 0)}% for less time.`,
         `Dalam kalangan yang aktif mencari kerja, kira-kira ${n(same, 0)}% telah mencari selama tempoh yang sama dengan anda, kira-kira ${n(longer, 0)}% lebih lama dan kira-kira ${n(shorter, 0)}% lebih singkat.`),
       LM.bars(mix.map((r) => ({ label: seekLabel(r.bucket) + (r.bucket === q.skTime ? ` (${youTag})` : ""), value: r.share_pct })), { fmt: (x) => n(x, 0), unit: "%", valueLabel: t("Share of active job seekers, %", "Bahagian pencari kerja aktif, %"), title: t("How long active job seekers have been looking", "Tempoh mencari kerja, pencari kerja aktif") }),
-      t(`Average of ${v("me.seek.months", 0)} months, ${p0} to ${p1}, from the monthly Labour Force Survey; about ${n(LM.val("me.seek.active_persons"), 0)} thousand people were actively looking in the latest month. These shares leave out the unemployed who are not actively looking (${v("me.seek.inactive_share", 0)}% of the unemployed): for example people waiting for application results, ill, or who believe no work was available. They describe everybody who is looking, not your chances.`,
-        `Purata ${v("me.seek.months", 0)} bulan, ${p0} hingga ${p1}, daripada Survei Tenaga Buruh bulanan; kira-kira ${n(LM.val("me.seek.active_persons"), 0)} ribu orang aktif mencari pada bulan terkini. Kadar ini tidak termasuk penganggur yang tidak aktif mencari (${v("me.seek.inactive_share", 0)}% penganggur): contohnya menunggu keputusan permohonan, sakit, atau percaya tiada kerja yang boleh dipohon. Ia menggambarkan semua pencari kerja, bukan peluang anda.`))];
+      t(`Average of ${v("me.seek.months", 0)} months, ${p0} to ${p1}, from the monthly Labour Force Survey; about ${heads(LM.val("me.seek.active_persons"))} people were actively looking in the latest month. These shares leave out the unemployed who are not actively looking (${v("me.seek.inactive_share", 0)}% of the unemployed): for example people waiting for application results, ill, or who believe no work was available. They describe everybody who is looking, not your chances.`,
+        `Purata ${v("me.seek.months", 0)} bulan, ${p0} hingga ${p1}, daripada Survei Tenaga Buruh bulanan; kira-kira ${heads(LM.val("me.seek.active_persons"))} orang aktif mencari pada bulan terkini. Kadar ini tidak termasuk penganggur yang tidak aktif mencari (${v("me.seek.inactive_share", 0)}% penganggur): contohnya menunggu keputusan permohonan, sakit, atau percaya tiada kerja yang boleh dipohon. Ia menggambarkan semua pencari kerja, bukan peluang anda.`))];
     out[0]._viz = { kind: "keep", big: `${n(same, 0)}%`, cap: t("of active job seekers have looked for as long as you", "pencari kerja aktif sudah mencari selama tempoh yang sama dengan anda"),
       post: [t(`My job search: ${seekLabel(q.skTime).toLowerCase()}`, `Pencarian kerja saya: ${seekLabel(q.skTime).toLowerCase()}`), t(`of active job seekers in Malaysia have been looking for ${seekLabel(q.skTime).toLowerCase()}, the same as me`, `pencari kerja aktif di Malaysia sudah mencari ${seekLabel(q.skTime).toLowerCase()}, sama seperti saya`)] };
     const mine = seekLabel(q.skTime).toLowerCase();
@@ -1077,6 +1100,8 @@
   const SELF = ["own_account", "employer", "unpaid_family"];
   const selfLabel = (g) => ({ own_account: t("Own-account worker (no paid staff)", "Bekerja sendiri (tanpa pekerja bergaji)"), employer: t("Employer (with paid staff)", "Majikan (ada pekerja bergaji)"), unpaid_family: t("Unpaid family worker", "Pekerja keluarga tanpa gaji"), employee: t("Employee", "Pekerja bergaji") }[g]);
 
+  // Chart labels have less room than the form.
+  const selfShort = (g) => (g === "own_account" ? t("Own-account worker", "Bekerja sendiri") : g === "employer" ? t("Employer", "Majikan") : selfLabel(g));
   const selfPlural = (g) => ({ own_account: t("own-account workers", "mereka yang bekerja sendiri"), employer: t("employers", "majikan"), unpaid_family: t("unpaid family workers", "pekerja keluarga tanpa gaji") }[g]);
 
   function meSelfResults(q) {
@@ -1087,10 +1112,10 @@
       h("button", { type: "button", class: "linkish", onclick: () => document.querySelector('input[name="me-mode"][value="house"]').click() }, t("Compare your household income", "Bandingkan pendapatan isi rumah anda")));
     const outS = [
       card(t("How common is your kind of work?", "Berapa ramai yang bekerja seperti anda?"),
-        t(`About ${n(me0.share_pct, 1)}% of employed people are ${selfPlural(q.sfGroup)}, around ${n(me0.persons_k, 0)} thousand people.`, `Kira-kira ${n(me0.share_pct, 1)}% orang bekerja ialah ${selfPlural(q.sfGroup)}, sekitar ${n(me0.persons_k, 0)} ribu orang.`),
-        LM.bars(mix.map((r) => ({ label: selfLabel(r.group) + (r.group === q.sfGroup ? ` (${youTag})` : ""), value: r.share_pct })), { fmt: (x) => n(x, 1), unit: "%", valueLabel: t("Share of employed people, %", "Bahagian orang bekerja, %"), title: t("Employed people by employment status", "Orang bekerja mengikut status pekerjaan") }),
-        t(`Average of ${v("me.status.months", 0)} months, ${p0} to ${p1}, from the monthly Labour Force Survey, out of about ${n(LM.val("me.status.employed_persons"), 0)} thousand employed people. National figures only: DOSM's open tables do not split these by state, age or industry.`,
-          `Purata ${v("me.status.months", 0)} bulan, ${p0} hingga ${p1}, daripada Survei Tenaga Buruh bulanan, daripada sekitar ${n(LM.val("me.status.employed_persons"), 0)} ribu orang bekerja. Angka nasional sahaja: jadual terbuka DOSM tidak membahagikannya mengikut negeri, umur atau industri.`)),
+        t(`About ${n(me0.share_pct, 1)}% of employed people are ${selfPlural(q.sfGroup)}, around ${heads(me0.persons_k)} people.`, `Kira-kira ${n(me0.share_pct, 1)}% orang bekerja ialah ${selfPlural(q.sfGroup)}, sekitar ${heads(me0.persons_k)} orang.`),
+        LM.bars(mix.map((r) => ({ label: selfShort(r.group) + (r.group === q.sfGroup ? ` (${youTag})` : ""), value: r.share_pct })), { fmt: (x) => n(x, 1), unit: "%", valueLabel: t("Share of employed people, %", "Bahagian orang bekerja, %"), title: t("Employed people by employment status", "Orang bekerja mengikut status pekerjaan") }),
+        t(`Average of ${v("me.status.months", 0)} months, ${p0} to ${p1}, from the monthly Labour Force Survey, out of about ${heads(LM.val("me.status.employed_persons"))} employed people. National figures only: DOSM's open tables do not split these by state, age or industry.`,
+          `Purata ${v("me.status.months", 0)} bulan, ${p0} hingga ${p1}, daripada Survei Tenaga Buruh bulanan, daripada sekitar ${heads(LM.val("me.status.employed_persons"))} orang bekerja. Angka nasional sahaja: jadual terbuka DOSM tidak membahagikannya mengikut negeri, umur atau industri.`)),
       card(t("Over the years", "Sepanjang tahun"),
         t(`The share of ${selfPlural(q.sfGroup)} was ${n(first[q.sfGroup], 1)}% in ${first.year} and ${n(lastY[q.sfGroup], 1)}% in ${lastY.year}, ${d >= 0 ? "up" : "down"} ${n(Math.abs(d), 1)} percentage points.`,
           `Bahagian ${selfPlural(q.sfGroup)} ialah ${n(first[q.sfGroup], 1)}% pada ${first.year} dan ${n(lastY[q.sfGroup], 1)}% pada ${lastY.year}, ${d >= 0 ? "naik" : "turun"} ${n(Math.abs(d), 1)} mata peratus.`),
@@ -1101,11 +1126,15 @@
     ];
     outS[0]._viz = { kind: "keep", big: `${n(me0.share_pct, 1)}%`, cap: t(`of employed people are ${selfPlural(q.sfGroup)}`, `orang bekerja ialah ${selfPlural(q.sfGroup)}`),
       post: [t("How I work", "Cara saya bekerja"), t(`of employed people in Malaysia are ${selfPlural(q.sfGroup)}, like me`, `orang bekerja di Malaysia ialah ${selfPlural(q.sfGroup)}, seperti saya`)] };
-    outS[1]._viz = { kind: "keep", big: `${d >= 0 ? "+" : "\u2212"}${n(Math.abs(d), 1)} ${t("pts", "mata")}`, cap: t(`since ${first.year}, share of ${selfPlural(q.sfGroup)}`, `sejak ${first.year}, bahagian ${selfPlural(q.sfGroup)}`),
-      post: [t("Over the years", "Sepanjang tahun"), t(`change since ${first.year} in the share of employed people who are ${selfPlural(q.sfGroup)}`, `perubahan sejak ${first.year} dalam bahagian orang bekerja yang merupakan ${selfPlural(q.sfGroup)}`)] };
-    outS[0]._you = t(`You are one of about ${n(me0.persons_k, 0)} thousand, roughly 1 in ${oneIn(me0.share_pct)} employed people in Malaysia.`, `Anda salah seorang daripada kira-kira ${n(me0.persons_k, 0)} ribu orang, lebih kurang 1 daripada ${oneIn(me0.share_pct)} orang bekerja di Malaysia.`);
-    outS[1]._you = d === 0 ? t(`Your way of working is about as common now as in ${first.year}.`, `Bahagian orang yang bekerja seperti anda hampir tidak berubah sejak ${first.year}.`)
-      : t(`Your way of working has become ${d > 0 ? "more" : "less"} common: it was about ${n(first[q.sfGroup], 1)}% of employed people in ${first.year} and ${n(lastY[q.sfGroup], 1)}% in ${lastY.year}.`, `${d > 0 ? "Semakin ramai" : "Semakin kurang"} orang bekerja seperti anda: kira-kira ${n(first[q.sfGroup], 1)}% orang bekerja pada ${first.year} dan ${n(lastY[q.sfGroup], 1)}% pada ${lastY.year}.`);
+    const was = d === 0 ? t(`the same as in ${first.year}`, `sama seperti ${first.year}`) : t(`${d > 0 ? "up" : "down"} from ${n(first[q.sfGroup], 1)}% in ${first.year}`, `${d > 0 ? "naik" : "turun"} daripada ${n(first[q.sfGroup], 1)}% pada ${first.year}`);
+    outS[1]._viz = { kind: "keep", big: `${n(lastY[q.sfGroup], 1)}%`, cap: t(`of employed people worked this way in ${lastY.year}, ${was}`, `orang bekerja dengan cara ini pada ${lastY.year}, ${was}`),
+      post: [t("Over the years", "Sepanjang tahun"), t(`of employed people were ${selfPlural(q.sfGroup)} in ${lastY.year}, ${was}`, `orang bekerja ialah ${selfPlural(q.sfGroup)} pada ${lastY.year}, ${was}`)] };
+    outS[0]._you = t(`You are one of about ${heads(me0.persons_k)}, roughly ${inWords(me0.share_pct)} employed people in Malaysia.`, `Anda salah seorang daripada kira-kira ${heads(me0.persons_k)} orang, lebih kurang ${inWords(me0.share_pct)} orang bekerja di Malaysia.`);
+    outS[0]._also = t("DOSM has no figure for what they earn.", "DOSM tiada angka pendapatan mereka.");
+    // Below half a person in every hundred there is nothing to picture: say it has hardly moved.
+    const per = Math.round(Math.abs(d));
+    outS[1]._you = !per ? t(`Your way of working is about as common now as in ${first.year}.`, `Cara bekerja seperti anda hampir sama biasa seperti pada ${first.year}.`)
+      : t(`Your way of working is ${d > 0 ? "more" : "less"} common than in ${first.year}: about ${per} ${d > 0 ? "more" : "fewer"} in every ${n(100, 0)} employed people.`, `Cara bekerja seperti anda ${d > 0 ? "lebih" : "kurang"} biasa berbanding ${first.year}: kira-kira ${per} orang ${d > 0 ? "lebih" : "kurang"} dalam setiap ${n(100, 0)} orang bekerja.`);
     outS[2]._you = t("So this page cannot say whether you earn more or less than others who work like you. Your household income is the closest comparison it can make.", "Jadi halaman ini tidak dapat menyatakan sama ada anda berpendapatan lebih atau kurang daripada orang lain yang bekerja seperti anda. Pendapatan isi rumah ialah perbandingan paling dekat yang boleh dibuat.");
     return outS;
   }
@@ -1114,8 +1143,8 @@
     const dims = q.dims.filter((r) => r.dimension === "certificate"), mine = dims.find((r) => r.category === q.grCert), overall = LM.val("me.survey.median"), yr = LM.per("me.survey.median");
     const out = [];
     if (mine) out.push(card(t("Pay for your certificate", "Gaji mengikut sijil anda"),
-      t(`${lab(q.grCert)} holders (${n(mine.recipients_k, 0)} thousand employees): median pay ${rm(mine.median)}, which is ${meGap(mine.median, overall)} the median of all employees who are citizens (${rm(overall)}).`,
-        `Pemegang ${lab(q.grCert)} (${n(mine.recipients_k, 0)} ribu pekerja): gaji median ${rm(mine.median)}, iaitu ${meGap(mine.median, overall)} median semua pekerja warganegara (${rm(overall)}).`),
+      t(`${lab(q.grCert)} holders (${heads(mine.recipients_k)} employees): median pay ${rm(mine.median)}, which is ${meGap(mine.median, overall)} the median of all employees who are citizens (${rm(overall)}).`,
+        `Pemegang ${lab(q.grCert)} (${heads(mine.recipients_k)} pekerja): gaji median ${rm(mine.median)}, iaitu ${meGap(mine.median, overall)} median semua pekerja warganegara (${rm(overall)}).`),
       LM.bars(CERTS.filter((c) => dims.some((r) => r.category === c)).map((c) => ({ label: lab(c) + (c === q.grCert ? ` (${youTag})` : ""), value: dims.find((r) => r.category === c).median })), { fmt: (x) => n(x, 0), valueLabel: t("Median pay, RM", "Gaji median, RM"), title: t("Median monthly pay by certificate, RM", "Gaji bulanan median mengikut sijil, RM") }),
       t(`DOSM Salaries and Wages Survey, ${yr}, all employees with that certificate whatever their age or experience, so it mixes new and long-serving workers.`, `Survei Gaji dan Upah DOSM, ${yr}, semua pekerja dengan sijil itu tanpa mengira umur atau pengalaman, jadi ia mencampurkan pekerja baharu dan lama.`)));
     const early = q.fAge.filter((r) => ["below_20", "20-24", "25-29", "30-34"].includes(r.category));
@@ -1135,23 +1164,23 @@
           `DOSM menamakannya guna tenaga tidak penuh berkaitan kemahiran (Survei Tenaga Buruh, ${LM.dstr(all.date, "q")}). Separuh mahir merangkumi perkeranian, perkhidmatan dan jualan, pertanian mahir, pertukangan dan operator mesin; berkemahiran rendah merangkumi pekerjaan asas. Ia mengukur ketidakpadanan antara kelayakan dan pekerjaan, tetapi tidak menunjukkan sama ada pekerjaan itu batu loncatan.`)));
     }
     out.forEach((c) => {
-      if (mine && c._parts.title === t("Pay for your certificate", "Gaji mengikut sijil anda")) c._viz = { kind: "vs", a: { label: lab(q.grCert), value: mine.median }, b: { label: t("All employees", "Semua pekerja"), value: overall }, fmt: rm, tone: mine.median >= overall ? "up" : "down", big: rm(mine.median), cap: t(`median pay, ${meGap(mine.median, overall)} all employees`, `gaji median, ${meGap(mine.median, overall)} semua pekerja`),
-        post: [t(`Pay with a ${lab(q.grCert)}`, `Gaji dengan ${lab(q.grCert)}`), t(`is the median monthly pay, against ${rm(overall)} for all employees`, `ialah gaji bulanan median, berbanding ${rm(overall)} bagi semua pekerja`)] };
-      if (c._parts.title === t("Working below the qualification", "Bekerja di bawah kelayakan")) { const s2 = LM.rows("an_underemployment_age_latest").filter((r) => r.metric === "sru"), a2 = s2.find((r) => r.age === "overall"), m2 = s2.find((r) => r.age === q.grAge); c._viz = { kind: "keep", big: `${n((m2 || a2).rate, 0)}%`, cap: t("of tertiary-educated workers are in semi- or low-skilled jobs", "pekerja berpendidikan tinggi dalam pekerjaan separuh mahir atau berkemahiran rendah"),
+      if (mine && c._parts.title === t("Pay for your certificate", "Gaji mengikut sijil anda")) c._viz = { kind: "vs", a: { label: lab(q.grCert), value: mine.median }, b: { label: t("All employees", "Semua pekerja"), value: overall }, fmt: rm, tone: mine.median >= overall ? "up" : "down", big: rm(mine.median), cap: t(`middle pay (median) at all ages, not starting pay; ${meGap(mine.median, overall)} all employees`, `gaji orang di tengah (median) bagi semua umur, bukan gaji permulaan; ${meGap(mine.median, overall)} semua pekerja`),
+        post: [t(`Pay with: ${lab(q.grCert)}`, `Gaji dengan ${lab(q.grCert)}`), t(`is the median monthly pay at all ages (not starting pay), against ${rm(overall)} for all employees`, `ialah gaji bulanan median semua umur (bukan gaji permulaan), berbanding ${rm(overall)} bagi semua pekerja`)] };
+      if (c._parts.title === t("Working below the qualification", "Bekerja di bawah kelayakan")) { const s2 = LM.rows("an_underemployment_age_latest").filter((r) => r.metric === "sru"), a2 = s2.find((r) => r.age === "overall"), m2 = s2.find((r) => r.age === q.grAge); c._viz = { kind: "keep", big: `${n((m2 || a2).rate, 0)}%`, cap: t(`of diploma and degree holders ${m2 ? `aged ${m2.age}` : "of all ages"} work in semi- or low-skilled jobs`, `pemegang diploma dan ijazah ${m2 ? `berumur ${m2.age}` : "semua umur"} bekerja dalam pekerjaan separuh mahir atau berkemahiran rendah`),
         post: [t("Working below the qualification", "Bekerja di bawah kelayakan"), t(`of diploma and degree holders${m2 ? ` aged ${m2.age}` : ""} work in semi- or low-skilled jobs`, `pemegang diploma dan ijazah${m2 ? ` berumur ${m2.age}` : ""} bekerja dalam pekerjaan separuh mahir atau berkemahiran rendah`)] }; }
     });
     const by = (id) => dims.find((r) => r.category === id), up = CERTS.slice(CERTS.indexOf(q.grCert) + 1).map(by).find((r) => r && mine && r.median > mine.median);
     const young = { "15-24": ["20-24", "30-34"], "25-34": ["25-29", "30-34"] }[q.grAge], age0 = early.find((r) => r.category === (young || ["20-24"])[0]), age1 = early.find((r) => r.category === (young || [0, "30-34"])[1]);
     out.forEach((c) => {
-      if (mine && c._parts.title === t("Pay for your certificate", "Gaji mengikut sijil anda")) c._you = t(`With a ${lab(q.grCert)}, the middle worker earns ${rm(mine.median)} a month, about ${rm(mine.median * 12)} a year. `, `Dengan ${lab(q.grCert)}, gaji pekerja di tengah-tengah ialah ${rm(mine.median)} sebulan, kira-kira ${rm(mine.median * 12)} setahun. `)
-        + (up ? t(`For ${lab(up.category)} holders the median is ${rm(up.median - mine.median)} a month higher.`, `Bagi pemegang ${lab(up.category)}, median ${rm(up.median - mine.median)} sebulan lebih tinggi.`) : t("No certificate in these tables has a higher median.", "Tiada sijil dalam jadual ini mempunyai median lebih tinggi."));
+      if (mine && c._parts.title === t("Pay for your certificate", "Gaji mengikut sijil anda")) c._you = t(`Counting workers of every age whose highest certificate is ${lab(q.grCert)}, the middle one earns ${rm(mine.median)} a month. It is not starting pay. `, `Bagi pekerja semua umur dengan sijil tertinggi ${lab(q.grCert)}, gaji orang di tengah ialah ${rm(mine.median)} sebulan. Ini bukan gaji permulaan. `)
+        + (up ? t(`For ${lab(up.category)} holders it is ${rm(up.median - mine.median)} a month higher.`, `Bagi pemegang ${lab(up.category)}, ${rm(up.median - mine.median)} sebulan lebih tinggi.`) : t("It is the highest of the certificates DOSM lists here.", "Ia yang tertinggi antara sijil yang disenaraikan DOSM di sini."));
       if (c._parts.title === t("Early in a career", "Pada awal kerjaya") && age0 && age1) c._you = (young ? t("Around your age: ", "Sekitar umur anda: ") : t("If you were starting out: ", "Jika baru bermula: "))
-        + t(`the median is ${rm(age0.median)} at ${lab(age0.category)} and ${rm(age1.median)} at ${lab(age1.category)}, ${rm(age1.median - age0.median)} more a month.`, `median ${rm(age0.median)} pada umur ${lab(age0.category)} dan ${rm(age1.median)} pada ${lab(age1.category)}, ${rm(age1.median - age0.median)} lebih sebulan.`);
+        + t(`the middle worker earns ${rm(age0.median)} at ${lab(age0.category)} and ${rm(age1.median)} at ${lab(age1.category)}, ${rm(age1.median - age0.median)} more a month.`, `gaji orang di tengah ${rm(age0.median)} pada umur ${lab(age0.category)} dan ${rm(age1.median)} pada ${lab(age1.category)}, ${rm(age1.median - age0.median)} lebih sebulan.`);
       if (c._parts.title === t("Working below the qualification", "Bekerja di bawah kelayakan")) {
         const r1 = byAge.find((r) => r.age === q.grAge) || all;
         c._you = ["diploma", "degree"].includes(q.grCert)
-          ? t(`For people like you${r1 === all ? "" : ` aged ${r1.age}`}, that is about 1 in ${oneIn(r1.rate)}. If your job does not use your ${lab(q.grCert)}, you are far from the only one.`, `Bagi orang seperti anda${r1 === all ? "" : ` berumur ${r1.age}`}, itu kira-kira 1 daripada ${oneIn(r1.rate)}. Jika kerja anda tidak menggunakan ${lab(q.grCert)} anda, anda tidak keseorangan.`)
-          : t(`This counts diploma and degree holders only. Worth knowing if you plan to study further: about 1 in ${oneIn(r1.rate)} of them works below that level.`, `Ukuran ini mengira pemegang diploma dan ijazah sahaja. Berguna jika anda bercadang sambung belajar: kira-kira 1 daripada ${oneIn(r1.rate)} daripada mereka bekerja di bawah tahap itu.`);
+          ? t(`For people like you${r1 === all ? "" : ` aged ${r1.age}`}, that is about ${inWords(r1.rate)}. If your job does not use your ${lab(q.grCert)}, you are far from the only one.`, `Bagi orang seperti anda${r1 === all ? "" : ` berumur ${r1.age}`}, itu kira-kira ${inWords(r1.rate)}. Jika kerja anda tidak menggunakan ${lab(q.grCert)} anda, anda tidak keseorangan.`)
+          : t(`This counts diploma and degree holders only. Worth knowing if you plan to study further: about ${inWords(r1.rate)} of them work below that level.`, `Ukuran ini mengira pemegang diploma dan ijazah sahaja. Berguna jika anda bercadang sambung belajar: kira-kira ${inWords(r1.rate)} pemegangnya bekerja di bawah tahap itu.`);
       }
     });
     return out.concat(meUnempCards(q.grState, "", q.grAge, q));
@@ -1241,7 +1270,7 @@
     const later = () => { clearTimeout(timer); timer = setTimeout(refresh, 250); };
     const field = (id, label, why, control) => h("div", { class: "field" }, h("label", { for: id }, label), control, why ? h("p", { class: "note hint" }, why) : "");
     const sel = (id, value, opts, set, placeholder) => h("select", { id, onchange: (e) => { set(e.target.value); refresh(); } },
-      h("option", { value: "" }, placeholder || t("Not specified", "Tidak dinyatakan")), opts.map(([val, text]) => h("option", { value: val, selected: val === value ? true : null }, text)));
+      h("option", { value: "" }, placeholder || t("Choose", "Pilih")), opts.map(([val, text]) => h("option", { value: val, selected: val === value ? true : null }, text)));
     const money = (id, key) => h("input", { id, type: "text", inputmode: "numeric", autocomplete: "off", value: me[key], enterkeyhint: "done", oninput: (e) => { me[key] = e.target.value; later(); }, onkeydown: (e) => { if (e.key === "Enter") e.target.blur(); } });
     // Age and state stay in view because they add the most and few people open a closed section; the rest waits behind a button.
     const more = (open, label, ...kids) => h("details", { class: "me-add", open: open ? true : null }, h("summary", {}, label), ...kids);
@@ -1249,7 +1278,7 @@
     // A district list that follows the chosen state.
     const distPicker = (id, getState, getDist, setDist) => {
       const el = h("select", { id, onchange: (e) => { setDist(e.target.value); refresh(); } });
-      const fill = () => el.replaceChildren(h("option", { value: "" }, t("Not specified", "Tidak dinyatakan")),
+      const fill = () => el.replaceChildren(h("option", { value: "" }, t("Choose", "Pilih")),
         ...hhD.filter((r) => r.state === getState()).map((r) => h("option", { value: r.district, selected: r.district === getDist() ? true : null }, r.district)));
       fill();
       return { el, fill };
@@ -1258,14 +1287,14 @@
     const skDist = distPicker("me-sk-district", () => me.skState, () => me.skDistrict, (val) => { me.skDistrict = val; });
     const stateOpts = hhS.map((r) => [r.state, r.state]), ageOpts = AGE4.map((a) => [a, a]);
     const payFields = h("div", {},
-      field("me-pay", t("Monthly gross pay, before tax (RM)", "Gaji kasar bulanan, sebelum cukai (RM)"), "", money("me-pay", "pay")),
+      field("me-pay", t("Monthly gross pay, before tax (RM)", "Gaji kasar bulanan, sebelum cukai (RM)"), t("Compared with Malaysian citizens in formal-sector jobs, meaning jobs with EPF or SOCSO contributions.", "Dibandingkan dengan warganegara dalam sektor formal, iaitu pekerjaan dengan caruman KWSP atau PERKESO."), money("me-pay", "pay")),
       duo(field("me-age", t("Age group", "Kumpulan umur"), "", sel("me-age", me.age, fAge.map((r) => [r.category, lab(r.category)]), (val) => { me.age = val; })),
         field("me-state", t("State", "Negeri"), "", sel("me-state", me.state, stW.map((r) => [r.state, r.state]), (val) => { me.state = val; }))),
       h("p", { class: "note hint" }, t("Both optional. For state, choose where your employer is registered, not where you live.", "Kedua-duanya pilihan. Bagi negeri, pilih tempat majikan anda berdaftar, bukan tempat tinggal.")),
       more(me.cert || me.industry || me.sector || me.thenPay, t("Add education, industry or old pay", "Tambah pendidikan, industri atau gaji lama"),
         field("me-cert", t("Highest certificate", "Sijil tertinggi"), t("There is no separate figure for a Master's or PhD.", "Tiada angka berasingan untuk Sarjana atau PhD."), sel("me-cert", me.cert, certs.map((c) => [c, lab(c)]), (val) => { me.cert = val; })),
-        field("me-industry", t("Industry", "Industri"), "", sel("me-industry", me.industry, inds.map((c) => [c, lab(c)]), (val) => { me.industry = val; })),
-        field("me-sector", t("Sector", "Sektor"), t("Needs an age group too: compares people of your age in the same sector.", "Isi kumpulan umur juga untuk dibandingkan dengan orang seumur anda dalam sektor yang sama."), sel("me-sector", me.sector, [...new Set(LM.rows("an_formal_sector_age").map((r) => r.sector))].map((s) => [s, sectorName(s)]), (val) => { me.sector = val; })),
+        field("me-industry", t("Industry", "Industri"), t("What your employer does, from a detailed list. Compared with workers of all ages.", "Jenis perniagaan majikan anda, daripada senarai terperinci. Dibandingkan dengan pekerja semua umur."), sel("me-industry", me.industry, inds.map((c) => [c, lab(c)]), (val) => { me.industry = val; })),
+        field("me-sector", t("Broad sector, with your age", "Sektor luas, mengikut umur anda"), t("Only five large groups, but it compares you with people your own age. Fill in the age group too.", "Hanya lima kumpulan besar, tetapi anda dibandingkan dengan orang seumur anda. Isi kumpulan umur juga."), sel("me-sector", me.sector, [...new Set(LM.rows("an_formal_sector_age").map((r) => r.sector))].map((s) => [s, sectorName(s)]), (val) => { me.sector = val; })),
         duo(field("me-then-pay", t("Old monthly pay (RM)", "Gaji bulanan lama (RM)"), "", money("me-then-pay", "thenPay")),
           field("me-then-year", t("In which year?", "Pada tahun berapa?"), "", sel("me-then-year", me.thenYear, LM.rows("an_me_price_index").map((r) => [String(r.year), String(r.year)]).reverse(), (val) => { me.thenYear = val; }, t("Choose", "Pilih")))),
         h("p", { class: "note hint" }, t("Old pay shows whether your pay kept up with prices, and with food prices.", "Gaji lama menunjukkan sama ada gaji anda seiring dengan kenaikan harga, termasuk harga makanan."))));
@@ -1275,7 +1304,7 @@
         field("me-hh-state", t("State", "Negeri"), "", sel("me-hh-state", me.hhState, stateOpts, (val) => { me.hhState = val; me.hhDistrict = ""; hhDist.fill(); })),
         field("me-hh-district", t("District", "Daerah"), "", hhDist.el)), h("p", { class: "note hint" }, t("Both optional. Choose a state first to see its districts.", "Kedua-duanya pilihan. Pilih negeri dahulu, kemudian daerah.")));
     const seekFields = h("div", {},
-      field("me-sk-time", t("How long have you been looking for work?", "Sudah berapa lama anda mencari kerja?"), t("DOSM publishes how long people have been looking.", "DOSM menerbitkan tempoh orang mencari kerja."),
+      field("me-sk-time", t("How long have you been looking for work?", "Sudah berapa lama anda mencari kerja?"), t("These are DOSM's own groups, and their edges touch. If you are right on an edge, such as 6 months, either one is fine.", "Ini kumpulan DOSM sendiri dan hujungnya bertemu. Jika tempoh anda tepat di hujung, contohnya 6 bulan, pilih mana-mana satu."),
         sel("me-sk-time", me.skTime, SEEK.map((b) => [b, seekLabel(b)]), (val) => { me.skTime = val; }, t("Choose", "Pilih"))),
       field("me-sk-age", t("Age group (optional)", "Kumpulan umur (pilihan)"), t("DOSM gives an unemployment rate by age only for young people.", "DOSM memberikan kadar pengangguran mengikut umur bagi belia sahaja."), sel("me-sk-age", me.skAge, ageOpts, (val) => { me.skAge = val; })),
       duo(field("me-sk-state", t("State", "Negeri"), "", sel("me-sk-state", me.skState, stateOpts, (val) => { me.skState = val; me.skDistrict = ""; skDist.fill(); })),
@@ -1286,7 +1315,7 @@
       duo(field("me-gr-age", t("Age group", "Kumpulan umur"), "", sel("me-gr-age", me.grAge, ageOpts, (val) => { me.grAge = val; })),
         field("me-gr-state", t("State", "Negeri"), "", sel("me-gr-state", me.grState, stateOpts, (val) => { me.grState = val; }))), h("p", { class: "note hint" }, t("Both optional.", "Kedua-duanya pilihan.")));
     const selfFields = h("div", {},
-      field("me-sf-group", t("How do you work?", "Bagaimana anda bekerja?"), t("DOSM publishes employment status for all employed people.", "DOSM menerbitkan status pekerjaan bagi semua orang bekerja."),
+      field("me-sf-group", t("How do you work?", "Bagaimana anda bekerja?"), t("You will see how many people work this way. DOSM has no figures for what they earn.", "Anda akan melihat berapa ramai yang bekerja begini. DOSM tiada angka pendapatan mereka."),
         sel("me-sf-group", me.sfGroup, SELF.map((g) => [g, selfLabel(g)]), (val) => { me.sfGroup = val; }, t("Choose", "Pilih"))));
     const groups = { pay: payFields, house: hhFields, seek: seekFields, grad: gradFields, self: selfFields };
     const showMode = () => Object.entries(groups).forEach(([k, el]) => { el.hidden = k !== me.mode; });
@@ -1298,7 +1327,7 @@
       payFields, hhFields, seekFields, gradFields, selfFields, go, h("p", { class: "note hint" }, t("Nothing you type is sent, saved or put in the address bar.", "Apa yang anda taip tidak dihantar, disimpan atau diletakkan dalam bar alamat.")));
     refresh();
     return page(t("Where do I stand?", "Di mana kedudukan saya?"),
-      t("Type your pay or your household income, or say whether you are looking for work, studying or working for yourself, and see where you fall among Malaysians, using official DOSM figures. It is a comparison with groups, not advice.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sama ada anda mencari kerja, belajar atau bekerja sendiri, dan lihat kedudukan anda dalam kalangan rakyat Malaysia, menggunakan angka rasmi DOSM. Ini perbandingan dengan kumpulan, bukan nasihat."),
+      t("Type your pay or your household income, or say whether you are looking for work, studying or working for yourself, and see how you compare with others, using official DOSM figures. Each result says which group you are compared with. It is a comparison with groups, not advice.", "Taip gaji atau pendapatan isi rumah anda, atau nyatakan sama ada anda mencari kerja, belajar atau bekerja sendiri, dan lihat kedudukan anda berbanding orang lain, menggunakan angka rasmi DOSM. Setiap keputusan menyatakan kumpulan yang dibandingkan. Ini perbandingan dengan kumpulan, bukan nasihat."),
       h("div", { class: "me" }, form, out));
   }
 
