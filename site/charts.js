@@ -92,7 +92,7 @@
     return wrap;
   };
 
-  /** Two numbers per point. pts: [{x, y, label}] ; opts {xLabel, yLabel, fmtX, fmtY, labelN, trend, title, height} */
+  /** Two numbers per point. pts: [{x, y, label}] ; opts {xLabel, yLabel, fmtX, fmtY, labelN, trend, title, height, read(p) for the hover line} */
   LM.scatter = function (pts, opts = {}) {
     const { wrap, holder } = mk(), fx = opts.fmtX || ((v) => n(v, 1)), fy = opts.fmtY || ((v) => n(v, 1));
     const readout = h("div", { class: "readout", "aria-hidden": "true" });
@@ -105,7 +105,8 @@
     const draw = () => {
       const W = Math.max(240, holder.clientWidth || 320), H = opts.height || (W < 480 ? 260 : 320);
       const xt = LM.niceTicks(Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x)), W < 480 ? 4 : 6), yt = LM.niceTicks(Math.min(...pts.map((p) => p.y)), Math.max(...pts.map((p) => p.y)), 5);
-      const m = { l: Math.max(46, Math.max(...yt.map((k) => fy(k).length)) * 8 + 14), r: 30, t: 24, b: 44 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+      const xl = opts.xLabel || "", at = xl.lastIndexOf(", "), two = at > 0 && xl.length * 7 > W - 40; // a long axis name goes on two lines: the measure, then its unit
+      const m = { l: Math.max(46, Math.max(...yt.map((k) => fy(k).length)) * 8 + 14), r: 30, t: 24, b: two ? 60 : 44 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
       const x0 = xt[0], x1 = xt[xt.length - 1], y0 = yt[0], y1 = yt[yt.length - 1];
       const X = (v) => m.l + ((v - x0) / (x1 - x0 || 1)) * pw, Y = (v) => m.t + ph - ((v - y0) / (y1 - y0 || 1)) * ph;
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": lbl(opts.title) });
@@ -113,7 +114,8 @@
       const stepX = Math.max(1, Math.ceil((Math.max(...xt.map((k) => fx(k).length)) * 7 + 14) / (pw / (xt.length - 1 || 1))));
       xt.forEach((k, i) => { if (i % stepX === 0) svg.append(sv("line", { class: "axis", x1: X(k), x2: X(k), y1: m.t + ph, y2: m.t + ph + 4 }), sv("text", { x: X(k), y: m.t + ph + 18, "text-anchor": "middle" }, fx(k))); });
       svg.append(sv("line", { class: "axis", x1: m.l, x2: W - m.r, y1: m.t + ph, y2: m.t + ph }));
-      svg.append(sv("text", { class: "ax-t", x: m.l, y: 12 }, opts.yLabel || ""), sv("text", { class: "ax-t", x: W - m.r, y: H - 4, "text-anchor": "end" }, opts.xLabel || ""));
+      svg.append(sv("text", { class: "ax-t", x: m.l, y: 12 }, opts.yLabel || ""));
+      (two ? [xl.slice(0, at), xl.slice(at + 2)] : [xl]).forEach((line, i, all) => svg.append(sv("text", { class: "ax-t", x: W - m.r, y: H - 4 - 16 * (all.length - 1 - i), "text-anchor": "end" }, line)));
       if (opts.trend && pts.length > 2) {
         const b = pts.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0) / (pts.reduce((s, p) => s + (p.x - mx) ** 2, 0) || 1), a = my - b * mx;
         const xa = Math.min(...pts.map((p) => p.x)), xb = Math.max(...pts.map((p) => p.x)), ya = a + b * xa, yb = a + b * xb;
@@ -123,15 +125,20 @@
       const placed = [];
       order.slice(0, opts.labelN ?? 4).forEach((p) => {
         if (!p.label) return;
-        const w = p.label.length * 6.6, cx = X(p.x), cy = Y(p.y), right = cx + 9 + w <= W - 2, lx = right ? cx + 9 : cx - 9 - w, box = [lx, cy - 12, lx + w, cy + 4];
-        if (lx < 0 || cy - 12 < 0 || placed.some((q) => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])) return;
-        placed.push(box);
-        svg.append(sv("text", { class: "dlab", x: right ? cx + 9 : cx - 9, y: cy + 4, "text-anchor": right ? "start" : "end" }, p.label));
+        // Beside the point, else above or below it; never over another name or another point. A name with no free place is left to the hover line and the table.
+        const w = p.label.length * 6.6, cx = X(p.x), cy = Y(p.y), meets = (b, q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1];
+        const spot = [[cx + 9, cy + 4, "start", cx + 9], [cx - 9, cy + 4, "end", cx - 9 - w], [cx, cy - 10, "middle", cx - w / 2], [cx, cy + 19, "middle", cx - w / 2]]
+          .map(([x, y, anchor, left]) => ({ x, y, anchor, box: [left, y - 11, left + w, y + 3] }))
+          .find(({ box }) => box[0] >= m.l && box[2] <= W - 2 && box[1] >= 14 && box[3] <= m.t + ph && !placed.some((q) => meets(box, q))
+            && !(pts.length <= 40 && pts.some((q) => q !== p && meets(box, [X(q.x) - 5, Y(q.y) - 5, X(q.x) + 5, Y(q.y) + 5]))));
+        if (!spot) return;
+        placed.push(spot.box);
+        svg.append(sv("text", { class: "dlab", x: spot.x, y: spot.y, "text-anchor": spot.anchor }, p.label));
       });
       const show = (cx, cy) => {
         const r = svg.getBoundingClientRect(), px = ((cx - r.left) / r.width) * W, py = ((cy - r.top) / r.height) * H;
         let best = null, d = 22; pts.forEach((p) => { const e = Math.hypot(X(p.x) - px, Y(p.y) - py); if (e < d) { d = e; best = p; } });
-        if (best) readout.textContent = `${best.label ? best.label + ": " : ""}${fx(best.x)}${opts.unitX || ""} · ${fy(best.y)}${opts.unitY || ""}`;
+        if (best) readout.textContent = opts.read ? opts.read(best) : `${best.label ? best.label + ": " : ""}${fx(best.x)}${opts.unitX || ""} · ${fy(best.y)}${opts.unitY || ""}`;
       };
       svg.addEventListener("pointermove", (e) => show(e.clientX, e.clientY)); svg.addEventListener("pointerdown", (e) => show(e.clientX, e.clientY));
       holder.replaceChildren(svg);

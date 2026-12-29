@@ -96,7 +96,14 @@
       a.setAttribute("aria-current", "true");
       row.scrollLeft = a.offsetLeft - row.offsetLeft - (row.clientWidth - a.offsetWidth) / 2; // moves the row only, never the page
     });
-    watch = new IntersectionObserver((seen) => { const hit = seen.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (hit) mark(hit.target); }, { rootMargin: "-20% 0px -65% 0px" });
+    // Keep the full set of cards in the reading band, not only the ones that just moved: when a card leaves, the one still there must take over.
+    const inBand = new Set();
+    watch = new IntersectionObserver((seen) => {
+      seen.forEach((e) => { if (e.isIntersecting) inBand.add(e.target); else inBand.delete(e.target); });
+      const tops = new Map([...inBand].map((c) => [c, c.getBoundingClientRect().top])), low = Math.max(...tops.values()), row = 8; // cards this close in height sit side by side
+      const hit = cards.find((c) => tops.has(c) && low - tops.get(c) <= row);
+      if (hit) mark(hit);
+    }, { rootMargin: "-20% 0px -65% 0px" });
     cards.forEach((c) => watch.observe(c));
   }
   function readNext(main, route) {
