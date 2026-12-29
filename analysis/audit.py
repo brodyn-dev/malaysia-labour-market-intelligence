@@ -455,7 +455,8 @@ function menuChecks(doc, win, tag) {
   if (btn.getAttribute("aria-expanded") !== "true") add("tapping the menu label does not leave the menu open", tag);
   if (btn.getAttribute("aria-expanded") !== "true") btn.click();
   var bg = function (el) { return win.getComputedStyle(el).backgroundColor; };
-  if (here && on && (bg(here) !== bg(on) || bg(here) === bg(doc.querySelector(".top")))) add("current page is not marked by a solid band", tag);
+  var tabOn = doc.querySelector("#tabs a[aria-current=page]") || btn;
+  if (bg(top) !== bg(tabOn) || bg(top) === bg(doc.body)) add("page bar and current tab are not one solid colour", tag);
   doc.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   if (btn.getAttribute("aria-expanded") !== "false") add("Escape does not close the menu", tag);
   if (doc.activeElement !== btn) add("focus not returned to the menu button after Escape", tag);
