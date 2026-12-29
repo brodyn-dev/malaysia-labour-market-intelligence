@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-29)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **57** (16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **58** (14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 105 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,15 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-29: 14 pembetulan di Tentang, Kualiti data dan Untuk penyelidik (v58)
+
+- Tentang: "Siapa di belakangnya" kini kad pertama; tarikh data disenaraikan ikut kekerapan terbitan (dahulu tersalah kata semua gaji tahunan); jadual tanpa lesen disahkan dinamakan; dinyatakan jujur bahawa laporan hanya melalui GitHub.
+- Kualiti data: kad "Bolehkah angka ini dipercayai?" dan maksud amaran ikut kumpulan (`WARN_GROUPS` dalam `views.js`; amaran baharu tanpa kumpulan jatuh ke "Lain-lain"). Jadual semakan dua lajur, bermula dengan amaran, ada ayat bila tiada yang gagal. Tarikh tahunan dan suku tahun ditulis betul.
+- Untuk penyelidik: 15 istilah, maksud nama lajur, satu baris penerangan bagi 188 jadual (`site/tables.js`, dimuat bila perlu). Audit baharu "table descriptions" gagal jika jadual tiada penerangan.
+- Kod "(Semakan A16)" jadi pautan yang membuka semakan itu.
+- Katalog OpenDOSM dibuka semula: 86 daripada 87 jadual DOSM menyatakan CC BY 4.0. Lapan jadual (7 `cpi_2d*` dan `mei`) ADA halaman dengan nama lain (`CATALOGUE_AS`); teks lama kata tiada.
+- Audit penuh bersih. Teks teknikal semakan kekal English.
 
 ### 2026-12-29: 16 pembetulan di "Di mana kedudukan saya?" (v57)
 

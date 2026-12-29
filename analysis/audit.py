@@ -19,6 +19,7 @@ It is a smoke test, not a replacement for looking at the pages or for a real pho
 """
 from __future__ import annotations
 
+import csv
 import hashlib
 import http.server
 import json
@@ -767,6 +768,13 @@ def run_print(quick: bool) -> None:
     area("print to PDF", bad[:6] + ([f"... {len(bad) - 6} more"] if len(bad) > 6 else []), note=f"{n} PDFs, A4")
 
 
+def check_table_notes() -> None:
+    """Every table offered for download needs one plain line in tables.js, and every line needs a table."""
+    noted = set(re.findall(r'^    (\w+): \["', read(SITE / "tables.js"), re.M))
+    have = {p.stem for p in (ROOT / "data" / "derived").glob("*.csv")} | {r["name"] for r in csv.DictReader((ROOT / "data" / "sources.csv").open(encoding="utf-8"))}
+    area("table descriptions", [f"no description in tables.js: {x}" for x in sorted(have - noted)] + [f"tables.js describes a table that does not exist: {x}" for x in sorted(noted - have)], note=f"{len(have)} tables")
+
+
 def check_pages() -> None:
     """The per-page HTML files, sitemap and robots.txt must be what make_pages.py writes from today's index.html."""
     import importlib.util  # by path: CI runs "python -I", which leaves this folder off the import path
@@ -793,7 +801,7 @@ def check_pages() -> None:
 
 def main() -> int:
     static_only, quick = "--static" in sys.argv, "--quick" in sys.argv
-    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_series_colours, check_pages, check_i18n, check_privacy, check_deploy_config):
+    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_series_colours, check_table_notes, check_pages, check_i18n, check_privacy, check_deploy_config):
         try:
             fn()
         except Exception as e:  # a broken check must not hide as a pass

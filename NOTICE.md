@@ -12,7 +12,7 @@ Each OpenDOSM data catalogue page states: "This data is made open under the Crea
 International License (CC BY 4.0)" (licence text: <https://creativecommons.org/licenses/by/4.0/>). Source: Department of
 Statistics Malaysia.
 
-What was checked: the catalogue page of **79 of the 80** source tables was opened and each states CC BY 4.0
+What was checked: the catalogue page of **86 of the 87** DOSM source tables was opened (last on 2026-12-29) and each states CC BY 4.0
 (`cpi_*` tables are listed there as `cpi_headline`, `cpi_core`, `cpi_state` and so on; `mei` as `economic_indicators`).
 **One table, `productivity_annual_p14`, has no catalogue page that this project could find**, so its licence is
 unconfirmed; it is published in the same `labour` folder as the others. Not checked: DOSM's website terms of use and any

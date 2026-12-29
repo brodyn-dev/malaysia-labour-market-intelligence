@@ -10,7 +10,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 ## 2. Peta fail
 
 - `analysis/`: `build_data.py` (pipeline), `analyses.py` (jadual terbitan + semakan), `audit.py`, `make_pages.py`, `serve.py`.
-- `site/`: `app.js`, `views.js`, `charts.js`, `explore.js` (filter + ayat penerangan setiap carta), `use.js` (nombor kad, butang), `flow.js` (soalan di Ringkasan, "On this page", "Where to go next"), `palette.js`, `style.css`, `sw.js`, `index.html`; halaman `*.html` lain dan `data*.js` dijana.
+- `site/`: `app.js`, `views.js`, `charts.js`, `explore.js` (filter + ayat penerangan setiap carta), `use.js` (nombor kad, butang), `flow.js` (soalan di Ringkasan, "On this page", "Where to go next"), `tables.js` (satu baris penerangan setiap jadual, EN dan BM; jadual baharu mesti ditambah), `palette.js`, `style.css`, `sw.js`, `index.html`; halaman `*.html` lain dan `data*.js` dijana.
 - `data/`: output dijana. `docs/`: nota dan arkib.
 
 ## 3. Arahan lazim

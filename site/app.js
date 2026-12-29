@@ -113,14 +113,16 @@
   };
   LM.rows = (name) => LM.table(name).objs;
   // Source tables that no chart uses are fetched once, when the download list is opened. Resolves to true when they are ready.
-  let extra = null;
-  LM.loadMore = () => (extra = extra || new Promise((done) => {
+  const loading = {};
+  const loadOnce = (file, ready) => (loading[file] = loading[file] || new Promise((done) => {
     const s = document.createElement("script"), core = document.querySelector('script[src*="data.js"]');
-    s.src = BASE + "data_more.js?" + (core.getAttribute("src").split("?")[1] || ""); // the page address may have changed since loading
-    s.onload = () => done(Boolean(window.DATA_MORE));
-    s.onerror = () => { s.remove(); extra = null; done(false); };
+    s.src = BASE + file + "?" + (core.getAttribute("src").split("?")[1] || ""); // the page address may have changed since loading
+    s.onload = () => done(Boolean(ready()));
+    s.onerror = () => { s.remove(); delete loading[file]; done(false); };
     document.head.append(s);
   }));
+  LM.loadMore = () => loadOnce("data_more.js", () => window.DATA_MORE);
+  LM.loadTables = () => loadOnce("tables.js", () => LM.TABLES); // one plain line about each table
   LM.ins = null;
   LM.raw = (key) => {
     if (!LM.ins) LM.ins = new Map(LM.rows("insights").map((r) => [r.key, r]));

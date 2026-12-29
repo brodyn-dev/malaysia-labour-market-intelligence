@@ -121,7 +121,7 @@
     W06: () => { const rows = LM.rows("an_poverty_national"), y = Number(LM.per("poverty.absolute.2019")), b = rows.find((x) => Number(x.year) === y), a = rows.filter((x) => Number(x.year) < y && x.absolute != null).at(-1); return [[`Do not compare poverty before and after ${y}.`, `Jangan bandingkan kemiskinan sebelum dan selepas ${y}.`],
       [`The rate jumps from ${n(a.absolute, 1)}% in ${a.year} to ${n(b.absolute, 1)}% in ${b.year} because DOSM raised the poverty line, not because more people became poor. On the new line DOSM puts ${LM.per("poverty.absolute.2016_new_line")} at ${v("poverty.absolute.2016_new_line")}%, so poverty actually fell. The open file still has the old figure.`, `Kadar melonjak daripada ${n(a.absolute, 1)}% pada ${a.year} kepada ${n(b.absolute, 1)}% pada ${b.year} kerana DOSM menaikkan garis kemiskinan, bukan kerana lebih ramai orang jatuh miskin. Dengan garis baharu, DOSM menganggarkan kadar ${LM.per("poverty.absolute.2016_new_line")} pada ${v("poverty.absolute.2016_new_line")}%, jadi kemiskinan sebenarnya turun. Fail terbuka masih menyimpan angka lama.`]]; },
   };
-  const cav = (id) => { const c = CAUTIONS[id] && CAUTIONS[id](); return c ? h("p", { class: "cav" }, h("strong", {}, t(...c[0]) + " "), t(...c[1]) + " " + t(`(Check ${id})`, `(Semakan ${id})`)) : ""; };
+  const cav = (id) => { const c = CAUTIONS[id] && CAUTIONS[id](); return c ? h("p", { class: "cav" }, h("strong", {}, t(...c[0]) + " "), t(...c[1]) + " ", h("a", { href: "#/quality", onclick: () => { LM.checkWanted = id; } }, t(`Details of check ${id}`, `Butiran semakan ${id}`))) : ""; };
   const sgn = (x, d = 1) => (x > 0 ? "+" : "") + n(x, d);
   const pp = (key) => sgn(LM.val(key), 1);
 
@@ -1331,6 +1331,17 @@
       h("div", { class: "me" }, form, out));
   }
 
+  // ------------------------------------------------------------------ tables and licences (reference pages)
+  const unconfirmed = () => t("Unconfirmed: the table productivity_annual_p14 (output per worker in the priority sectors) comes from the same DOSM folder, but no page stating its licence was found.", "Belum disahkan: jadual productivity_annual_p14 (produktiviti sektor keutamaan) datang daripada folder DOSM yang sama, tetapi tiada halaman yang menyatakan lesennya ditemui.");
+  const tableName = (name) => { const about = (LM.TABLES || {})[name]; return h("span", {}, h("code", {}, name), about ? h("small", {}, " " + t(about[0], about[1])) : ""); };
+  // Draws once the one-line descriptions have arrived. They are a separate small file, so other pages do not carry them.
+  function withTables(draw) {
+    const box = h("div", {}, h("p", { class: "note", role: "status" }, t("Loading the list…", "Memuatkan senarai…")));
+    const get = async () => { box.replaceChildren(...(await LM.loadTables() ? [draw()] : [h("p", { role: "status" }, t("The list could not be loaded. ", "Senarai tidak dapat dimuatkan. "), h("button", { type: "button", class: "linkish", onclick: get }, t("Try again", "Cuba lagi")))])); };
+    get();
+    return box;
+  }
+
   // ------------------------------------------------------------------ prices
   // What pushed food prices up: the split uses weights estimated from DOSM's own indices (check A44), so every card that shows it says so.
   function foodPrices() {
@@ -1805,15 +1816,18 @@
   function about() {
     const checks = window.CHECKS || [], meta = window.DATA.meta, nOf = (s) => checks.filter((c) => c.status === s).length;
     const tables = Object.keys(meta).filter((k) => !k.startsWith("_")).length, latest = LM.dstr(meta._latest_monthly, "m"), cpiTo = LM.dstr(meta.cpi_2d.to, "m");
-    const li = (...parts) => h("li", {}, ...parts);
+    const li = (...parts) => h("li", {}, ...parts), to = (table, freq) => LM.dstr(meta[table].to, freq);
     const ext = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
     return page(t("About and method", "Tentang dan kaedah"), t("Who made this, where the numbers come from, how they are produced and how to check them.", "Siapa membuatnya, dari mana angka datang, bagaimana ia dihasilkan dan bagaimana menyemaknya."),
       h("div", { class: "kpis" },
         kpi(t("Source", "Sumber"), "DOSM", t("Department of Statistics Malaysia, via OpenDOSM", "Jabatan Perangkaan Malaysia, melalui OpenDOSM")),
-        kpi(t("Latest labour data", "Data buruh terkini"), latest, t(`Prices to ${cpiTo}`, `Harga hingga ${cpiTo}`)),
+        kpi(t("Latest unemployment data", "Data pengangguran terkini"), latest, t(`Prices to ${cpiTo}`, `Harga hingga ${cpiTo}`)),
         kpi(t("Automated checks", "Semakan automatik"), `${nOf("pass")}`, t(`passed; ${nOf("warn")} warnings, ${nOf("fail")} failures`, `lulus; ${nOf("warn")} amaran, ${nOf("fail")} gagal`)),
-        kpi(t("Official tables used", "Jadual rasmi digunakan"), `${tables}`, t(`Open data, ${CCBY}`, `Data terbuka, ${CCBY}`))),
+        kpi(t("Official tables used", "Jadual rasmi digunakan"), `${tables}`, t(`Open data, ${CCBY}; one licence unconfirmed`, `Data terbuka, ${CCBY}; satu lesen belum disahkan`))),
       h("div", { class: "grid" },
+        card(t("Who is behind it", "Siapa di sebalik laman ini"), "", h("div", {},
+          h("p", {}, t(`Made by BRODYN | Business Intelligence & Analytics, a brand of Brodyn Enterprise, a business registered in Malaysia (SSM no. ${LM.SSM}). The project is independent of DOSM and of any employer or client.`, `Dibuat oleh BRODYN | Business Intelligence & Analytics, jenama Brodyn Enterprise, perniagaan yang berdaftar di Malaysia (No. SSM ${LM.SSM}). Projek ini bebas dan tidak mewakili DOSM atau mana-mana majikan atau klien.`)),
+          CONTACT_URL ? h("p", {}, t("Found a mistake or have a question? ", "Jumpa kesilapan atau ada soalan? "), ext(CONTACT_URL, t("Tell us here", "Beritahu di sini"))) : "")),
         card(t("What this site is for", "Kegunaan laman ini"), "", h("ul", {},
           li(t("See how Malaysia's labour market is doing: jobs, pay and prices.", "Lihat keadaan pasaran buruh Malaysia: pekerjaan, gaji dan harga.")),
           li(t("Compare your own pay or household income with other Malaysians.", "Bandingkan gaji atau pendapatan isi rumah anda dengan rakyat Malaysia lain.")),
@@ -1826,11 +1840,12 @@
         card(t("Found a mistake?", "Jumpa kesilapan?"), "", h("div", {},
           h("p", {}, t("A short form asks which page, which number and what you expected to see. To have the page filled in for you, use Report a problem at the bottom of that page.", "Borang ringkas akan bertanya halaman, angka yang silap, dan angka yang anda jangkakan. Supaya halaman diisi secara automatik, guna Laporkan masalah di bahagian bawah halaman itu.")),
           h("p", {}, ext(LM.reportUrl(), t("Report a problem on GitHub", "Laporkan masalah di GitHub"))),
-          h("p", { class: "note" }, t("Reports are public and need a free GitHub account. Do not include your pay or other personal details.", "Laporan boleh dibaca umum dan memerlukan akaun GitHub percuma. Jangan masukkan gaji atau butiran peribadi anda.")))),
+          h("p", { class: "note" }, t("Reports are public and need a free GitHub account; there is no other way to report yet. Do not include your pay or other personal details.", "Laporan boleh dibaca umum dan memerlukan akaun GitHub percuma; belum ada cara lain untuk melapor. Jangan masukkan gaji atau butiran peribadi anda.")))),
         card(t("How current is it", "Data terkini setakat ini"), "", h("ul", {},
-          li(t(`Labour force survey: ${latest}.`, `Survei tenaga buruh: ${latest}.`)),
-          li(t(`Consumer prices: ${cpiTo}.`, `Harga pengguna: ${cpiTo}.`)),
-          li(t("Pay, household and population tables are yearly, so they run to the latest year DOSM has published.", "Jadual gaji, isi rumah dan penduduk adalah tahunan, jadi angkanya setakat tahun terakhir yang diterbitkan DOSM.")),
+          li(t(`Every month: jobs and unemployment to ${latest}, consumer prices to ${cpiTo}, youth unemployment and length of job search to ${to("lfs_month_youth", "m")}, formal-sector pay to ${to("formal_wages", "m")}.`, `Setiap bulan: pekerjaan dan pengangguran hingga ${latest}, harga pengguna hingga ${cpiTo}, pengangguran belia dan tempoh mencari kerja hingga ${to("lfs_month_youth", "m")}, gaji sektor formal hingga ${to("formal_wages", "m")}.`)),
+          li(t(`Every quarter: the economy and state unemployment to ${to("gdp_qtr_real", "q")} (Q3 is July to September).`, `Setiap suku tahun: ekonomi dan pengangguran negeri hingga ${to("gdp_qtr_real", "q")} (Q3 ialah Julai hingga September).`)),
+          li(t(`Every year: the pay survey to ${to("wages_state", "y")} and population to ${to("population_malaysia", "y")}.`, `Setiap tahun: survei gaji hingga ${to("wages_state", "y")} dan penduduk hingga ${to("population_malaysia", "y")}.`)),
+          li(t(`Every few years: household income and poverty to ${to("hies_state", "y")}.`, `Setiap beberapa tahun: pendapatan isi rumah dan kemiskinan hingga ${to("hies_state", "y")}.`)),
           li(t("Each page and chart names its period.", "Setiap halaman dan carta menyatakan tempohnya.")))),
         card(t("Install it on your phone", "Pasang di telefon anda"), t("Open it like an app, with its own icon and no browser bar. It is the same site, not a separate download.", "Buka seperti aplikasi, dengan ikon sendiri dan tanpa bar pelayar. Ia laman yang sama, bukan muat turun berasingan."), h("div", { id: "install" },
           h("ul", {},
@@ -1845,50 +1860,78 @@
           li(t("Comparisons show association, not cause.", "Perbandingan menunjukkan kaitan, bukan sebab.")),
           li(t("Small areas rest on small samples; read them as a rough guide.", "Kawasan kecil berasaskan sampel kecil; baca sebagai panduan kasar.")),
           li(t("The full list of checks and quirks is on the Data quality page.", "Senarai penuh semakan dan keanehan ada di halaman Kualiti data.")))),
-        card(t("Who is behind it", "Siapa di sebalik laman ini"), "", h("div", {},
-          h("p", {}, t(`Made by BRODYN | Business Intelligence & Analytics, a brand of Brodyn Enterprise, a business registered in Malaysia (SSM no. ${LM.SSM}). The project is independent of DOSM and of any employer or client.`, `Dibuat oleh BRODYN | Business Intelligence & Analytics, jenama Brodyn Enterprise, perniagaan yang berdaftar di Malaysia (No. SSM ${LM.SSM}). Projek ini bebas dan tidak mewakili DOSM atau mana-mana majikan atau klien.`)),
-          CONTACT_URL ? h("p", {}, t("Found a mistake or have a question? ", "Jumpa kesilapan atau ada soalan? "), ext(CONTACT_URL, t("Tell us here", "Beritahu di sini"))) : "")),
         card(t("Licences and credit", "Lesen dan kredit"), "", h("ul", {},
           li(t(`Data: DOSM via OpenDOSM, and KPDN PriceCatcher via data.gov.my, ${CCBY}. The data was changed here: filtered, aggregated, combined and deflated.`, `Data: DOSM melalui OpenDOSM, dan PriceCatcher KPDN melalui data.gov.my, ${CCBY}. Data diubah di sini: ditapis, dikumpul, digabung dan dilaraskan mengikut harga.`)),
+          li(unconfirmed()),
           li(t(`Text and charts: ${CCBY}. Code: MIT.`, `Teks dan carta: ${CCBY}. Kod: MIT.`)),
           li(t("Source of the data: the OpenDOSM portal, open.dosm.gov.my; shop prices from data.gov.my", "Sumber data: portal OpenDOSM, open.dosm.gov.my; harga kedai daripada data.gov.my"))))));
   }
 
   // ------------------------------------------------------------------ data quality
+  // What each warning means to a reader, in groups. A warning without a group still counts, under "Other".
+  const WARN_GROUPS = [
+    [["A05", "A41", "D22"], ["Pay", "Gaji"], ["There are two pay sources and they count different things, so compare figures from one source only. Formal pay by state follows the employer's address, not where workers live.", "Ada dua sumber gaji dan kedua-duanya mengira perkara berbeza, jadi bandingkan angka daripada satu sumber sahaja. Gaji formal mengikut negeri ikut alamat majikan, bukan tempat tinggal pekerja."]],
+    [["A16", "A35", "W03", "D05", "D07", "D08", "D09", "D13", "D42"], ["Numbers of people over time", "Bilangan orang dari masa ke masa"], ["DOSM's monthly, quarterly and yearly files do not give the same head counts, and they moved to new population figures in different years. Rates, such as the unemployment rate, are the safer thing to compare.", "Fail bulanan, suku tahun dan tahunan DOSM tidak memberikan bilangan orang yang sama, dan bertukar kepada angka penduduk baharu pada tahun berbeza. Kadar, seperti kadar pengangguran, lebih selamat untuk dibandingkan."]],
+    [["A25", "A26", "A27", "A36", "A37", "A40"], ["Districts and seats", "Daerah dan kawasan pilihan raya"], ["Some older figures do not add up or look copied. Those rows are left out of rankings and trends. Read one small area as a rough guide only.", "Sesetengah angka lama tidak sepadan jumlahnya atau kelihatan disalin. Baris itu tidak dimasukkan dalam kedudukan dan trend. Baca angka satu kawasan kecil sebagai panduan kasar sahaja."]],
+    [["W06"], ["Poverty", "Kemiskinan"], ["DOSM changed the poverty line, so do not compare poverty before and after the change.", "DOSM menukar garis kemiskinan, jadi jangan bandingkan kemiskinan sebelum dan selepas pertukaran itu."]],
+    [["A15", "A34", "D40"], ["Economy of each state", "Ekonomi setiap negeri"], ["A few state figures differ a little from the national or published total, and Putrajaya has no long series. The order of similar states can change.", "Beberapa angka negeri berbeza sedikit daripada jumlah negara atau angka terbitan, dan Putrajaya tiada siri panjang. Susunan negeri yang hampir sama boleh berubah."]],
+    [["D14", "D16", "D17", "W01"], ["Small gaps in DOSM's files", "Perbezaan kecil dalam fail DOSM"], ["A few months are slightly out between two tables, and some cells are blank. Blank cells stay blank; they are never filled in with a guess.", "Beberapa bulan berbeza sedikit antara dua jadual, dan sesetengah petak kosong. Petak kosong dibiarkan kosong; ia tidak pernah diisi dengan tekaan."]],
+  ];
   function quality() {
-    const checks = window.CHECKS || [], meta = window.DATA.meta;
-    let filter = "all";
+    const checks = window.CHECKS || [], meta = window.DATA.meta, wanted = LM.checkWanted;
+    LM.checkWanted = null;
+    const count = (s) => checks.filter((c) => c.status === s).length, pass = count("pass"), warn = count("warn"), fail = count("fail");
+    let filter = wanted || (fail ? "fail" : "warn");
     const body = h("div", {});
-    const tagOf = (s) => h("span", { class: "tag " + s }, s === "pass" ? t("pass", "lulus") : s === "warn" ? t("warning", "amaran") : t("fail", "gagal"));
+    const words = { pass: t("pass", "lulus"), warn: t("warning", "amaran"), fail: t("fail", "gagal") };
     const render = () => {
-      const rows = checks.filter((c) => filter === "all" || c.status === filter);
-      body.replaceChildren(h("div", { class: "tablewrap", tabindex: "0", role: "region", "aria-label": t("Checks", "Semakan") },
-        h("table", {}, h("thead", {}, h("tr", {}, ["ID", t("Status", "Status"), t("Check", "Semakan"), t("Result", "Keputusan")].map((x, i) => h("th", { scope: "col", class: i > 1 ? "t" : "" }, x)))),
-          h("tbody", {}, rows.map((c) => h("tr", {}, h("th", { scope: "row" }, c.id), h("td", {}, tagOf(c.status)), h("td", { class: "t" }, c.title), h("td", { class: "t" }, c.detail)))))));
+      const rows = checks.filter((c) => filter === "all" || c.status === filter || c.id === filter);
+      if (!rows.length) { body.replaceChildren(h("p", { role: "status" }, filter === "fail" ? t("No check has failed.", "Tiada semakan yang gagal.") : t("Nothing to show here.", "Tiada apa-apa untuk dipaparkan di sini."))); return; }
+      const table = h("table", {}, h("thead", {}, h("tr", {}, h("th", { scope: "col", class: "t" }, t("Check", "Semakan")), h("th", { scope: "col", class: "t" }, t("What was found", "Apa yang dijumpai")))),
+        h("tbody", {}, rows.map((c) => h("tr", {}, h("th", { scope: "row", class: "t" }, c.id, " ", h("span", { class: "tag " + c.status }, words[c.status])),
+          h("td", { class: "t", lang: "en" }, h("strong", {}, c.title), c.detail ? h("div", {}, c.detail) : "")))));
+      table._raw = [["id", "status", "check", "result"], ...rows.map((c) => [c.id, c.status, c.title, c.detail])]; // copied and downloaded with every part in its own column
+      body.replaceChildren(h("div", { class: "tablewrap tall", tabindex: "0", role: "region", "aria-label": t("Checks", "Semakan") }, table));
     };
     const btn = (id, label) => h("button", { type: "button", "aria-pressed": String(filter === id), onclick: (e) => { filter = id; e.target.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false")); e.target.setAttribute("aria-pressed", "true"); render(); } }, label);
     render();
     const srcs = Object.entries(meta).filter(([k]) => !k.startsWith("_"));
-    return page(t("Data quality and sources", "Kualiti data dan sumber"), t("Every build re-checks the data. Failures stop the build; warnings are quirks in the official data that are reported, not silently corrected.", "Setiap kali laman dikemas kini, data disemak semula. Kegagalan menghentikan penerbitan; amaran ialah keanehan data rasmi yang dilaporkan, bukan dibetulkan secara senyap."),
+    const li = (en, bm, a, b) => h("li", {}, h("strong", {}, t(en, bm) + " "), t(a, b));
+    const warned = checks.filter((c) => c.status === "warn").map((c) => c.id), known = WARN_GROUPS.flatMap((g) => g[0]), other = warned.filter((id) => !known.includes(id));
+    const groups = WARN_GROUPS.map(([ids, name, text]) => [ids.filter((id) => warned.includes(id)).length, name, text]).concat([[other.length, ["Other", "Lain-lain"], ["Not described here yet; see the table below.", "Belum diterangkan di sini; lihat jadual di bawah."]]]).filter((g) => g[0]);
+    return page(t("Data quality and sources", "Kualiti data dan sumber"), t("How far you can trust the figures on this site, and what to watch for.", "Sejauh mana anda boleh mempercayai angka di laman ini, dan apa yang perlu diperhatikan."),
       h("div", { class: "grid" },
-        card(t("Checks", "Semakan"), t(`${checks.length} checks: ${checks.filter((c) => c.status === "pass").length} pass, ${checks.filter((c) => c.status === "warn").length} warnings, ${checks.filter((c) => c.status === "fail").length} failures.`, `${checks.length} semakan: ${checks.filter((c) => c.status === "pass").length} lulus, ${checks.filter((c) => c.status === "warn").length} amaran, ${checks.filter((c) => c.status === "fail").length} gagal.`),
-          h("div", {}, h("div", { class: "filters" }, btn("all", t("All", "Semua")), btn("warn", t("Warnings", "Amaran")), btn("pass", t("Passing", "Lulus")), btn("fail", t("Failures", "Gagal"))), body), t("Check text is in English.", "Teks semakan dalam bahasa Inggeris."), true),
-        card(t("Sources", "Sumber"), t(`${srcs.length} official tables: OpenDOSM, and one from KPDN PriceCatcher.`, `${srcs.length} jadual rasmi: OpenDOSM, dan satu daripada PriceCatcher KPDN.`), LM.sortTable([
-          { key: "name", label: t("Table", "Jadual") }, { key: "rows", label: t("Rows", "Baris"), fmt: (x) => n(x, 0) }, { key: "from", label: t("From", "Dari"), fmt: (x) => (x ? String(x).slice(0, 7) : "—") }, { key: "to", label: t("To", "Hingga"), fmt: (x) => (x ? String(x).slice(0, 7) : "—") },
-        ], srcs.map(([name, m]) => ({ name, rows: m.rows, from: m.from, to: m.to })), { label: t("Sources", "Sumber") }), t("Some tables are lighter on the site than in the repository (filtered to headline series).", "Sesetengah jadual di laman ini lebih ringkas berbanding dalam repositori (ditapis kepada siri utama)."), true)));
+        card(t("Can you trust these numbers?", "Bolehkah angka ini dipercayai?"), fail ? t(`Take care today: ${fail} of ${checks.length} automatic checks failed.`, `Berhati-hati hari ini: ${fail} daripada ${checks.length} semakan automatik gagal.`)
+          : t(`Yes for the broad picture, with care for small areas and long comparisons: none of the ${checks.length} automatic checks failed, and ${warn} gave a warning.`, `Ya bagi gambaran besar, tetapi berhati-hati dengan kawasan kecil dan perbandingan jangka panjang: tiada satu pun daripada ${checks.length} semakan automatik gagal, dan ${warn} memberi amaran.`),
+          h("ul", {},
+            li("A pass", "Lulus", "means the figures match what DOSM published and agree with each other.", "bermaksud angka sepadan dengan terbitan DOSM dan selari antara satu sama lain."),
+            li("A warning", "Amaran", "means something in the official files does not match or cannot be compared directly. It is shown to you, not quietly changed.", "bermaksud ada sesuatu dalam fail rasmi yang tidak sepadan atau tidak boleh dibandingkan terus. Ia ditunjukkan kepada anda, bukan diubah secara senyap."),
+            li("A failure", "Gagal", "stops the site from being updated until it is fixed.", "menghentikan kemas kini laman sehingga ia dibaiki."),
+            li("Not covered:", "Tidak diliputi:", "the checks cannot tell whether DOSM's own survey is right, and nobody outside has audited this site.", "semakan ini tidak dapat menentukan sama ada survei DOSM sendiri tepat, dan laman ini belum diaudit oleh pihak luar."))),
+        groups.length ? card(t(`What the ${warn} warnings mean for you`, `Maksud ${warn} amaran itu kepada anda`), "", h("ul", {}, groups.map(([k, name, text]) => li(`${name[0]} (${k}).`, `${name[1]} (${k}).`, text[0], text[1])))) : "",
+        card(t("Every check, in technical detail", "Setiap semakan, dengan butiran teknikal"), t(`${checks.length} checks: ${pass} pass, ${warn} warnings, ${fail} failures.`, `${checks.length} semakan: ${pass} lulus, ${warn} amaran, ${fail} gagal.`),
+          h("div", {}, h("div", { class: "filters" }, wanted ? btn(wanted, wanted) : "", btn("warn", t("Warnings", "Amaran")), btn("fail", t("Failures", "Gagal")), btn("pass", t("Passing", "Lulus")), btn("all", t("All", "Semua"))), body), t("Written for researchers; the check text is in English.", "Ditulis untuk penyelidik; teks semakan dalam bahasa Inggeris."), true),
+        card(t("Sources", "Sumber"), t(`${srcs.length} official tables: OpenDOSM, and one from KPDN PriceCatcher.`, `${srcs.length} jadual rasmi: OpenDOSM, dan satu daripada PriceCatcher KPDN.`), withTables(() => {
+          const when = (x, r) => (x ? LM.dstr(x, LM.tableFreq(r.name)) : "—");
+          return LM.sortTable([
+            { key: "name", label: t("Table", "Jadual"), fmt: tableName }, { key: "to", label: t("Latest", "Terkini"), fmt: when }, { key: "from", label: t("Starts", "Bermula"), fmt: when }, { key: "rows", label: t("Rows", "Baris"), fmt: (x) => n(x, 0) },
+          ], srcs.map(([name, m]) => ({ name, rows: m.rows, from: m.from, to: m.to })), { label: t("Sources", "Sumber"), cls: "dl-table" });
+        }), t("Q1 to Q4 are the quarters of a year: Q3 is July to September. A dash means a list of names with no dates. Some tables are lighter on the site than in the repository (filtered to headline series).", "Q1 hingga Q4 ialah suku tahun: Q3 ialah Julai hingga September. Tanda sengkang bermaksud senarai nama tanpa tarikh. Sesetengah jadual di laman ini lebih ringkas berbanding dalam repositori (ditapis kepada siri utama)."), true)));
   }
 
   // ------------------------------------------------------------------ for researchers: how to cite, what the measures mean, where they stop, and the tables to take away
   // Source tables with no page of their own on the OpenDOSM catalogue (checked 22 December 2026): listed without a link rather than with a broken one.
-  const NO_CATALOGUE = ["cpi_2d", "cpi_2d_annual", "cpi_2d_annual_inflation", "cpi_2d_core", "cpi_2d_lowincome", "cpi_2d_state", "cpi_2d_strata", "mei", "pricecatcher_state", "productivity_annual_p14"];
+  const NO_CATALOGUE = ["pricecatcher_state", "productivity_annual_p14"];
+  // Tables the catalogue lists under another name (each page was opened and names the file).
+  const CATALOGUE_AS = { cpi_2d: "cpi_headline", cpi_2d_annual: "cpi_annual", cpi_2d_annual_inflation: "cpi_annual_inflation", cpi_2d_core: "cpi_core", cpi_2d_lowincome: "cpi_lowincome", cpi_2d_state: "cpi_state", cpi_2d_strata: "cpi_strata", mei: "economic_indicators" };
   // The full list needs a file that other pages never load. Until it arrives the tables already here are listed; if it fails, say so and offer another try.
   function downloads(draw) {
     const box = h("div", {}), note = h("p", { class: "note", role: "status" });
     const get = async () => {
       box.replaceChildren(draw());
-      if (window.DATA_MORE) return;
+      if (window.DATA_MORE && LM.TABLES) return;
       note.textContent = t("Loading the source tables…", "Memuatkan jadual sumber…");
-      if (await LM.loadMore()) { note.textContent = ""; box.replaceChildren(draw()); }
+      if ((await Promise.all([LM.loadMore(), LM.loadTables()])).every(Boolean)) { note.textContent = ""; box.replaceChildren(draw()); }
       else note.replaceChildren(t("The source tables could not be loaded. ", "Jadual sumber tidak dapat dimuatkan. "), h("button", { type: "button", class: "linkish", onclick: get }, t("Try again", "Cuba lagi")));
     };
     get();
@@ -1912,28 +1955,46 @@
     return page(t("For researchers", "Untuk penyelidik"), t("How to cite this site, what the measures mean, where they stop, and the tables to download.", "Cara memetik laman ini, maksud setiap ukuran, hadnya, dan jadual untuk dimuat turun."),
       h("div", { class: "grid" },
         h("section", { class: "card wide" }, h("h2", {}, t("How to cite", "Cara memetik")),
-          h("p", {}, t("For a figure DOSM publishes, cite DOSM (Data source: Department of Statistics Malaysia). Cite this site for what it calculated, such as real wages or comparisons. Each chart also has its own figure file, caption and citation under \"Cite\".", "Bagi angka yang diterbitkan DOSM, petik DOSM (Sumber data: Jabatan Perangkaan Malaysia). Petik laman ini bagi kiraannya sendiri, seperti gaji benar atau perbandingan. Setiap carta juga ada petikannya di bawah \"Petik atau kongsi\".")),
+          h("p", {}, t("For a figure DOSM publishes, cite DOSM (Data source: Department of Statistics Malaysia). Cite this site for what it calculated, such as real wages or comparisons. Each chart also has its own figure file, caption and citation under \"Cite\".", "Bagi angka yang diterbitkan DOSM, petik DOSM (Sumber data: Jabatan Perangkaan Malaysia). Petik laman ini bagi kiraannya sendiri, seperti gaji benar atau perbandingan. Setiap carta juga ada petikannya di bawah \"Petik\".")),
+          h("p", { class: "note" }, t("Malaysia Labour Market Intelligence is the full name of this site; the page header shortens it.", "Malaysia Labour Market Intelligence ialah nama penuh laman ini; pengepala halaman memendekkannya kepada Pasaran Buruh Malaysia.")),
           cite("APA", LM.citeApa(info)), cite("BibTeX", LM.citeBibtex(info)), status,
           h("p", { class: "note" }, t(`Figures are rebuilt when DOSM publishes new data (monthly labour data to ${latest}), so give the date you took them. This site is independent and has not been independently audited.`, `Angka dibina semula apabila DOSM menerbitkan data baharu (data buruh bulanan hingga ${latest}), jadi nyatakan tarikh anda mengambilnya. Laman ini bebas dan belum diaudit secara bebas.`))),
         card(t("What the measures mean", "Maksud ukuran"), "", h("ul", {},
+          li(t("Labour force", "Tenaga buruh"), t("people aged 15 to 64 who are working or unemployed. Students, homemakers and retired people who are not looking for work are outside it.", "penduduk berumur 15 hingga 64 yang bekerja atau menganggur. Pelajar, suri rumah dan pesara yang tidak mencari kerja berada di luar tenaga buruh.")),
           li(t("Unemployment rate", "Kadar pengangguran"), t("unemployed people as a share of the labour force.", "peratusan penganggur dalam tenaga buruh.")),
           li(t("Participation rate", "Kadar penyertaan"), t("the labour force as a share of the working-age population.", "peratusan penduduk umur bekerja yang berada dalam tenaga buruh.")),
           li(t("Employment to population ratio", "Nisbah pekerjaan kepada penduduk"), t("employed people as a share of the working-age population.", "peratusan penduduk umur bekerja yang sedang bekerja.")),
           li(t("Real wage", "Gaji benar"), t("pay adjusted by this site with the consumer price index (2010 = 100). It is not DOSM's own real wage series.", "gaji yang dilaraskan oleh laman ini dengan indeks harga pengguna (2010 = 100). Ia bukan siri gaji benar DOSM.")),
           li(t("Skill-related underemployment", "Guna tenaga tidak penuh berkaitan kemahiran"), t("people with a tertiary education working in semi-skilled or low-skilled jobs.", "orang berpendidikan tinggi yang bekerja dalam pekerjaan separuh mahir atau berkemahiran rendah.")),
-          li(t("Median", "Median"), t("the middle value: half are below it and half above.", "nilai tengah: separuh di bawahnya dan separuh di atasnya.")))),
+          li(t("Median", "Median"), t("the middle value: half are below it and half above.", "nilai tengah: separuh di bawahnya dan separuh di atasnya.")),
+          li(t("Percentile", "Persentil"), t("a place in the line from lowest to highest. The 90th percentile is higher than 90 in every hundred.", "kedudukan dalam barisan daripada terendah hingga tertinggi. Persentil ke-90 lebih tinggi daripada 90 dalam setiap seratus.")),
+          li(t("Percentage point", "Mata peratus"), t("the plain difference between two percentages: from three percent to four percent is one point.", "beza terus antara dua peratusan: daripada tiga peratus kepada empat peratus ialah satu mata.")),
+          li(t("Formal sector", "Sektor formal"), t("jobs with EPF or SOCSO contributions.", "pekerjaan dengan caruman KWSP atau PERKESO.")),
+          li(t("Household income", "Pendapatan isi rumah"), t("the income of everyone who lives together and shares living costs, added up. It is not one person's pay.", "jumlah pendapatan semua orang yang tinggal bersama dan berkongsi perbelanjaan hidup. Ia bukan gaji seorang.")),
+          li(t("Absolute poverty", "Kemiskinan mutlak"), t("households whose income is below the line DOSM sets for food and other basic needs.", "isi rumah yang pendapatannya di bawah garis yang ditetapkan DOSM untuk makanan dan keperluan asas lain.")),
+          li(t("Gini coefficient", "Pekali Gini"), t("inequality of income from 0 to 1. At 0 everyone has the same; at 1 one household has it all.", "ketidaksamarataan pendapatan daripada 0 hingga 1. Pada 0 semua orang sama; pada 1 satu isi rumah memiliki semuanya.")),
+          li(t("Consumer price index", "Indeks harga pengguna"), t("the price of a fixed basket of goods and services. Its yearly rise is inflation.", "harga sebakul barang dan perkhidmatan yang tetap. Kenaikan tahunannya ialah inflasi.")),
+          li(t("GDP", "KDNK"), t("the value of everything the economy produces in a period.", "nilai semua yang dihasilkan oleh ekonomi dalam sesuatu tempoh.")))),
         card(t("Read before you compare", "Baca sebelum membandingkan"), "", h("div", {}, cav("A16"), cav("W03"), cav("A24"), cav("A05"),
           h("p", {}, h("a", { href: "#/quality" }, t("All automated checks and warnings", "Semua semakan automatik dan amaran"))))),
         card(t("Reuse", "Guna semula"), "", h("ul", {},
           h("li", {}, t(`Calculated tables, charts and text: ${CCBY}, credit BRODYN.`, `Jadual kiraan, carta dan teks: ${CCBY}, kreditkan BRODYN.`)),
-          h("li", {}, t(`Source data: Department of Statistics Malaysia, via OpenDOSM, ${CCBY} (one table unconfirmed). Shop prices (pricecatcher_state): KPDN PriceCatcher, via data.gov.my, ${CCBY}, summarised here by state.`, `Data sumber: Jabatan Perangkaan Malaysia, melalui OpenDOSM, ${CCBY} (satu jadual belum disahkan). Harga kedai (pricecatcher_state): PriceCatcher KPDN, melalui data.gov.my, ${CCBY}, diringkaskan di sini mengikut negeri.`)),
+          h("li", {}, t(`Source data: Department of Statistics Malaysia, via OpenDOSM, ${CCBY}. Shop prices (pricecatcher_state): KPDN PriceCatcher, via data.gov.my, ${CCBY}, summarised here by state.`, `Data sumber: Jabatan Perangkaan Malaysia, melalui OpenDOSM, ${CCBY}. Harga kedai (pricecatcher_state): PriceCatcher KPDN, melalui data.gov.my, ${CCBY}, diringkaskan di sini mengikut negeri.`)),
+          h("li", {}, unconfirmed()),
           h("li", {}, t("Do not suggest that DOSM endorses your work.", "Jangan beri gambaran bahawa DOSM menyokong kerja anda.")))),
-        card(t("Download the tables", "Muat turun jadual"), t("The tables behind this site, as CSV. Table names match the project's files.", "Jadual yang digunakan oleh laman ini, dalam CSV. Nama jadual sepadan dengan fail projek."),
-          downloads(() => LM.sortTable([{ key: "name", label: t("Table", "Jadual") }, { key: "get", label: t("Download", "Muat turun"), fmt: (_, r) => dl(r) }, { key: "rows", label: t("Rows", "Baris"), fmt: (x) => n(x, 0) }, { key: "kind", label: t("Kind", "Jenis") }],
+        card(t("Download the tables", "Muat turun jadual"), t("The tables behind this site, as CSV, with a line on what each holds.", "Jadual yang digunakan oleh laman ini, dalam CSV, dengan satu baris tentang isinya."),
+          downloads(() => LM.sortTable([{ key: "name", label: t("Table", "Jadual"), fmt: tableName }, { key: "get", label: t("Download", "Muat turun"), fmt: (_, r) => dl(r) }, { key: "rows", label: t("Rows", "Baris"), fmt: (x) => n(x, 0) }, { key: "kind", label: t("Kind", "Jenis") }],
             setsNow().map((s) => ({ name: s.name, kind: s.kind, rows: s.d.rows.length, get: s.name, d: s.d })), { label: t("Download the tables", "Muat turun jadual"), cls: "dl-table" })),
-          t("Some source tables are filtered to what the charts need. For the full official table, use the links below.", "Sesetengah jadual sumber ditapis kepada keperluan carta. Untuk jadual rasmi penuh, guna pautan di bawah."), true),
-        card(t("Official source tables", "Jadual sumber rasmi"), t("Each name opens its page on the OpenDOSM catalogue. A name without a link has no page of its own there.", "Setiap nama membuka halamannya dalam katalog OpenDOSM. Nama tanpa pautan tiada halaman sendiri di sana."),
-          h("ul", { class: "src-list" }, sources.map((name) => h("li", {}, NO_CATALOGUE.includes(name) ? name : h("a", { href: `${catalogue}/${name}`, target: "_blank", rel: "noopener" }, name)))), "", true)));
+          t("Table names match the project's files. Some source tables are filtered to what the charts need. For the full official table, use the links below.", "Nama jadual sepadan dengan fail projek. Sesetengah jadual sumber ditapis kepada keperluan carta. Untuk jadual rasmi penuh, guna pautan di bawah."), true),
+        card(t("What the column names mean", "Maksud nama lajur"), t("The column names in the files are short codes in English; these are the common parts.", "Nama lajur dalam fail ialah kod pendek bahasa Inggeris; ini bahagian yang kerap digunakan."), h("ul", {},
+          li("u_rate, p_rate, ep_ratio", t("unemployment rate, participation rate, employment to population ratio, in percent", "kadar pengangguran, kadar penyertaan, nisbah pekerjaan kepada penduduk, dalam peratus")),
+          li("lf, lf_employed, lf_unemployed, lf_outside", t("labour force, employed, unemployed, outside the labour force, in thousands of people", "tenaga buruh, bekerja, menganggur, luar tenaga buruh, dalam ribu orang")),
+          li("_k", t("thousands (of people)", "ribu (orang)")), li("employees", t("people, not thousands", "orang, bukan ribu")), li("_rm, _rm_mil", t("ringgit, millions of ringgit", "ringgit, juta ringgit")),
+          li("_pct, _pp, _pts", t("percent, percentage points, index points", "peratus, mata peratus, mata indeks")), li("_yoy", t("change from a year earlier", "perubahan berbanding setahun sebelumnya")), li("_cagr", t("average growth per year", "purata pertumbuhan setahun")),
+          li("_idx, _index", t("index that starts at a common value, so that growth can be compared", "indeks yang bermula pada nilai sama, supaya pertumbuhan boleh dibandingkan")), li("real", t("after inflation", "selepas inflasi")), li("p10, p50, p90", t("10th, 50th and 90th percentile", "persentil ke-10, ke-50 dan ke-90")),
+          li("date", t("first day of the month, quarter or year", "hari pertama bulan, suku tahun atau tahun itu")))),
+        card(t("Official source tables", "Jadual sumber rasmi"), t("Each name opens its page on the OpenDOSM catalogue. A name without a link was not found there.", "Setiap nama membuka halamannya dalam katalog OpenDOSM. Nama tanpa pautan tidak dijumpai di sana."),
+          h("ul", { class: "src-list" }, sources.map((name) => h("li", {}, NO_CATALOGUE.includes(name) ? name : h("a", { href: `${catalogue}/${CATALOGUE_AS[name] || name}`, target: "_blank", rel: "noopener" }, name)))), "", true)));
   }
 
   LM.routes.push(

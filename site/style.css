@@ -161,6 +161,8 @@ th button:focus-visible { outline: 2px solid var(--color-focus); outline-offset:
 details.alt { margin-top: var(--space-xs); }
 details.alt summary, .more > summary, .limits > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 500; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 0.15em; }
 details.alt summary { font-size: var(--text-sm); }
+.tablewrap.tall { max-height: 70vh; } .tablewrap.tall td { overflow-wrap: anywhere; } .tablewrap.tall th, .tablewrap.tall td { vertical-align: top; }
+.dl-table small { display: block; font-size: var(--text-sm); font-weight: 400; color: var(--color-muted); min-width: 14rem; }
 .tag { display: inline-block; padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-full); font-size: var(--text-xs); border: var(--rule-hair) solid currentColor; }
 .tag.pass { color: var(--color-success); } .tag.warn { color: var(--color-warn); } .tag.fail { color: var(--color-error); }
 .filters { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: var(--space-xs) 0 var(--space-sm); }
@@ -230,7 +232,7 @@ details.alt summary { font-size: var(--text-sm); }
 .src-list a, .dl-table .linkish { display: inline-block; min-width: 24px; min-height: 24px; line-height: 24px; }
 .src-list { columns: 16rem; padding-left: var(--space-lg); overflow-wrap: anywhere; }
 /* Phone: the name and its download are what matter. */
-@media (max-width: 40rem) { .dl-table tr > :nth-child(n+3) { display: none; } .dl-table th, .dl-table td { white-space: normal; overflow-wrap: anywhere; } }
+@media (max-width: 40rem) { .dl-table tr > :nth-child(n+3) { display: none; } .dl-table tr > :first-child { white-space: normal; overflow-wrap: anywhere; } .dl-table small { min-width: 0; } }
 .use { margin-top: var(--space-xs); border-top: var(--rule-hair) solid var(--color-edge); }
 .use-more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: var(--text-sm); font-weight: 500; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 0.2em; }
 .use-btns { padding-top: var(--space-xs); display: flex; flex-wrap: wrap; gap: var(--space-xs); }
