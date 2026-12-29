@@ -87,6 +87,7 @@ def texts() -> dict[str, tuple]:
     def month(text, i):
         y, m = text.split("-")[:2]
         return f"{MONTHS[int(m) - 1][i]} {y}"
+    one_in = lambda key: int(100 / float(ins[key]["value"]) + 0.5)
     mon = lambda key, i: month(ins[key]["period"], i)
     qtr = lambda text: f"{text[:4]} Q{(int(text[5:7]) + 2) // 3}"
     short = lambda s: s.replace("W.P. ", "")
@@ -107,8 +108,8 @@ def texts() -> dict[str, tuple]:
             ("Type your monthly pay or household income and see what share of Malaysians earn less, by age, state, certificate and industry.", "Taip gaji bulanan atau pendapatan isi rumah anda dan lihat berapa peratus rakyat Malaysia berpendapatan lebih rendah, mengikut umur, negeri, sijil dan industri."),
             ("Looking for work, studying or self-employed? There is a comparison for you too.", "Mencari kerja, belajar atau bekerja sendiri? Ada perbandingan untuk anda juga."),
             ("Nothing you type leaves your browser.", "Apa yang anda taip tidak keluar dari pelayar anda.")]),
-        "jobs": ((f"Youth unemployment is {v('youth.u_rate_15_24.latest')}%, {v('youth.ratio.latest')} times the overall rate", f"Pengangguran belia {v('youth.u_rate_15_24.latest')}%, {v('youth.ratio.latest')} kali kadar keseluruhan"), [
-            (f"The rate for ages 15-24 is from {mon('youth.u_rate_15_24.latest', 0)}. It peaked at {v('youth.u_rate_15_24.max')}% in {mon('youth.u_rate_15_24.max', 0)}.", f"Kadar bagi umur 15-24 ialah untuk {mon('youth.u_rate_15_24.latest', 1)}. Kadar tertinggi ialah {v('youth.u_rate_15_24.max')}% pada {mon('youth.u_rate_15_24.max', 1)}."),
+        "jobs": ((f"About 1 in {one_in('youth.u_rate_15_24.latest')} young people in the labour force have no job", f"Kira-kira 1 daripada {one_in('youth.u_rate_15_24.latest')} belia dalam tenaga buruh tiada kerja"), [
+            (f"The unemployment rate for ages 15-24 was {v('youth.u_rate_15_24.latest')}% in {mon('youth.u_rate_15_24.latest', 0)}, {v('youth.ratio.latest')} times the overall rate. It peaked at {v('youth.u_rate_15_24.max')}% in {mon('youth.u_rate_15_24.max', 0)}.", f"Kadar pengangguran bagi umur 15-24 ialah {v('youth.u_rate_15_24.latest')}% pada {mon('youth.u_rate_15_24.latest', 1)}, {v('youth.ratio.latest')} kali kadar keseluruhan. Kadar tertinggi ialah {v('youth.u_rate_15_24.max')}% pada {mon('youth.u_rate_15_24.max', 1)}."),
             (f"People aged 15-24 are {v('youth.share_of_unemployed.latest')}% of everyone unemployed.", f"Mereka yang berumur 15-24 ialah {v('youth.share_of_unemployed.latest')}% daripada semua penganggur.")]),
         "pay": ((f"Median pay is {rm('wage.median.latest')}, growing {v('wage.real_median.cagr_cpi_2015')}% a year after prices since {year0('wage.real_median.cagr_cpi_2015')}", f"Gaji median {rm('wage.median.latest')}, tumbuh {v('wage.real_median.cagr_cpi_2015')}% setahun selepas inflasi sejak {year0('wage.real_median.cagr_cpi_2015')}"), [
             (f"This is the monthly pay of the middle earner among Malaysian citizens in {pay_year}.", f"Ini gaji bulanan pekerja di tengah-tengah dalam kalangan warganegara pada {pay_year}."),

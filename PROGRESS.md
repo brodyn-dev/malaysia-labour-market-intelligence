@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-29)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **60** (v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **61** (v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 105 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,14 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-29: 14 pembetulan di Pekerjaan, dan takrif penganggur di Ringkasan (v61)
+
+- **Penganggur bukan semestinya mencari kerja:** takrif DOSM (katalog `lfs_month_duration`) termasuk yang bersedia bekerja tetapi tidak aktif mencari, kira-kira 1 daripada 5. Ayat v60 "sedang mencari kerja (menganggur)" dibetulkan.
+- Takrif guna tenaga tidak penuh kini disahkan daripada katalog: kemahiran = pekerja berpendidikan tertiari dalam kerja separuh mahir atau berkemahiran rendah; masa = bekerja bawah 30 jam seminggu tetapi mahu lebih. Kumpulan tempoh: bawah 3, 3-6, 6-12, lebih 12 bulan.
+- Garis belia bulanan bergerigi sebelum 2022 dan licin selepasnya (`smoothFrom` dalam `views.js` mengesannya); katalog DOSM tidak terangkan sebabnya. Tempoh menganggur juga menunjukkan corak sama.
+- Angka suku tahun ditulis tiga bulan (`quarter`), bukan satu bulan. Belia = warna siri 1 di semua carta halaman ini.
+- Kad angka gaya tenang: `h("div", { class: "kpis calm" })` + `trend()`. Halaman lain masih gaya lama.
 
 ### 2026-12-29: Gambaran seluruh penduduk di Ringkasan (v60)
 

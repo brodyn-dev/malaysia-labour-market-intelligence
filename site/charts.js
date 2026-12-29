@@ -6,7 +6,7 @@
   const lbl = (title) => (title || "") + ". " + t("The data table below has the values.", "Jadual data di bawah mengandungi nilai.");
   const mk = () => ({ wrap: h("div", { class: "chart" }), holder: h("div", {}) });
   const sq = (i) => h("span", { class: `sq s${i % 6}`, "aria-hidden": "true" });
-  const legendOf = (labels) => h("ul", { class: "legend" }, labels.map((l, i) => h("li", {}, sq(i), l)));
+  const legendOf = (labels, slots) => h("ul", { class: "legend" }, labels.map((l, i) => h("li", {}, sq(slots ? slots[i] : i), l)));
   const catTable = (series, cats, fmt) => LM.altTable(series.map((s) => ({ label: s.label, pts: s.vals.map((v, i) => [i, v]), cats })), { cat: true, fmt });
   const cut = (s, max) => (s.length > max ? s.slice(0, Math.max(1, max - 1)) + "…" : s);
   const yearTicks = (svg, x0, x1, X, pw, base, H) => {
@@ -245,11 +245,11 @@
     return wrap;
   };
 
-  /** Stacked areas over time. series: [{label, pts:[[ms, y]]}], bottom first ; opts {fmt, unit, max, xKind, height, title} */
+  /** Stacked areas over time. series: [{label, pts:[[ms, y]]}], bottom first ; opts {fmt, unit, max, xKind, height, title, ownColors}; ownColors: use each series' own colour, so that a group keeps the colour it has in another chart */
   LM.areas = function (series, opts = {}) {
-    const { wrap, holder } = mk(), fmt = opts.fmt || ((v) => n(v, 0)), readout = h("div", { class: "readout", "aria-hidden": "true" });
+    const { wrap, holder } = mk(), fmt = opts.fmt || ((v) => n(v, 0)), readout = h("div", { class: "readout", "aria-hidden": "true" }), slots = series.map((s, i) => (opts.ownColors ? s.cls : i));
     const xs = [...new Set(series.flatMap((s) => s.pts.map((p) => p[0])))].sort((a, b) => a - b), maps = series.map((s) => new Map(s.pts));
-    wrap.append(legendOf(series.map((s) => s.label)), readout, holder, LM.altTable(series, { xKind: opts.xKind, fmt: (v) => fmt(v) + (opts.unit || "") }));
+    wrap.append(legendOf(series.map((s) => s.label), slots), readout, holder, LM.altTable(series, { xKind: opts.xKind, fmt: (v) => fmt(v) + (opts.unit || "") }));
     const draw = () => {
       const W = Math.max(240, holder.clientWidth || 320), H = opts.height || (W < 480 ? 220 : 280);
       const tops = xs.map((x) => maps.reduce((a, m) => a + (m.get(x) || 0), 0)), ticks = LM.niceTicks(0, opts.max ?? Math.max(...tops), 4), lo = ticks[0], hi = ticks[ticks.length - 1];
@@ -260,7 +260,7 @@
       const base = xs.map(() => 0);
       series.forEach((s, si) => {
         const upper = xs.map((x, i) => base[i] + (maps[si].get(x) || 0));
-        svg.append(sv("path", { class: `area s${si % 6}`, d: "M" + xs.map((x, i) => `${X(x).toFixed(1)} ${Y(upper[i]).toFixed(1)}`).join("L") + "L" + xs.map((x, i) => `${X(x).toFixed(1)} ${Y(base[i]).toFixed(1)}`).reverse().join("L") + "Z" }));
+        svg.append(sv("path", { class: `area s${slots[si] % 6}`, d: "M" + xs.map((x, i) => `${X(x).toFixed(1)} ${Y(upper[i]).toFixed(1)}`).join("L") + "L" + xs.map((x, i) => `${X(x).toFixed(1)} ${Y(base[i]).toFixed(1)}`).reverse().join("L") + "Z" }));
         upper.forEach((v, i) => { base[i] = v; });
       });
       svg.append(sv("line", { class: "axis", x1: m.l, x2: W - m.r, y1: m.t + ph, y2: m.t + ph }));

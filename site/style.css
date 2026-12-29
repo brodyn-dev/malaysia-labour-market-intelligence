@@ -144,16 +144,16 @@ main:focus { outline: none; }
 .big li strong { font-weight: 600; font-variant-numeric: tabular-nums; } .big li small { display: block; font-size: var(--text-sm); color: var(--color-muted); }
 @media (max-width: 22rem) { .big li { grid-template-columns: auto minmax(0, 1fr); } .big li > span:last-child { grid-column: 2; } }
 .big .big-rate { margin-top: var(--space-sm); font-weight: 600; }
-/* Front-page tiles: label, number, meaning and line sit on the same rows in every tile. */
-.home .stats .stat:first-child { background: var(--color-sheet); border-color: var(--color-edge); }
-.home .stats .stat:first-child .stat-l, .home .stats .stat:first-child .stat-d { color: var(--color-muted); } .home .stats .stat:first-child .stat-v { color: var(--color-ink); }
-.home .stats .stat:first-child svg.spark path { stroke: var(--series-1); opacity: 1; }
-.home .stat { grid-row: span 4; grid-template-rows: subgrid; row-gap: var(--space-2xs); min-height: 0; } .home .stat-v { align-self: start; }
-.home .stat-s { align-self: end; margin-top: var(--space-xs); }
+/* Calm tiles: label, number, meaning and line sit on the same rows in every tile. */
+.calm .stats .stat:first-child { background: var(--color-sheet); border-color: var(--color-edge); }
+.calm .stats .stat:first-child .stat-l, .calm .stats .stat:first-child .stat-d { color: var(--color-muted); } .calm .stats .stat:first-child .stat-v { color: var(--color-ink); }
+.calm .stats .stat:first-child svg.spark path { stroke: var(--series-1); opacity: 1; }
+.calm .stat { grid-row: span 4; grid-template-rows: subgrid; row-gap: var(--space-2xs); min-height: 0; } .calm .stat-v { align-self: start; }
+.calm .stat-s { align-self: end; margin-top: var(--space-xs); }
 @media screen and (max-width: 40rem) {
-  .home .hero .stats { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
-  .home .stat { grid-row: auto; grid-template-rows: auto; grid-template-columns: minmax(0, 1fr) 6rem; column-gap: var(--space-md); }
-  .home .stat > * { grid-column: 1; } .home .stat > .stat-s { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0; text-align: center; }
+  .hero.calm .stats { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+  .calm .stat { grid-row: auto; grid-template-rows: auto; grid-template-columns: minmax(0, 1fr) 6rem; column-gap: var(--space-md); }
+  .calm .stat > * { grid-column: 1; } .calm .stat > .stat-s { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0; text-align: center; }
 }
 .home .keep { max-width: 80ch; margin: 0; } .home .keep a { display: inline-block; min-height: 24px; }
 .stat-v small { font-size: 0.55em; letter-spacing: 0; }

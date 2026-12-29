@@ -175,7 +175,7 @@
   function overTime(draw, canPick) {
     return (series, opts = {}) => {
       if (personal()) return draw(series, opts);
-      const all = series.map((s, i) => ({ ...s, cls: s.cls ?? i, swatch: canPick ? s.cls ?? i : i, di: i, pts: s.pts.filter((p) => ok(p[1])).sort((a, b) => a[0] - b[0]) })).filter((s) => s.pts.length);
+      const all = series.map((s, i) => ({ ...s, cls: s.cls ?? i, swatch: canPick || opts.ownColors ? s.cls ?? i : i, di: i, pts: s.pts.filter((p) => ok(p[1])).sort((a, b) => a[0] - b[0]) })).filter((s) => s.pts.length);
       const years = [...new Set(all.flatMap((s) => s.pts.map((p) => yearOf(p[0]))))].sort((a, b) => a - b), y0 = years[0], y1 = years[years.length - 1];
       const fresh = () => ({ from: y0, to: y1, pick: new Set() });
       const build = (st, change) => {

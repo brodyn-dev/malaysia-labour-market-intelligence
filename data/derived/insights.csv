@@ -28,7 +28,7 @@ status.unpaid_family.latest,status,2.71,,%,2026-10,lfs_month_status,
 status.unpaid_family.change_since_start,status,-1.51,,pp,2016-01..2026-10,lfs_month_status,
 status.own_account.max,status,20.24,,%,2018-07,lfs_month_status,
 status.own_account.persons_latest,status,3171.8,,k,2026-10,lfs_month_status,"Own-account workers are a rough proxy for gig/informal work, not a measure of it."
-duration.long_term.latest,duration,5.31,,%,2026-06,lfs_month_duration,Share of ACTIVE unemployed looking for work for more than 12 months (bucket boundaries as labelled by DOSM; to be confirmed).
+duration.long_term.latest,duration,5.31,,%,2026-06,lfs_month_duration,"Share of ACTIVE unemployed looking for work for more than 12 months (DOSM catalogue groups: under 3, 3 to 6, 6 to 12 and over 12 months)."
 duration.long_term.persons_latest,duration,21.8,,k,2026-06,lfs_month_duration,
 duration.inactive.latest,duration,20.65,,%,2026-06,lfs_month_duration,
 duration.long_term.persons_peak_3mo_avg,duration,70.3333,,k,2021-03,lfs_month_duration,Peak of the trailing 3-month average of long-term active unemployed persons.
@@ -38,11 +38,11 @@ youth.ratio.latest,youth,3.4,,x,2026-06,lfs_month_youth,Youth 15-24 rate divided
 youth.share_of_unemployed.latest,youth,56.43,,%,2026-06,lfs_month_youth,
 youth.ratio.avg_2016_2019,youth,3.2235,,x,2016-2019,lfs_month_youth,
 youth.u_rate_15_24.max,youth,14.2,,%,2020-05,lfs_month_youth,
-underemp.sru.rate_latest,underemployment,35.0,,%,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",Skill-related underemployment rate as published by DOSM (definition and denominator not yet verified in DOSM metadata).
+underemp.sru.rate_latest,underemployment,35.0,,%,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",Share of workers with tertiary education who are in semi-skilled or low-skilled jobs (DOSM catalogue definition).
 underemp.sru.persons_latest,underemployment,1956.1,,k,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",
 underemp.sru.rate_male,underemployment,31.2,,%,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",
 underemp.sru.rate_female,underemployment,39.2,,%,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",
-underemp.tru.rate_latest,underemployment,0.8,,%,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",Time-related underemployment rate as published by DOSM (definition not yet verified).
+underemp.tru.rate_latest,underemployment,0.8,,%,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",Share of workers who worked under 30 hours a week but were willing to work more (DOSM catalogue definition).
 underemp.tru.persons_latest,underemployment,136.9,,k,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",
 underemp.slack_proxy.latest,underemployment,3.75,,%,2026-07,"lfs_qtr_sru_sex,lfs_qtr_tru_sex","Own proxy, NOT an official measure: (unemployed + time-related underemployed persons) / labour force."
 underemp.sru.rate_first,underemployment,29.9,,%,2017-01,"lfs_qtr_sru_sex,lfs_qtr_tru_sex",

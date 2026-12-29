@@ -276,7 +276,7 @@ def unemployment_detail(t, tables, I):
     tables["an_duration_mix"] = rows
     b = rows[-1]
     I("duration.long_term.latest", "duration", b["long_term"], "%", ym(b["date"]), S,
-      note="Share of ACTIVE unemployed looking for work for more than 12 months (bucket boundaries as labelled by DOSM; to be confirmed).")
+      note="Share of ACTIVE unemployed looking for work for more than 12 months (DOSM catalogue groups: under 3, 3 to 6, 6 to 12 and over 12 months).")
     I("duration.long_term.persons_latest", "duration", b["long_term_persons"], "k", ym(b["date"]), S)
     I("duration.inactive.latest", "duration", b["inactive_share_of_unemployed"], "%", ym(b["date"]), S)
     # Monthly survey samples are small (one month can spike, e.g. 2019-11), so the peak uses a 3-month average.
@@ -328,12 +328,12 @@ def underemployment(t, tables, I):
     p = ym(b["date"])
     S = "lfs_qtr_sru_sex,lfs_qtr_tru_sex"
     I("underemp.sru.rate_latest", "underemployment", b["sru_rate_overall"], "%", p, S,
-      note="Skill-related underemployment rate as published by DOSM (definition and denominator not yet verified in DOSM metadata).")
+      note="Share of workers with tertiary education who are in semi-skilled or low-skilled jobs (DOSM catalogue definition).")
     I("underemp.sru.persons_latest", "underemployment", b["sru_persons_overall"], "k", p, S)
     I("underemp.sru.rate_male", "underemployment", b["sru_rate_male"], "%", p, S)
     I("underemp.sru.rate_female", "underemployment", b["sru_rate_female"], "%", p, S)
     I("underemp.tru.rate_latest", "underemployment", b["tru_rate_overall"], "%", p, S,
-      note="Time-related underemployment rate as published by DOSM (definition not yet verified).")
+      note="Share of workers who worked under 30 hours a week but were willing to work more (DOSM catalogue definition).")
     I("underemp.tru.persons_latest", "underemployment", b["tru_persons_overall"], "k", p, S)
     I("underemp.slack_proxy.latest", "underemployment", b["slack_proxy_u_plus_tru_pct_of_lf"], "%", p, S,
       note="Own proxy, NOT an official measure: (unemployed + time-related underemployed persons) / labour force.")
