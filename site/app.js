@@ -389,7 +389,7 @@
     document.getElementById("nav").replaceChildren(...navKids);
     // Phone tab bar: the four pages most visitors want, then the rest behind "More" (a labelled button, not a bare icon).
     const tab = (id, en, ms) => h("a", { href: LM.href(id), "data-route": id, "aria-current": id === cur.id ? "page" : null }, LM.icon(id), h("span", {}, LM.t(en, ms)));
-    document.getElementById("tabs").replaceChildren(tab("overview", "Overview", "Gambaran"), tab("me", "Compare", "Banding"), tab("jobs", "Jobs", "Kerja"), tab("pay", "Pay", "Gaji"));
+    document.getElementById("tabs").replaceChildren(tab("overview", "Overview", "Ringkasan"), tab("me", "Compare", "Banding"), tab("jobs", "Jobs", "Kerja"), tab("pay", "Pay", "Gaji"));
     // The wide-screen sidebar groups the same pages under short headings.
     const side = [];
     LM.groups.forEach((g) => {

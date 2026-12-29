@@ -93,7 +93,7 @@ GEO = {"lfs_district", "lfs_parlimen", "lfs_dun", "cpi_2d", "cpi_2d_state", "cpi
        "hies_district", "hh_income_district", "hh_income_parlimen", "hh_poverty_district", "hh_poverty_parlimen", "hies_malaysia_percentile", "hies_state_percentile", "population_malaysia"}  # large tables, loaded lazily by the site
 # Source tables that a page draws from: they load with every page (data.js). All other source tables are only offered as downloads,
 # so they go to data_more.js, which the "For researchers" page fetches when it is opened. The audit fails if a page names a table missing here.
-SITE_PAGES = {"hh_income_state", "hh_inequality_state", "hh_poverty_state", "lfs_month", "lfs_qtr_state"}
+SITE_PAGES = {"hh_income_state", "hh_inequality_state", "hh_poverty_state", "lfs_month", "lfs_qtr_state", "lfs_year"}
 # Used by the pipeline only; the site gets the derived food tables instead.
 SITE_SKIP = {"cpi_3d", "cpi_4d", "cpi_5d"}
 # The site only needs the headline CPI series by state; the 13 division series stay in data/raw/.

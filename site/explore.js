@@ -22,20 +22,22 @@
   function unitOf(opts, labels) {
     const text = [opts.title, opts.valueLabel, ...(labels || [])].join(" "), fmt = opts.fmt || ((v) => n(v, 1));
     const pct = /^%/.test(opts.unit || ""), money = !pct && (opts.unit === "RM" || /\bRM\b/.test(text)), bn = /RM (billion|bilion)/.test(text);
-    const write = (v) => (money ? `${v < 0 ? "-" : ""}RM ${fmt(Math.abs(v)).replace(/^RM\s*/, "")}${bn ? t(" billion", " bilion") : ""}` : fmt(v) + (opts.unit || ""));
+    const write = (v, d) => (money ? `${v < 0 ? "-" : ""}RM ${fmt(Math.abs(v)).replace(/^RM\s*/, "")}${bn ? t(" billion", " bilion") : ""}` : (d ? n(v, d) : fmt(v)) + (opts.unit || ""));
     return { pct: (pct && opts.unit === "%") || /^ (points|mata)$/.test(opts.unit || ""), money, write, grows: money || /index|indeks|= 100/i.test(text) };
   }
   const signed = (v, d = 1) => (v > 0 ? "+" : "") + n(v, d);
 
   /** One clause for one series: where it started, where it ended and by how much it moved. */
   function moved(s, u, kind, whole) {
-    const a = s.pts[0], b = s.pts[s.pts.length - 1], from = u.write(a[1]), to = u.write(b[1]), when = (x) => LM.date(x, kind);
+    const a = s.pts[0], b = s.pts[s.pts.length - 1], gap = Math.abs(b[1] - a[1]), tenths = (x) => Math.abs(x * 10 - Math.round(x * 10)) < 1e-6;
+    // A small move is given to two decimals, and so are its two ends: otherwise "3.5% to 3.0% (down 0.56)" looks like a sum gone wrong.
+    const fine = u.pct && gap > 0 && gap < 1 && !(tenths(a[1]) && tenths(b[1])) ? 2 : 0, from = u.write(a[1], fine), to = u.write(b[1], fine), when = (x) => LM.date(x, kind);
     if (s.pts.length === 1) return `${s.label}: ${to} (${when(b[0])})`;
     const own = a[0] !== whole[0] || b[0] !== whole[1] ? t(` (${when(a[0])} to ${when(b[0])})`, ` (${when(a[0])} hingga ${when(b[0])})`) : "";
     if (from === to) return t(`${s.label}${own} was the same at both ends, ${to}`, `${s.label}${own} sama di awal dan akhir tempoh, ${to}`);
     const up = b[1] > a[1], diff = Math.abs(b[1] - a[1]), years = (b[0] - a[0]) / YEAR_MS;
     let by = "";
-    if (u.pct) by = t(`${up ? "up" : "down"} ${n(diff, diff < 1 ? 2 : 1)} percentage points`, `${up ? "naik" : "turun"} ${n(diff, diff < 1 ? 2 : 1)} mata peratus`);
+    if (u.pct) by = t(`${up ? "up" : "down"} ${n(diff, fine || 1)} percentage points`, `${up ? "naik" : "turun"} ${n(diff, fine || 1)} mata peratus`);
     else if (a[1] > 0 && b[1] > 0) {
       by = `${signed((b[1] / a[1] - 1) * 100)}%`;
       // A compound yearly rate only makes sense for amounts and indices, not for ratios.

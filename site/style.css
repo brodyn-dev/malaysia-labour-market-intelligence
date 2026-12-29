@@ -125,6 +125,11 @@ main:focus { outline: none; }
 
 .home { display: block; }
 .hero-h { max-width: 30ch; }
+.home .now { color: var(--color-ink); font-weight: 600; max-width: 62ch; }
+.home > .note { color: var(--color-muted); font-size: var(--text-sm); max-width: 75ch; margin: var(--space-xs) 0 var(--space-md); }
+.home .keep { max-width: 80ch; margin: 0; } .home .keep a { display: inline-block; min-height: 24px; }
+.stat-v small { font-size: 0.55em; letter-spacing: 0; }
+.stat-s { display: grid; gap: var(--space-3xs, 2px); }
 .hero { display: grid; gap: var(--space-lg); grid-template-columns: minmax(0, 1fr); margin: var(--space-xs) 0 var(--space-lg); }
 /* On a wide screen the key figures run as one row above a full-width chart. */
 /* Key figures always sit above the chart; two to a row on a phone. */

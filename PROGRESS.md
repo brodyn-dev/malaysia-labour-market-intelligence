@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-29)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **58** (14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **59** (14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 105 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,15 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-29: 14 pembetulan di Ringkasan (v59)
+
+- Bahagian atas: satu ayat rumusan (pengangguran, gaji lawan harga, inflasi) dibina daripada data; "Perlu diingat" di bawah kad angka menggantikan "Baca ini dahulu" di hujung halaman.
+- Kad angka: puncak COVID dibuang (dahulu dibaca sebagai Okt 2026); gaji sebut warganegara dan maksud median; bilangan bekerja kini daripada siri TAHUNAN (`lfs_year`, ditambah dalam `SITE_PAGES`); garis kecil ada tempoh; "juta", bukan "M".
+- Jawapan soalan: ekonomi dan eksport menjawab ya/tidak jelas dengan ujian yang sama seperti halamannya (`linkSize`, R2); soalan separuh jawab dilengkapkan; perlombongan dilabel "bukan gaji".
+- Carta 2-4 dilipat dalam satu kumpulan (nombor kekal), carta 5 baharu: gaji median lawan harga, 2015 = 100.
+- Telefon: soalan dan jawapan terbuka dari awal. Panjang halaman masih kira-kira lapan skrin.
+- Ayat carta SEMUA halaman: perubahan bawah satu mata peratus kini tulis kedua-dua hujung dengan dua perpuluhan (`moved` dalam `explore.js`).
 
 ### 2026-12-29: 14 pembetulan di Tentang, Kualiti data dan Untuk penyelidik (v58)
 

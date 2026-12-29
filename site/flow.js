@@ -12,7 +12,7 @@
     wages: ["How does pay differ by job, age and industry?", "Berapa beza gaji mengikut pekerjaan, umur dan industri?"],
     meanmedian: ["Why is average pay above typical pay?", "Kenapa gaji purata melebihi gaji orang di tengah?"],
     prices: ["What has become more expensive, and what pushed food prices up?", "Apa yang semakin mahal, dan apa yang menaikkan harga makanan?"],
-    households: ["What do households earn, and who is poor?", "Berapa pendapatan isi rumah, dan siapa yang miskin?"],
+    households: ["What do households earn, and how many are poor?", "Berapa pendapatan isi rumah, dan berapa banyak yang miskin?"],
     states: ["How does my state compare?", "Bagaimana kedudukan negeri saya?"],
     districts: ["Which districts have the most poverty?", "Daerah mana paling tinggi kemiskinannya?"],
     constituencies: ["What about my parliamentary seat?", "Bagaimana dengan kawasan parlimen saya?"],
@@ -47,7 +47,7 @@
   const go = (id, big, small) => h("a", { class: "go", href: LM.href(id), "data-route": id }, LM.icon(id), h("span", { class: "go-t" }, h("strong", {}, big), h("span", {}, small)));
 
   // Groups the visitor opened stay open when the page is redrawn (language, theme) or visited again.
-  const opened = new Set();
+  const opened = new Set(), shut = new Set(); // topics on the front page start open on a phone, so the answers can be read without a tap
   const phone = matchMedia("(max-width: 40rem)");
   let asks = null;
   /** Front page: every topic page as the question it answers, with a short answer, under the same headings as the menu. On a phone each heading folds. */
@@ -57,8 +57,8 @@
       const links = LM.routes.filter((r) => r.g === g.id && ASKS[r.id]).map((r) => go(r.id, say(ASKS[r.id]), answers[r.id] || LM.t(r.en, r.ms))), name = h("h3", {}, LM.t(g.en, g.ms));
       if (!phone.matches) return h("div", { class: "asks-c" }, name, links);
       const box = h("details", { class: "asks-c" }, h("summary", {}, name, h("span", {}, LM.t(`${links.length} questions`, `${links.length} soalan`))), links), key = "asks#" + g.id;
-      box.open = opened.has(key);
-      box.addEventListener("toggle", () => { if (box.open) opened.add(key); else opened.delete(key); });
+      box.open = !shut.has(key);
+      box.addEventListener("toggle", () => { if (box.open) shut.delete(key); else shut.add(key); });
       return box;
     }));
     draw();
@@ -80,7 +80,7 @@
     });
     all.addEventListener("click", () => { const open = !groups.every((g) => g.open); groups.forEach((g) => { g.open = open; }); label(); });
     label();
-    groups[0].before(h("div", { class: "grp-bar" }, all));
+    if (groups.length > 1) groups[0].before(h("div", { class: "grp-bar" }, all));
   }
   let watch = null;
   function onThisPage(main) {
