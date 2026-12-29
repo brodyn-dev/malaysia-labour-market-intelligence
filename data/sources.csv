@@ -86,3 +86,4 @@ trade_headline,1316,1990-01-01,2026-11-01,series|date|exports|exports_domestic|r
 ppi,596,2010-01-01,2026-11-01,series|date|index|index_sa,"Mon, 28 Dec 2026 05:29:08 GMT",e1248b92f7b880682a9a872594701be6,7c61756f3d294b32f10dc088ce683d2ed4414b2a441c242e1799c099c8ab6f0d
 fertility,544,1958-01-01,2025-01-01,date|age_group|fertility_rate,"Thu, 15 Oct 2026 05:00:16 GMT",f78154cdb796ddc4ab0a34c2b55001ba,621a72bfb51df6ac84f335ec73a71262bc9f5d1f790285463d293bf6d0bf2a69
 life_expectancy,1072,1957-01-01,2026-01-01,date|sex|ethnicity|life_expectancy,"Fri, 16 Oct 2026 00:56:36 GMT",12ca48f4044f2d9067eafb86f10efdf4,8a611f42f3b3e109e28020a4f328fc34b0b6addd00cc216174d81a7addeb2fee
+pricecatcher_state,2576,2025-06-01,2025-06-01,date|state|item_code|item|unit|shops|price,,,a43f535e3269ebcad41fca3aba7baa35ce49b5d354417d9654cc2810036a9132

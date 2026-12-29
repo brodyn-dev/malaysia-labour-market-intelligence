@@ -2,7 +2,8 @@
 
 A static, bilingual (English / Bahasa Melayu) report on the Malaysian labour market. It links the labour force
 survey with wages, consumer prices, household income, GDP, population and sector activity, all taken from the
-[OpenDOSM](https://open.dosm.gov.my) open data of the Department of Statistics Malaysia (DOSM).
+[OpenDOSM](https://open.dosm.gov.my) open data of the Department of Statistics Malaysia (DOSM). One comparison also uses shop prices
+from [PriceCatcher](https://data.gov.my/data-catalogue/pricecatcher) (KPDN).
 
 > Independent analysis. This is **not** an official DOSM product. Estimates and unverified interpretations are labelled
 > in the report. Automated checks have run; an independent audit has not.
@@ -20,7 +21,7 @@ Every page has an address in each language: `/prices` in English and `/ms/prices
 | Pay by group | Pay by occupation, education, age and industry; formal-sector pay percentiles and bands; women's pay relative to men's |
 | Mean vs median pay | How far the mean sits above the median over time, by group, by state and by sex |
 | Prices | Cost of living by category against wages |
-| States | State comparison of unemployment, wages and growth |
+| States | State comparison of unemployment, wages and growth, and the cost of the same groceries beside pay |
 | Districts | District-level unemployment, household income and poverty, with change since 2019 where boundaries allow |
 | Parliament and DUN | Unemployment, participation and labour force for 222 parliamentary seats and 600 state seats, with within-state gaps and change since 2021; household income and poverty by parliamentary seat since 2019 |
 | Sector productivity | Output per worker and per hour by sector |

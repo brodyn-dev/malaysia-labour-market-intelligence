@@ -1411,7 +1411,24 @@
         card(t("State table", "Jadual negeri"), "", LM.sortTable([
           { key: "state", label: t("State", "Negeri") }, { key: "u_rate", label: t("Unemployment %", "Pengangguran %"), fmt: f(1) }, { key: "p_rate", label: t("Participation %", "Penyertaan %"), fmt: f(1) },
           { key: "survey_wage_median", label: t("Median wage RM", "Gaji median RM"), fmt: f(0) }, { key: "output_per_worker_rm", label: t("Output / worker RM", "Produktiviti / pekerja RM"), fmt: f(0) },
-          { key: "state_real_median_cagr_robust_pct", label: t("Real wage growth %/yr", "Pertumbuhan gaji benar %/thn"), fmt: f(1) }], rows, { label: t("State table", "Jadual negeri") }), t("Click a column heading to sort.", "Klik tajuk lajur untuk menyusun jadual."), true)));
+          { key: "state_real_median_cagr_robust_pct", label: t("Real wage growth %/yr", "Pertumbuhan gaji benar %/thn"), fmt: f(1) }], rows, { label: t("State table", "Jadual negeri") }), t("Click a column heading to sort.", "Klik tajuk lajur untuk menyusun jadual."), true),
+        groceries()));
+  }
+  // Price levels, not growth: the CPI cannot compare states (each starts at 100), shop prices of the same items can. Kept last so the other cards keep their numbers.
+  function groceries() {
+    const rows = LM.rows("an_state_groceries"), short = (s) => s.replace("W.P. ", ""), rm = (key) => `RM ${n(LM.val(key), 0)}`, at = (key) => short(LM.raw(key).label);
+    const when = LM.dstr(rows[0].date, "m"), year = LM.per("groceries.pay_spread"), items = n(LM.val("groceries.items"), 0), A = t("Groceries", "Barang runcit"), B = t("Pay", "Gaji");
+    const pct = (x) => sgn(x, 1) + "%", one = (i) => `${i.label} (${A} ${pct(i.a)}, ${B} ${pct(i.b)})`;
+    const title = t(`Cost of the same groceries (${when}) and median monthly pay of Malaysian citizens (${year}), by state, compared with the middle state`, `Kos barang runcit yang sama (${when}) dan gaji bulanan median warganegara (${year}) mengikut negeri, berbanding negeri di tengah`);
+    const say = (shown) => { const by = [...shown].sort((a, b) => b.b - a.b), hi = by[0], lo = by[by.length - 1]; return hi === lo ? `${one(hi)}.` : t(`highest pay in ${one(hi)}; lowest in ${one(lo)}.`, `gaji tertinggi di ${one(hi)}; terendah di ${one(lo)}.`); };
+    const el = card(t("Do groceries cost less where pay is low?", "Adakah barang runcit lebih murah di negeri bergaji rendah?"),
+      t(`Hardly: the same ${items} groceries differ by at most ${v("groceries.cost_spread", 0)}% between states, while median pay differs by up to ${v("groceries.pay_spread", 0)}%.`, `Tidak banyak bezanya: harga ${items} barang runcit yang sama berbeza paling banyak ${v("groceries.cost_spread", 0)}% antara negeri, tetapi gaji median berbeza hingga ${v("groceries.pay_spread", 0)}%.`)
+      + " " + t(`The groceries cost ${rm("groceries.cost_low")} in ${at("groceries.cost_low")} and ${rm("groceries.cost_high")} in ${at("groceries.cost_high")}. Median pay runs from ${rm("groceries.pay_low")} in ${at("groceries.pay_low")} to ${rm("groceries.pay_high")} in ${at("groceries.pay_high")}. Zero on the chart is the middle of all the states.`, `Barang itu berharga ${rm("groceries.cost_low")} di ${at("groceries.cost_low")} dan ${rm("groceries.cost_high")} di ${at("groceries.cost_high")}. Gaji median pula antara ${rm("groceries.pay_low")} di ${at("groceries.pay_low")} dengan ${rm("groceries.pay_high")} di ${at("groceries.pay_high")}. Sifar pada carta ialah nilai tengah semua negeri.`),
+      LM.dumbbell(rows.map((r) => ({ label: short(r.state), a: r.basket_vs_middle_pct, b: r.pay_vs_middle_pct })), { aLabel: A, bLabel: B, fmt: (x) => sgn(x, 1), unit: "%", say, title }),
+      t(`Groceries only: rent, transport and eating out are not included and may differ more. The basket is one each of ${items} common items, such as chicken, onions and sugar, at the middle shop price; it is this site's choice, not a family's real shopping. No rice, because no single rice product is reported widely enough in every state. Counting all ${n(LM.val("groceries.items_all"), 0)} widely sold items equally gives a gap of ${v("groceries.level_spread", 0)}%. Prices: PriceCatcher, Ministry of Domestic Trade and Cost of Living (KPDN). Pay: DOSM survey, Malaysian citizens. The Malaysia Affordability Atlas, an independent project, reached a similar result with household income.`,
+        `Barang runcit sahaja: sewa, pengangkutan dan makan di luar tidak termasuk dan mungkin lebih berbeza. Bakul ini mengandungi satu unit setiap satu daripada ${items} barang biasa, seperti ayam, bawang dan gula, pada harga kedai di tengah; ia pilihan laman ini, bukan belanja sebenar sesebuah keluarga. Beras tiada kerana tiada satu produk beras yang dilaporkan secara meluas di semua negeri. Jika semua ${n(LM.val("groceries.items_all"), 0)} barang yang dijual meluas dikira sama rata, bezanya ${v("groceries.level_spread", 0)}%. Harga: PriceCatcher, Kementerian Perdagangan Dalam Negeri dan Kos Sara Hidup (KPDN). Gaji: survei DOSM, warganegara. Malaysia Affordability Atlas, sebuah projek bebas, mendapat hasil yang serupa menggunakan pendapatan isi rumah.`));
+    el._credit = "KPDN PriceCatcher (data.gov.my)"; // goes into the citation, the copied text and the downloaded picture
+    return el;
   }
 
 
@@ -1731,7 +1748,7 @@
           li(t("Compare your own pay or household income with other Malaysians.", "Bandingkan gaji atau pendapatan isi rumah anda dengan rakyat Malaysia lain.")),
           li(t("Check every number and where it comes from.", "Semak setiap angka dan dari mana ia datang.")))),
         card(t("How the numbers are made", "Bagaimana angka dihasilkan"), "", h("ol", {},
-          li(t(`Download the official open tables from OpenDOSM (${tables} tables).`, `Muat turun jadual terbuka rasmi daripada OpenDOSM (${tables} jadual).`)),
+          li(t(`Download the official open tables (${tables} tables): all from OpenDOSM except one, shop prices from KPDN PriceCatcher.`, `Muat turun jadual terbuka rasmi (${tables} jadual): semuanya daripada OpenDOSM kecuali satu, iaitu harga kedai daripada PriceCatcher KPDN.`)),
           li(t(`Run ${checks.length} automated checks. A failure stops publishing; a warning is shown, never silently fixed.`, `Jalankan ${checks.length} semakan automatik. Kegagalan menghentikan penerbitan; amaran dipaparkan, bukan dibetulkan secara senyap.`)),
           li(t("Compute rates, shares, real (after-price) values and comparisons from those tables only.", "Kira kadar, bahagian, nilai benar (selepas inflasi) dan perbandingan daripada jadual itu sahaja.")),
           li(t("Rebuild and publish automatically; the site looks for new DOSM data every day.", "Bina semula dan terbitkan laman secara automatik; laman ini mencari data DOSM baharu setiap hari.")))),
@@ -1761,9 +1778,9 @@
           h("p", {}, t(`Made by BRODYN | Business Intelligence & Analytics, a brand of Brodyn Enterprise, a business registered in Malaysia (SSM no. ${LM.SSM}). The project is independent of DOSM and of any employer or client.`, `Dibuat oleh BRODYN | Business Intelligence & Analytics, jenama Brodyn Enterprise, perniagaan yang berdaftar di Malaysia (No. SSM ${LM.SSM}). Projek ini bebas dan tidak mewakili DOSM atau mana-mana majikan atau klien.`)),
           CONTACT_URL ? h("p", {}, t("Found a mistake or have a question? ", "Jumpa kesilapan atau ada soalan? "), ext(CONTACT_URL, t("Tell us here", "Beritahu di sini"))) : "")),
         card(t("Licences and credit", "Lesen dan kredit"), "", h("ul", {},
-          li(t(`Data: DOSM via OpenDOSM, ${CCBY}. The data was changed here: filtered, aggregated, combined and deflated.`, `Data: DOSM melalui OpenDOSM, ${CCBY}. Data diubah di sini: ditapis, dikumpul, digabung dan dilaraskan mengikut harga.`)),
+          li(t(`Data: DOSM via OpenDOSM, and KPDN PriceCatcher via data.gov.my, ${CCBY}. The data was changed here: filtered, aggregated, combined and deflated.`, `Data: DOSM melalui OpenDOSM, dan PriceCatcher KPDN melalui data.gov.my, ${CCBY}. Data diubah di sini: ditapis, dikumpul, digabung dan dilaraskan mengikut harga.`)),
           li(t(`Text and charts: ${CCBY}. Code: MIT.`, `Teks dan carta: ${CCBY}. Kod: MIT.`)),
-          li(t("Source of the data: the OpenDOSM portal, open.dosm.gov.my", "Sumber data: portal OpenDOSM, open.dosm.gov.my"))))));
+          li(t("Source of the data: the OpenDOSM portal, open.dosm.gov.my; shop prices from data.gov.my", "Sumber data: portal OpenDOSM, open.dosm.gov.my; harga kedai daripada data.gov.my"))))));
   }
 
   // ------------------------------------------------------------------ data quality
@@ -1785,14 +1802,14 @@
       h("div", { class: "grid" },
         card(t("Checks", "Semakan"), t(`${checks.length} checks: ${checks.filter((c) => c.status === "pass").length} pass, ${checks.filter((c) => c.status === "warn").length} warnings, ${checks.filter((c) => c.status === "fail").length} failures.`, `${checks.length} semakan: ${checks.filter((c) => c.status === "pass").length} lulus, ${checks.filter((c) => c.status === "warn").length} amaran, ${checks.filter((c) => c.status === "fail").length} gagal.`),
           h("div", {}, h("div", { class: "filters" }, btn("all", t("All", "Semua")), btn("warn", t("Warnings", "Amaran")), btn("pass", t("Passing", "Lulus")), btn("fail", t("Failures", "Gagal"))), body), t("Check text is in English.", "Teks semakan dalam bahasa Inggeris."), true),
-        card(t("Sources", "Sumber"), t(`${srcs.length} OpenDOSM tables.`, `${srcs.length} jadual OpenDOSM.`), LM.sortTable([
+        card(t("Sources", "Sumber"), t(`${srcs.length} official tables: OpenDOSM, and one from KPDN PriceCatcher.`, `${srcs.length} jadual rasmi: OpenDOSM, dan satu daripada PriceCatcher KPDN.`), LM.sortTable([
           { key: "name", label: t("Table", "Jadual") }, { key: "rows", label: t("Rows", "Baris"), fmt: (x) => n(x, 0) }, { key: "from", label: t("From", "Dari"), fmt: (x) => (x ? String(x).slice(0, 7) : "—") }, { key: "to", label: t("To", "Hingga"), fmt: (x) => (x ? String(x).slice(0, 7) : "—") },
         ], srcs.map(([name, m]) => ({ name, rows: m.rows, from: m.from, to: m.to })), { label: t("Sources", "Sumber") }), t("Some tables are lighter on the site than in the repository (filtered to headline series).", "Sesetengah jadual di laman ini lebih ringkas berbanding dalam repositori (ditapis kepada siri utama)."), true)));
   }
 
   // ------------------------------------------------------------------ for researchers: how to cite, what the measures mean, where they stop, and the tables to take away
   // Source tables with no page of their own on the OpenDOSM catalogue (checked 22 December 2026): listed without a link rather than with a broken one.
-  const NO_CATALOGUE = ["cpi_2d", "cpi_2d_annual", "cpi_2d_annual_inflation", "cpi_2d_core", "cpi_2d_lowincome", "cpi_2d_state", "cpi_2d_strata", "mei", "productivity_annual_p14"];
+  const NO_CATALOGUE = ["cpi_2d", "cpi_2d_annual", "cpi_2d_annual_inflation", "cpi_2d_core", "cpi_2d_lowincome", "cpi_2d_state", "cpi_2d_strata", "mei", "pricecatcher_state", "productivity_annual_p14"];
   // The full list needs a file that other pages never load. Until it arrives the tables already here are listed; if it fails, say so and offer another try.
   function downloads(draw) {
     const box = h("div", {}), note = h("p", { class: "note", role: "status" });
@@ -1838,7 +1855,7 @@
           h("p", {}, h("a", { href: "#/quality" }, t("All automated checks and warnings", "Semua semakan automatik dan amaran"))))),
         card(t("Reuse", "Guna semula"), "", h("ul", {},
           h("li", {}, t(`Calculated tables, charts and text: ${CCBY}, credit BRODYN.`, `Jadual kiraan, carta dan teks: ${CCBY}, kreditkan BRODYN.`)),
-          h("li", {}, t(`Source data: Department of Statistics Malaysia, via OpenDOSM, ${CCBY} (one table unconfirmed).`, `Data sumber: Jabatan Perangkaan Malaysia, melalui OpenDOSM, ${CCBY} (satu jadual belum disahkan).`)),
+          h("li", {}, t(`Source data: Department of Statistics Malaysia, via OpenDOSM, ${CCBY} (one table unconfirmed). Shop prices (pricecatcher_state): KPDN PriceCatcher, via data.gov.my, ${CCBY}, summarised here by state.`, `Data sumber: Jabatan Perangkaan Malaysia, melalui OpenDOSM, ${CCBY} (satu jadual belum disahkan). Harga kedai (pricecatcher_state): PriceCatcher KPDN, melalui data.gov.my, ${CCBY}, diringkaskan di sini mengikut negeri.`)),
           h("li", {}, t("Do not suggest that DOSM endorses your work.", "Jangan beri gambaran bahawa DOSM menyokong kerja anda.")))),
         card(t("Download the tables", "Muat turun jadual"), t("The tables behind this site, as CSV. Table names match the project's files.", "Jadual yang digunakan oleh laman ini, dalam CSV. Nama jadual sepadan dengan fail projek."),
           downloads(() => LM.sortTable([{ key: "name", label: t("Table", "Jadual") }, { key: "get", label: t("Download", "Muat turun"), fmt: (_, r) => dl(r) }, { key: "rows", label: t("Rows", "Baris"), fmt: (x) => n(x, 0) }, { key: "kind", label: t("Kind", "Jenis") }],

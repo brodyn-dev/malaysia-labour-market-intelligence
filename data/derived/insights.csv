@@ -579,3 +579,12 @@ why.pay.beyond_prices,drivers,724.4221,,RM,2015..2025,"wages_occupation,cpi_2d_a
 why.output.lowest.gap_pct,drivers,-34.7,Sabah,%,2025,"productivity_state,gdp_state_real_supply","Compared with all states together, excluding GDP not allocated to a state."
 why.output.lowest.mix_pct,drivers,-18.7,Sabah,%,2025,"productivity_state,gdp_state_real_supply","Compared with all states together, excluding GDP not allocated to a state."
 why.output.lowest.within_pct,drivers,-16.0,Sabah,%,2025,"productivity_state,gdp_state_real_supply","Compared with all states together, excluding GDP not allocated to a state."
+groceries.items,geography,15,,items,2025-06,pricecatcher_state,
+groceries.items_all,geography,161,,items,2025-06,pricecatcher_state,Items reported by enough shops in every state.
+groceries.cost_high,geography,119.23,W.P. Putrajaya,RM,2025-06,pricecatcher_state,
+groceries.cost_low,geography,103.74,Perak,RM,2025-06,pricecatcher_state,
+groceries.cost_spread,geography,14.9316,,%,2025-06,pricecatcher_state,Dearest state against the cheapest.
+groceries.level_spread,geography,11.5255,,%,2025-06,pricecatcher_state,"The same, with every widely sold item counted equally."
+groceries.pay_high,geography,4828.0,W.P. Putrajaya,RM,2025,wages_state,
+groceries.pay_low,geography,1860.0,Kelantan,RM,2025,wages_state,
+groceries.pay_spread,geography,159.5699,,%,2025,wages_state,Best-paid state against the lowest-paid.

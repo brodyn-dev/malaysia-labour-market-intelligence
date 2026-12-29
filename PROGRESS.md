@@ -1,10 +1,10 @@
 # Progress Log
 
-## Status semasa (kemas kini 2026-12-28)
+## Status semasa (kemas kini 2026-12-29)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **50** (tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **51** (kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
-- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 104 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
+- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 105 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
 
 ## Keputusan tetap
@@ -17,6 +17,7 @@
 - Alamat `labourmarket.brodynhq.com`; jenama pembuat BRODYN. Nama perniagaan dan nombor SSM dipaparkan; alamat perniagaan JANGAN dipaparkan atau di-commit.
 - Repo kekal public; laporan kesilapan melalui borang GitHub (EN dan BM), tiada emel dipaparkan.
 - Kerja draf post Threads jangan direkod dalam mana-mana fail.
+- Analisis baharu (user, 2026-12-29): buat yang orang lain belum buat, bukan ulang papar data sedia ada. Data baharu diambil jika boleh menyokong analisis begitu; utamakan yang boleh dikemas kini automatik. Setiap analisis mesti menyumbang kepada analisis lain (ada aliran) dan memberi nilai kepada orang awam serta penyelidik.
 
 ## Isu terbuka
 
@@ -40,6 +41,20 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-29: Versi 51, kad harga runcit lawan gaji di halaman Negeri
+- Kad 7 (terakhir, supaya nombor kad lain kekal): 15 barang runcit sama berbeza paling banyak 14.9% antara negeri (Jun 2025), gaji median survei berbeza 159.6% (2025). Semua 161 barang yang dijual meluas: 11.5%.
+- Sumber bukan DOSM yang pertama: PriceCatcher (KPDN, CC BY 4.0). Hanya ringkasan disimpan (`data/raw/pricecatcher_state.csv`, 172 KB); fail bulanan 45 MB distrim, tidak disimpan. Bulan = Jun tahun survei gaji terkini, jadi muat turun berlaku sekali setahun apabila `wages_state` masuk tahun baharu. Gagal muat turun = binaan gagal (R01), larian esok cuba semula.
+- Gaji survei dipilih, bukan gaji formal, kerana ia mengikut tempat tinggal (A41) dan sama dengan KPI halaman ini.
+- Semakan A47: teks kad hanya sah jika beza gaji lebih dua kali beza harga dalam kedua-dua cara kira, dan sekurang-kurangnya 12 daripada 18 barang senarai masih ada (kini 15; telur gred C, minyak paket dan Milo 900 g tiada pada Jun 2025).
+- Petikan, salinan teks dan gambar kad ini menyebut KPDN (`_credit` pada kad, `use.js`).
+- Belum diuji: muat turun PriceCatcher di GitHub Actions; telefon sebenar. Gambar PNG kad diuji pada komputer, audit penuh tempatan bersih.
+
+### 2026-12-29: Semakan sumber data baharu (tiada kod berubah)
+- **LMX PERKESO** (lmx.perkeso.gov.my): 7 set statistik (kekosongan, pencari kerja, penempatan, pekerja/majikan aktif, bekerja sendiri) dan 13 dashboard. "All Rights Reserved"; tiada lesen terbuka atau API awam dijumpai: jangan terbitkan semula tanpa izin. Kekosongan turun naik besar (2022 4.75j, 2025 1.43j), rekod sistem dan bukan survei.
+- **data.gov.my**: 369 set, CC BY 4.0, API percuma. Data buruh = fail DOSM yang sama. PERKESO tiada dalam senarai sumber.
+- **PriceCatcher x gaji formal negeri (masa bekerja untuk bakul sama): diuji, cadangan JANGAN jadikan halaman.** Bakul 18 barang (kuantiti satu setiap satu, tiada beras; andaian 45 jam seminggu), harga Jun dan Nov 2026, gaji Jun 2026. Harga antara negeri berbeza 15-17% (semua barang yang ada di 16 negeri: 10-13%), gaji 132%. Susunan negeri hampir sama dengan susunan gaji (korelasi pangkat 0.97-0.98), jadi hasilnya mengulang carta gaji. Projek awam `Downey112/malaysia-affordability-atlas` (Nov 2026) sudah buat bakul lawan pendapatan isi rumah ikut negeri dengan kesimpulan sama.
+- User pilih satu kad di halaman Negeri (versi 51, di atas). Skrip ujian di folder sementara, tidak disimpan dalam repo.
 
 ### 2026-12-28: Versi 50, butang bawah carta
 - User pilih "ikon, dua gaya": Jadual, Nota, Petik atau kongsi = pautan berikon bergaris bawah di kiri (membuka maklumat); Gambar dan Data = butang berbingkai di kanan (menyimpan fail). Dahulu lima butang serupa.

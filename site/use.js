@@ -25,7 +25,8 @@
   // Shared with the researcher page.
   LM.downloadCsv = (tables, name) => save(new Blob(["\ufeff" + joined(tables, csvCell, ",")], { type: "text/csv" }), name);
 
-  // ---------- citation
+  // ---------- citation. A card that also draws on another source names it in _credit.
+  const sourceOf = (info) => "Department of Statistics Malaysia (OpenDOSM)" + (info.credit ? `; ${info.credit}` : "");
   const today = () => new Date().toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
   const periodOf = (tables) => {
     const rows = tables[0];
@@ -33,10 +34,10 @@
     const a = String(rows[1][0]), b = String(rows[rows.length - 1][0]);
     return /^(19|20)\d\d/.test(a) && /^(19|20)\d\d/.test(b) ? `${a} to ${b}` : "";
   };
-  const apa = (info) => `${AUTHOR}. (${new Date().getFullYear()}). ${info.title}${info.period ? `, ${info.period}` : ""} [Chart]. ${SITE_NAME}. Data source: Department of Statistics Malaysia (OpenDOSM). Retrieved ${today()}, from ${info.url}`;
+  const apa = (info) => `${AUTHOR}. (${new Date().getFullYear()}). ${info.title}${info.period ? `, ${info.period}` : ""} [Chart]. ${SITE_NAME}. Data source: ${sourceOf(info)}. Retrieved ${today()}, from ${info.url}`;
   const bibtex = (info) => ["@misc{" + `brodyn_${slug(info.title).replace(/-/g, "_")}_${new Date().getFullYear()},`,
     `  author = {{${AUTHOR}}},`, `  title = {${info.title.replace(/[{}]/g, "")}},`, `  year = {${new Date().getFullYear()}},`,
-    `  howpublished = {${SITE_NAME}},`, `  url = {${info.url}},`, `  note = {Data source: Department of Statistics Malaysia (OpenDOSM)${info.period ? `, ${info.period}` : ""}. Accessed ${today()}}`, "}"].join("\n");
+    `  howpublished = {${SITE_NAME}},`, `  url = {${info.url}},`, `  note = {Data source: ${sourceOf(info)}${info.period ? `, ${info.period}` : ""}. Accessed ${today()}}`, "}"].join("\n");
 
   LM.citeApa = (info) => apa(info).replace("[Chart]", info.period || info.title !== SITE_NAME ? "[Chart]" : "[Website]").replace(`${info.title} [Website]. ${SITE_NAME}.`, `${SITE_NAME} [Website].`);
   LM.citeBibtex = bibtex;
@@ -71,7 +72,7 @@
       return out.map((line) => ({ line, size, weight }));
     };
     const head = [...wrap(info.title, 26, 700), ...(info.sub ? wrap(info.sub, 16) : [])];
-    const foot = [...wrap(`Data source: Department of Statistics Malaysia (OpenDOSM), ${LICENCE}.`, 13), ...wrap(`Chart: ${AUTHOR}, ${SITE_NAME}. Retrieved ${today()}.`, 13), ...wrap(info.url, 13)];
+    const foot = [...wrap(`Data source: ${sourceOf(info)}, ${LICENCE}.`, 13), ...wrap(`Chart: ${AUTHOR}, ${SITE_NAME}. Retrieved ${today()}.`, 13), ...wrap(info.url, 13)];
     const textH = (lines) => lines.reduce((a, l) => a + Math.round(l.size * 1.4), 0);
     const H = pad * 2 + textH(head) + 12 + keys.length * 22 + parts.reduce((a, p) => a + p.h + 16, 0) + 12 + textH(foot);
     const scale = 2;
@@ -113,7 +114,7 @@
     const hasTable = !!card.querySelector("table"), hasChart = !!card.querySelector(".chart svg");
     const more = h("details", { class: "use-more" }, h("summary", {}, t("Cite or share", "Petik atau kongsi")),
       h("div", { class: "use-btns" },
-        hasChart ? btn(t("Copy description", "Salin penerangan"), () => copy(`${described() || info.title} ${t(`Data: Department of Statistics Malaysia (OpenDOSM). Chart and calculation: ${AUTHOR}, ${info.url}`, `Data: Jabatan Perangkaan Malaysia (OpenDOSM). Carta dan kiraan: ${AUTHOR}, ${info.url}`)}`, t("Description copied, with its source.", "Penerangan disalin, berserta sumber."))) : "",
+        hasChart ? btn(t("Copy description", "Salin penerangan"), () => copy(`${described() || info.title} ${t(`Data: ${sourceOf(info)}. Chart and calculation: ${AUTHOR}, ${info.url}`, `Data: Jabatan Perangkaan Malaysia (OpenDOSM)${info.credit ? `; ${info.credit}` : ""}. Carta dan kiraan: ${AUTHOR}, ${info.url}`)}`, t("Description copied, with its source.", "Penerangan disalin, berserta sumber."))) : "",
         hasTable ? btn(t("Copy data", "Salin data"), () => copy(joined(tablesOf(card), tsvCell, "\t"), t("Data copied. Paste it into a spreadsheet.", "Data disalin. Tampal dalam hamparan."))) : "",
         btn(t("Copy citation", "Salin petikan"), () => copy(apa(full()), t("Citation copied (APA style).", "Petikan disalin (gaya APA)."))),
         btn("BibTeX", () => copy(bibtex(full()), t("BibTeX entry copied.", "Entri BibTeX disalin."))),
@@ -146,7 +147,7 @@
       card.querySelectorAll(".cap-h").forEach((p) => { p.textContent = t(`${label} in words`, `${label} dalam ayat`); });
       card.classList.add("barred");
       const lead = card.querySelector(".note.lead");
-      card.append(bar(card, { title, sub: lead ? lead.textContent.trim() : "", url: `${new URL(LM.href(route.id), location.href).href.split("#")[0]}#${card.id}` }));
+      card.append(bar(card, { title, sub: lead ? lead.textContent.trim() : "", credit: card._credit || "", url: `${new URL(LM.href(route.id), location.href).href.split("#")[0]}#${card.id}` }));
     });
     const wanted = location.hash.slice(1), target = wanted && (cards.find((c) => c.id === wanted) || [...main.querySelectorAll(".grp")].find((g) => g.id === wanted));
     if (target && LM.toCard) setTimeout(() => target.scrollIntoView({ block: "start" }), 0);

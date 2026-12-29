@@ -175,6 +175,7 @@ def run(t, add):
     labour_supply(t, tables, I, add)
     activity_links(t, tables, I, add)
     drivers(t, tables, I, add)
+    grocery_prices(t, tables, I, add)
 
     bad = [i["key"] for i in ins if isinstance(i["value"], float) and not math.isfinite(i["value"])]
     add("A06", "analysis", "error" if bad else "info", "fail" if bad else "pass",
@@ -3140,3 +3141,48 @@ def drivers(t, tables, I, add):
         "; ".join(bad[:8]) if bad else f"{len(off)} comparisons: unemployment by state and by age, pay by group, output per worker by state.")
     add("A34", "analysis", "warning" if far else "info", "warn" if far else "pass", "Sector figures reproduce each state's published output per worker",
         ("More than 3% apart: " + "; ".join(far) + ". ") if far else f"{len(rows)} states within 3%.")
+
+
+# ----------------------------------------------------------------------------- grocery prices beside pay, by state
+# One of each: chicken leg, 30 grade C eggs, selayang, mustard greens, long beans, carrot, cucumber, tomato, onion, garlic, potato, sugar,
+# packet oil, flour, instant noodles, Milo, soy sauce, milk powder (PriceCatcher item codes). A choice of common items, not a household's real shopping.
+# No rice: no single rice product is reported by enough shops in every state.
+GROCERIES = (1553, 1111, 2045, 1558, 98, 109, 113, 114, 1440, 1564, 1131, 1589, 918, 917, 1976, 2114, 214, 2025)
+GROCERIES_NAMED = (1553, 1440, 1589)  # chicken, onion and sugar: the States page names them, so they must be in the basket
+GROCERIES_MIN = 12  # fewer than this left in every state means the list needs a human look
+
+
+def grocery_prices(t, tables, I, add):
+    rows = t["pricecatcher_state"]
+    date = rows[0]["date"]
+    pay = {x["state"]: x["wages_median"] for x in t["wages_state"] if x["date"][:4] == date[:4] and x["sex"] == "both" and x["state"] != "Malaysia"}
+    price = {}
+    for x in rows:
+        price.setdefault(int(x["item_code"]), {})[x["state"]] = x["price"]
+    states = sorted(pay)
+    used = [c for c in GROCERIES if c in price]
+    cost = {s: sum(price[c][s] for c in used) for s in states}
+    # Second opinion that does not depend on the list or on quantities: every widely sold item counts the same, each against its own middle price.
+    level = {s: 100 * math.exp(mean(math.log(p[s] / _median(list(p.values()))) for p in price.values())) for s in states}
+    mid_cost, mid_pay = _median(list(cost.values())), _median(list(pay.values()))
+    tables["an_state_groceries"] = [{"state": s, "date": date, "basket_items": len(used), "basket_cost_rm": r(cost[s]), "basket_vs_middle_pct": r(pct(mid_cost, cost[s]), 1) + 0.0,
+                                     "all_items_level": r(level[s], 1), "survey_wage_median": pay[s], "pay_vs_middle_pct": r(pct(mid_pay, pay[s]), 1) + 0.0}
+                                    for s in sorted(states, key=lambda s: (-pay[s], s))]
+    spread = lambda d: pct(min(d.values()), max(d.values()))
+    top = lambda d, f: f(states, key=lambda s: d[s])
+    P, S = ym(date), "pricecatcher_state"
+    I("groceries.items", "geography", len(used), "items", P, S)
+    I("groceries.items_all", "geography", len(price), "items", P, S, note="Items reported by enough shops in every state.")
+    I("groceries.cost_high", "geography", cost[top(cost, max)], "RM", P, S, label=top(cost, max))
+    I("groceries.cost_low", "geography", cost[top(cost, min)], "RM", P, S, label=top(cost, min))
+    I("groceries.cost_spread", "geography", spread(cost), "%", P, S, note="Dearest state against the cheapest.")
+    I("groceries.level_spread", "geography", spread(level), "%", P, S, note="The same, with every widely sold item counted equally.")
+    I("groceries.pay_high", "geography", pay[top(pay, max)], "RM", date[:4], "wages_state", label=top(pay, max))
+    I("groceries.pay_low", "geography", pay[top(pay, min)], "RM", date[:4], "wages_state", label=top(pay, min))
+    I("groceries.pay_spread", "geography", spread(pay), "%", date[:4], "wages_state", note="Best-paid state against the lowest-paid.")
+    full = len(used) >= GROCERIES_MIN and all(c in used for c in GROCERIES_NAMED)
+    holds = full and spread(pay) > 2 * max(spread(cost), spread(level))
+    add("A47", "analysis", "info" if holds else "error", "pass" if holds else "fail", "Grocery prices differ far less between states than pay does",
+        f"{P}: {len(used)} of {len(GROCERIES)} listed items (at least {GROCERIES_MIN} needed) cost {spread(cost):.1f}% more in the dearest state than in the cheapest; "
+        f"all {len(price)} widely sold items, counted equally, {spread(level):.1f}%. Median pay differs by {spread(pay):.1f}%. "
+        "The States page says pay differs more than prices, so this must hold in both versions. Prices: KPDN PriceCatcher, groceries and household goods only, no rent.")

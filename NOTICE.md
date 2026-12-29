@@ -18,6 +18,15 @@ What was checked: the catalogue page of **79 of the 80** source tables was opene
 unconfirmed; it is published in the same `labour` folder as the others. Not checked: DOSM's website terms of use and any
 terms outside the catalogue pages (no link to them was found on open.dosm.gov.my).
 
+### Shop prices: KPDN PriceCatcher
+
+`data/raw/pricecatcher_state.csv` is a summary made by this project (middle price of each item in each state, one month) of
+[PriceCatcher](https://data.gov.my/data-catalogue/pricecatcher) records of the Ministry of Domestic Trade and Cost of Living
+(KPDN), published on data.gov.my under CC BY 4.0 (catalogue page checked on 2026-12-29). The full files are not stored here.
+The catalogue advises using the CPI, not PriceCatcher, to measure inflation; this project uses it only to compare states in one month.
+Related work with a similar finding for household income: [Malaysia Affordability Atlas](https://github.com/Downey112/malaysia-affordability-atlas).
+None of its code or data is used here.
+
 ### Attribution and changes (required by CC BY 4.0)
 
 Contains data from the Department of Statistics Malaysia (DOSM), obtained through OpenDOSM and licensed under
