@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-29)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **54** (ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **55** (halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 105 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,12 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-29: Versi 55, halaman Gaji purata lawan median menerangkan maksud
+
+- Teguran user: carta memberi angka tetapi tidak menerangkan maksud "purata lebih tinggi daripada median". Kini tajuk besar, 11 kad dan legend menjawab terus: separuh pekerja bergaji di bawah angka median, purata bukan gaji orang biasa. Nisbah dalam ayat pertama ditulis sebagai peratus ("29% lebih tinggi"); nisbah 1.29 diterangkan dalam Nota.
+- Perlis paling besar dalam ringgit, Kelantan paling besar secara nisbah: kedua-dua kad kini menyebut ukuran yang digunakan.
+- "Sekurang-kurangnya separuh" (bukan "lebih separuh"): itu sahaja yang dijamin apabila purata melebihi median.
 
 ### 2026-12-29: Versi 54, ayat semua kad, gambar kongsi dan fail untuk penerbitan
 

@@ -86,7 +86,7 @@
     return `${head(opts)}: ${items.map((i) => `${i.label} ${sign(i.value)}`).join("; ")}. ${t("Together", "Jumlah")}: ${sign(opts.parts.total)}.`;
   }
   function sayGaps(items, opts) {
-    const list = items.filter((i) => ok(i.a) && ok(i.b)).sort((x, y) => Math.abs(y.b - y.a) - Math.abs(x.b - x.a)), u = unitOf(opts), A = opts.aLabel || "A", B = opts.bLabel || "B";
+    const list = items.filter((i) => ok(i.a) && ok(i.b)).sort((x, y) => Math.abs(y.b - y.a) - Math.abs(x.b - x.a)), u = unitOf(opts), A = opts.aShort || opts.aLabel || "A", B = opts.bShort || opts.bLabel || "B";
     if (!list.length) return "";
     const one = (i) => `${i.label} (${A} ${u.write(i.a)}, ${B} ${u.write(i.b)})`, more = list.filter((i) => i.b > i.a).length;
     if (list.length === 1) return `${head(opts)}: ${one(list[0])}.`;
