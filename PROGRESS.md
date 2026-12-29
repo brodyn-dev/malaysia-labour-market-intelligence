@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-29)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **64** (v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **65** (v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 105 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,15 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-29: v65, 14 pembetulan halaman Harga
+
+- Kesilapan maksud: peta haba memendekkan "Minuman Alkohol & Tembakau" kepada "Minuman"; bar positif di carta 12 dan 13 dikatakan "naik lebih cepat" walaupun pakaian dan komunikasi TURUN (cuma turun lebih sedikit); nota carta 7 menunjuk ke carta yang salah.
+- Carta 10 (gaji terendah lawan harga): "Ya" diganti dengan jawapan mengikut data yang menyebut bulan gaji ketinggalan. Lonjakan 11-13% (Mei 2025 - Jan 2026) diterangkan; gaji minimum hanya disebut sebagai andaian tidak diuji.
+- Pecahan makanan (carta 3 dan 6) kini bahagian % daripada kenaikan, bukan mata; jika harga makanan turun, carta kembali kepada mata. Carta 5 ditambah garisan jumlah.
+- Nota menerangkan angka yang kelihatan bercanggah: 32.5% lawan 31.2% dan 6.8% lawan 5.8% (purata tahunan lawan Disember ke Disember), serta makan di luar lawan kumpulan Restoran & Penginapan.
+- Carta 11 kini menjawab BILA harga paling naik (carta 2 menjawab berapa banyak). Kad angka dan lajur jadual 16 dalam bahasa biasa.
+- Diuji: EN dan BM, telefon, komputer, PDF, audit penuh bersih.
 
 ### 2026-12-29: v64, cetakan PDF semua halaman
 
