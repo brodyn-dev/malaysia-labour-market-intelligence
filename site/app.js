@@ -35,13 +35,13 @@
   const PAPER = 640, SCREEN_ONLY = /(Click a column heading to sort|Klik tajuk lajur untuk menyusun jadual)\.\s*/;
   LM.paper = 0;
   LM.room = (el) => LM.paper || Math.max(240, el.clientWidth || 320);
-  LM.tall = (px) => (LM.paper ? Math.min(px, 215) : px);
-  /** A table of years lies down on paper: the years run across, at most twelve to a row, so a chart and its numbers share one sheet. */
+  LM.tall = (px) => (LM.paper ? Math.min(px, 138) : px);
+  /** A table of years lies down on paper: the years run across, at most sixteen to a row when the numbers are short and twelve when they are long, so a chart and its numbers share one sheet. */
   const across = (tb) => {
     const rows = [...tb.tBodies[0].rows].map((r) => [...r.cells].map((c) => c.textContent)), heads = [...tb.tHead.rows[0].cells].map((c) => c.textContent);
     if (rows.length > 24) return null;
-    const per = rows.length > 12 ? Math.ceil(rows.length / 2) : rows.length, el = (tag, text, scope) => { const e = document.createElement(tag); e.textContent = text; if (scope) e.scope = scope; return e; };
-    const box = document.createElement("div"); box.className = "print-cut lying";
+    const longest = Math.max(...rows.flatMap((r) => r.slice(1).map((x) => x.length))), wide = longest <= 6 ? 16 : 12, per = rows.length > wide ? Math.ceil(rows.length / 2) : rows.length, el = (tag, text, scope) => { const e = document.createElement(tag); e.textContent = text; if (scope) e.scope = scope; return e; };
+    const box = document.createElement("div"); box.className = "print-cut lying" + (per > 12 ? " many" : "");
     for (let i = 0; i < rows.length; i += per) {
       const part = rows.slice(i, i + per), table = document.createElement("table"), top = document.createElement("tr"), body = document.createElement("tbody"), head = document.createElement("thead");
       top.append(el("th", heads[0], "col"), ...part.map((r) => el("th", r[0], "col"))); head.append(top);
@@ -283,11 +283,11 @@
     const draw = () => {
       const W = LM.room(holder);
       // On a wide chart the label sits left of its bar (one tight row); on a narrow one it sits above.
-      const inline = W >= 440, leftW = inline ? Math.min(W * 0.42, Math.max(...items.map((i) => i.label.length)) * 7 + 10) : 0, rowH = LM.paper ? 22 : inline ? 30 : 44, up = LM.paper ? 4 : 0, bx = leftW + 4;
+      const inline = W >= 440, leftW = inline ? Math.min(W * 0.42, Math.max(...items.map((i) => i.label.length)) * 7 + 10) : 0, rowH = LM.paper ? 18 : inline ? 30 : 44, up = LM.paper ? 6 : 0, bx = leftW + 4;
       // On a narrow chart, and on paper, a long name takes a second line instead of being cut.
       const maxc = inline ? Math.floor((leftW - 6) / 6.8) : Math.floor(W / 7), cut = (x) => (x.length > maxc ? x.slice(0, maxc - 1) + "…" : x);
       const names = items.map(({ label }) => { const at = (!inline || LM.paper) && label.length > maxc ? label.lastIndexOf(" ", maxc) : -1; return at > 0 ? [label.slice(0, at), cut(label.slice(at + 1))] : [cut(label)]; });
-      const tops = []; let H = 3; names.forEach((l) => { tops.push(H); H += rowH + (l.length - 1) * 16; }); H += 3;
+      const tops = [], lineH = LM.paper ? 13 : 16; let H = 3; names.forEach((l) => { tops.push(H); H += rowH + (l.length - 1) * lineH; }); H += 3;
       const vals = items.map((i) => i.value);
       // Value labels use the mono face (about 8px a character on wide fallback fonts), so room is reserved by the longest one.
       const room = Math.max(64, Math.max(...items.map((i) => (fmt(i.value) + (opts.unit || "")).length)) * 8.5 + 12), bw = W - bx - 4 - room;
@@ -296,8 +296,8 @@
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": (opts.title || "") + ". " + LM.t("The data table below has the values.", "Jadual data di bawah mengandungi nilai.") });
       items.forEach((it, i) => {
         const y = tops[i], x = Math.min(z, X(it.value)), w = Math.abs(X(it.value) - z);
-        const by = inline ? y + 7 - up + (names[i].length - 1) * 8 : y + 20 + (names[i].length - 1) * 16;
-        svg.append(...names[i].map((line, k) => sv("text", { class: "bar-l", x: inline ? 0 : bx, y: inline ? y + 19 - up + k * 16 : y + 14 + k * 16 }, line)),
+        const by = inline ? y + 7 - up + (names[i].length - 1) * (lineH / 2) : y + 20 + (names[i].length - 1) * 16;
+        svg.append(...names[i].map((line, k) => sv("text", { class: "bar-l", x: inline ? 0 : bx, y: inline ? y + 19 - up + k * lineH : y + 14 + k * 16 }, line)),
           sv("rect", { class: "bar" + (it.value < 0 ? " neg" : ""), x, y: by, width: Math.max(w, 1), height: 14, rx: 3 }),
           sv("text", { class: "bar-v", x: Math.max(X(it.value), z) + 6, y: by + 12 }, fmt(it.value) + (opts.unit || "")),
           // The zero line is drawn only beside each bar, so it never strikes through a label.
@@ -338,17 +338,39 @@
   LM.flushMount = () => { const m = LM.mounted || []; LM.mounted = []; m.forEach((f) => f()); };
   LM.clearPending = () => { pending.clear(); ro.disconnect(); };
 
+  /** Cards that share a row: close in height, they end level; far apart, each takes a full row. Heights are set once, so opening a note in one card leaves the other alone. */
+  LM.evenOut = (root) => {
+    const cards = [...(root || document).querySelectorAll(".wide-grid > .card:not(.wide)")];
+    cards.forEach((c) => { c.classList.remove("solo", "level"); c.style.minHeight = ""; });
+    redraw();
+    const box = cards.map((c) => c.getBoundingClientRect()), jobs = [];
+    for (let i = 0; i + 1 < cards.length; i++) {
+      if (!box[i].height || cards[i].parentElement !== cards[i + 1].parentElement || Math.abs(box[i].top - box[i + 1].top) > 2) continue;
+      const pair = [cards[i], cards[i + 1]], tall = Math.max(box[i].height, box[i + 1].height), gap = box[i].height - box[i + 1].height;
+      if (Math.abs(gap) > 120) jobs.push(() => pair.forEach((c) => c.classList.add("solo")));
+      else if (gap) jobs.push(() => { const low = pair[gap > 0 ? 1 : 0]; low.classList.add("level"); low.style.minHeight = `${tall}px`; });
+      i++;
+    }
+    jobs.forEach((f) => f());
+    redraw();
+  };
+  let lastWide = window.innerWidth, evenTimer = 0;
+  window.addEventListener("resize", () => { if (window.innerWidth === lastWide || LM.paper) return; lastWide = window.innerWidth; clearTimeout(evenTimer); evenTimer = setTimeout(() => LM.evenOut(), 150); });
+
   // ---------- table (sortable)
   LM.sortTable = function (cols, rows, opts = {}) {
     let key = opts.sort ?? cols[0].key, dir = opts.dir ?? 1;
     const body = h("tbody", {});
     const head = h("tr", {});
+    // Columns of words read from the left, columns of numbers and dates from the right.
+    const words = (c) => { const xs = rows.map((r) => r[c.key]).filter((x) => x != null && x !== ""); return xs.length > 0 && xs.every((x) => typeof x === "string" && !/^\d{4}-\d\d-\d\d/.test(x)) && xs.some((x) => /^\p{L}/u.test(x)); };
+    const cls = cols.map((c, i) => (i === 0 ? "t" : words(c) ? "tx" : ""));
     const render = () => {
       const sorted = [...rows].sort((a, b) => (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0) * dir);
-      body.replaceChildren(...sorted.map((r) => h("tr", {}, cols.map((c, i) => (i === 0 ? h("th", { scope: "row", class: "t" }, c.fmt ? c.fmt(r[c.key]) : r[c.key]) : h("td", {}, c.fmt ? c.fmt(r[c.key], r) : r[c.key] ?? "—"))))));
+      body.replaceChildren(...sorted.map((r) => h("tr", {}, cols.map((c, i) => (i === 0 ? h("th", { scope: "row", class: "t" }, c.fmt ? c.fmt(r[c.key]) : r[c.key]) : h("td", { class: cls[i] || null }, c.fmt ? c.fmt(r[c.key], r) : r[c.key] ?? "—"))))));
       head.querySelectorAll("th").forEach((th, i) => th.setAttribute("aria-sort", cols[i].key === key ? (dir > 0 ? "ascending" : "descending") : "none"));
     };
-    cols.forEach((c) => head.append(h("th", { scope: "col", "aria-sort": "none", class: c === cols[0] ? "t" : "" }, h("button", { type: "button", onclick: () => { dir = key === c.key ? -dir : 1; key = c.key; render(); } }, c.label))));
+    cols.forEach((c, i) => head.append(h("th", { scope: "col", "aria-sort": "none", class: cls[i] }, h("button", { type: "button", onclick: () => { dir = key === c.key ? -dir : 1; key = c.key; render(); } }, c.label))));
     render();
     return h("div", { class: "tablewrap" + (opts.cls ? " " + opts.cls : ""), tabindex: "0", role: "region", "aria-label": opts.label || "" }, h("table", {}, h("thead", {}, head), body));
   };
@@ -512,6 +534,7 @@
     if (h1) h1.setAttribute("tabindex", "-1");
     LM.flushMount();
     if (LM.useBars) LM.useBars(main, r);
+    LM.evenOut();
     if (LM.flow) LM.flow(main, r);
   };
   LM.start = function () {

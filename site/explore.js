@@ -89,7 +89,7 @@
   }
   /** Parts that add up to a total: each part with its sign, then the total. opts.parts: { total } */
   function sayParts(items, opts) {
-    const u = unitOf(opts), sign = (v) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + u.write(Math.abs(v)); // a true minus sign never breaks away from its number
+    const u = unitOf(opts), sign = (v) => (v > 0 ? "+" : v < 0 ? "-" : "") + u.write(Math.abs(v));
     return `${head(opts)}: ${items.map((i) => `${i.label} ${sign(i.value)}`).join("; ")}. ${t("Together", "Jumlah")}: ${sign(opts.parts.total)}.`;
   }
   function sayGaps(items, opts) {

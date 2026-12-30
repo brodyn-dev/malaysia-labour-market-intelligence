@@ -76,7 +76,7 @@
     groups.forEach((g) => {
       const key = route.id + "#" + g.id;
       g.open = opened.has(key) || (wanted !== "" && (g.id === wanted || [...g.querySelectorAll("section.card")].some((c) => c.id === wanted)));
-      g.addEventListener("toggle", () => { if (g.open) opened.add(key); else opened.delete(key); label(); });
+      g.addEventListener("toggle", () => { if (g.open) opened.add(key); else opened.delete(key); label(); if (g.open) LM.evenOut(g); });
     });
     all.addEventListener("click", () => { const open = !groups.every((g) => g.open); groups.forEach((g) => { g.open = open; }); label(); });
     label();

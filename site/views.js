@@ -30,7 +30,7 @@
   // spark: optional array of numbers for a tiny trend line inside the tile.
   const kpi = (label, value, detail, spark) => h("div", { class: "kpi" }, h("div", { class: "l" }, label), h("div", { class: "v" }, value), h("div", { class: "d" }, detail || "\u00a0"), Array.isArray(spark) ? LM.spark(spark) : spark || "");
   /** The recent path of a figure as a tiny line, with the years it covers. */
-  const trend = (table, key, k) => { const r = LM.rows(table).slice(-k), a = LM.dstr(r[0].date, "y"), b = LM.dstr(r.at(-1).date, "y"); return h("div", { class: "stat-s" }, LM.spark(r.map((x) => x[key])), h("div", { class: "stat-d" }, `${a}–${b}`)); };
+  const trend = (table, key, k) => { const r = LM.rows(table).slice(-k), a = LM.dstr(r[0].date, "y"), b = LM.dstr(r.at(-1).date, "y"); return h("div", { class: "stat-s" }, LM.spark(r.map((x) => x[key])), h("div", { class: "stat-d" }, `${a}-${b}`)); };
   // A stat tile: label on top, the figure big at the bottom, a short note under it, optionally a trend line.
   // to: the page that explains the figure; the whole tile then links there.
   const stat = (label, value, detail, spark, to) => h("div", { class: "stat" + (to ? " to" : "") }, h("div", { class: "stat-l" }, to ? h("a", { href: LM.href(to), "data-route": to }, label) : label), h("div", { class: "stat-v" }, value), h("div", { class: "stat-d" }, detail || "\u00a0"), spark || "");
@@ -301,7 +301,7 @@
     const all = LM.rows("an_real_wage_compare"), end = all.at(-1), now = LM.dstr(end.date, "y"), scale = end.nominal_median / end.real_median_cpi_2010rm;
     const years = all.filter(since(first)).map((r) => ({ date: r.date, paid: r.nominal_median, today: r.real_median_cpi_2010rm * scale })), then = years[0].today, rise = (end.nominal_median / then - 1) * 100, up = rise > 0, fall = worstFall(years, "today");
     const fell = fall ? t(`After inflation, pay fell ${n(fall.pct, 0)}% in ${fall.year}${fall.back ? ` and passed its ${fall.before} level again only in ${fall.back}` : ` and has not yet returned to its ${fall.before} level`}.`, `Selepas inflasi, gaji jatuh ${n(fall.pct, 0)}% pada ${fall.year}${fall.back ? ` dan hanya melepasi semula paras ${fall.before} pada ${fall.back}` : ` dan belum kembali ke paras ${fall.before}`}.`) : "";
-    const mark = fall ? [{ x: ms(fall.row.date), y: fall.row.today, under: Math.min(fall.row.today, fall.row.paid), text: `${fall.year}: −${n(fall.pct, 0)}%` }] : []; // the label sits below both lines, where nothing crosses it
+    const mark = fall ? [{ x: ms(fall.row.date), y: fall.row.today, under: Math.min(fall.row.today, fall.row.paid), text: `${fall.year}: -${n(fall.pct, 0)}%` }] : []; // the label sits below both lines, where nothing crosses it
     const pace = LM.rows("an_productivity_vs_wages"), p1 = pace.at(-1), lag = LM.val("pvw.real_median_wage.cagr") - LM.val("pvw.output_per_worker.cagr"), gain = (x) => n(x - 100, 0);
     const mixUp = LM.val("why.gender.mix_rm") >= 0, less = LM.val("why.gender.within_rm") < 0, gap = LM.val("why.gender.gap_rm"), smaller = Math.abs(gap) < Math.abs(LM.val("why.gender.within_rm")), splits = LM.rows("an_why_gender_pay"), lower = LM.val("why.gender.groupings_within_negative"), sizes = splits.map((r) => Math.abs(r.within_rm));
     const ages = LM.rows("an_gender_pay_latest").filter((r) => r.dimension === "age"), diff = (r) => r.male_median - r.female_median, bySize = [...ages].sort((a, b) => Math.abs(diff(a)) - Math.abs(diff(b))), near = bySize[0], far = bySize.at(-1), men = ages.filter((r) => diff(r) > 0).length, year = LM.per("gender.wage_ratio.latest").slice(0, 4);
@@ -752,7 +752,7 @@
     c._you = Math.abs(d) < 2 ? t(`Your ${rm(you)} is within ${rm(diff)} of the ${g}.`, `Jumlah anda, ${rm(you)}, beza tidak lebih ${rm(diff)} daripada ${g}.`)
       : t(`Your ${rm(you)} is ${rm(diff)} a month ${d > 0 ? "more" : "less"} than the ${g}, about ${rm(diff * 12)} over a year.`, `Jumlah anda, ${rm(you)}, ${d > 0 ? "lebih" : "kurang"} ${rm(diff)} sebulan daripada ${g}, kira-kira ${rm(diff * 12)} setahun.`);
     c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: you }, b: { label: refLabel, value: ref }, fmt: rm, tone: d >= 2 ? "up" : d <= -2 ? "down" : "flat", gap: d,
-      big: Math.abs(d) < 2 ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "\u2212"}${n(Math.abs(d), 0)}%`, cap: t(`against the ${g}`, `berbanding ${g}`) };
+      big: Math.abs(d) < 2 ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "-"}${n(Math.abs(d), 0)}%`, cap: t(`against the ${g}`, `berbanding ${g}`) };
     const mine = me.mode === "house" ? t("my household income", "pendapatan isi rumah saya") : t("my pay", "gaji saya");
     c._viz.secret = true;
     // On the shared picture "your" would point at the reader, so the group is named in the row title instead.
@@ -773,7 +773,7 @@
     c._you = flat ? t("After prices, your pay buys about the same as before.", "Selepas inflasi, kuasa beli gaji anda lebih kurang sama seperti dahulu.")
       : d > 0 ? t(`After prices, you are ahead by about ${rm(now - need)} a month.`, `Selepas inflasi, kuasa beli anda bertambah kira-kira ${rm(now - need)} sebulan.`)
       : t(`Prices have moved faster than your pay: you are about ${rm(need - now)} a month short of where you were.`, `Harga naik lebih laju daripada gaji anda: kuasa beli anda berkurang kira-kira ${rm(need - now)} sebulan berbanding dahulu.`);
-    const word = flat ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "\u2212"}${n(Math.abs(d), 0)}%`;
+    const word = flat ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "-"}${n(Math.abs(d), 0)}%`;
     c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: now }, b: { label: ref, value: need }, refShort: String(pi.year), secret: true, fmt: rm, tone: flat ? "flat" : d > 0 ? "up" : "down", gap: d, growth: true, row: t("Your pay after prices", "Gaji anda selepas inflasi"),
       big: word, cap: t(`buying power of your pay since ${pi.year}`, `kuasa beli gaji anda sejak ${pi.year}`),
       post: [t("My pay after prices", "Gaji saya selepas inflasi"), t(`change in what my pay can buy since ${pi.year}`, `perubahan kuasa beli gaji saya berbanding ${pi.year}`)] };
@@ -792,7 +792,7 @@
     c._you = t(`A month of your pay buys ${amount(d)} food ${tone(d) === "flat" ? "as" : "than"} in ${pi.year}.`, `Gaji sebulan anda boleh membeli makanan ${amount(d)} berbanding ${pi.year}.`)
       + (dAway == null ? "" : t(` Counting eating out only: ${amount(dAway)}.`, ` Jika dikira makan di luar sahaja: ${amount(dAway)}.`));
     c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: now }, b: { label: ref, value: need }, refShort: String(pi.year), secret: true, fmt: rm, tone: tone(d), gap: d, growth: true, row: title,
-      big: tone(d) === "flat" ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "\u2212"}${n(Math.abs(d), 0)}%`, cap: t(`food your pay can buy since ${pi.year}`, `makanan yang mampu dibeli sejak ${pi.year}`),
+      big: tone(d) === "flat" ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "-"}${n(Math.abs(d), 0)}%`, cap: t(`food your pay can buy since ${pi.year}`, `makanan yang mampu dibeli sejak ${pi.year}`),
       post: [t("My pay against food prices", "Gaji saya berbanding harga makanan"), t(`change in the food my pay can buy since ${pi.year}`, `perubahan makanan yang mampu dibeli sejak ${pi.year}`)] };
     return c;
   };
