@@ -28,7 +28,7 @@ PAGES = {
     "constituencies": "Unemployment, household income and poverty by Malaysian parliamentary seat, and labour force figures by state seat.",
     "sectors": "Labour productivity and employment by economic sector in Malaysia.",
     "economy": "Malaysia GDP, industrial production, services, trade and leading indicators.",
-    "exports": "Malaysia exports set beside employment in the industries that sell abroad.",
+    "exports": "Malaysia exports by month and year, set beside factory output and factory jobs.",
     "people": "How Malaysia's population is ageing and how it feeds the labour force: age, births, participation and dependants.",
     "households": "Household income, inequality and poverty in Malaysia from the DOSM household surveys.",
     "about": "Where the figures come from, how they are calculated and how to install the site.",
@@ -51,7 +51,7 @@ PAGES_MS = {
     "constituencies": "Pengangguran, pendapatan isi rumah dan kemiskinan mengikut kawasan parlimen, serta angka tenaga buruh mengikut DUN.",
     "sectors": "Produktiviti buruh dan pekerjaan mengikut sektor ekonomi di Malaysia.",
     "economy": "KDNK Malaysia, pengeluaran perindustrian, perkhidmatan, perdagangan dan penunjuk pelopor.",
-    "exports": "Eksport Malaysia berbanding pekerjaan dalam industri yang menjual ke luar negara.",
+    "exports": "Eksport Malaysia mengikut bulan dan tahun, berbanding pengeluaran dan pekerjaan kilang.",
     "people": "Penuaan penduduk Malaysia dan kesannya kepada tenaga buruh: umur, kelahiran, penyertaan dan tanggungan.",
     "households": "Pendapatan isi rumah, ketidaksamarataan dan kemiskinan di Malaysia daripada survei isi rumah DOSM.",
     "about": "Dari mana angka datang, cara ia dikira dan cara memasang laman ini.",
@@ -97,6 +97,10 @@ def texts() -> dict[str, tuple]:
     st = sorted((r for r in table("an_state_latest") if r["u_rate"]), key=lambda r: float(r["u_rate"]))
     lo, hi = st[0], st[-1]
     seat_name = lambda key: where(key).split(" ", 1)[1].rsplit(" (", 1)[0]  # "P.187 Kinabatangan (Sabah)" to "Kinabatangan"
+    xg, xj, xq = float(ins["trade.exports.yoy_latest_q"]["value"]), float(ins["trade.mfg_jobs.yoy_latest_q"]["value"]), qtr(ins["trade.exports.yoy_latest_q"]["period"])
+    size = lambda x: num(abs(x))
+    jobs_en = f"{'but' if xg >= 0 else 'and'} factory jobs fell" if xj < 0 else "but factory jobs only" if xj < xg else f"{'and' if xg >= 0 else 'but'} factory jobs rose"
+    jobs_ms = f"{'tetapi' if xg >= 0 else 'dan'} pekerjaan kilang turun" if xj < 0 else "tetapi pekerjaan kilang hanya" if xj < xg else f"{'dan' if xg >= 0 else 'tetapi'} pekerjaan kilang naik"
     slower = float(ins["gdp.employed_yoy.latest"]["value"]) < float(ins["gdp.yoy.latest"]["value"])
     half = lambda word: word if round(float(ins["district.poverty.highest"]["value"])) == 50 else f"{num(ins['district.poverty.highest']['value'], 0)}%"
     paid = max(st, key=lambda r: float(r["survey_wage_median"] or 0))
@@ -147,8 +151,8 @@ def texts() -> dict[str, tuple]:
         "sectors": ((f"Output per worker is RM {v('prod.output_per_worker.end', 0)}, growing {v('prod.output_per_worker.cagr')}% a year", f"Produktiviti setiap pekerja RM {v('prod.output_per_worker.end', 0)}, tumbuh {v('prod.output_per_worker.cagr')}% setahun"), [
             (f"The level is for {per('prod.output_per_worker.end')} and the growth covers {per('prod.output_per_worker.cagr')}, for the whole economy.", f"Paras ini ialah untuk {per('prod.output_per_worker.end')} dan pertumbuhan meliputi {per('prod.output_per_worker.cagr')}, bagi seluruh ekonomi."),
             ("The page compares agriculture, mining, manufacturing, construction and services.", "Halaman ini membandingkan pertanian, perlombongan, pembuatan, pembinaan dan perkhidmatan.")]),
-        "exports": ((f"Exports grew {v('trade.exports.cagr')}% a year, factory jobs {v('trade.mfg_jobs.cagr')}%", f"Eksport tumbuh {v('trade.exports.cagr')}% setahun, pekerjaan pembuatan {v('trade.mfg_jobs.cagr')}%"), [
-            (f"Yearly averages over {per('trade.exports.cagr')}, with exports at current prices.", f"Purata setahun sepanjang {per('trade.exports.cagr')}, dengan eksport pada harga semasa."),
+        "exports": ((f"Exports {'rose' if xg >= 0 else 'fell'} {size(xg)}% {jobs_en} {size(xj)}%, in the year to {xq}", f"Eksport {'naik' if xg >= 0 else 'turun'} {size(xg)}% {jobs_ms} {size(xj)}%, dalam setahun hingga {xq}"), [
+            (f"Exports were RM {v('trade.exports.latest_q', 0)} billion in {xq}, against RM {v('trade.exports.year_ago_q', 0)} billion a year earlier, at current prices.", f"Eksport bernilai RM {v('trade.exports.latest_q', 0)} bilion pada {xq}, berbanding RM {v('trade.exports.year_ago_q', 0)} bilion setahun sebelumnya, pada harga semasa."),
             (f"Domestic exports were {v('trade.domestic_share.latest', 0)}% of all exports in {per('trade.domestic_share.latest')}; the rest were re-exports.", f"Eksport domestik ialah {v('trade.domestic_share.latest', 0)}% daripada semua eksport pada {per('trade.domestic_share.latest')}; selebihnya eksport semula.")]),
         "people": ((f"{v('pop.share_65_plus.latest')}% of Malaysians are 65 or older, up from {v('pop.share_65_plus.2010')}% in 2010", f"{v('pop.share_65_plus.latest')}% rakyat Malaysia berumur 65 tahun ke atas, meningkat daripada {v('pop.share_65_plus.2010')}% pada 2010"), [
             (f"The latest share is for {per('pop.share_65_plus.latest')}.", f"Peratusan terkini ialah untuk {per('pop.share_65_plus.latest')}."),

@@ -553,10 +553,20 @@ trade.mfg_output_per_worker.cagr,activity,2.4664,,%/yr,2015..2025,productivity_q
 trade.domestic_share.latest,activity,77.2084,,%,2025,trade_headline,Domestic exports (made or processed in Malaysia) as a share of total exports; the rest is re-exports.
 trade.domestic_share.first,activity,94.4181,,%,2010,trade_headline,
 trade.exports.latest12_yoy,activity,38.0501,,%,12 months to 2026-11,trade_headline,Latest 12 months of exports against the 12 months before.
+trade.exports.latest_q,activity,600.3395,,RM bn,2026-07-01,trade_headline,"Exports in the latest quarter that also has factory jobs, at current prices."
+trade.exports.year_ago_q,activity,410.8352,,RM bn,2025-07-01,trade_headline,
+trade.exports.yoy_latest_q,activity,46.1266,,%,2026-07-01,trade_headline,"Against the same quarter a year earlier, at current prices."
+trade.mfg_jobs.yoy_latest_q,activity,0.3171,,%,2026-07-01,productivity_qtr,
+trade.mfg_jobs.added_latest_q,activity,9.0,,thousand,2026-07-01,productivity_qtr,Manufacturing employment against the same quarter a year earlier.
+trade.domestic.yoy_latest_q,activity,46.1716,,%,2026-07-01,trade_headline,"Against the same quarter a year earlier, at current prices."
+trade.re_exports.yoy_latest_q,activity,45.9857,,%,2026-07-01,trade_headline,"Against the same quarter a year earlier, at current prices."
+trade.re_export_share.latest,activity,22.7916,,%,2025,trade_headline,Re-exports (foreign goods sent on) as a share of total exports.
+trade.re_export_share.first,activity,5.5819,,%,2010,trade_headline,
+trade.ppi.yoy_latest_q,activity,10.8163,,%,2026-07-01,ppi,"Producer price index, quarterly average. It is not a price index for exports, so it is only a rough guide to how much of the rise in exports is prices."
 trade.domestic_vs_mfg_output.corr,activity,0.813,,r,excl. 2020-21,"trade_headline,productivity_qtr","Domestic exports growth vs real manufacturing value added growth, n=35."
 trade.domestic_vs_mfg_jobs.corr,activity,0.041,,r,excl. 2020-21,"trade_headline,productivity_qtr","Domestic exports growth vs manufacturing employment growth, n=35."
 trade.exports_vs_mfg_jobs.best_lag,activity,4,,quarters,excl. 2020-21,"trade_headline,productivity_qtr","Delay (in quarters) at which exports growth correlates most strongly with later manufacturing job growth, among 0 to 4."
-trade.exports_vs_mfg_jobs.best_lag_corr,activity,0.591,,r,excl. 2020-21,"trade_headline,productivity_qtr","Correlation at that delay, n=27."
+trade.exports_vs_mfg_jobs.best_lag_corr,activity,0.5912,,r,excl. 2020-21,"trade_headline,productivity_qtr","Correlation at that delay, n=27."
 trade.exports_vs_mfg_output.corr_before_latest_year,activity,0.9187,,r,"excl. 2020-21, to 2025","trade_headline,productivity_qtr","Same as the main output correlation without 2026, n=32."
 trade.exports_vs_mfg_jobs.corr_before_latest_year,activity,0.363,,r,"excl. 2020-21, to 2025","trade_headline,productivity_qtr","Same as the main jobs correlation without 2026, n=32."
 trade.exports_vs_mfg_jobs.best_lag_corr_pre_covid,activity,0.4773,,r,before 2020,"trade_headline,productivity_qtr","Same delay and correlation, using only export quarters in that part of the sample, n=12."

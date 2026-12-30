@@ -27,7 +27,7 @@ Every page has an address in each language: `/prices` in English and `/ms/prices
 | Sector productivity | Output per worker and per hour by sector |
 | Economy | GDP vs jobs, factory output, services activity, leading indicators |
 | Population and labour force | Age structure, births, life expectancy, where labour force growth came from, people supported per worker, population estimate vs survey |
-| Exports and jobs | Exports vs factory output and factory jobs, delay test, domestic vs re-exports |
+| Exports | Exports vs factory output and factory jobs, delay test, domestic vs re-exports |
 | Households and poverty | Household income, poverty and inequality, now and over the long run |
 | Data quality | Every automated check with its result, and the list of source tables |
 

@@ -22,6 +22,7 @@
     an_education_premium: ["Pay by education level, and how much more the higher levels earn", "Gaji mengikut tahap pendidikan, dan beza bagi tahap lebih tinggi"],
     an_exports_annual: ["Exports, imports and trade balance, by year", "Eksport, import dan imbangan dagangan, setiap tahun"],
     an_exports_lag: ["Link between export growth and factory jobs, tested with delays of several quarters", "Kaitan pertumbuhan eksport dengan pekerjaan kilang, diuji dengan jeda beberapa suku tahun"],
+    an_exports_month: ["Exports, domestic exports and re-exports, by month", "Eksport, eksport domestik dan eksport semula, setiap bulan"],
     an_exports_mfg_path: ["Exports, factory output and factory jobs since the same start year", "Eksport, output kilang dan pekerjaan kilang sejak tahun mula yang sama"],
     an_exports_vs_mfg: ["Yearly growth of exports, factory jobs and factory output, by quarter", "Pertumbuhan tahunan eksport, pekerjaan kilang dan output kilang, setiap suku tahun"],
     an_fertility: ["Average number of children per woman, by year", "Purata bilangan anak bagi setiap wanita, setiap tahun"],

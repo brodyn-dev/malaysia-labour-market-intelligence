@@ -2987,6 +2987,23 @@ def activity_links(t, tables, I, add):
     last12 = sum(x["exports"] for x in sorted(tr, key=lambda z: z["date"])[-12:])
     prev12 = sum(x["exports"] for x in sorted(tr, key=lambda z: z["date"])[-24:-12])
     I("trade.exports.latest12_yoy", "activity", pct(prev12, last12), "%", f"12 months to {ym(ltd)}", "trade_headline", note="Latest 12 months of exports against the 12 months before.")
+    # the latest quarter against the same quarter a year earlier: exports, factory jobs and, as a rough guide to prices, the producer price index
+    q1 = trows[-1]["date"]
+    q0 = add_year(q1, -1)
+    I("trade.exports.latest_q", "activity", tqs[q1]["exports"] / 1e9, "RM bn", q1, "trade_headline", note="Exports in the latest quarter that also has factory jobs, at current prices.")
+    I("trade.exports.year_ago_q", "activity", tqs[q0]["exports"] / 1e9, "RM bn", q0, "trade_headline")
+    I("trade.exports.yoy_latest_q", "activity", pct(tqs[q0]["exports"], tqs[q1]["exports"]), "%", q1, "trade_headline", note="Against the same quarter a year earlier, at current prices.")
+    I("trade.mfg_jobs.yoy_latest_q", "activity", pct(pq[("p3", q0)]["employment"], pq[("p3", q1)]["employment"]), "%", q1, "productivity_qtr")
+    I("trade.mfg_jobs.added_latest_q", "activity", pq[("p3", q1)]["employment"] - pq[("p3", q0)]["employment"], "thousand", q1, "productivity_qtr", note="Manufacturing employment against the same quarter a year earlier.")
+    for k, name in (("exports_domestic", "domestic"), ("re_exports", "re_exports")):
+        of = lambda q: sum(x[k] for x in tr if q <= x["date"] < add_months(q, 3))
+        I(f"trade.{name}.yoy_latest_q", "activity", pct(of(q0), of(q1)), "%", q1, "trade_headline", note="Against the same quarter a year earlier, at current prices.")
+    I("trade.re_export_share.latest", "activity", 100 * ann[yl]["re_exports"] / ann[yl]["exports"], "%", str(yl), "trade_headline", note="Re-exports (foreign goods sent on) as a share of total exports.")
+    I("trade.re_export_share.first", "activity", 100 * ann[y_first]["re_exports"] / ann[y_first]["exports"], "%", str(y_first), "trade_headline")
+    ppiq = qavg([x for x in t["ppi"] if x["series"] == "abs"], "date", "index")
+    I("trade.ppi.yoy_latest_q", "activity", pct(ppiq[q0], ppiq[q1]), "%", q1, "ppi", note="Producer price index, quarterly average. It is not a price index for exports, so it is only a rough guide to how much of the rise in exports is prices.")
+    tables["an_exports_month"] = [{"date": x["date"], "exports_bn": r(x["exports"] / 1e9, 1), "domestic_bn": r(x["exports_domestic"] / 1e9, 1), "re_exports_bn": r(x["re_exports"] / 1e9, 1)}
+                                  for x in sorted(tr, key=lambda z: z["date"]) if x["date"] >= "2022-01-01"]
     # domestic exports (quarterly) against factory output and jobs
     dq = {}
     for x in tr:
@@ -3007,9 +3024,12 @@ def activity_links(t, tables, I, add):
         for d, x in byq.items():
             d2 = add_months(d, 3 * L)
             if d2 in byq and not covid(d) and not covid(d2):
-                pr.append((x["exports_yoy_pct"], byq[d2]["mfg_employment_yoy_pct"], byq[d2]["mfg_output_yoy_pct"]))
-        lag_rows.append({"lag_quarters": L, "corr_jobs": r(pearson([p[0] for p in pr], [p[1] for p in pr]), 3),
-                         "corr_output": r(pearson([p[0] for p in pr], [p[2] for p in pr]), 3), "n": len(pr)})
+                pr.append((x["exports_yoy_pct"], byq[d2]["mfg_employment_yoy_pct"], byq[d2]["mfg_output_yoy_pct"], d2[:4]))
+        drop = {k: [pearson([p[0] for p in pr if p[3] != y], [p[k] for p in pr if p[3] != y]) for y in sorted({p[3] for p in pr})] for k in (1, 2)}
+        lag_rows.append({"lag_quarters": L, "corr_jobs": r(pearson([p[0] for p in pr], [p[1] for p in pr]), 4),
+                         "corr_output": r(pearson([p[0] for p in pr], [p[2] for p in pr]), 4), "n": len(pr),
+                         "corr_jobs_lowest_without_a_year": r(min(drop[1]), 2), "corr_jobs_highest_without_a_year": r(max(drop[1]), 2),
+                         "corr_output_lowest_without_a_year": r(min(drop[2]), 2), "corr_output_highest_without_a_year": r(max(drop[2]), 2)})
     tables["an_exports_lag"] = lag_rows
     bl = max(lag_rows, key=lambda z: abs(z["corr_jobs"]))
     I("trade.exports_vs_mfg_jobs.best_lag", "activity", bl["lag_quarters"], "quarters", "excl. 2020-21", S2, note="Delay (in quarters) at which exports growth correlates most strongly with later manufacturing job growth, among 0 to 4.")

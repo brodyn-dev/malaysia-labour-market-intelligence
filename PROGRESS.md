@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-30)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **71** (v71: 13 pembetulan halaman Ekonomi; v70: 14 pembetulan halaman Parlimen dan DUN; v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **72** (v72: 13 pembetulan halaman Eksport; v71: 13 pembetulan halaman Ekonomi; v70: 14 pembetulan halaman Parlimen dan DUN; v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 106 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,18 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-30: v72, 13 pembetulan halaman Eksport
+
+- **Tajuk kini keadaan semasa:** eksport naik 46.1% (RM 411 bilion ke RM 600 bilion) tetapi pekerjaan kilang hanya 0.3%, 2026 Q3. Purata 2015-2025 (7.5%) menyembunyikannya. **Punca lonjakan belum diketahui:** data tiada pecahan barang atau negara; eksport domestik dan eksport semula naik hampir sama (46%).
+- **Eksport dan pekerjaan, suku sama:** r 0.05, tetapi -0.39 hingga 0.36 bergantung pada satu tahun yang dibuang. Ditulis "tiada corak yang tetap"; garis trend dibuang daripada carta 1.
+- **Kesan lewat 4 suku:** pekerjaan 0.59 (0.45 hingga 0.67), tetapi pengeluaran kilang -0.52 pada jarak sama. Percanggahan kini disebut dalam ayat pertama (`an_exports_lag` ada julat tanpa satu tahun).
+- **Harga:** indeks harga pengeluar naik 10.8% dalam tempoh sama; panduan kasar sahaja, BUKAN indeks harga eksport, jadi jangan guna untuk menyahflasi eksport.
+- "Dibuat di sini 77%" dibuang: eksport domestik boleh mengandungi komponen import. Kad kini bertanya tentang eksport semula (23%).
+- Carta bulanan baharu (`an_exports_month`) pada kad terakhir. Kad itu dahulu tiada carta dan tiada nombor, jadi dipindah ke hujung supaya jadual kekal `#c7`.
+- Kaveat A35 ditulis semula supaya betul di halaman Ekonomi dan Eksport. Nama halaman dipendekkan kepada "Eksport" (bar telefon satu baris).
+- Jangan bundarkan angka dua kali: korelasi 0.0546 pernah terpapar 0.06 dan 0.05.
+- Belum diuji pada telefon sebenar.
 
 ### 2026-12-30: v71, 13 pembetulan halaman Ekonomi
 
