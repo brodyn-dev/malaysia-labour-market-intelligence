@@ -351,7 +351,7 @@ button.gl-row:hover { background: var(--color-paper-3); }
 .gl-t strong { display: block; font-weight: 600; } .gl-t small { display: block; font-size: var(--text-sm); color: var(--color-muted); }
 .gl-n { max-width: 6.5rem; text-align: right; line-height: 1.2; font-size: var(--text-xl); font-weight: 600; font-variant-numeric: tabular-nums; }
 .gl-bar { grid-column: 1 / -1; width: 100%; height: 8px; border-radius: 4px; }
-.gl-bar .tr { fill: var(--color-rule); } .gl-bar .up { fill: var(--color-accent); } .gl-bar .low { fill: var(--color-dim); } .gl-bar .mid { fill: var(--color-ink); }
+.gl-bar .tr { fill: var(--color-rule); } .gl-bar .up { fill: var(--color-accent); } .gl-bar .low { fill: var(--series-2); } .gl-bar .mid { fill: var(--color-ink); }
 .gl-back { margin: var(--space-sm) 0 0; } .hero-slide > .gl-back { grid-column: 1 / -1; }
 .glance h2:focus, .slide h2:focus { outline: none; }
 .goal { display: grid; gap: var(--space-2xs); } .goal label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-xs); }

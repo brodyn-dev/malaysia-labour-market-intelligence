@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-30)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **83** (v83: komen kod dikemas, tiada perubahan paparan; v82: pautan BRODYN dan GitHub; v81: DOI Zenodo; v80: butang Kaedah pada setiap carta; v79: nama pengarang dan ORCID dalam petikan dan Tentang; v78: log pembetulan, versi data, CITATION.cff, pendedahan AI, README; v77: "Where do I stand?" dengan empat perbandingan baharu, skrin hasil dan gambar kongsi baharu, serta 22 tajuk kad dijelaskan; v76: animasi halus, wanita mengikut negeri, gaji bukan warganegara; v75: 12 pembetulan susun atur telefon, tablet, PC dan PDF; v74: 13 pembetulan halaman Penduduk; v73: 13 pembetulan halaman Produktiviti sektor; v72: 13 pembetulan halaman Eksport; v71: 13 pembetulan halaman Ekonomi; v70: 14 pembetulan halaman Parlimen dan DUN; v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **84**. Perubahan setiap versi ada dalam Log Round.
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi: satu jawapan utama dan hingga 3 perbandingan pilihan pengguna (v77).
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 106 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -29,7 +29,7 @@
 | Langkah `make_pages.py` dalam kemas kini berjadual | Lulus tanpa data baharu (larian 52303469554). Audit dan commit dengan data baharu sebenar belum teruji bersama langkah ini: semak selepas data DOSM seterusnya |
 | Pendaftaran SSM Brodyn Enterprise | Sah hingga 27 Sep 2027; user perlu perbaharui |
 | Kemas kini berjadual | Disahkan jalan: larian `schedule` 24-27 Dis 2026 semua lulus, tapi sekitar 08:46-09:10 UTC, bukan 02:17 (punca belum disiasat) |
-| Laluan commit bot dengan data DOSM baharu | Diuji 28 Dis 2026 (`b429d1d`, PPI dan MEI). Larian gagal jika kita push ke analysis/, data/ atau site/ semasa ia berjalan: jalankan semula |
+| Laluan commit bot dengan data DOSM baharu | Diuji 28 Dis 2026 (`dd37691`, PPI dan MEI). Larian gagal jika kita push ke analysis/, data/ atau site/ semasa ia berjalan: jalankan semula |
 | Telefon sebenar: gambar kongsi (versi 21+ teks muat penuh?), butang kongsi, pasang PWA/service worker; pembaca skrin; cetak; bar atas telefon versi 67 (terutama iPhone); butang bawah carta versi 54 (Kongsi terus ke aplikasi, Gambar, Data, Petik) | Belum diuji (`docs/manual-test.md`) |
 | Produktiviti (dinyahflasi GDP) vs gaji (CPI) tak setara sepenuhnya | Kaveat kekal |
 | D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan | Punca hampir pasti (A35): fail tahunan guna asas penduduk baharu dari 2020, bulanan/suku tahun dari 2024. Belum disahkan DOSM; jangan campur frekuensi |
@@ -43,6 +43,13 @@
 
 ## Log Round (terbaru atas)
 
+### 2026-12-30: v83 dan v84, warna bar negatif
+
+- **v84:** dalam ringkasan "Where do I stand?", bar di bawah nilai perbandingan dahulu kelabu di atas landasan kelabu (kontras 2.6 dalam mod cerah). Kini `--series-2`, sama seperti nilai negatif di carta lain (kontras 4.1 cerah, 3.7 gelap). Dilihat pada skrin dalam kedua-dua mod; audit penuh bersih.
+- **v83:** komen kod dan nota dikemas; tiada perubahan paparan.
+- Sejarah git ditulis semula pada 30 Dis 2026: hash commit lama dalam salinan atau nota lama tidak lagi sah.
+- Cara reka bentuk laman ini (web, telefon, PDF) disimpan sebagai skill peribadi user di luar repo.
+
 ### 2026-12-30: v82, pautan ke BRODYN dan GitHub
 
 - Dahulu laman tiada pautan ke brodynhq.com, dan GitHub hanya melalui borang laporan, versi data dan butang Kaedah. Kini footer setiap halaman dan kad "Siapa di sebalik laman ini" memautkan kedua-duanya. Tiada promosi berhampiran carta.
@@ -50,7 +57,7 @@
 
 ### 2026-12-30: v81, DOI
 
-- Release `data-2026-12-28-3759714-doi` (commit `f1a03e9`) diterima Zenodo. DOI semua versi: **10.5281/zenodo.25782967** (untuk ORCID dan petikan umum); DOI versi ini: 10.5281/zenodo.25782968. Rekod: Hafizz Dzulkifli (ORCID) dan BRODYN, CC BY 4.0.
+- Release `data-2026-12-28-3759714-doi` (commit `669ed71`) diterima Zenodo. DOI semua versi: **10.5281/zenodo.25782967** (untuk ORCID dan petikan umum); DOI versi ini: 10.5281/zenodo.25782968. Rekod: Hafizz Dzulkifli (ORCID) dan BRODYN, CC BY 4.0.
 - User putuskan fail Power BI lama TIDAK masuk rekod kekal: `/archive export-ignore` dalam `.gitattributes`. Fail masih dalam repo.
 - DOI semua versi masuk dalam petikan seluruh laman (Untuk penyelidik), `CITATION.cff`, data Dataset dan README. Petikan setiap carta kekal guna alamat carta itu. Alamat DOI ada di dua tempat: `site/index.html` (`doi-url`) dan `DOI` dalam `make_pages.py`.
 - Zenodo melabel rekod sebagai "Software" (biasa bagi sambungan GitHub); user boleh tukar kepada Dataset di Zenodo.
@@ -329,75 +336,6 @@
 - Dibaiki: menu "Dalam halaman ini" menanda kad yang salah selepas skrol naik dan turun (`flow.js`).
 - Belum dibuat: carta titik lain (Daerah, Parlimen, Isi rumah, Sektor, Eksport) masih gaya ayat lama.
 
-### 2026-12-29: Versi 52, warna dan legend carta lebih mudah dibezakan
-- Aduan pengguna: beza warna "nampak tak nampak". Diukur (OKLab x 100): kelabu lawan biru kelam dalam 9 carta dua titik cuma 10.8 (minimum 15); oren lawan emas 0.6 bagi buta warna merah-hijau (minimum 8). Palet lama ada 21 kegagalan dalam semakan baharu.
-- Enam warna siri baharu untuk cerah, gelap dan cetak (`tokens.css`): pasangan terdekat 18.0, buta warna 9.9. Rona ros tema gelap kekal. Peta haba dan peta petak guna token sendiri `--color-heat`; tangga legendnya kini sama dengan warna sel sebenar.
-- Carta dua titik: gelang kosong (nilai pertama) lawan titik penuh (nilai kedua), jadi bentuk pun berbeza. Garisan 2.5px. Wanita oren dan lelaki biru dalam semua carta (dahulu tiga warna berlainan).
-- Audit baharu "chart colours" mengukur setiap pasangan dalam setiap tema.
-- Belum diuji: orang yang buta warna sebenar, telefon sebenar.
-
-### 2026-12-29: Versi 51, kad harga runcit lawan gaji di halaman Negeri
-- Kad 7 (terakhir, supaya nombor kad lain kekal): 15 barang runcit sama berbeza paling banyak 14.9% antara negeri (Jun 2025), gaji median survei berbeza 159.6% (2025). Semua 161 barang yang dijual meluas: 11.5%.
-- Sumber bukan DOSM yang pertama: PriceCatcher (KPDN, CC BY 4.0). Hanya ringkasan disimpan (`data/raw/pricecatcher_state.csv`, 172 KB); fail bulanan 45 MB distrim, tidak disimpan. Bulan = Jun tahun survei gaji terkini, jadi muat turun berlaku sekali setahun apabila `wages_state` masuk tahun baharu. Gagal muat turun = binaan gagal (R01), larian esok cuba semula.
-- Gaji survei dipilih, bukan gaji formal, kerana ia mengikut tempat tinggal (A41) dan sama dengan KPI halaman ini.
-- Semakan A47: teks kad hanya sah jika beza gaji lebih dua kali beza harga dalam kedua-dua cara kira, dan sekurang-kurangnya 12 daripada 18 barang senarai masih ada (kini 15; telur gred C, minyak paket dan Milo 900 g tiada pada Jun 2025).
-- Petikan, salinan teks dan gambar kad ini menyebut KPDN (`_credit` pada kad, `use.js`).
-- Belum diuji: muat turun PriceCatcher di GitHub Actions; telefon sebenar. Gambar PNG kad diuji pada komputer, audit penuh tempatan bersih.
-
-### 2026-12-29: Semakan sumber data baharu (tiada kod berubah)
-- **LMX PERKESO** (lmx.perkeso.gov.my): 7 set statistik (kekosongan, pencari kerja, penempatan, pekerja/majikan aktif, bekerja sendiri) dan 13 dashboard. "All Rights Reserved"; tiada lesen terbuka atau API awam dijumpai: jangan terbitkan semula tanpa izin. Kekosongan turun naik besar (2022 4.75j, 2025 1.43j), rekod sistem dan bukan survei.
-- **data.gov.my**: 369 set, CC BY 4.0, API percuma. Data buruh = fail DOSM yang sama. PERKESO tiada dalam senarai sumber.
-- **PriceCatcher x gaji formal negeri (masa bekerja untuk bakul sama): diuji, cadangan JANGAN jadikan halaman.** Bakul 18 barang (kuantiti satu setiap satu, tiada beras; andaian 45 jam seminggu), harga Jun dan Nov 2026, gaji Jun 2026. Harga antara negeri berbeza 15-17% (semua barang yang ada di 16 negeri: 10-13%), gaji 132%. Susunan negeri hampir sama dengan susunan gaji (korelasi pangkat 0.97-0.98), jadi hasilnya mengulang carta gaji. Projek awam `Downey112/malaysia-affordability-atlas` (Nov 2026) sudah buat bakul lawan pendapatan isi rumah ikut negeri dengan kesimpulan sama.
-- User pilih satu kad di halaman Negeri (versi 51, di atas). Skrip ujian di folder sementara, tidak disimpan dalam repo.
-
-### 2026-12-28: Versi 50, butang bawah carta
-- User pilih "ikon, dua gaya": Jadual, Nota, Petik atau kongsi = pautan berikon bergaris bawah di kiri (membuka maklumat); Gambar dan Data = butang berbingkai di kanan (menyimpan fail). Dahulu lima butang serupa.
-- Nama penuh ("Muat turun gambar") kekal untuk pembaca skrin dan bila dihalakan tetikus. Sasaran tekan 44 px. Lima ikon baharu dalam `ICON` (`app.js`).
-- `docs/screenshots/3-gaji.png` masih menunjukkan butang lama.
-
-### 2026-12-28: Versi 49, nama perniagaan berdaftar
-- "Brodyn Enterprise (202603258174), Malaysia" di bahagian bawah laman dan halaman Tentang; ayat "projek analitik peribadi" diganti. User pilih nama dan nombor SSM sahaja: jangan papar alamat. Pendaftaran sah hingga 27 Sep 2027, perlu diperbaharui.
-
-### 2026-12-28: Versi 48, nama industri dalam BM
-- Nama rasmi DOSM (kamus `msic` dan `productivity_lookup`) dalam jadual baharu `an_industry_names`; digunakan di Di mana kedudukan saya, Gaji mengikut kumpulan, Purata lawan median dan Produktiviti sektor. Hanya huruf besar diseragamkan. Tiada angka berubah.
-- Pembetulan EN dan BM: sektor "Agriculture" dalam jadual gaji tersilap dilabel "Skilled agriculture" (nama pekerjaan). `catLab()` membezakannya.
-- Nota "nama Inggeris DOSM" yang tertinggal (termasuk di halaman Harga versi 47) dibetulkan.
-- Audit penuh kini gagal jika nama industri atau kategori harga English muncul di halaman BM (diuji dengan ralat yang disengajakan).
-
-### 2026-12-28: Versi 47, nama kategori harga dalam BM
-- Halaman Harga BM kini guna nama kategori rasmi DOSM (`desc_bm` dalam kamus `mcoicop`, lajur `name_ms` dalam empat jadual CPI). Semua angka tidak berubah.
-- Ikon menu "Di mana kedudukan saya?" kini cerah apabila dipilih.
-- Tangkapan skrin untuk direktori: `docs/screenshots/` (RM3,500 ialah contoh).
-
-### 2026-12-28: Versi 46, borang laporan kesilapan
-- Borang GitHub EN dan BM (`.github/ISSUE_TEMPLATE/`): halaman, angka, jangkaan, sumber (pilihan). Pautan "Laporkan masalah" di bawah setiap halaman terus ke borang bahasa semasa dengan alamat halaman sudah diisi; tiada input pengguna dihantar. Masih perlu akaun GitHub.
-- Kemas kini berjadual dengan langkah `make_pages.py` diuji di GitHub (larian 52303469554, tiada data baharu). Laluan audit dan commit dengan data baharu belum teruji bersama langkah ini.
-
-### 2026-12-28: Versi 45, mudah dijumpai carian
-- Setiap halaman (EN dan BM) kini ada tajuk besar, angka utama, sumber dan pautan ke halaman lain terus dalam HTML; dahulu hanya "Loading…". JavaScript menggantikannya dengan carta.
-- Tajuk pelayar dan carian ikut cara orang mencari ("Kadar pengangguran Malaysia, keseluruhan dan belia"). Nama menu dan nama rasmi dalam petikan kekal.
-- Kemas kini berjadual kini menjalankan `make_pages.py` selepas data dibina. Audit gagal jika tajuk besar atau angka dalam HTML berbeza daripada halaman sebenar (diuji dengan angka yang sengaja disalahkan).
-
-### 2026-12-28: Versi 44, tajuk atas BM
-- Tajuk atas dalam mod BM kini "Pasaran Buruh Malaysia" (juga dalam HTML `/ms` sebelum JavaScript dimuat). Versi Inggeris kekal.
-
-### 2026-12-28: Versi 43, soalan di Ringkasan dengan jawapan
-- Bahagian "Apa yang anda ingin tahu?" naik ke bawah kad angka, sebelum Carta 1. Setiap satu daripada 13 soalan kini ada jawapan ringkas dengan tahun, dikira daripada data (`answers()` dalam `views.js`), menggantikan nama halaman.
-- Susunan 4 lajur (skrin 1600 px ke atas), 2 lajur (tablet, laptop), dan kumpulan berlipat pada telefon. Tiada 3 lajur kerana 4 kumpulan meninggalkan ruang kosong. Nombor carta dan pautan `#c1` hingga `#c4` kekal.
-
-### 2026-12-28: Versi 42, semakan ayat BM
-- Lebih 200 pembetulan ayat BM di `views.js`, `explore.js`, `flow.js`. Teks Inggeris dan pengiraan tidak berubah (dibandingkan secara automatik).
-- Istilah diseragamkan: "separuh mahir", "Penunjuk pelopor", "diberi kedudukan" (ranked, bukan "disusun"), "jadi" di tengah ayat (bukan "maka"), "mata peratus", "sebelum mengambil kira inflasi", "dikecualikan" (bukan "ditinggalkan").
-- Audit: pelayan semakan susun atur guna barisan sambungan 5, jadi kadang-kadang satu fail gagal dimuat dan semua semakan halaman itu gagal (berpindah-pindah saiz). Kini berbilang benang dengan barisan 128; tiga larian berturut-turut bersih.
-- Belum: semakan oleh penutur asli lain. Nama kategori harga dan industri masih Inggeris rasmi DOSM.
-
-### 2026-12-28: Versi 41, halaman panjang terakhir dikumpulkan
-- Purata lawan median: 2 carta kekal nampak, 9 kad dalam 3 kumpulan. Urutan kad dan nombor carta kekal. Tujuh halaman panjang kini berkumpulan.
-
-### 2026-12-28: Gambar pratonton BM
-- `site/og-ms.png` untuk semua halaman `/ms` (`analysis/make_og.py` menjana kedua-dua gambar; tiada angka). Audit gagal jika gambar pratonton hilang. Tiada perubahan versi aplikasi (kekal 40).
-- Belum disahkan: rupa sebenar di WhatsApp/Facebook (hanya selepas push).
-
 ## Indeks arkib
 
-- Entri 2026-12-28 versi 40 dan ke bawah (termasuk semua entri 2026-12-22): `docs/PROGRESS-ARCHIVE.md`.
+- Entri versi 52 dan ke bawah (hingga 2026-12-29, termasuk semua entri 2026-12-22 dan 2026-12-28): `docs/PROGRESS-ARCHIVE.md`.
