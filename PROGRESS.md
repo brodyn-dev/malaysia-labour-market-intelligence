@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-30)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **68** (v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **69** (v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 106 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,17 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-30: v69, 14 pembetulan halaman Daerah
+
+- **Senarai perubahan menyorokkan daerah termiskin.** Perak, Sabah dan Sarawak tidak boleh diberi kedudukan perubahan (A40), tetapi 21 daerah termiskin semuanya di Sabah dan Sarawak. Tajuk dan ayat pertama kini menyebut "di luar Perak, Sabah dan Sarawak" dan 74 daerah, dengan pautan ke halaman Parlimen.
+- **Kaitan kemiskinan dan pengangguran bergantung pada Sabah:** r 0.69 (156 daerah), 0.42 tanpa Sabah. Laman mengeluarkan setiap negeri secara bergilir dan melaporkan negeri yang paling mempengaruhi (`districts()`, had perbezaan 0.2). Semakan "tanpa satu titik" tidak dapat mengesan hal ini.
+- **"Cari daerah saya"** (`districtFinder`): daerah berbanding negeri dan Malaysia. Tiada nombor carta, jadi pautan `#c9` tidak berubah. Perlis, KL, Labuan dan Putrajaya tiada data daerah DOSM: dinyatakan, dengan pautan ke halaman Negeri.
+- Kadar pengangguran negeri dalam kotak itu ialah angka TAHUNAN (`u_rate_annual`, lajur baharu `an_household_state`), kerana angka daerah juga tahunan; jangan guna `u_rate_avg_year` (purata suku tahun) di situ.
+- Tajuk besar "Separuh isi rumah di Pitas" dikira daripada data: jika kadar tidak lagi dibundarkan kepada 50, peratus dipapar (`views.js` dan `make_pages.py`).
+- Angka Malaysia ditambah pada kad dan carta; ρ dibuang dari bahagian atas; nota A38 guna angka daerah (41%), bukan kawasan parlimen; nota A11 selaras dengan carta 1; tanda "—" bagi 6 daerah sahaja; dua jadual kini berbeza peranan (sekarang, perubahan) dan lebih sempit di telefon.
+- `incomeTrend()` dikongsi dengan halaman Parlimen: ayat kad naik, turun dan termiskin serta jadualnya turut berubah di sana.
+- Belum diuji pada telefon sebenar.
 
 ### 2026-12-30: v68, 14 pembetulan halaman Negeri
 

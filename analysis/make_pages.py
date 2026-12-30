@@ -96,6 +96,7 @@ def texts() -> dict[str, tuple]:
     short = lambda s: s.replace("W.P. ", "")
     st = sorted((r for r in table("an_state_latest") if r["u_rate"]), key=lambda r: float(r["u_rate"]))
     lo, hi = st[0], st[-1]
+    half = lambda word: word if round(float(ins["district.poverty.highest"]["value"])) == 50 else f"{num(ins['district.poverty.highest']['value'], 0)}%"
     paid = max(st, key=lambda r: float(r["survey_wage_median"] or 0))
     least = min((r for r in st if r["survey_wage_median"]), key=lambda r: float(r["survey_wage_median"]))
     dims = {(r["dimension"], r["category"]): r for r in table("an_wage_dimensions_latest")}
@@ -133,7 +134,7 @@ def texts() -> dict[str, tuple]:
                     f"Pengangguran dari {num(lo['u_rate'])}% di {short(lo['state'])} hingga {num(hi['u_rate'])}% di {short(hi['state'])}, dan gaji median dari RM {num(least['survey_wage_median'], 0)} di {short(least['state'])} hingga RM {num(paid['survey_wage_median'], 0)} di {short(paid['state'])}"), [
             (f"Unemployment rate by state, {three(hi['date'], 0)}: " + ", ".join(f"{short(r['state'])} {num(r['u_rate'])}%" for r in reversed(st)) + ".", f"Kadar pengangguran mengikut negeri, {three(hi['date'], 1)}: " + ", ".join(f"{short(r['state'])} {num(r['u_rate'])}%" for r in reversed(st)) + "."),
             (f"Highest median pay of Malaysian citizens: {short(paid['state'])}, RM {num(paid['survey_wage_median'], 0)} a month ({pay_year}).", f"Gaji median warganegara tertinggi: {short(paid['state'])}, RM {num(paid['survey_wage_median'], 0)} sebulan ({pay_year}).")]),
-        "districts": ((f"Poverty reaches {v('district.poverty.highest')}% in {where('district.poverty.highest')}, the highest of any district", f"Kemiskinan mencecah {v('district.poverty.highest')}% di {where('district.poverty.highest')}, tertinggi antara semua daerah"), [
+        "districts": ((f"{half('Half')} of households in {where('district.poverty.highest')} live below the poverty line, against {num(ins['poverty.absolute.latest']['value'])}% nationwide", f"{half('Separuh')} isi rumah di {where('district.poverty.highest')} hidup di bawah garis kemiskinan, berbanding {num(ins['poverty.absolute.latest']['value'])}% di seluruh negara"), [
             (f"Highest median household income: {where('district.income_median.highest')}, {rm('district.income_median.highest')} a month. Lowest: {where('district.income_median.lowest')}, {rm('district.income_median.lowest')}.", f"Pendapatan isi rumah median tertinggi: {where('district.income_median.highest')}, {rm('district.income_median.highest')} sebulan. Terendah: {where('district.income_median.lowest')}, {rm('district.income_median.lowest')}."),
             (f"Income and poverty cover {v('district.count', 0)} districts ({per('district.count')}).", f"Pendapatan dan kemiskinan meliputi {v('district.count', 0)} daerah ({per('district.count')}).")]),
         "constituencies": ((f"Unemployment runs from {v('con.parliament.u_lowest')}% to {v('con.parliament.u_highest')}%, depending on the parliamentary seat", f"Pengangguran dari {v('con.parliament.u_lowest')}% hingga {v('con.parliament.u_highest')}%, mengikut kawasan parlimen"), [

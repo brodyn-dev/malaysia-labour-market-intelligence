@@ -660,7 +660,14 @@ details.more p { margin: var(--space-2xs) 0 0; max-width: 70ch; }
 .chart .dumb ~ .bar-v { paint-order: stroke; stroke: var(--color-sheet); stroke-width: 6px; stroke-linejoin: round; } /* the zero line passes behind the numbers */
 
 /* ---------------------------------------------------------------- paper, last word: comes after every screen rule on purpose */
+/* Find my district */
+.finder { max-width: 44rem; margin-bottom: var(--space-lg); }
+.finder .field { max-width: 22rem; margin-bottom: var(--space-sm); }
+.finder-out .note { margin-top: var(--space-sm); }
+.finder-say { margin: var(--space-md) 0 var(--space-sm); font-size: var(--text-lg); color: var(--color-ink); }
+
 @media print {
+  .finder:not(:has(table)) { display: none; } /* nothing chosen: an empty control says nothing on paper */
   html, body, main { background: none; }
   body { padding-bottom: 0; } /* the space kept for the phone bar can open a blank last sheet */
   main, .shell main { padding: var(--space-xs) 1px 0; min-height: 0; } /* room for the card borders at the edge of the sheet */

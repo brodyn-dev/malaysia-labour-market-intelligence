@@ -2118,7 +2118,8 @@ def households(t, tables, I, add):
                "expenditure_mean": cur["expenditure_mean"], "spend_share_of_mean_income_pct": r(100 * cur["expenditure_mean"] / cur["income_mean"], 1),
                "monthly_surplus_rm": r(cur["income_mean"] - cur["expenditure_mean"], 0), "gini": cur["gini"], "p90_over_p10": r(sp[(st, 90)] / sp[(st, 10)], 2), "poverty_pct": cur["poverty"],
                "poverty_line_rm": POVERTY_LINE_STATE[st] if y_last == POVERTY_LINE_YEAR else None,
-               "u_rate_avg_year": r(mean(u), 2) if u else None, "survey_wage_median": w[(st, y_last)]["wages_median"] if (st, y_last) in w else None}
+               "u_rate_avg_year": r(mean(u), 2) if u else None, "u_rate_annual": next((x["u_rate"] for x in t["lfs_state_sex"] if x["state"] == st and x["sex"] == "both" and x["date"][:4] == str(y_last)), None),  # same yearly survey file family as the districts
+               "survey_wage_median": w[(st, y_last)]["wages_median"] if (st, y_last) in w else None}
         if old and (st, d22) in cpa and (st, y_last) in cpa:
             row["income_median_real_change_2022_latest_pct"] = r(pct(old["income_median"] / cpa[(st, d22)], cur["income_median"] / cpa[(st, y_last)]), 1)
             row["poverty_change_2022_latest_pp"] = r(cur["poverty"] - old["poverty"], 2)

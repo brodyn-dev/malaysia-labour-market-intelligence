@@ -14,7 +14,7 @@
     prices: ["What has become more expensive, and what pushed food prices up?", "Apa yang semakin mahal, dan apa yang menaikkan harga makanan?"],
     households: ["What do households earn, and how many are poor?", "Berapa pendapatan isi rumah, dan berapa banyak yang miskin?"],
     states: ["How does my state compare?", "Bagaimana kedudukan negeri saya?"],
-    districts: ["Which districts have the most poverty?", "Daerah mana paling tinggi kemiskinannya?"],
+    districts: ["Which districts have the highest poverty rate?", "Daerah mana paling tinggi kadar kemiskinannya?"],
     constituencies: ["What about my parliamentary seat?", "Bagaimana dengan kawasan parlimen saya?"],
     sectors: ["Which sectors produce the most per worker?", "Sektor mana paling produktif bagi setiap pekerja?"],
     economy: ["Do more jobs come with growth?", "Adakah pekerjaan bertambah bersama ekonomi?"],
