@@ -246,6 +246,19 @@ def check_i18n() -> None:
     area("EN/BM pairs", fails[:6])
 
 
+def check_titles() -> None:
+    """A card title is often read alone (search results, shared pictures, screenshots), so it must name what it measures."""
+    f = SITE / "views.js"
+    if not f.exists():
+        return skip("titles that stand alone", "no views.js")
+    src = read(f)
+    vague = re.compile(r"\b(the|this|that) (gap|rate|national rate|difference|two sources|change)\b(?! (between|in|of))|\bkadar negara\b|\bjurang (itu|ini|dalaman)\b|\bkedua-dua sumber\b|\bdoes each \w+ compare\b|\bkedudukan (setiap|semua) \w+", re.I)
+    fails = []
+    for m in re.finditer(r"\bcard\(\s*(?:[\w.]+ [<>] [\w.]+ \? )?t\(([\"`])(.*?)\1, ([\"`])(.*?)\3\)", src):
+        fails += [f"line {src.count(chr(10), 0, m.start()) + 1}: '{x}' does not say what is measured" for x in (m[2], m[4]) if vague.search(x)]
+    area("titles that stand alone", fails[:6])
+
+
 def check_privacy() -> None:
     fails, warns = [], []
     tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")
@@ -522,7 +535,24 @@ async function meScenario(doc, win, lang, w) {
   var cards = doc.querySelectorAll(".me-out section.card").length;
   if (cards < 5) add("personal page: pay answer has too few cards", tag + " " + cards);
   if (!doc.querySelector(".me-out svg .marker")) add("personal page: no position marker", tag);
-  if (doc.querySelectorAll(".me-out .glance button.gl-row").length < 7) add("personal page: the at-a-glance slide is missing comparisons", tag);
+  if (doc.querySelectorAll(".me-out .glance button.gl-row").length < 10) add("personal page: the at-a-glance slide is missing comparisons", tag);
+  // The share panel: at most three comparisons on the picture, and the grocery basket (which would give the pay away) is never offered.
+  var toShare = doc.querySelector(".me-out .gl-acts button");
+  if (!toShare) add("personal page: no way to share from the result", tag);
+  else {
+    toShare.click(); await wait(500);
+    var picks = [].slice.call(doc.querySelectorAll(".pick input")), on = picks.filter(function (b) { return b.checked; });
+    if (on.length !== 3 || picks.some(function (b) { return !b.checked && !b.disabled; })) add("personal page: the picture takes more than three comparisons", tag);
+    if (/KPDN|grocer|runcit/i.test(doc.querySelector(".pick").textContent)) add("personal page: the grocery basket is offered for the picture", tag);
+    var img = doc.querySelector(".share-img"), before = img.src;
+    if (!/^data:image/.test(before) || /3,?000/.test(img.alt)) add("personal page: share picture missing or it carries the pay", tag);
+    on[0].click(); await wait(300);
+    if (img.src === before || picks.some(function (b) { return b.disabled; })) add("personal page: the picture does not follow the choice", tag);
+    layoutChecks(doc, win, "me-share/" + tag);
+    if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-share/" + lang + "/light");
+    for (var bi = 0; bi < 20 && !doc.querySelector(".story-nav button").disabled; bi++) doc.querySelector(".story-nav button").click();
+    await wait(200);
+  }
   layoutChecks(doc, win, "me-pay-filled/" + tag);
   if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-pay-filled/" + lang + "/light");
   setField(doc, win, "me-pay", "abc", "input"); await wait(500);
@@ -821,7 +851,7 @@ def check_pages() -> None:
 
 def main() -> int:
     static_only, quick = "--static" in sys.argv, "--quick" in sys.argv
-    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_series_colours, check_table_notes, check_pages, check_i18n, check_privacy, check_deploy_config):
+    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_series_colours, check_table_notes, check_pages, check_i18n, check_titles, check_privacy, check_deploy_config):
         try:
             fn()
         except Exception as e:  # a broken check must not hide as a pass

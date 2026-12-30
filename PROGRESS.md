@@ -2,8 +2,8 @@
 
 ## Status semasa (kemas kini 2026-12-30)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **76** (v76: animasi halus, wanita mengikut negeri, gaji bukan warganegara; v75: 12 pembetulan susun atur telefon, tablet, PC dan PDF; v74: 13 pembetulan halaman Penduduk; v73: 13 pembetulan halaman Produktiviti sektor; v72: 13 pembetulan halaman Eksport; v71: 13 pembetulan halaman Ekonomi; v70: 14 pembetulan halaman Parlimen dan DUN; v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
-- Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **77** (v77: "Where do I stand?" dengan empat perbandingan baharu, skrin hasil dan gambar kongsi baharu, serta 22 tajuk kad dijelaskan; v76: animasi halus, wanita mengikut negeri, gaji bukan warganegara; v75: 12 pembetulan susun atur telefon, tablet, PC dan PDF; v74: 13 pembetulan halaman Penduduk; v73: 13 pembetulan halaman Produktiviti sektor; v72: 13 pembetulan halaman Eksport; v71: 13 pembetulan halaman Ekonomi; v70: 14 pembetulan halaman Parlimen dan DUN; v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi: satu jawapan utama dan hingga 3 perbandingan pilihan pengguna (v77).
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 106 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
 
@@ -13,7 +13,7 @@
 - Semua dataset `formal_wages*` hanya pekerja WARGANEGARA (katalog OpenDOSM, disemak 2026-12-22): label gaji formal mesti sebut "Malaysian citizens" / "warganegara".
 - Default English + tema cerah; pengguna pilih BM sendiri (laman ingat pilihan).
 - Halaman peribadi TIDAK banding ikut etnik; tiada ramalan gaji.
-- Gambar kongsi tak tulis jumlah yang ditaip pengguna.
+- Gambar kongsi tak tulis jumlah yang ditaip pengguna. Bakul barang runcit tidak ditawarkan untuk gambar (bilangan bakul x harga = gaji).
 - Alamat `labourmarket.brodynhq.com`; jenama pembuat BRODYN. Nama perniagaan dan nombor SSM dipaparkan; alamat perniagaan JANGAN dipaparkan atau di-commit.
 - Repo kekal public; laporan kesilapan melalui borang GitHub (EN dan BM), tiada emel dipaparkan.
 - Kerja draf post Threads jangan direkod dalam mana-mana fail.
@@ -41,6 +41,16 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-30: v77, "Where do I stand?" dan tajuk kad yang jelas
+
+- Empat perbandingan baharu: gaji merentasi 16 negeri (`wages`, sektor formal, jadual sama dengan "negeri anda"); lelaki dan wanita seumur (survei gaji, tiada bagi 65+); bakul barang runcit di negeri (KPDN, Jun 2025); wanita dalam tenaga buruh di negeri (mod mencari kerja dan graduan). Tiada jadual terbitan baharu.
+- Janji asal "gaji negeri daripada survei" ditukar kepada sektor formal supaya tidak bercanggah dengan perbandingan "negeri anda" pada skrin yang sama.
+- Skrin hasil: satu angka besar (gelang) dan satu ayat, kemudian kumpulan "Orang seperti anda", "Tempat anda", "Kuasa beli gaji anda", "Perkara lain". Bar hanya untuk beza (+/-), bukan untuk peratus orang. Butang Kongsi terus dari skrin pertama.
+- Gambar kongsi: satu jawapan utama, hingga 3 perbandingan yang dipilih pengguna, dilukis semula setiap kali pilihan berubah; label atas ikut bahasa.
+- Dibetulkan semasa ujian: ayat utama tersepit pada skrin 1024px (borang dan hasil kini dua lajur mulai 75rem; saiz ikut lebar kad), muka pertama cetakan hampir kosong.
+- Tajuk kad yang tidak jelas (aduan user: "Negeri mana mengubah kadar negara?"): semua tajuk kad dibaca semula, 22 kad dan satu kumpulan ditukar supaya menyebut ukuran penuh. Semakan audit baharu "titles that stand alone".
+- Diuji: 5 mod BM (390) dan EN (320/360), pay 1024/1200 gelap dan 1280 cerah, cetakan borang terisi (EN), audit penuh CLEAN dengan ujian baharu untuk panel kongsi. Belum: telefon sebenar.
 
 ### 2026-12-30: v76, animasi halus dan dua analisis baharu
 
