@@ -100,6 +100,7 @@
     an_wap_reconciliation: ["Working-age people in the survey against the population estimate", "Penduduk umur bekerja dalam survei berbanding anggaran penduduk"],
     an_why_gender_pay: ["Pay gap between women and men, split into its parts", "Jurang gaji wanita dan lelaki, dipecah kepada bahagiannya"],
     an_why_pay_growth: ["Rise in average pay, split into its parts", "Kenaikan gaji purata, dipecah kepada bahagiannya"],
+    an_working_age_growth: ["Yearly growth of the working-age population, everyone and citizens only", "Pertumbuhan tahunan penduduk umur bekerja, semua orang dan warganegara sahaja"],
     an_why_state_output: ["Gap in output per worker between states, split into its parts", "Jurang produktiviti antara negeri, dipecah kepada bahagiannya"],
     an_why_unemployment_age: ["Unemployment rate, split into young and older people", "Kadar pengangguran, dipecah kepada belia dan yang lebih berumur"],
     an_why_unemployment_states: ["Change in unemployment, split by state", "Perubahan pengangguran, dipecah mengikut negeri"],

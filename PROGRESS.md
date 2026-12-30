@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-30)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **73** (v73: 13 pembetulan halaman Produktiviti sektor; v72: 13 pembetulan halaman Eksport; v71: 13 pembetulan halaman Ekonomi; v70: 14 pembetulan halaman Parlimen dan DUN; v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **74** (v74: 13 pembetulan halaman Penduduk; v73: 13 pembetulan halaman Produktiviti sektor; v72: 13 pembetulan halaman Eksport; v71: 13 pembetulan halaman Ekonomi; v70: 14 pembetulan halaman Parlimen dan DUN; v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 106 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,17 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-30: v74, 13 pembetulan halaman Penduduk
+
+- **Tajuk kini kelembapan penduduk umur bekerja:** warganegara 15-64 bertambah 0.8% setahun (2024-2026) berbanding 1.8% (2010-2015), daripada jadual baharu `an_working_age_growth`. Guna WARGANEGARA, bukan semua orang: siri semua orang melompat ikut bilangan bukan warganegara (-0.9% pada 2020, +2.6% pada 2023).
+- **Tahun 2024 tidak lagi ditaip tangan** dalam pecahan punca tenaga buruh (`macro_links` dan `an_lf_growth_by_sex`); kini 2010-2025, pertambahan 4.8 juta, 69% daripada penduduk.
+- "Rakyat Malaysia" dibetulkan kepada penduduk: `population_malaysia` termasuk bukan warganegara (10%). Warganegara 65+ ialah 8.8%.
+- "Menanggung" dibuang: data mengira orang bekerja dan tidak bekerja sahaja; warga 65+ yang masih bekerja dikira tidak bekerja kerana survei meliputi 15-64. Bilangan umur bekerja yang tidak bekerja sebenarnya naik sedikit; hanya nisbahnya turun, jadi ayat mesti menyebut "berbanding bilangan pekerja".
+- Carta kelahiran dan jangka hayat dipisahkan (kad baharu 8 dan 9 di hujung; nombor kad lama kekal). `an_life_expectancy.both` kosong sebelum 1991.
+- Kaveat W03 (negeri) diganti ayat nasional `A35_YEARLY`; nama halaman menjadi "Penduduk" / "Population".
+- Produktiviti sektor: nota bahawa lajur Gaji benar membandingkan purata tiga tahun.
+- Belum diuji pada telefon sebenar.
 
 ### 2026-12-30: v73, 13 pembetulan halaman Produktiviti sektor
 

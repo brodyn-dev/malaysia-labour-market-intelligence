@@ -26,7 +26,7 @@ Every page has an address in each language: `/prices` in English and `/ms/prices
 | Parliament and DUN | Unemployment, participation and labour force for 222 parliamentary seats and 600 state seats, with within-state gaps and change since 2021; household income and poverty by parliamentary seat since 2019 |
 | Sector productivity | Output per worker and per hour by sector |
 | Economy | GDP vs jobs, factory output, services activity, leading indicators |
-| Population and labour force | Age structure, births, life expectancy, where labour force growth came from, people supported per worker, population estimate vs survey |
+| Population | Age structure, births, life expectancy, where labour force growth came from, people without a job per hundred workers, working-age growth, population estimate vs survey |
 | Exports | Exports vs factory output and factory jobs, delay test, domestic vs re-exports |
 | Households and poverty | Household income, poverty and inequality, now and over the long run |
 | Data quality | Every automated check with its result, and the list of source tables |

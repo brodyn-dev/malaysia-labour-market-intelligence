@@ -470,15 +470,23 @@ pop.age_15_64.cagr_since_2010,demography,1.4162,,%/yr,2010..2026,population_mala
 pop.age_65_plus.cagr_since_2010,demography,4.4887,,%/yr,2010..2026,population_malaysia,
 pop.noncitizen_share_15_64.latest,demography,11.1,,%,2026,population_malaysia,Non-citizens as a share of the 15-64 population (DOSM population estimates).
 pop.noncitizen_share_15_64.2010,demography,11.0,,%,2010,population_malaysia,
+pop.working_age.cagr_early,demography,2.2228,,%/yr,2010..2015,population_malaysia,
+pop.working_age_citizens.cagr_early,demography,1.7586,,%/yr,2010..2015,population_malaysia,"Citizens only, so changes in the number of non-citizens do not move it."
+pop.working_age.cagr_latest,demography,0.688,,%/yr,2024..2026,population_malaysia,
+pop.working_age_citizens.cagr_latest,demography,0.8344,,%/yr,2024..2026,population_malaysia,"Citizens only, so changes in the number of non-citizens do not move it."
+pop.share_65_plus_citizens.latest,demography,8.8149,,%,2026,population_malaysia,Citizens only.
+pop.noncitizen_share.latest,demography,9.81,,%,2026,population_malaysia,
+pop.children_0_14.latest,demography,7290.7,,k,2026,population_malaysia,
+pop.children_0_14.2010,demography,7822.1,,k,2010,population_malaysia,
 pop.lfs_wap_over_population.latest,demography,1.0019,,ratio,2025,"lfs_year,population_malaysia",LFS working-age population (labour force + outside) divided by population aged 15-64. Below 1 = LFS covers fewer people than the population estimate.
 pop.lfs_wap_over_population.min,demography,0.9537,,ratio,2009,"lfs_year,population_malaysia",
 pop.lfs_wap_over_population.max,demography,1.0112,,ratio,1996,"lfs_year,population_malaysia",
 pop.monthly_wap_over_population.max,demography,1.0475,,ratio,2022,"lfs_month,population_malaysia",Average monthly-series working-age population / population aged 15-64. Above 1 means the monthly series covers more people than the population estimate.
 pop.monthly_wap_over_population.latest,demography,1.0107,,ratio,2025,"lfs_month,population_malaysia",
 pop.quarterly_wap_over_population.max_gap,demography,1.0396,,ratio,2022,"lfs_qtr,population_malaysia",
-pop.lf_growth.from_population_pct,demography,67.2105,,%,2010..2024,lfs_year,"Share of labour-force growth explained by growth in the working-age population (log decomposition); the rest is participation. The annual series appears to change its population base in 2020 (check A35), so the split is approximate."
-pop.lf_growth.cagr,demography,2.2945,,%/yr,2010..2024,lfs_year,
-pop.wap_growth.cagr,demography,1.5364,,%/yr,2010..2024,lfs_year,
+pop.lf_growth.from_population_pct,demography,67.468,,%,2010..2025,lfs_year,"Share of labour-force growth explained by growth in the working-age population (log decomposition); the rest is participation. The annual series appears to change its population base in 2020 (check A35), so the split is approximate."
+pop.lf_growth.cagr,demography,2.2139,,%/yr,2010..2025,lfs_year,
+pop.wap_growth.cagr,demography,1.4883,,%/yr,2010..2025,lfs_year,
 gdp.okun.slope,macro,0.0145,,pp per 1pp GDP growth,2016..2026 excl. 2020-22,"gdp_qtr_real,lfs_qtr","OLS of year-on-year change in the unemployment rate on year-on-year real GDP growth, n=31, R2=0.00. Descriptive only; small sample, one country, and unemployment barely moves in this period."
 gdp.okun.r2,macro,0.0042,,R2,,"gdp_qtr_real,lfs_qtr",
 gdp.employment_response.slope,macro,-0.2206,,pp employment growth per 1pp GDP growth,excl. 2020-22 and 2024,"gdp_qtr_real,lfs_qtr","OLS of employed growth on GDP growth, n=27, R2=0.07. Not a causal elasticity."
@@ -516,14 +524,14 @@ mei.leading_yoy.latest,macro,1.1275,,%,2026-10,mei,
 mei.leading_diffusion.latest,macro,71.4286,,index,2026-10,mei,"Diffusion index: share of leading components rising; above 50 means most are rising (common convention, not verified in DOSM notes)."
 mei.coincident_diffusion.latest,macro,83.3333,,index,2026-10,mei,
 mei.leading_yoy.avg_last6,macro,1.7002,,%,2026-05..2026-10,mei,
-lfgrowth.change.total,demography,4599.5,,k,2010..2024,lfs_year_sex,"Labour force increase, men plus women."
-lfgrowth.population_effect_share,demography,69.1184,,%,2010..2024,lfs_year_sex,"Share of the increase from more people of working age (midpoint method, men and women summed). The log method used in pop.lf_growth.from_population_pct gives a slightly different split."
-lfgrowth.female_share_of_change,demography,42.8503,,%,2010..2024,lfs_year_sex,Women's share of the labour force increase.
-lfgrowth.female_share_of_participation_effect,demography,70.4872,,%,2010..2024,lfs_year_sex,Women's share of the increase that came from higher participation (men's participation effect can be negative).
+lfgrowth.change.total,demography,4784.1,,k,2010..2025,lfs_year_sex,"Labour force increase, men plus women."
+lfgrowth.population_effect_share,demography,69.2628,,%,2010..2025,lfs_year_sex,"Share of the increase from more people of working age (midpoint method, men and women summed). The log method used in pop.lf_growth.from_population_pct gives a slightly different split."
+lfgrowth.female_share_of_change,demography,42.5744,,%,2010..2025,lfs_year_sex,Women's share of the labour force increase.
+lfgrowth.female_share_of_participation_effect,demography,69.0241,,%,2010..2025,lfs_year_sex,Women's share of the increase that came from higher participation (men's participation effect can be negative).
 lfgrowth.female_participation.from,demography,46.8,,%,2010,lfs_year_sex,
-lfgrowth.female_participation.to,demography,56.5,,%,2024,lfs_year_sex,
+lfgrowth.female_participation.to,demography,56.6,,%,2025,lfs_year_sex,
 lfgrowth.male_participation.from,demography,79.3,,%,2010,lfs_year_sex,
-lfgrowth.male_participation.to,demography,83.0,,%,2024,lfs_year_sex,
+lfgrowth.male_participation.to,demography,83.3,,%,2025,lfs_year_sex,
 dependants.children.first,demography,65.7,,per 100 workers,2010,"lfs_year,lfs_year_sex,population_malaysia",
 dependants.children.latest,demography,44.7,,per 100 workers,2025,"lfs_year,lfs_year_sex,population_malaysia",
 dependants.elderly.first,demography,12.0,,per 100 workers,2010,"lfs_year,lfs_year_sex,population_malaysia",

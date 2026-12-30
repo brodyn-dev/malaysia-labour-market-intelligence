@@ -2374,6 +2374,20 @@ def macro_links(t, tables, I, add):
           note="Non-citizens as a share of the 15-64 population (DOSM population estimates).")
         I("pop.noncitizen_share_15_64.2010", "demography", r10["noncitizen_share_of_15_64_pct"], "%", "2010", S)
 
+    # how fast the working-age population grows: every year, the first five years from 2010 and the latest two
+    wa = {x["year"]: x for x in rows}
+    citizens = lambda y: wa[y]["age_15_64_k"] - wa[y]["noncitizen_15_64_k"]
+    tables["an_working_age_growth"] = [{"year": y, "working_age_growth_pct": r(pct(wa[y - 1]["age_15_64_k"], wa[y]["age_15_64_k"]), 2),
+                                        "citizens_growth_pct": r(pct(citizens(y - 1), citizens(y)), 2)} for y in sorted(wa) if y > 2010]
+    for tag, a, b in (("early", 2010, 2015), ("latest", last["year"] - 2, last["year"])):
+        I(f"pop.working_age.cagr_{tag}", "demography", cagr(wa[a]["age_15_64_k"], wa[b]["age_15_64_k"], b - a), "%/yr", f"{a}..{b}", S)
+        I(f"pop.working_age_citizens.cagr_{tag}", "demography", cagr(citizens(a), citizens(b), b - a), "%/yr", f"{a}..{b}", S, note="Citizens only, so changes in the number of non-citizens do not move it.")
+    nc65 = last["noncitizen_total_k"] - grp(ly, a014, "other_noncitizen") - last["noncitizen_15_64_k"]
+    I("pop.share_65_plus_citizens.latest", "demography", 100 * (last["age_65_plus_k"] - nc65) / (last["total_k"] - last["noncitizen_total_k"]), "%", ly, S, note="Citizens only.")
+    I("pop.noncitizen_share.latest", "demography", 100 * last["noncitizen_total_k"] / last["total_k"], "%", ly, S)
+    I("pop.children_0_14.latest", "demography", last["age_0_14_k"], "k", ly, S)
+    I("pop.children_0_14.2010", "demography", r10["age_0_14_k"], "k", "2010", S)
+
     # LFS working-age population vs population aged 15-64
     lfy = {x["date"][:4]: x for x in t["lfs_year"]}
     pm = {}
@@ -2422,7 +2436,7 @@ def macro_links(t, tables, I, add):
         "(labour force, employed, unemployed) from the annual table where possible, otherwise quarterly, and never mix frequencies on one chart.")
 
     # LF growth = population growth + participation change (log decomposition; the population base appears to change in 2020, check A35)
-    y0, y1 = "2010", "2024"
+    y0, y1 = "2010", max(lfy)
     if y0 in lfy and y1 in lfy:
         w0, w1 = lfy[y0]["lf"] + lfy[y0]["lf_outside"], lfy[y1]["lf"] + lfy[y1]["lf_outside"]
         lg = math.log(lfy[y1]["lf"] / lfy[y0]["lf"])
@@ -2433,8 +2447,8 @@ def macro_links(t, tables, I, add):
         tables["an_labour_force_growth_decomposition"] = dec
         I("pop.lf_growth.from_population_pct", "demography", 100 * wg / lg, "%", f"{y0}..{y1}", "lfs_year",
           note="Share of labour-force growth explained by growth in the working-age population (log decomposition); the rest is participation. The annual series appears to change its population base in 2020 (check A35), so the split is approximate.")
-        I("pop.lf_growth.cagr", "demography", cagr(lfy[y0]["lf"], lfy[y1]["lf"], 14), "%/yr", f"{y0}..{y1}", "lfs_year")
-        I("pop.wap_growth.cagr", "demography", cagr(w0, w1, 14), "%/yr", f"{y0}..{y1}", "lfs_year")
+        I("pop.lf_growth.cagr", "demography", cagr(lfy[y0]["lf"], lfy[y1]["lf"], int(y1) - int(y0)), "%/yr", f"{y0}..{y1}", "lfs_year")
+        I("pop.wap_growth.cagr", "demography", cagr(w0, w1, int(y1) - int(y0)), "%/yr", f"{y0}..{y1}", "lfs_year")
 
     # ---------- B. GDP and jobs (quarterly)
     gq = {}
@@ -2756,7 +2770,7 @@ def labour_supply(t, tables, I, add):
     for x in t["lfs_year_sex"]:
         sx.setdefault(int(x["date"][:4]), {})[x["sex"]] = x
     S = "lfs_year,lfs_year_sex,population_malaysia"
-    y0, y1 = 2010, 2024  # same window as the log decomposition; the annual population base appears to change in 2020 (check A35)
+    y0, y1 = 2010, max(sx)  # same window as the log decomposition; the annual population base appears to change in 2020 (check A35)
 
     # ---------- A. midpoint decomposition by sex: more people of working age vs higher participation (adds up exactly, order-free)
     def split(a, b):
