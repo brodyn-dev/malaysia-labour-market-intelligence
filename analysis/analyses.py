@@ -428,7 +428,7 @@ def gender(t, tables, I, add):
 def geography(t, tables, I, add):
     qs = t["lfs_qtr_state"]
     last = max(x["date"] for x in qs)
-    y19 = [x for x in qs if x["date"].startswith("2019")]
+    same_q = "2019" + last[4:]  # the same quarter before COVID, so the season does not enter the comparison (as in drivers())
     states = sorted({x["state"] for x in qs if x["date"] == last})
     wl = max(x["date"] for x in t["wages_state"])
     fl = max(x["date"] for x in t["formal_wages_state"])
@@ -445,13 +445,14 @@ def geography(t, tables, I, add):
     rows = []
     for s in states:
         cur = next(x for x in qs if x["date"] == last and x["state"] == s)
-        old = [x for x in y19 if x["state"] == s]
+        old = next((x for x in qs if x["date"] == same_q and x["state"] == s), None)
         row = {"state": s, "date": last, "lf_k": cur["lf"], "u_rate": cur["u_rate"], "p_rate": cur["p_rate"],
-               "u_rate_2019": r(mean(x["u_rate"] for x in old), 2) if old else None,
-               "p_rate_2019": r(mean(x["p_rate"] for x in old), 2) if old else None}
-        row["u_rate_change_vs_2019_pp"] = r(row["u_rate"] - row["u_rate_2019"], 2) if old else None
-        row["p_rate_change_vs_2019_pp"] = r(row["p_rate"] - row["p_rate_2019"], 2) if old else None
+               "u_rate_same_qtr_2019": old["u_rate"] if old else None,
+               "p_rate_same_qtr_2019": old["p_rate"] if old else None}
+        row["u_rate_change_vs_2019_pp"] = r(row["u_rate"] - row["u_rate_same_qtr_2019"], 2) if old else None
+        row["p_rate_change_vs_2019_pp"] = r(row["p_rate"] - row["p_rate_same_qtr_2019"], 2) if old else None
         row["survey_wage_median"] = ws[s]["wages_median"] if s in ws else None
+        row["survey_recipients_k"] = ws[s]["recipients"] if s in ws else None
         row["formal_wage_median"] = fw[s]["wages_median"] if s in fw else None
         row["formal_wage_yoy_pct"] = r(pct(fwp[s]["wages_median"], fw[s]["wages_median"]), 2) if s in fw and s in fwp else None
         row["formal_employees"] = fw[s]["employees"] if s in fw else None
@@ -466,8 +467,8 @@ def geography(t, tables, I, add):
     I("state.u_rate.lowest", "geography", lo["u_rate"], "%", p, S, label=lo["state"])
     I("state.u_rate.range_pp", "geography", hi["u_rate"] - lo["u_rate"], "pp", p, S)
     I("state.u_rate.sd", "geography", sd(x["u_rate"] for x in rows), "pp", p, S)
-    old = [x for x in rows if x["u_rate_2019"] is not None]
-    I("state.u_rate.sd_2019", "geography", sd(x["u_rate_2019"] for x in old), "pp", "2019", S)
+    old = [x for x in rows if x["u_rate_same_qtr_2019"] is not None]
+    I("state.u_rate.sd_2019", "geography", sd(x["u_rate_same_qtr_2019"] for x in old), "pp", ym(same_q), S)
     wh = max(rows, key=lambda x: x["formal_wage_median"])
     wl_ = min(rows, key=lambda x: x["formal_wage_median"])
     I("state.formal_wage.highest", "geography", wh["formal_wage_median"], "RM", ym(fl), "formal_wages_state", label=wh["state"])
@@ -1287,6 +1288,11 @@ def real_wages(t, tables, I, add):
     I("state.real_wage.cagr_robust.highest", "real_wages", hi["real_median_cagr_robust_pct"], "%/yr", f"{yr(BASE_YEAR)-1}-{yr(BASE_YEAR)+1} vs {yr(d1)-2}-{yr(d1)}", S3, label=hi["state"],
       note="3-year-average endpoints; less sensitive to one jumpy survey year.")
     I("state.real_wage.cagr_robust.lowest", "real_wages", lo["real_median_cagr_robust_pct"], "%/yr", f"{yr(BASE_YEAR)-1}-{yr(BASE_YEAR)+1} vs {yr(d1)-2}-{yr(d1)}", S3, label=lo["state"])
+    cy = {x["date"][:4]: x["index"] for x in t["cpi_2d_annual"] if x["division"] == "overall"}
+    my = {yr(x["date"]): x["wages_median"] / (cy[x["date"][:4]] / 100) for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both" and x["date"][:4] in cy}
+    ends = [mean(my[y + k] for k in (-1, 0, 1)) for y in (yr(BASE_YEAR), yr(d1) - 1)]
+    I("state.real_wage.cagr_robust.national", "real_wages", cagr(ends[0], ends[1], n15 - 1), "%/yr", f"{yr(BASE_YEAR)-1}-{yr(BASE_YEAR)+1} vs {yr(d1)-2}-{yr(d1)}", "wages_state,cpi_2d_annual", label="Malaysia",
+      note="The national figure on the same 3-year-average basis as the states, with the national CPI.")
     rho = spearman([g["real_median_cagr_pct"] for g in grow], [g["real_median_cagr_robust_pct"] for g in grow])
     I("state.real_wage.rank_agreement", "real_wages", rho, "rho", per3, S3,
       note="Spearman agreement between single-year-endpoint and 3-year-average real wage growth across states; low values mean state rankings are fragile.")
@@ -3079,6 +3085,9 @@ def drivers(t, tables, I, add):
     I("why.unemployment.change", "drivers", g["gap"], "pp", pr, S)
     top = max(rows, key=lambda x: (x["total_pp"] * (1 if g["gap"] > 0 else -1), x["state"]))
     I("why.unemployment.top_state", "drivers", top["total_pp"], "pp", pr, S, label=top["state"], note="The state that moved the national rate most in the direction it went.")
+    top = max(rows, key=lambda x: (x["own_rate_pp"] * (1 if g["gap"] > 0 else -1), x["state"]))
+    I("why.unemployment.top_rate", "drivers", top["own_rate_pp"], "pp", pr, S, label=top["state"], note="The state whose own unemployment rate moved the national rate most, leaving out changes in how large the states are.")
+    I("why.unemployment.size", "drivers", g["mix"], "pp", pr, S, note="Part of the change that comes from states' shares of the labour force. The population base changed in 2024 (A35), so part of it is not a real movement.")
 
     # ---------- B. unemployment: young people and everyone else
     S = "lfs_month_youth,lfs_month"

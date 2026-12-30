@@ -201,12 +201,13 @@
   };
   /** items: [{state, value}] using the states' names as in the data ; opts {fmt, unit, title, valueLabel} */
   LM.tilemap = function (items, opts = {}) {
-    const { wrap, holder } = mk(), fmt = opts.fmt || ((v) => n(v, 1)), readout = h("div", { class: "readout", "aria-hidden": "true" });
+    const { wrap, holder } = mk(), fmt = opts.fmt || ((v) => n(v, 1)), readout = h("div", { class: "readout", "aria-hidden": "true" }), key = h("p", { class: "note tile-key", "aria-hidden": "true" });
     wrap.classList.add("said");
     const rows = items.filter((i) => TILES[i.state] && i.value != null), vals = rows.map((i) => i.value), lo = Math.min(...vals), hi = Math.max(...vals);
-    wrap.append(rampEl(lo, hi, fmt, opts.unit), readout, holder, catTable([{ label: opts.valueLabel || t("Value", "Nilai"), vals: items.map((i) => i.value) }], items.map((i) => i.state), (v) => fmt(v) + (opts.unit || "")));
+    wrap.append(rampEl(lo, hi, fmt, opts.unit), readout, holder, key, catTable([{ label: opts.valueLabel || t("Value", "Nilai"), vals: items.map((i) => i.value) }], items.map((i) => i.state), (v) => fmt(v) + (opts.unit || "")));
     const draw = () => {
       const W = LM.room(holder), s = Math.min(Math.floor(W / 6), LM.paper ? 82 : opts.max || 112), ox = Math.floor((W - 6 * s) / 2), H = 4 * s;
+      key.textContent = s >= 80 ? "" : rows.map((i) => `${TILES[i.state][2]} ${i.state.replace("W.P. ", "").replace(/ /g, "\u00a0")}`).join(", ") + "."; // small tiles carry codes, so say what they stand for
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": lbl(opts.title) });
       rows.forEach((it) => {
         const [c, r, ab] = TILES[it.state], x = ox + c * s, y = r * s, norm = (it.value - lo) / (hi - lo || 1);

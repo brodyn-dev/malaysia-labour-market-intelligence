@@ -75,14 +75,17 @@
     return [{ head: `${tidy(opts.title)}, ${span}`, items, text }];
   }
   const head = (opts) => tidy(opts.title) + (opts.period ? `, ${opts.period}` : "");
+  // An item marked `whole` is not one of the group (the country beside its states, or a remainder): it is drawn with them, but never ranked or counted among them.
+  const parted = (items) => { const own = items.filter((i) => !i.whole); return own.length ? [own, items.filter((i) => i.whole)] : [items, []]; };
   function sayItems(items, opts) {
-    const list = items.filter((i) => ok(i.value)).sort((a, b) => b.value - a.value), u = unitOf(opts);
+    const [own, whole] = parted(items), u = unitOf(opts), beside = whole.map((i) => ` ${i.label}: ${u.write(i.value)}.`).join("");
+    const list = own.filter((i) => ok(i.value)).sort((a, b) => b.value - a.value);
     if (!list.length) return "";
     const hi = list[0], lo = list[list.length - 1];
-    if (list.length === 1) return `${head(opts)}: ${hi.label}, ${u.write(hi.value)}.`;
+    if (list.length === 1) return `${head(opts)}: ${hi.label}, ${u.write(hi.value)}.${beside}`;
     const times = u.money && lo.value > 0 ? t(` The first is ${n(hi.value / lo.value, 1)} times the second.`, ` Nilai pertama ialah ${n(hi.value / lo.value, 1)} kali nilai kedua.`) : "";
     return t(`${head(opts)}: from ${u.write(hi.value)} for ${hi.label} down to ${u.write(lo.value)} for ${lo.label}, across the ${list.length} shown.`,
-      `${head(opts)}: daripada ${u.write(hi.value)} bagi ${hi.label} hingga ${u.write(lo.value)} bagi ${lo.label}, antara ${list.length} yang dipaparkan.`) + times;
+      `${head(opts)}: daripada ${u.write(hi.value)} bagi ${hi.label} hingga ${u.write(lo.value)} bagi ${lo.label}, antara ${list.length} yang dipaparkan.`) + times + beside;
   }
   /** Parts that add up to a total: each part with its sign, then the total. opts.parts: { total } */
   function sayParts(items, opts) {
@@ -90,12 +93,12 @@
     return `${head(opts)}: ${items.map((i) => `${i.label} ${sign(i.value)}`).join("; ")}. ${t("Together", "Jumlah")}: ${sign(opts.parts.total)}.`;
   }
   function sayGaps(items, opts) {
-    const list = items.filter((i) => ok(i.a) && ok(i.b)).sort((x, y) => Math.abs(y.b - y.a) - Math.abs(x.b - x.a)), u = unitOf(opts), A = opts.aShort || opts.aLabel || "A", B = opts.bShort || opts.bLabel || "B";
+    const [own, whole] = parted(items), list = own.filter((i) => ok(i.a) && ok(i.b)).sort((x, y) => Math.abs(y.b - y.a) - Math.abs(x.b - x.a)), u = unitOf(opts), A = opts.aShort || opts.aLabel || "A", B = opts.bShort || opts.bLabel || "B";
     if (!list.length) return "";
-    const one = (i) => `${i.label} (${A} ${u.write(i.a)}, ${B} ${u.write(i.b)})`, more = list.filter((i) => i.b > i.a).length;
-    if (list.length === 1) return `${head(opts)}: ${one(list[0])}.`;
+    const one = (i) => `${i.label} (${A} ${u.write(i.a)}, ${B} ${u.write(i.b)})`, more = list.filter((i) => i.b > i.a).length, beside = whole.map((i) => ` ${one(i)}.`).join("");
+    if (list.length === 1) return `${head(opts)}: ${one(list[0])}.${beside}`;
     return t(`${head(opts)}: the ${B} figure is above the ${A} figure in ${more} of the ${list.length} shown. Widest gap: ${one(list[0])}. Narrowest: ${one(list[list.length - 1])}.`,
-      `${head(opts)}: angka ${B} melebihi angka ${A} bagi ${more} daripada ${list.length} yang dipaparkan. Jurang terbesar: ${one(list[0])}. Terkecil: ${one(list[list.length - 1])}.`);
+      `${head(opts)}: angka ${B} melebihi angka ${A} bagi ${more} daripada ${list.length} yang dipaparkan. Jurang terbesar: ${one(list[0])}. Terkecil: ${one(list[list.length - 1])}.`) + beside;
   }
   function pearson(pts) {
     const mean = (k) => pts.reduce((a, p) => a + p[k], 0) / pts.length, mx = mean("x"), my = mean("y");

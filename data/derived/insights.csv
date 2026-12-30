@@ -64,12 +64,12 @@ state.u_rate.highest,geography,5.8,Sabah,%,2026-07,lfs_qtr_state,
 state.u_rate.lowest,geography,1.3,W.P. Putrajaya,%,2026-07,lfs_qtr_state,
 state.u_rate.range_pp,geography,4.5,,pp,2026-07,lfs_qtr_state,
 state.u_rate.sd,geography,1.1098,,pp,2026-07,lfs_qtr_state,
-state.u_rate.sd_2019,geography,1.2429,,pp,2019,lfs_qtr_state,
+state.u_rate.sd_2019,geography,1.3884,,pp,2019-07,lfs_qtr_state,
 state.formal_wage.highest,geography,4245.0,W.P. Kuala Lumpur,RM,2026-06,formal_wages_state,
 state.formal_wage.lowest,geography,1827.0,Kelantan,RM,2026-06,formal_wages_state,
 state.productivity.highest,geography,337569.0,W.P. Putrajaya,RM,2025,productivity_state,
 state.productivity.lowest,geography,65967.0,Sabah,RM,2025,productivity_state,
-state.u_rate.biggest_rise_vs_2019,geography,0.78,W.P. Kuala Lumpur,pp,2026-07,lfs_qtr_state,
+state.u_rate.biggest_rise_vs_2019,geography,2.0,W.P. Labuan,pp,2026-07,lfs_qtr_state,
 state.corr.wage_vs_productivity,geography,0.48,,rho,2026-07,state tables,"Spearman rank correlation across 16 states (Pearson 0.104). Small sample, correlation is not causation; WP Kuala Lumpur and Labuan can dominate."
 state.corr.pay_vs_output,geography,0.713,,r,2026-07,"wages_state,productivity_state",Pearson across 16 states; approximate 95% range 0.336 to 0.893.
 state.corr.pay_vs_output.without_one,geography,0.258,W.P. Putrajaya,r,2026-07,"wages_state,productivity_state",The same correlation without the one state that supports it most.
@@ -211,6 +211,7 @@ state.cpi.cagr.highest,real_wages,2.28,W.P. Putrajaya,%/yr,2015..2025,cpi_2d_sta
 state.cpi.cagr.lowest,real_wages,0.8,W.P. Labuan,%/yr,2015..2025,cpi_2d_state,"State CPI indices are each 2010=100: compare growth rates, never index levels, across states."
 state.real_wage.cagr_robust.highest,real_wages,4.62,Sarawak,%/yr,2014-2016 vs 2023-2025,"wages_state,cpi_2d_state",3-year-average endpoints; less sensitive to one jumpy survey year.
 state.real_wage.cagr_robust.lowest,real_wages,0.18,Johor,%/yr,2014-2016 vs 2023-2025,"wages_state,cpi_2d_state",
+state.real_wage.cagr_robust.national,real_wages,2.3743,Malaysia,%/yr,2014-2016 vs 2023-2025,"wages_state,cpi_2d_annual","The national figure on the same 3-year-average basis as the states, with the national CPI."
 state.real_wage.rank_agreement,real_wages,0.8786,,rho,2015..2025,"wages_state,cpi_2d_state",Spearman agreement between single-year-endpoint and 3-year-average real wage growth across states; low values mean state rankings are fragile.
 state.formal_real_yoy.highest,real_wages,3.26,W.P. Putrajaya,%,2026-06,"formal_wages_state,cpi_2d_state",
 state.formal_real_yoy.lowest,real_wages,-0.66,Negeri Sembilan,%,2026-06,"formal_wages_state,cpi_2d_state",
@@ -568,6 +569,8 @@ why.unemployment.start,drivers,3.2671,,%,2019-07,lfs_qtr_state,
 why.unemployment.end,drivers,2.9653,,%,2026-07,lfs_qtr_state,
 why.unemployment.change,drivers,-0.3018,,pp,2019-07..2026-07,lfs_qtr_state,
 why.unemployment.top_state,drivers,-0.169,Sabah,pp,2019-07..2026-07,lfs_qtr_state,The state that moved the national rate most in the direction it went.
+why.unemployment.top_rate,drivers,-0.1052,Sabah,pp,2019-07..2026-07,lfs_qtr_state,"The state whose own unemployment rate moved the national rate most, leaving out changes in how large the states are."
+why.unemployment.size,drivers,-0.0851,,pp,2019-07..2026-07,lfs_qtr_state,"Part of the change that comes from states' shares of the labour force. The population base changed in 2024 (A35), so part of it is not a real movement."
 why.age.youth_points,drivers,1.685,,pp,2026-06,"lfs_month_youth,lfs_month","Worked out from the published youth rate, which has one decimal."
 why.age.older_points,drivers,1.301,,pp,2026-06,"lfs_month_youth,lfs_month","Worked out from the published youth rate, which has one decimal."
 why.age.youth_lf_share_pct,drivers,16.5,,%,2026-06,"lfs_month_youth,lfs_month","Worked out from the published youth rate, which has one decimal."

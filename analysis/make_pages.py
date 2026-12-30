@@ -92,10 +92,12 @@ def texts() -> dict[str, tuple]:
     one_in = lambda key: int(100 / float(ins[key]["value"]) + 0.5)
     mon = lambda key, i: month(ins[key]["period"], i)
     qtr = lambda text: f"{text[:4]} Q{(int(text[5:7]) + 2) // 3}"
+    three = lambda text, i: f"{MONTHS[int(text[5:7]) - 1][i]} {('to', 'hingga')[i]} {MONTHS[int(text[5:7]) + 1][i]} {text[:4]}"  # a quarter, named by its months
     short = lambda s: s.replace("W.P. ", "")
     st = sorted((r for r in table("an_state_latest") if r["u_rate"]), key=lambda r: float(r["u_rate"]))
     lo, hi = st[0], st[-1]
     paid = max(st, key=lambda r: float(r["survey_wage_median"] or 0))
+    least = min((r for r in st if r["survey_wage_median"]), key=lambda r: float(r["survey_wage_median"]))
     dims = {(r["dimension"], r["category"]): r for r in table("an_wage_dimensions_latest")}
     job = lambda k: "RM " + num(dims["occupation", k]["median"], 0)
     pay_year = per("wage.median.latest")
@@ -127,8 +129,9 @@ def texts() -> dict[str, tuple]:
         "prices": ((f"Inflation is {v('cpi.overall.yoy_latest')}%, and prices are {v('cpi.overall.cum_change_2015')}% higher over ten years", f"Inflasi {v('cpi.overall.yoy_latest')}%, dan harga {v('cpi.overall.cum_change_2015')}% lebih tinggi dalam sepuluh tahun"), [
             (f"The latest rate is for {mon('cpi.overall.yoy_latest', 0)}, compared with a year earlier.", f"Kadar terkini ialah untuk {mon('cpi.overall.yoy_latest', 1)}, berbanding setahun lalu."),
             (f"Eating out rose {v('food.away.cum_change')}% over {per('food.away.cum_change')}, food at home {v('food.home.cum_change')}%, and all prices {v('food.all_items.cum_change')}%.", f"Makan di luar naik {v('food.away.cum_change')}% sepanjang {per('food.away.cum_change')}, makanan di rumah {v('food.home.cum_change')}%, dan semua harga {v('food.all_items.cum_change')}%.")]),
-        "states": ((f"{short(hi['state'])} has the highest unemployment, {num(hi['u_rate'])}%, and {short(lo['state'])} the lowest, {num(lo['u_rate'])}%", f"{short(hi['state'])} mempunyai pengangguran tertinggi, {num(hi['u_rate'])}%, dan {short(lo['state'])} terendah, {num(lo['u_rate'])}%"), [
-            (f"Unemployment rate by state, {qtr(hi['date'])}: " + ", ".join(f"{short(r['state'])} {num(r['u_rate'])}%" for r in reversed(st)) + ".", f"Kadar pengangguran mengikut negeri, {qtr(hi['date'])}: " + ", ".join(f"{short(r['state'])} {num(r['u_rate'])}%" for r in reversed(st)) + "."),
+        "states": ((f"Unemployment runs from {num(lo['u_rate'])}% in {short(lo['state'])} to {num(hi['u_rate'])}% in {short(hi['state'])}, and median pay from RM {num(least['survey_wage_median'], 0)} in {short(least['state'])} to RM {num(paid['survey_wage_median'], 0)} in {short(paid['state'])}",
+                    f"Pengangguran dari {num(lo['u_rate'])}% di {short(lo['state'])} hingga {num(hi['u_rate'])}% di {short(hi['state'])}, dan gaji median dari RM {num(least['survey_wage_median'], 0)} di {short(least['state'])} hingga RM {num(paid['survey_wage_median'], 0)} di {short(paid['state'])}"), [
+            (f"Unemployment rate by state, {three(hi['date'], 0)}: " + ", ".join(f"{short(r['state'])} {num(r['u_rate'])}%" for r in reversed(st)) + ".", f"Kadar pengangguran mengikut negeri, {three(hi['date'], 1)}: " + ", ".join(f"{short(r['state'])} {num(r['u_rate'])}%" for r in reversed(st)) + "."),
             (f"Highest median pay of Malaysian citizens: {short(paid['state'])}, RM {num(paid['survey_wage_median'], 0)} a month ({pay_year}).", f"Gaji median warganegara tertinggi: {short(paid['state'])}, RM {num(paid['survey_wage_median'], 0)} sebulan ({pay_year}).")]),
         "districts": ((f"Poverty reaches {v('district.poverty.highest')}% in {where('district.poverty.highest')}, the highest of any district", f"Kemiskinan mencecah {v('district.poverty.highest')}% di {where('district.poverty.highest')}, tertinggi antara semua daerah"), [
             (f"Highest median household income: {where('district.income_median.highest')}, {rm('district.income_median.highest')} a month. Lowest: {where('district.income_median.lowest')}, {rm('district.income_median.lowest')}.", f"Pendapatan isi rumah median tertinggi: {where('district.income_median.highest')}, {rm('district.income_median.highest')} sebulan. Terendah: {where('district.income_median.lowest')}, {rm('district.income_median.lowest')}."),

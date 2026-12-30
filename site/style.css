@@ -243,6 +243,7 @@ details.alt summary { font-size: var(--text-sm); }
 .sw.d2 { background: repeating-linear-gradient(90deg, var(--swc) 0 2px, transparent 2px 6px); }
 .sw.d3 { background: repeating-linear-gradient(90deg, var(--swc) 0 9px, transparent 9px 12px, var(--swc) 12px 14px, transparent 14px 17px); }
 .readout { min-height: 1.25rem; font-size: var(--text-sm); color: var(--color-ink); font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
+.tile-key:empty { display: none; }
 .chart { width: 100%; touch-action: pan-y; }
 .chart svg { display: block; width: 100%; height: auto; }
 .chart text { fill: var(--color-muted); font-size: 12px; font-family: inherit; }

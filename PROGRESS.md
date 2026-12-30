@@ -1,8 +1,8 @@
 # Progress Log
 
-## Status semasa (kemas kini 2026-12-29)
+## Status semasa (kemas kini 2026-12-30)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **67** (v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **68** (v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 106 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -33,7 +33,7 @@
 | Produktiviti (dinyahflasi GDP) vs gaji (CPI) tak setara sepenuhnya | Kaveat kekal |
 | D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan | Punca hampir pasti (A35): fail tahunan guna asas penduduk baharu dari 2020, bulanan/suku tahun dari 2024. Belum disahkan DOSM; jangan campur frekuensi |
 | D13, D14, D16, D17: ketakpadanan kecil/lama | Direkod dalam `data/checks.csv` |
-| `productivity_state`: pekerja dikira ikut tempat kerja atau tempat tinggal? | Belum disahkan dengan DOSM; nota ada di halaman Sector productivity |
+| `productivity_state`: pekerja dikira ikut tempat kerja atau tempat tinggal? | Belum disahkan dengan DOSM; nota ada di halaman Sector productivity dan States |
 | W03/A35: asas penduduk bertukar 2020 (tahunan) dan 2024 (bulanan/suku tahun), BUKAN 2025 | Data menunjukkan 2024; halaman katalog `lfs_month` DOSM kata 2025. Ditanya dalam mesej DOSM |
 | Semakan kod penuh (views/app/charts/build_data baris demi baris) | Separa |
 | `docs/screenshots/3-gaji.png` menunjukkan butang carta lama (sebelum versi 50) | Tidak mendesak; ambil semula jika tangkapan skrin dihantar ke tempat lain |
@@ -41,6 +41,16 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-30: v68, 14 pembetulan halaman Negeri
+
+- **Carta 2 dan 3 dahulu bercanggah tentang Sabah:** satu guna purata setahun 2019, satu lagi suku ketiga 2019. Kini kedua-duanya bulan yang sama (10 negeri turun, 6 naik; dahulu 11 dan 5). Lajur `an_state_latest` bertukar nama: `u_rate_2019` menjadi `u_rate_same_qtr_2019` (begitu juga `p_rate`); `state.u_rate.sd_2019` dan `biggest_rise_vs_2019` ikut asas baharu.
+- **Sumbangan Sabah 35%, bukan 56%:** hanya perubahan kadarnya sendiri dikira (`why.unemployment.top_rate`). Kesan saiz negeri jadi satu bar berasingan (`why.unemployment.size`), kerana tenaga buruh Sabah turun 18% dalam satu suku tahun apabila asas penduduk bertukar (A35).
+- Contoh carta 4 hanya daripada negeri dengan sekurang-kurangnya 300 ribu pekerja dalam survei gaji (`BIG`); Labuan (33 ribu) terlalu kecil. Nota kini menyatakan tempat kerja atau tempat tinggal belum disahkan dengan DOSM.
+- Kadar negara ditambah pada carta 1, 2 dan 5. Item carta bertanda `whole: true` (`explore.js`) dilukis bersama negeri tetapi tidak dikira atau disusun dalam ayat. Baharu: `state.real_wage.cagr_robust.national` (2.4%).
+- Tajuk besar menyebut pengangguran dan gaji; suku tahun ditulis tiga bulan; peta petak di telefon ada senarai maksud kod (`.tile-key`, juga di halaman Isi rumah).
+- Jadual 6 di telefon: lima daripada enam lajur kelihatan, lajur Hasil masih perlu ditatal sedikit. Enam lajur penuh diuji dan terlalu rapat untuk dibaca.
+- Diuji: audit penuh bersih (144 paparan, 36 PDF); BM dan EN di telefon, EN di komputer dilihat sendiri. Belum diuji pada telefon sebenar. `make_pages.py` pernah gagal sekali menulis `index.html` (OSError 22, mungkin OneDrive mengunci fail): jalankan semula dan audit semula.
 
 ### 2026-12-29: v67, bar atas telefon satu baris
 
