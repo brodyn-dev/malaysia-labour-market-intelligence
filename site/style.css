@@ -145,7 +145,7 @@ main:focus { outline: none; }
 .foot a { color: var(--color-on-deep); display: inline-block; padding: var(--space-3xs) 0; }
 .foot-name { color: var(--color-on-deep); font-size: var(--text-xl); font-weight: 500; letter-spacing: var(--tracking-display); line-height: 1.2; }
 .foot-h { color: var(--color-on-deep); font-weight: 600; }
-.foot-by strong { color: var(--color-on-deep); font-weight: 500; }
+.foot-by .maker { color: var(--color-on-deep); font-weight: 500; }
 .foot .foot-bar { padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-on-deep-dim); max-width: none; }
 
 .home { display: block; }

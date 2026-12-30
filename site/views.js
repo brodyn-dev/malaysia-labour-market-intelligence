@@ -2183,6 +2183,8 @@
         card(t("Who is behind it", "Siapa di sebalik laman ini"), "", h("div", {},
           h("p", {}, t(`Made by ${LM.person} under BRODYN | Business Intelligence & Analytics, a brand of Brodyn Enterprise, a business registered in Malaysia (SSM no. ${LM.SSM}). The project is independent of DOSM and of any employer or client.`, `Dibuat oleh ${LM.person} di bawah BRODYN | Business Intelligence & Analytics, jenama Brodyn Enterprise, perniagaan yang berdaftar di Malaysia (No. SSM ${LM.SSM}). Projek ini bebas dan tidak mewakili DOSM atau mana-mana majikan atau klien.`)),
           h("p", {}, ext(LM.personUrl(), t(`${LM.person} on ORCID, the register of researchers`, `${LM.person} di ORCID, daftar penyelidik`))),
+          h("p", {}, ext(LM.makerUrl(), t("BRODYN: other projects and contact", "BRODYN: projek lain dan cara menghubungi"))),
+          h("p", {}, ext(LM.repo(), t("Source code and data files on GitHub", "Kod sumber dan fail data di GitHub"))),
           CONTACT_URL ? h("p", {}, t("Found a mistake or have a question? ", "Jumpa kesilapan atau ada soalan? "), ext(CONTACT_URL, t("Tell us here", "Beritahu di sini"))) : "")),
         card(t("What this site is for", "Kegunaan laman ini"), "", h("ul", {},
           li(t("See how Malaysia's labour market is doing: jobs, pay and prices.", "Lihat keadaan pasaran buruh Malaysia: pekerjaan, gaji dan harga.")),

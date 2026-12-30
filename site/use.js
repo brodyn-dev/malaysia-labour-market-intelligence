@@ -54,6 +54,7 @@
   LM.person = PERSON; // a Malay name has no family name, so references keep it whole
   LM.version = () => window.DATA.meta._version;
   LM.personUrl = () => meta("author-url");
+  LM.makerUrl = () => meta("maker-url");
   LM.doiUrl = () => meta("doi-url"); // leads to the newest permanent copy; Zenodo lists the DOI of each version
   LM.repo = () => meta("report-url").replace(/\/issues\/new$/, "");
   LM.versionUrl = () => `${LM.repo()}/releases/tag/data-${LM.version()}`;
