@@ -42,7 +42,7 @@
   const apa = (info) => `${PERSON}, & ${AUTHOR}. (${new Date().getFullYear()}). ${named(info)}${info.period ? `, ${info.period}` : ""} [${info.kind || "Chart"}]. ${SITE_NAME} (data version ${LM.version()}). Data source: ${sourceOf(info)}. Retrieved ${today()}, from ${info.url}`;
   const bibtex = (info) => ["@misc{" + `brodyn_${slug(named(info)).replace(/-/g, "_")}_${new Date().getFullYear()},`,
     `  author = {{${PERSON}} and {${AUTHOR}}},`, `  title = {${named(info).replace(/[{}]/g, "").replace(/([%&#$_])/g, "\\$1")}},`, `  year = {${new Date().getFullYear()}},`,
-    `  howpublished = {${SITE_NAME}},`, `  version = {${LM.version()}},`, `  url = {${info.url}},`, `  note = {Data source: ${sourceOf(info)}${info.period ? `, ${info.period}` : ""}. Accessed ${today()}}`, "}"].join("\n");
+    `  howpublished = {${SITE_NAME}},`, `  version = {${LM.version()}},`, info.url === LM.doiUrl() ? `  doi = {${info.url.split("doi.org/")[1]}},` : "", `  url = {${info.url}},`, `  note = {Data source: ${sourceOf(info)}${info.period ? `, ${info.period}` : ""}. Accessed ${today()}}`, "}"].filter(Boolean).join("\n");
   /** The text that goes under the figure in a paper: what it shows, the figures in words, the limits, the source and its licence. */
   const legend = (info) => `${t(`${info.kind === "Table" ? "Table" : "Figure"} X.`, `${info.kind === "Table" ? "Jadual" : "Rajah"} X.`)} ${measured(info, true)}. ${info.words ? info.words + " " : ""}${info.notes ? `${t("Note:", "Nota:")} ${info.notes} ` : ""}`
     + t(`Source: ${AUTHOR} (${new Date().getFullYear()}), ${SITE_NAME}, data version ${LM.version()}, calculated from ${sourceHere(info)} data, ${LICENCE} (${meta("licence-url")}). Not an official DOSM figure. ${info.url}, accessed ${todayHere()}.`,
@@ -54,6 +54,7 @@
   LM.person = PERSON; // a Malay name has no family name, so references keep it whole
   LM.version = () => window.DATA.meta._version;
   LM.personUrl = () => meta("author-url");
+  LM.doiUrl = () => meta("doi-url"); // leads to the newest permanent copy; Zenodo lists the DOI of each version
   LM.repo = () => meta("report-url").replace(/\/issues\/new$/, "");
   LM.versionUrl = () => `${LM.repo()}/releases/tag/data-${LM.version()}`;
   LM.citeApa = (info) => apa(info).replace("[Chart]", info.period || info.title !== SITE_NAME ? "[Chart]" : "[Website]").replace(`${info.title} [Website]. ${SITE_NAME} (`, `${SITE_NAME} [Website] (`);

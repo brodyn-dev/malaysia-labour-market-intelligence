@@ -45,6 +45,8 @@ Every chart has a data table beneath it. Every number in the text is computed fr
 - Each set of figures has a **data version**, such as `2026-12-29-1a2b3c4`: the newest source date and a fingerprint of all figures.
   It changes only when a figure changes. From version 78 of the site, each data version is kept as a
   [release](https://github.com/brodyn-dev/malaysia-labour-market-intelligence/releases) with the source files and calculated tables.
+- A permanent copy is kept at Zenodo: [doi.org/10.5281/zenodo.25782967](https://doi.org/10.5281/zenodo.25782967) leads to the newest one.
+  To point at exact figures, use the DOI of that version from the Zenodo page. The old Power BI files are not in it.
 - Mistakes that were on the site are listed in [CORRECTIONS.md](CORRECTIONS.md) and on the Data quality page.
 
 ## How AI was used
@@ -98,7 +100,7 @@ python -I analysis/audit.py --static        # audit without the browser part
 - State price indices each use 2010 = 100, so only growth is comparable between states.
 - Some definitions are noted in the report as not verified. DOSM changed the poverty line in 2019, so poverty is compared from 2019 onwards.
 - Not tested: screen readers, a full round on real phones, and paper printing (pages are checked as PDF files only). The audit is a smoke test, not a substitute.
-- There is no DOI yet, and nobody outside the project has reviewed the method. Reporting a mistake needs a free GitHub account.
+- Nobody outside the project has reviewed the method. Reporting a mistake needs a free GitHub account.
 
 ## Project layout
 

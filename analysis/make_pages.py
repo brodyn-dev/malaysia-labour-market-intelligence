@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 NAME = "Malaysia Labour Market Intelligence"
 AUTHOR = "Hafizz Dzulkifli"  # a Malay name has no family name, so it is kept whole
+DOI = "10.5281/zenodo.25782967"  # all versions; the same address is in site/index.html (doi-url)
 ORCID = "https://orcid.org/0009-0003-5958-6800"  # the same address is in site/index.html (author-url)
 REPO = "https://github.com/brodyn-dev/malaysia-labour-market-intelligence"
 PAGES = {
@@ -239,7 +240,7 @@ def build() -> dict[Path, str]:
                 "@context": "https://schema.org", "@type": "Dataset", "name": f"{NAME}: tables derived from DOSM open data",
                 "description": "Malaysian labour market, pay, price and household tables filtered, combined and deflated from "
                                "Department of Statistics Malaysia (OpenDOSM) open data.",
-                "url": base + page, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": True,
+                "url": base + page, "identifier": f"https://doi.org/{DOI}", "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": True,
                 "creator": [{"@type": "Person", "name": AUTHOR, "@id": ORCID, "sameAs": ORCID}, {"@type": "Organization", "name": "BRODYN"}],
                 "isBasedOn": "https://open.dosm.gov.my/data-catalogue", "spatialCoverage": "Malaysia",
                 "keywords": ["Malaysia", "labour force", "unemployment", "wages", "inflation", "household income", "DOSM"],
@@ -278,6 +279,7 @@ authors:
     affiliation: "BRODYN"
     orcid: "{ORCID}"
   - name: "BRODYN"
+doi: "{DOI}"
 version: "{version}"
 date-released: "{version[:10]}"
 url: "{base}"

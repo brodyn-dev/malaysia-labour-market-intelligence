@@ -2323,7 +2323,7 @@
   }
   function research() {
     const meta = window.DATA.meta, latest = LM.dstr(meta._latest_monthly, "m");
-    const info = { title: "Malaysia Labour Market Intelligence", period: "", url: new URL(LM.href("overview"), location.href).href };
+    const info = { title: "Malaysia Labour Market Intelligence", period: "", url: LM.doiUrl() };
     const status = h("p", { class: "note", role: "status" });
     const cite = (label, text) => h("div", {}, h("p", {}, h("strong", {}, label)), h("pre", { class: "cite", tabindex: "0" }, text),
       h("button", { type: "button", class: "tool", onclick: async () => {
@@ -2342,6 +2342,7 @@
           h("p", { class: "note" }, t("Malaysia Labour Market Intelligence is the full name of this site; the page header shortens it.", "Malaysia Labour Market Intelligence ialah nama penuh laman ini; pengepala halaman memendekkannya kepada Pasaran Buruh Malaysia.")),
           cite("APA", LM.citeApa(info)), cite("BibTeX", LM.citeBibtex(info)), status,
           h("p", { class: "note" }, t(`Figures are rebuilt when DOSM publishes new data (monthly labour data to ${latest}), so give the data version and the date you took them. This site is independent and has not been independently audited.`, `Angka dibina semula apabila DOSM menerbitkan data baharu (data buruh bulanan hingga ${latest}), jadi nyatakan versi data dan tarikh anda mengambilnya. Laman ini bebas dan belum diaudit secara bebas.`)),
+          h("p", {}, t("Permanent copy (DOI): ", "Salinan kekal (DOI): "), h("a", { class: "ver", href: LM.doiUrl(), target: "_blank", rel: "noopener" }, LM.doiUrl().split("doi.org/")[1]), t(". Kept by Zenodo, an open research archive run by CERN. This DOI always leads to the newest copy. To point at the exact figures you used, take the DOI of that version from the Zenodo page.", ". Disimpan oleh Zenodo, arkib penyelidikan terbuka kendalian CERN. DOI ini sentiasa menuju ke salinan terbaru. Untuk merujuk angka tepat yang anda guna, ambil DOI versi itu daripada halaman Zenodo.")),
           h("p", {}, t("Data version now: ", "Versi data sekarang: "), h("a", { class: "ver", href: LM.versionUrl(), target: "_blank", rel: "noopener" }, LM.version()), t(". It changes only when a figure changes. The link opens a fixed copy of the code, the source files and every calculated table for that version, so your work can be checked later even if this page has moved on.", ". Ia bertukar hanya apabila ada angka yang berubah. Pautan itu membuka salinan tetap kod, fail sumber dan semua jadual kiraan bagi versi itu, jadi kerja anda masih boleh disemak kemudian walaupun halaman ini sudah berubah."))),
         card(t("What the measures mean", "Maksud ukuran"), "", h("ul", {},
           li(t("Labour force", "Tenaga buruh"), t("people aged 15 to 64 who are working or unemployed. Students, homemakers and retired people who are not looking for work are outside it.", "penduduk berumur 15 hingga 64 yang bekerja atau menganggur. Pelajar, suri rumah dan pesara yang tidak mencari kerja berada di luar tenaga buruh.")),
