@@ -1022,6 +1022,13 @@ def sectors_and_productivity(t, tables, I, add):
     S = "productivity_annual"
     I("prod.output_per_worker.end", "productivity", p0row["output_employment"], "RM", d1[:4], S)
     I("prod.output_per_worker.cagr", "productivity", cagr(cell[("p0", d0)]["output_employment"], p0row["output_employment"], n_years), "%/yr", period, S)
+    pre = "2019-01-01"  # the last year before the pandemic
+    for k, a, b in (("before_2020", d0, pre), ("since_2019", pre, d1)):
+        I(f"prod.output_per_worker.cagr_{k}", "productivity", cagr(cell[("p0", a)]["output_employment"], cell[("p0", b)]["output_employment"], yr(b) - yr(a)), "%/yr", f"{yr(a)}..{yr(b)}", S)
+    tables["an_output_hour_path"] = [{"date": d, "output_per_worker_index": r(100 * cell[("p0", d)]["output_employment"] / cell[("p0", d0)]["output_employment"], 1),
+                                      "output_per_hour_index": r(100 * (cell[("p0", d)]["gdp"] / cell[("p0", d)]["hours"]) / (cell[("p0", d0)]["gdp"] / cell[("p0", d0)]["hours"]), 1),
+                                      "hours_per_worker_index": r(100 * (cell[("p0", d)]["hours"] / cell[("p0", d)]["employment"]) / (cell[("p0", d0)]["hours"] / cell[("p0", d0)]["employment"]), 1)}
+                                     for d in sorted({x["date"] for x in pa})]
     I("prod.output_per_hour.cagr", "productivity", cagr(cell[("p0", d0)]["output_hour"], p0row["output_hour"], n_years), "%/yr", period, S)
     I("prod.hours_per_worker.change_pct", "productivity",
       pct(cell[("p0", d0)]["hours"] / cell[("p0", d0)]["employment"], p0row["hours"] / p0row["employment"]), "%", period, S,
@@ -2479,39 +2486,40 @@ def macro_links(t, tables, I, add):
             sg[(x["state"], x["date"][:4])] = x["value"]
     lse = {(x["state"], x["date"][:4]): x for x in t["lfs_state_sex"] if x["sex"] == "both"}
     all_states = sorted({k[0] for k in sg if k[0] != "Supra"})
-    short = [s for s in all_states if (s, "2015") not in sg or (s, "2024") not in sg]
+    y1 = min(max(k[1] for k in sg), max(k[1] for k in lse))  # the latest year in both files
+    short = [s for s in all_states if (s, "2015") not in sg or (s, y1) not in sg]
     states = [s for s in all_states if s not in short]
-    miss = [s for s in states if (s, "2015") not in lse or (s, "2024") not in lse]
+    miss = [s for s in states if (s, "2015") not in lse or (s, y1) not in lse]
     add("A13", "analysis", "error" if miss else "info", "fail" if miss else "pass", "State GDP joins with state employment",
         f"Missing employment: {miss}" if miss else f"{len(states)} states matched (Supra, offshore/unallocated GDP, excluded).")
-    add("A15", "analysis", "warning" if short else "info", "warn" if short else "pass", "State GDP is published for the full 2015-2024 window",
+    add("A15", "analysis", "warning" if short else "info", "warn" if short else "pass", f"State GDP is published for the full 2015-{y1} window",
         (f"Excluded for lack of data: {', '.join(short)} (GDP series starts "
-         f"{min(k[1] for k in sg if k[0] in short)}). Before that its output is probably inside another state (not verified), so the other states' 2015-2024 growth may carry a boundary effect."
+         f"{min(k[1] for k in sg if k[0] in short)}). Before that its output is probably inside another state (not verified), so the other states' 2015-{y1} growth may carry a boundary effect."
          if short else "All states complete."))
     sgr = []
     rw = {z["state"]: z for z in tables.get("an_state_real_growth", [])}
     for s in states:
-        g = cagr(sg[(s, "2015")], sg[(s, "2024")], 9)
+        g = cagr(sg[(s, "2015")], sg[(s, y1)], int(y1) - 2015)
         # the annual state series changes its population base in 2020 (check A35), so the step into 2020 is left out of both growth rates
-        steps = [y for y in range(2016, 2025) if y != ANNUAL_BASE_YEAR]
+        steps = [y for y in range(2016, int(y1) + 1) if y != ANNUAL_BASE_YEAR]
         same = lambda get: 100 * (math.exp(mean(math.log(get(str(y)) / get(str(y - 1))) for y in steps)) - 1)
         e, gs = same(lambda y: lse[(s, y)]["lf_employed"]), same(lambda y: sg[(s, y)])
         row = {"state": s, "gdp_cagr_pct": r(g, 2), "gdp_growth_same_years_pct": r(gs, 2), "employed_cagr_pct": r(e, 2), "gdp_minus_employed_pp": r(gs - e, 2),
-               "gdp_per_employed_2024_rm": r(sg[(s, "2024")] * 1e6 / (lse[(s, "2024")]["lf_employed"] * 1e3), 0),
-               "gdp_2024_rm_mil": r(sg[(s, "2024")], 0)}
+               "gdp_per_employed_rm": r(sg[(s, y1)] * 1e6 / (lse[(s, y1)]["lf_employed"] * 1e3), 0),
+               "gdp_rm_mil": r(sg[(s, y1)], 0)}
         if s in rw:
             row["real_wage_cagr_robust_pct"] = rw[s]["real_median_cagr_robust_pct"]
         sgr.append(row)
     tables["an_state_gdp_jobs"] = sgr
     S = "gdp_state_real_supply,lfs_state_sex"
-    pr = "2015..2024"
+    pr = f"2015..{y1}"
     hi = max(sgr, key=lambda z: z["gdp_cagr_pct"])
     lo = min(sgr, key=lambda z: z["gdp_cagr_pct"])
     I("state.gdp.cagr.highest", "macro", hi["gdp_cagr_pct"], "%/yr", pr, S, label=hi["state"])
     I("state.gdp.cagr.lowest", "macro", lo["gdp_cagr_pct"], "%/yr", pr, S, label=lo["state"])
     hi = max(sgr, key=lambda z: z["gdp_minus_employed_pp"])
     I("state.gdp_minus_employed.highest", "macro", hi["gdp_minus_employed_pp"], "pp/yr", pr, S, label=hi["state"],
-      note=f"Average of yearly growth 2015-2024 without the step from {ANNUAL_BASE_YEAR - 1} to {ANNUAL_BASE_YEAR}, where the population base changes (check A35). Real GDP growth minus employment growth: output growth not matched by more jobs (productivity-led or capital-intensive growth).")
+      note=f"Average of yearly growth 2015-{y1} without the step from {ANNUAL_BASE_YEAR - 1} to {ANNUAL_BASE_YEAR}, where the population base changes (check A35). Real GDP growth minus employment growth: output growth not matched by more jobs (productivity-led or capital-intensive growth).")
     lo = min(sgr, key=lambda z: z["gdp_minus_employed_pp"])
     I("state.gdp_minus_employed.lowest", "macro", lo["gdp_minus_employed_pp"], "pp/yr", pr, S, label=lo["state"])
     ok = [z for z in sgr if "real_wage_cagr_robust_pct" in z]

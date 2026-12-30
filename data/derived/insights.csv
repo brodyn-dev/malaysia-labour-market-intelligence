@@ -162,6 +162,8 @@ sector.female.services_share,sectors,78.5,,%,2025,employment_sector,
 sector.male.services_share,sectors,56.9,,%,2025,employment_sector,
 prod.output_per_worker.end,productivity,104556.0,,RM,2025,productivity_annual,
 prod.output_per_worker.cagr,productivity,2.1993,,%/yr,2015..2025,productivity_annual,
+prod.output_per_worker.cagr_before_2020,productivity,2.8547,,%/yr,2015..2019,productivity_annual,
+prod.output_per_worker.cagr_since_2019,productivity,1.7647,,%/yr,2019..2025,productivity_annual,
 prod.output_per_hour.cagr,productivity,2.3245,,%/yr,2015..2025,productivity_annual,
 prod.hours_per_worker.change_pct,productivity,-1.3023,,%,2015..2025,productivity_annual,Total hours divided by employment; hours unit as published.
 prod.shiftshare.within_pct,productivity,97.1442,,%,2015..2025,productivity_annual,Share of the gain in output per worker that came from productivity gains inside sectors (rest = workers moving between sectors).
@@ -490,11 +492,11 @@ gdp.u_rate.year_ago,macro,3.0,,%,2025-07,lfs_qtr,
 gdp.covid.worst_yoy,macro,-16.9,,%,2020-04,gdp_qtr_real,
 gdp.covid.employed_yoy_at_worst,macro,-1.29,,%,2020-04,lfs_qtr,Employment fell far less than GDP in the worst quarter (wage subsidy period); compare with gdp.covid.worst_yoy.
 gdp.covid.u_rate_yoy_at_worst,macro,1.8,,pp,2020-04,lfs_qtr,
-state.gdp.cagr.highest,macro,5.44,Selangor,%/yr,2015..2024,"gdp_state_real_supply,lfs_state_sex",
-state.gdp.cagr.lowest,macro,1.52,Sabah,%/yr,2015..2024,"gdp_state_real_supply,lfs_state_sex",
-state.gdp_minus_employed.highest,macro,4.56,Pulau Pinang,pp/yr,2015..2024,"gdp_state_real_supply,lfs_state_sex","Average of yearly growth 2015-2024 without the step from 2019 to 2020, where the population base changes (check A35). Real GDP growth minus employment growth: output growth not matched by more jobs (productivity-led or capital-intensive growth)."
-state.gdp_minus_employed.lowest,macro,-0.11,Sabah,pp/yr,2015..2024,"gdp_state_real_supply,lfs_state_sex",
-state.corr.gdp_growth_vs_real_wage_growth,macro,-0.3181,,rho,2015..2024,"gdp_state_real_supply,wages_state,cpi_2d_state",Spearman across 15 states. Small sample; correlation is not causation.
+state.gdp.cagr.highest,macro,5.52,Selangor,%/yr,2015..2025,"gdp_state_real_supply,lfs_state_sex",
+state.gdp.cagr.lowest,macro,1.87,Sabah,%/yr,2015..2025,"gdp_state_real_supply,lfs_state_sex",
+state.gdp_minus_employed.highest,macro,4.81,Pulau Pinang,pp/yr,2015..2025,"gdp_state_real_supply,lfs_state_sex","Average of yearly growth 2015-2025 without the step from 2019 to 2020, where the population base changes (check A35). Real GDP growth minus employment growth: output growth not matched by more jobs (productivity-led or capital-intensive growth)."
+state.gdp_minus_employed.lowest,macro,0.37,Sabah,pp/yr,2015..2025,"gdp_state_real_supply,lfs_state_sex",
+state.corr.gdp_growth_vs_real_wage_growth,macro,-0.2806,,rho,2015..2025,"gdp_state_real_supply,wages_state,cpi_2d_state",Spearman across 15 states. Small sample; correlation is not causation.
 labour_share.latest,macro,33.91,,% of GDP,2025,gdp_annual_nominal_income,"Compensation of employees / GDP at purchasers' prices. Self-employed income sits in operating surplus, so this understates the total labour share (not verified in DOSM notes)."
 labour_share.first,macro,31.73,,% of GDP,2010,gdp_annual_nominal_income,
 labour_share.peak,macro,37.36,,% of GDP,2020,gdp_annual_nominal_income,
