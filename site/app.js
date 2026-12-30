@@ -521,8 +521,10 @@
     mb.replaceChildren(LM.icon(open ? "close" : "more"), h("span", {}, open ? LM.t("Close", "Tutup") : LM.t("More", "Lagi")));
     mb.setAttribute("aria-label", open ? LM.t("Close the page list", "Tutup senarai halaman") : LM.t("More pages", "Lagi halaman"));
   };
-  let shown = "";
-  const arrive = () => { LM.toCard = true; LM.render(); const h1 = document.querySelector("main h1"); (h1 || document.getElementById("main")).focus(); window.scrollTo(0, 0); };
+  let shown = "", freshTimer = 0;
+  // Only a change of page fades in; the first page is drawn at once.
+  const fresh = () => { const m = document.getElementById("main"); m.classList.add("arriving"); clearTimeout(freshTimer); freshTimer = setTimeout(() => m.classList.remove("arriving"), 400); };
+  const arrive = () => { LM.toCard = true; LM.render(); fresh(); const h1 = document.querySelector("main h1"); (h1 || document.getElementById("main")).focus(); window.scrollTo(0, 0); };
   LM.render = function () {
     LM.clearPending();
     shell();

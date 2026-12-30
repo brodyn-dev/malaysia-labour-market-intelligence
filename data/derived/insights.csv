@@ -628,3 +628,25 @@ groceries.level_spread,geography,11.5255,,%,2025-06,pricecatcher_state,"The same
 groceries.pay_high,geography,4828.0,W.P. Putrajaya,RM,2025,wages_state,
 groceries.pay_low,geography,1860.0,Kelantan,RM,2025,wages_state,
 groceries.pay_spread,geography,159.5699,,%,2025,wages_state,Best-paid state against the lowest-paid.
+women.p_rate.lowest,gender,42.7,Terengganu,%,2025,lfs_state_sex,
+women.p_rate.highest,gender,79.7,W.P. Putrajaya,%,2025,lfs_state_sex,
+women.men_p_rate.lowest,gender,72.2,Kelantan,%,2025,lfs_state_sex,
+women.men_p_rate.highest,gender,89.1,Johor,%,2025,lfs_state_sex,
+women.p_rate.best_state,gender,70.7,Selangor,%,2025,lfs_state_sex,Highest among the 13 states; the federal territories are cities and are left out of this comparison.
+women.added_at_best_state_rate,gender,1591.6,Selangor,k,2025,lfs_state_sex,"Arithmetic, not a forecast: women aged 15-64 who would join if every place below that state's rate reached it."
+women.change.lowest,gender,-1.8,Sarawak,pp,1982-1984..2023-2025,lfs_state_sex,
+women.change.highest,gender,24.4,Selangor,pp,1982-1984..2023-2025,lfs_state_sex,
+women.national.early,gender,45.1333,,%,1982..1984,lfs_year_sex,Average of three years.
+women.national.late,gender,56.4333,,%,2023..2025,lfs_year_sex,Average of three years.
+noncitizen.median_ratio.first,wages,0.5,,ratio,2010,"wages_noncitizen,wages_state",Median pay of non-citizen employees divided by that of citizens.
+noncitizen.median_ratio.highest,wages,0.618,,ratio,2017,"wages_noncitizen,wages_state",Median pay of non-citizen employees divided by that of citizens.
+noncitizen.median_ratio.latest,wages,0.583,,ratio,2025,"wages_noncitizen,wages_state",Median pay of non-citizen employees divided by that of citizens.
+noncitizen.mean.latest,wages,2134.4496,,RM,2025,"wages_noncitizen_education,wages_education",
+noncitizen.mean.citizens_latest,wages,3802.7006,,RM,2025,"wages_noncitizen_education,wages_education",
+noncitizen.mean.paid_like_citizens,wages,2669.9789,,RM,2025,"wages_noncitizen_education,wages_education",Average pay of non-citizens if each education level were paid the citizens' average for that level.
+noncitizen.gap.schooling_share,wages,67.8988,,%,2025,"wages_noncitizen_education,wages_education","Part of the gap in average pay that goes with schooling, each level priced at citizens' pay. Arithmetic, not proof of cause."
+noncitizen.gap.schooling_share_other_way,wages,131.7712,,%,2025,"wages_noncitizen_education,wages_education",The same part with each level priced at non-citizens' own pay; above 100 when the few with tertiary education earn more than citizens do.
+noncitizen.gap.schooling_share_min,wages,61.4493,,%,2010..2025,"wages_noncitizen_education,wages_education","Lowest of all years, each level priced at citizens' pay."
+noncitizen.gap.schooling_share_max,wages,84.4471,,%,2010..2025,"wages_noncitizen_education,wages_education","Highest of all years, each level priced at citizens' pay."
+noncitizen.up_to_secondary,wages,93.5242,,%,2025,"wages_noncitizen_education,wages_education",Share of employees with no more than secondary education.
+noncitizen.up_to_secondary.citizens,wages,56.7013,,%,2025,"wages_noncitizen_education,wages_education",Share of employees with no more than secondary education.

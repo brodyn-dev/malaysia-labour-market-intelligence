@@ -674,6 +674,18 @@ details.more p { margin: var(--space-2xs) 0 0; max-width: 70ch; }
 
 .chart .dumb ~ .bar-v { paint-order: stroke; stroke: var(--color-sheet); stroke-width: 6px; stroke-linejoin: round; } /* the zero line passes behind the numbers */
 
+/* ---------------------------------------------------------------- motion: a short fade when something new arrives, and a press that answers the finger. Nothing moves on its own, on paper, or for readers who ask for less motion. */
+@keyframes arrive { from { opacity: 0; transform: translateY(var(--space-xs)); } }
+@keyframes appear { from { opacity: 0; } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  main.arriving > .page { animation: arrive var(--dur-short) var(--ease-out); }
+  .grp[open] > .grid, details.alt[open] > .tablewrap, .xf-body, .pal { animation: arrive var(--dur-short) var(--ease-out); }
+  .pal-scrim { animation: appear var(--dur-micro) linear; }
+  .tool, .xf-b, .cta-go, .stat.to, .grp > summary, nav a, .sidebar a { transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+  .tool:active, .xf-b:active, .stat.to:active { transform: scale(0.98); }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (max-width: 59.99rem) { .top.menu-open nav { animation: arrive var(--dur-short) var(--ease-out); } }
+
 /* ---------------------------------------------------------------- paper, last word: comes after every screen rule on purpose */
 /* Find my district */
 .finder { max-width: 44rem; margin-bottom: var(--space-lg); }

@@ -181,6 +181,8 @@ def run(t, add):
     activity_links(t, tables, I, add)
     drivers(t, tables, I, add)
     grocery_prices(t, tables, I, add)
+    women_by_state(t, tables, I, add)
+    noncitizen_pay(t, tables, I, add)
 
     bad = [i["key"] for i in ins if isinstance(i["value"], float) and not math.isfinite(i["value"])]
     add("A06", "analysis", "error" if bad else "info", "fail" if bad else "pass",
@@ -3296,3 +3298,106 @@ def grocery_prices(t, tables, I, add):
         f"{P}: {len(used)} of {len(GROCERIES)} listed items (at least {GROCERIES_MIN} needed) cost {spread(cost):.1f}% more in the dearest state than in the cheapest; "
         f"all {len(price)} widely sold items, counted equally, {spread(level):.1f}%. Median pay differs by {spread(pay):.1f}%. "
         "The States page says pay differs more than prices, so this must hold in both versions. Prices: KPDN PriceCatcher, groceries and household goods only, no rent.")
+
+
+# ----------------------------------------------------------------------------- women in the labour force, by state
+def women_by_state(t, tables, I, add):
+    """Participation of women beside men in the latest year, and how it moved over the long run.
+    Rates only across years: the population base changes in 2020, so head counts are used for the latest year alone.
+    The two ends of the long run are three-year averages, because one survey year in a small state jumps."""
+    S, SPAN = "lfs_state_sex", 3
+    cell = {(x["state"], x["date"][:4], x["sex"]): x for x in t[S] if x["p_rate"] is not None}
+    years, states = sorted({k[1] for k in cell}), sorted({k[0] for k in cell})
+    y1, early, late = years[-1], years[:SPAN], years[-SPAN:]
+
+    def average(state, sex, ys):
+        got = [cell[(state, y, sex)]["p_rate"] for y in ys if (state, y, sex) in cell]
+        return mean(got) if len(got) == len(ys) else None  # a state that joined the survey later has no early figure
+
+    # Kuala Lumpur, Labuan and Putrajaya are cities; the yardstick for the arithmetic below is a state.
+    best = max((s for s in states if not s.startswith("W.P.")), key=lambda s: cell[(s, y1, "female")]["p_rate"])
+    mark = cell[(best, y1, "female")]["p_rate"]
+    rows = []
+    for s in states:
+        w, m = cell[(s, y1, "female")], cell[(s, y1, "male")]
+        a, b = average(s, "female", early), average(s, "female", late)
+        rows.append({"state": s, "date": w["date"], "women_p_rate": w["p_rate"], "men_p_rate": m["p_rate"], "gap_pp": r(m["p_rate"] - w["p_rate"], 1),
+                     "women_lf_k": w["lf"], "women_outside_k": w["lf_outside"], "women_early_avg": r(a, 1) if a is not None else None, "women_late_avg": r(b, 1),
+                     "women_change_pp": r(b - a, 1) if a is not None else None,
+                     "women_added_at_best_state_rate_k": r(max(0.0, mark / 100 * (w["lf"] + w["lf_outside"]) - w["lf"]), 1)})
+    rows.sort(key=lambda x: (x["women_p_rate"], x["state"]))
+    tables["an_women_state"] = rows
+    nat = {x["sex"]: x for x in t["lfs_year_sex"] if x["date"][:4] == y1}
+    lo, hi, men = rows[0], rows[-1], sorted(rows, key=lambda x: x["men_p_rate"])
+    long_run = f"{early[0]}-{early[-1]}..{late[0]}-{late[-1]}"
+    I("women.p_rate.lowest", "gender", lo["women_p_rate"], "%", y1, S, label=lo["state"])
+    I("women.p_rate.highest", "gender", hi["women_p_rate"], "%", y1, S, label=hi["state"])
+    I("women.men_p_rate.lowest", "gender", men[0]["men_p_rate"], "%", y1, S, label=men[0]["state"])
+    I("women.men_p_rate.highest", "gender", men[-1]["men_p_rate"], "%", y1, S, label=men[-1]["state"])
+    I("women.p_rate.best_state", "gender", mark, "%", y1, S, label=best, note="Highest among the 13 states; the federal territories are cities and are left out of this comparison.")
+    I("women.added_at_best_state_rate", "gender", sum(x["women_added_at_best_state_rate_k"] for x in rows), "k", y1, S, label=best,
+      note="Arithmetic, not a forecast: women aged 15-64 who would join if every place below that state's rate reached it.")
+    moved = sorted((x for x in rows if x["women_change_pp"] is not None), key=lambda x: x["women_change_pp"])
+    I("women.change.lowest", "gender", moved[0]["women_change_pp"], "pp", long_run, S, label=moved[0]["state"])
+    I("women.change.highest", "gender", moved[-1]["women_change_pp"], "pp", long_run, S, label=moved[-1]["state"])
+    for tag, ys in (("early", early), ("late", late)):
+        I(f"women.national.{tag}", "gender", mean(x["p_rate"] for x in t["lfs_year_sex"] if x["sex"] == "female" and x["date"][:4] in ys), "%", f"{ys[0]}..{ys[-1]}", "lfs_year_sex", note="Average of three years.")
+    off = max(abs(sum(cell[(s, y1, sex)][k] for s in states) - nat[sex][k]) / nat[sex][k] * 100 for sex in ("male", "female") for k in ("lf", "lf_outside"))
+    rate = max(abs(100 * x["lf"] / (x["lf"] + x["lf_outside"]) - x["p_rate"]) for k, x in cell.items() if k[1] == y1)
+    ok = off <= 0.5 and rate <= 0.3
+    add("A49", "analysis", "info" if ok else "warning", "pass" if ok else "warn", "Women and men by state add up to the national survey",
+        f"{y1}: the states add up to the national number of women and men within {off:.2f}%, and each participation rate follows from its own head counts within {rate:.2f} points.")
+
+
+# ----------------------------------------------------------------------------- pay of non-citizen employees
+LEVELS = ("none", "primary", "secondary", "tertiary")
+
+
+def noncitizen_pay(t, tables, I, add):
+    """Pay of non-citizens beside citizens, year by year, and how much of the gap in average pay goes with schooling.
+    The split uses citizens' pay as the price of each education level: first what non-citizens would average if paid like citizens with the same schooling, then the rest.
+    Pricing the levels at non-citizens' own pay gives a different size, so that version is kept beside it."""
+    nc = {x["date"]: x for x in t["wages_noncitizen"] if x["sex"] == "both" and x["strata"] == "overall"}
+    ws = {x["date"]: x for x in t["wages_state"] if x["state"] == "Malaysia" and x["sex"] == "both"}
+    rows = [{"date": d, "noncitizen_median": nc[d]["wages_median"], "citizen_median": ws[d]["wages_median"], "median_ratio": r(nc[d]["wages_median"] / ws[d]["wages_median"], 3),
+             "noncitizen_mean": nc[d]["wages_mean"], "citizen_mean": ws[d]["wages_mean"], "mean_ratio": r(nc[d]["wages_mean"] / ws[d]["wages_mean"], 3),
+             "noncitizen_employees_k": nc[d]["recipients"]} for d in sorted(nc) if d in ws]
+    tables["an_noncitizen_pay"] = rows
+    S = "wages_noncitizen,wages_state"
+    top = max(rows, key=lambda x: x["median_ratio"])
+    for tag, x in (("first", rows[0]), ("highest", top), ("latest", rows[-1])):
+        I(f"noncitizen.median_ratio.{tag}", "wages", x["median_ratio"], "ratio", x["date"][:4], S, note="Median pay of non-citizen employees divided by that of citizens.")
+
+    na, ca = {}, {}
+    for x in t["wages_noncitizen_education"]:
+        na.setdefault(x["date"], {})[x["education"]] = x
+    for x in t["wages_education"]:
+        if x["sex"] == "both":
+            ca.setdefault(x["date"], {})[x["education"]] = x
+    out, worst, share = [], 0.0, {}
+    for d in sorted(set(na) & set(ca)):
+        a, b = na[d], ca[d]
+        ta, tb = (sum(g[k]["recipients"] for k in LEVELS) for g in (a, b))
+        sa, sb = ({k: g[k]["recipients"] / tot for k in LEVELS} for g, tot in ((a, ta), (b, tb)))
+        built = lambda s, g: sum(s[k] * g[k]["wages_mean"] for k in LEVELS)
+        A, B, like_citizens, like_schooling = built(sa, a), built(sb, b), built(sa, b), built(sb, a)
+        worst = max(worst, abs(pct(a["overall"]["wages_mean"], A)), abs(pct(b["overall"]["wages_mean"], B)))
+        share[d] = 100 * (B - like_citizens) / (B - A)
+        for k in LEVELS:
+            out.append({"date": d, "education": k, "noncitizen_employees_k": a[k]["recipients"], "noncitizen_share_pct": r(100 * sa[k], 1), "citizen_share_pct": r(100 * sb[k], 1),
+                        "noncitizen_mean": a[k]["wages_mean"], "citizen_mean": b[k]["wages_mean"], "noncitizen_median": a[k]["wages_median"], "citizen_median": b[k]["wages_median"]})
+    tables["an_noncitizen_education"] = out
+    E, y = "wages_noncitizen_education,wages_education", d[:4]
+    I("noncitizen.mean.latest", "wages", A, "RM", y, E)
+    I("noncitizen.mean.citizens_latest", "wages", B, "RM", y, E)
+    I("noncitizen.mean.paid_like_citizens", "wages", like_citizens, "RM", y, E, note="Average pay of non-citizens if each education level were paid the citizens' average for that level.")
+    I("noncitizen.gap.schooling_share", "wages", share[d], "%", y, E, note="Part of the gap in average pay that goes with schooling, each level priced at citizens' pay. Arithmetic, not proof of cause.")
+    I("noncitizen.gap.schooling_share_other_way", "wages", 100 * (like_schooling - A) / (B - A), "%", y, E, note="The same part with each level priced at non-citizens' own pay; above 100 when the few with tertiary education earn more than citizens do.")
+    I("noncitizen.gap.schooling_share_min", "wages", min(share.values()), "%", f"{min(share)[:4]}..{y}", E, note="Lowest of all years, each level priced at citizens' pay.")
+    I("noncitizen.gap.schooling_share_max", "wages", max(share.values()), "%", f"{min(share)[:4]}..{y}", E, note="Highest of all years, each level priced at citizens' pay.")
+    for who, s in (("", sa), (".citizens", sb)):
+        I(f"noncitizen.up_to_secondary{who}", "wages", 100 * (1 - s["tertiary"]), "%", y, E, note="Share of employees with no more than secondary education.")
+    ok = worst <= 0.5
+    add("A50", "analysis", "info" if ok else "error", "pass" if ok else "fail", "Pay by education rebuilds average pay of citizens and non-citizens",
+        f"In every year from {min(share)[:4]} to {y} the four education levels, weighted by their number of employees, give the published average within {worst:.2f}%. "
+        "The split of the pay gap on the page Pay by group depends on this.")

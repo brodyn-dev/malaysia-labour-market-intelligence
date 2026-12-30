@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-30)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **75** (v75: 12 pembetulan susun atur telefon, tablet, PC dan PDF; v74: 13 pembetulan halaman Penduduk; v73: 13 pembetulan halaman Produktiviti sektor; v72: 13 pembetulan halaman Eksport; v71: 13 pembetulan halaman Ekonomi; v70: 14 pembetulan halaman Parlimen dan DUN; v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **76** (v76: animasi halus, wanita mengikut negeri, gaji bukan warganegara; v75: 12 pembetulan susun atur telefon, tablet, PC dan PDF; v74: 13 pembetulan halaman Penduduk; v73: 13 pembetulan halaman Produktiviti sektor; v72: 13 pembetulan halaman Eksport; v71: 13 pembetulan halaman Ekonomi; v70: 14 pembetulan halaman Parlimen dan DUN; v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 106 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,19 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-30: v76, animasi halus dan dua analisis baharu
+
+- Animasi (blok "motion" dalam `style.css`, `fresh()` dalam `app.js`): halaman baharu, kumpulan carta, jadual, panel Tapis, menu Lagi dan kotak carian muncul dalam 220ms; butang mengecil 2% semasa ditekan. Tiada gerakan pada muatan pertama, cetakan, atau bagi pengguna `prefers-reduced-motion`. Keputusan user: sikit sahaja; jangan tambah angka berlari, carta melukis diri atau gerakan semasa skrol.
+- Audit mematikan animasi, jadi gerakan diuji berasingan (pelayar tanpa skrin, 375px dan 1280px).
+- Liputan: semua jadual `lfs_*`, `wages_*`, `formal_wages*` dan produktiviti dalam katalog OpenDOSM sudah dimuat turun oleh pipeline (`productivity_annual_p14` = subsektor keutamaan).
+- Papan pemuka DOSM yang bertindih topik: labour-market, formal-sector-wages, labour-productivity, household-income-expenditure, dan MySubNasional (pengganti Kawasanku). Jangan bina semula paparan siri tunggal yang sudah ada di sana.
+- Dua jurang dibina dalam v76 (kad di hujung halaman, nombor carta lama tidak berubah):
+  - Negeri, carta 8 dan 9 (`women_by_state`, jadual `an_women_state`, semakan A49): penyertaan wanita berbanding lelaki, dan purata 1982-1984 berbanding purata tiga tahun terkini. Purata tiga tahun digunakan kerana angka setahun negeri kecil turun naik; perubahan bawah 2 mata dikira "hampir tidak berubah". Kadar sahaja, bukan bilangan orang, kerana asas penduduk bertukar pada 2020.
+  - Gaji mengikut kumpulan, carta 16 dan 17 (`noncitizen_pay`, jadual `an_noncitizen_pay` dan `an_noncitizen_education`, semakan A50, mesti lulus): gaji bukan warganegara berbanding warganegara, dan bahagian jurang yang berkait dengan pendidikan. Pecahan guna gaji PURATA (median tidak boleh dijumlahkan) pada harga gaji warganegara. Cara kiraan lain memberi saiz jauh berbeza (68% lawan 132% bagi 2025), jadi sebut arah, bukan saiz tepat, dan jangan sebut sebagai bukti diskriminasi.
+  - Had: survei melawat kediaman persendirian sahaja, dan tidak meliputi pembantu rumah dan pekerja kasual. Halaman DOSM tidak menyebut pekerja tanpa permit.
+- Tidak boleh dibuat buat masa ini: kehilangan kerja PERKESO (papan data.gov.my berhenti pada 9 Sep 2023) dan kekosongan jawatan (tiada dalam katalog).
+- Fokus user: siapkan projek ini dahulu; projek kedua ditangguhkan.
 
 ### 2026-12-30: v75, 12 pembetulan susun atur
 
