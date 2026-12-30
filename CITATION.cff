@@ -4,6 +4,9 @@ message: "Cite DOSM for figures DOSM publishes. Cite this project for what it ca
 title: "Malaysia Labour Market Intelligence"
 type: dataset
 authors:
+  - family-names: "Hafizz Dzulkifli"
+    affiliation: "BRODYN"
+    orcid: "https://orcid.org/0009-0003-5958-6800"
   - name: "BRODYN"
 version: "2026-12-28-3759714"
 date-released: "2026-12-28"

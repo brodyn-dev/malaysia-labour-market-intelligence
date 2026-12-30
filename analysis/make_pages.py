@@ -16,6 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 NAME = "Malaysia Labour Market Intelligence"
+AUTHOR = "Hafizz Dzulkifli"  # a Malay name has no family name, so it is kept whole
+ORCID = "https://orcid.org/0009-0003-5958-6800"  # the same address is in site/index.html (author-url)
 REPO = "https://github.com/brodyn-dev/malaysia-labour-market-intelligence"
 PAGES = {
     "me": "See where your pay, household income or job search falls among other Malaysians, using DOSM figures.",
@@ -238,7 +240,7 @@ def build() -> dict[Path, str]:
                 "description": "Malaysian labour market, pay, price and household tables filtered, combined and deflated from "
                                "Department of Statistics Malaysia (OpenDOSM) open data.",
                 "url": base + page, "license": "https://creativecommons.org/licenses/by/4.0/", "isAccessibleForFree": True,
-                "creator": {"@type": "Organization", "name": "BRODYN"},
+                "creator": [{"@type": "Person", "name": AUTHOR, "@id": ORCID, "sameAs": ORCID}, {"@type": "Organization", "name": "BRODYN"}],
                 "isBasedOn": "https://open.dosm.gov.my/data-catalogue", "spatialCoverage": "Malaysia",
                 "keywords": ["Malaysia", "labour force", "unemployment", "wages", "inflation", "household income", "DOSM"],
             }
@@ -272,6 +274,9 @@ message: "Cite DOSM for figures DOSM publishes. Cite this project for what it ca
 title: "{NAME}"
 type: dataset
 authors:
+  - family-names: "{AUTHOR}"
+    affiliation: "BRODYN"
+    orcid: "{ORCID}"
   - name: "BRODYN"
 version: "{version}"
 date-released: "{version[:10]}"

@@ -4,7 +4,7 @@
   const LM = window.LM, h = LM.h;
   const t = (...a) => LM.t(...a);
   const meta = (name) => document.querySelector(`meta[name="${name}"]`).content;
-  const SITE_NAME = "Malaysia Labour Market Intelligence", AUTHOR = "BRODYN", LICENCE = ["CC", "BY", "4" + ".0"].join(" ");
+  const SITE_NAME = "Malaysia Labour Market Intelligence", AUTHOR = "BRODYN", PERSON = "Hafizz Dzulkifli", LICENCE = ["CC", "BY", "4" + ".0"].join(" ");
 
   // ---------- the figures behind a card: raw values where a chart kept them, otherwise what the table shows
   const plain = (s) => (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, "") : s);
@@ -39,9 +39,9 @@
   const named = (info) => info.formal || info.title; // a reference names the measure, not the question on the card
   /** The measure with its unit, unless the name already gives the unit. */
   const measured = (info, dated) => named(info) + (dated && info.period ? `, ${info.period}` : "") + (info.unit && !/\([^)]*(RM|%|points|mata peratus|index|indeks)|percentage points|mata peratus/.test(named(info)) ? ` (${info.unit})` : "");
-  const apa = (info) => `${AUTHOR}. (${new Date().getFullYear()}). ${named(info)}${info.period ? `, ${info.period}` : ""} [${info.kind || "Chart"}]. ${SITE_NAME} (data version ${LM.version()}). Data source: ${sourceOf(info)}. Retrieved ${today()}, from ${info.url}`;
+  const apa = (info) => `${PERSON}, & ${AUTHOR}. (${new Date().getFullYear()}). ${named(info)}${info.period ? `, ${info.period}` : ""} [${info.kind || "Chart"}]. ${SITE_NAME} (data version ${LM.version()}). Data source: ${sourceOf(info)}. Retrieved ${today()}, from ${info.url}`;
   const bibtex = (info) => ["@misc{" + `brodyn_${slug(named(info)).replace(/-/g, "_")}_${new Date().getFullYear()},`,
-    `  author = {{${AUTHOR}}},`, `  title = {${named(info).replace(/[{}]/g, "").replace(/([%&#$_])/g, "\\$1")}},`, `  year = {${new Date().getFullYear()}},`,
+    `  author = {{${PERSON}} and {${AUTHOR}}},`, `  title = {${named(info).replace(/[{}]/g, "").replace(/([%&#$_])/g, "\\$1")}},`, `  year = {${new Date().getFullYear()}},`,
     `  howpublished = {${SITE_NAME}},`, `  version = {${LM.version()}},`, `  url = {${info.url}},`, `  note = {Data source: ${sourceOf(info)}${info.period ? `, ${info.period}` : ""}. Accessed ${today()}}`, "}"].join("\n");
   /** The text that goes under the figure in a paper: what it shows, the figures in words, the limits, the source and its licence. */
   const legend = (info) => `${t(`${info.kind === "Table" ? "Table" : "Figure"} X.`, `${info.kind === "Table" ? "Jadual" : "Rajah"} X.`)} ${measured(info, true)}. ${info.words ? info.words + " " : ""}${info.notes ? `${t("Note:", "Nota:")} ${info.notes} ` : ""}`
@@ -51,7 +51,9 @@
   const post = (info) => [info.title, info.answer || info.words, "", named(info) === info.title ? null : `${measured(info)}.`, `${t("Data", "Data")}: ${sourceHere(info)}. ${t("Chart and calculation", "Carta dan kiraan")}: ${AUTHOR}.`, info.url].filter((x) => x != null).join("\n");
 
   /** The set of figures on screen. The repository keeps a copy of each one under this name. */
+  LM.person = PERSON; // a Malay name has no family name, so references keep it whole
   LM.version = () => window.DATA.meta._version;
+  LM.personUrl = () => meta("author-url");
   LM.repo = () => meta("report-url").replace(/\/issues\/new$/, "");
   LM.versionUrl = () => `${LM.repo()}/releases/tag/data-${LM.version()}`;
   LM.citeApa = (info) => apa(info).replace("[Chart]", info.period || info.title !== SITE_NAME ? "[Chart]" : "[Website]").replace(`${info.title} [Website]. ${SITE_NAME} (`, `${SITE_NAME} [Website] (`);
