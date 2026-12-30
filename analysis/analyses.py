@@ -549,6 +549,9 @@ def _copied(rows, area_col):
     return out | {a for g in blocks.values() if len(g) >= COPY_MIN for a in g}
 
 
+TOP_SEATS = 20  # how many of the highest unemployment rates are checked for coming from one state
+
+
 def _band(lf):
     for i, (lo, hi) in enumerate(SIZE_BANDS):
         if lf >= lo and (hi is None or lf < hi):
@@ -616,7 +619,10 @@ def constituencies(t, tables, I, add):
             hi_, lo_ = max(xs, key=lambda x: x["u_rate"]), min(xs, key=lambda x: x["u_rate"])
             spread.append({"state": s, "seats_ranked": len(xs), "seats_total": sum(1 for x in P if x["state"] == s), "u_min": min(us), "u_max": max(us),
                            "range_pp": r(max(us) - min(us), 2), "u_median": r(_median(us), 2), "state_u_rate": xs[0]["state_u_rate"],
-                           "highest_seat": hi_["area"], "lowest_seat": lo_["area"]})
+                           "highest_seat": hi_["area"], "lowest_seat": lo_["area"],
+                           # one odd seat can make a gap by itself: the gap left when the most extreme seat is taken out, and which seat that is
+                           "range_without_one_pp": r(min(sorted(us)[-2] - min(us), max(us) - sorted(us)[1]), 2),
+                           "extreme_seat": (hi_ if sorted(us)[-2] - min(us) <= max(us) - sorted(us)[1] else lo_)["area"]})
     spread.sort(key=lambda x: -x["range_pp"])
     tables["an_con_state_spread"] = spread
 
@@ -652,6 +658,16 @@ def constituencies(t, tables, I, add):
         I(f"con.{key}.u_median", "constituencies", _median([x["u_rate"] for x in rows_]), "%", y1, tab)
         I(f"con.{key}.above_state_share", "constituencies", 100 * sum(1 for x in rows_ if x["gap_vs_state_pp"] is not None and x["gap_vs_state_pp"] > 0) / len(rows_), "%", y1, tab,
           note="Share of ranked seats whose unemployment rate is above their state's rate.")
+    top = sorted(rk, key=lambda x: (-x["u_rate"], x["area"]))[:TOP_SEATS]
+    lead = max(sorted({x["state"] for x in top}), key=lambda s: sum(1 for x in top if x["state"] == s))
+    I("con.parliament.top_n", "constituencies", len(top), "seats", y1, "lfs_parlimen", note="How many of the highest unemployment rates are looked at together (analyst choice).")
+    I("con.parliament.top_from_one_state", "constituencies", sum(1 for x in top if x["state"] == lead), "seats", y1, "lfs_parlimen", label=lead, note="Seats among those highest rates that are in the state with the most of them.")
+    centre = mean([x["u_rate"] for x in rk])
+    within = sum((x["u_rate"] - mean([z["u_rate"] for z in rk if z["state"] == x["state"]])) ** 2 for x in rk)
+    I("con.parliament.between_state_share", "constituencies", 100 * (1 - within / sum((x["u_rate"] - centre) ** 2 for x in rk)), "%", y1, "lfs_parlimen", note="Share of the variation in seat rates that is differences between state averages; each ranked seat counts once.")
+    natl = {x["date"][:4]: x["u_rate"] for x in t["lfs_year"]}
+    I("con.national.u_rate", "constituencies", natl[y1], "%", y1, "lfs_year", note="Same year as the seat figures.")
+    I("con.national.u_rate_first", "constituencies", natl[y0], "%", y0, "lfs_year")
     I("con.parliament.u_sd", "constituencies", sd([x["u_rate"] for x in rk]), "pp", y1, "lfs_parlimen")
     w = spread[0]
     I("con.spread.widest", "constituencies", w["range_pp"], "pp", y1, "lfs_parlimen", label=w["state"], note="Highest minus lowest unemployment rate among ranked seats in the state.")

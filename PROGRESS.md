@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-30)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **69** (v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **70** (v70: 14 pembetulan halaman Parlimen dan DUN; v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 106 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,18 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-30: v70, 14 pembetulan halaman Parlimen dan DUN
+
+- **Corak sebenar ialah negeri, bukan kawasan:** 19 daripada 20 kawasan parlimen dengan pengangguran tertinggi di Sabah; 77% variasi antara kawasan ialah perbezaan antara negeri. Kini tajuk besar (`con.parliament.top_from_one_state`, `TOP_SEATS` = 20, pilihan sendiri; `con.parliament.between_state_share`).
+- **Kedah hampir hilang daripada carta perubahan:** 14 daripada 15 kawasannya dan 4 di Kelantan dibuang kerana angka 2021 kelihatan disalin (A27). Kini disebut dalam ayat pertama dan tajuk carta.
+- **Jurang Kuala Lumpur dibentuk oleh satu kawasan** (Bandar Tun Razak): 5.6 mata, 3.0 tanpanya. Pipeline kini mengira `range_without_one_pp` dan `extreme_seat`; ayat berubah sendiri jika hal itu tidak lagi berlaku.
+- **Nama sama, kawasan berbeza:** Sabak Bernam naik 79.6% sebagai parlimen, 39.5% sebagai daerah. `incomeTrend()` menambah nota pada kedua-dua halaman jika bezanya 5 mata atau lebih.
+- **"Cari kawasan saya"** (`seatFinder`): parlimen berbanding negeri dan Malaysia, dengan DUN di dalamnya. Wilayah dengan satu kawasan dibandingkan dengan Malaysia sahaja.
+- Angka Malaysia bagi tahun yang sama ditambah (`con.national.u_rate`, `lfs_year`); pengangguran kawasan ialah 2023, pendapatan dan kemiskinan 2024.
+- A37 kini dipaparkan di halaman ini: 56 DUN Johor 2023, bekerja campur menganggur tidak sama dengan tenaga buruh, tetapi kadar sepadan. Jangan paparkan bilangan bekerja DUN (`employed_k`).
+- Kaitan 2021 dengan 2023 kekal kuat tanpa Sabah (r 0.95, 0.85).
+- Belum diuji pada telefon sebenar.
 
 ### 2026-12-30: v69, 14 pembetulan halaman Daerah
 

@@ -98,6 +98,11 @@ con.dun.u_highest,constituencies,12.1,N.71 Tanjung Batu (Sabah),%,2023,lfs_dun,
 con.dun.u_lowest,constituencies,0.5,N.01 Tanah Rata (Pahang),%,2023,lfs_dun,
 con.dun.u_median,constituencies,3.0,,%,2023,lfs_dun,
 con.dun.above_state_share,constituencies,44.8718,,%,2023,lfs_dun,Share of ranked seats whose unemployment rate is above their state's rate.
+con.parliament.top_n,constituencies,20,,seats,2023,lfs_parlimen,How many of the highest unemployment rates are looked at together (analyst choice).
+con.parliament.top_from_one_state,constituencies,19,Sabah,seats,2023,lfs_parlimen,Seats among those highest rates that are in the state with the most of them.
+con.parliament.between_state_share,constituencies,77.4038,,%,2023,lfs_parlimen,Share of the variation in seat rates that is differences between state averages; each ranked seat counts once.
+con.national.u_rate,constituencies,3.4,,%,2023,lfs_year,Same year as the seat figures.
+con.national.u_rate_first,constituencies,4.6,,%,2021,lfs_year,
 con.parliament.u_sd,constituencies,1.8028,,pp,2023,lfs_parlimen,
 con.spread.widest,constituencies,5.6,W.P. Kuala Lumpur,pp,2023,lfs_parlimen,Highest minus lowest unemployment rate among ranked seats in the state.
 con.spread.narrowest,constituencies,0.9,Melaka,pp,2023,lfs_parlimen,

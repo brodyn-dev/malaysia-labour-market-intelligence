@@ -4,7 +4,7 @@ A02,analysis,info,pass,"Sum of 5 main sectors reproduces published overall outpu
 A03,analysis,info,pass,"State names join across LFS, wages, formal wages and productivity",16 states matched in all four tables.
 A04,analysis,info,pass,DOSM's real wages equal nominal wages divided by the CPI,"64 comparisons, for citizens and for all employees: largest gap 0.04% (citizens, median, 2021), within rounding. Each real series is compared with the nominal pay of the same people."
 A05,analysis,info,warn,Formal-sector and survey wages measure different groups and different pay,"2025, both for Malaysian citizens: formal median 2,920 vs survey 2,940 RM, formal employees are 67% of survey recipients. By age the formal median is -2% to +14% of the survey's. Growth 2022..2025: survey 6.6%/yr, formal 5.4%/yr. Formal pay counts bonuses and leaves out overtime; the survey does the opposite and covers ages 15 to 64 (DOSM metadata)."
-A06,analysis,info,pass,All insight values are finite numbers,599 insights.
+A06,analysis,info,pass,All insight values are finite numbers,604 insights.
 A07,analysis,info,pass,Every state wage observation has a matching state CPI year,256 state-year wage observations matched.
 A08,analysis,info,pass,State real-wage growth ranking is stable to the choice of endpoints,Spearman 0.88 between 2015->2025 endpoints and 3-year-average endpoints. 
 A09,analysis,info,pass,Every CPI division has an official COICOP name,13 divisions named from the DOSM dictionary.
