@@ -6,3 +6,6 @@
 *.PNG binary
 *.jpg binary
 *.zip binary
+
+# The old Power BI files stay in the repository but are left out of the source archives (and so out of the Zenodo record).
+/archive export-ignore
