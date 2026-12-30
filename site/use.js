@@ -171,6 +171,42 @@
     } }, LM.icon(icon), h("span", {}, text));
     return find().length ? b : "";
   }
+  // ---------- how it was worked out. The words sit in methods.js, fetched the first time somebody asks.
+  /** One method in full: what was done, the calculation, a worked example, why, and where it stops. */
+  LM.methodText = function (id) {
+    const m = LM.METHODS[id], of = (pair) => t(pair[0], pair[1]), part = (label, text, cls) => h("p", cls ? { class: cls } : {}, h("strong", {}, label + ": "), text);
+    let example = "";
+    try { example = m.ex ? of(m.ex()) : ""; } catch (e) { /* a figure is missing: the method still reads without its example, and the audit reports it */ }
+    return [h("p", {}, of(m.how)), m.f ? part(t("Calculation", "Kiraan"), of(m.f), "formula") : "", example ? part(t("Example", "Contoh"), example) : "",
+      part(t("Why this way", "Mengapa begini"), of(m.why)), part(t("Limits", "Had"), of(m.but)),
+      m.fn ? h("p", {}, h("strong", {}, t("In the code", "Dalam kod") + ": "), h("a", { href: `${LM.repo()}/blob/main/analysis/analyses.py`, target: "_blank", rel: "noopener" }, "analyses.py"), ", ", h("code", {}, m.fn)) : ""];
+  };
+  /** Fill a box once methods.js is here; say so, with another try, when it cannot be fetched. */
+  LM.withMethods = function (box, draw) {
+    const get = async () => {
+      if (!LM.METHODS) box.replaceChildren(h("p", { class: "note", role: "status" }, t("Loading the method…", "Memuatkan kaedah…")));
+      if (LM.METHODS || await LM.loadMethods()) box.replaceChildren(...[draw()].flat().filter(Boolean));
+      else box.replaceChildren(h("p", { role: "status" }, t("The method could not be loaded. ", "Kaedah tidak dapat dimuatkan. "), h("button", { type: "button", class: "linkish", onclick: get }, t("Try again", "Cuba lagi"))));
+    };
+    get();
+  };
+  function methodPanel(card, route) {
+    const box = h("div", {}), panel = h("details", { class: "use-more how" }, h("summary", {}, t("How this was worked out", "Cara ini dikira")), box);
+    const names = (text) => text.split(" ").filter(Boolean), listed = (nodes) => nodes.flatMap((x, i) => (i ? [", ", x] : [x]));
+    const draw = () => {
+      const entry = (LM.CHARTS[route] || [])[Number(card.id.slice(1)) - 1];
+      if (!entry) return h("p", {}, t("The method of this chart has not been written down yet.", "Kaedah carta ini belum ditulis."));
+      const [, ids, sources, tables] = entry;
+      return [...names(ids).flatMap((id) => [h("h3", {}, t(LM.METHODS[id].n[0], LM.METHODS[id].n[1])), ...LM.methodText(id)]),
+        h("h3", {}, t("Where the figures come from", "Dari mana angka ini datang")),
+        sources ? h("p", {}, h("strong", {}, t("Official tables", "Jadual rasmi") + ": "), ...listed(names(sources).map(LM.sourceLink))) : "",
+        tables ? h("p", {}, h("strong", {}, t("Calculated table", "Jadual kiraan") + ": "), ...listed(names(tables).map((x) => h("code", {}, x)))) : "",
+        h("p", {}, h("a", { href: "#/research" }, t("Every method and table, for researchers", "Semua kaedah dan jadual, untuk penyelidik")))];
+    };
+    let drawn = false;
+    panel.addEventListener("toggle", () => { if (panel.open && !drawn) { drawn = true; LM.withMethods(box, draw); } });
+    return panel;
+  }
   function bar(card, info) {
     const status = h("p", { class: "note use-status", role: "status" });
     const say = (text) => { status.textContent = text; };
@@ -225,15 +261,18 @@
         btn(t("Copy link", "Salin pautan"), () => copy(info.url, t("Link copied.", "Pautan disalin.")))),
       h("p", { class: "note" }, h("a", { href: meta("catalogue-url"), target: "_blank", rel: "noopener" }, t("Original tables: OpenDOSM data catalogue", "Jadual asal: katalog data OpenDOSM")),
         t(". For a figure published by DOSM, cite DOSM; cite this site for what it calculated.", ". Bagi angka terbitan DOSM, petik DOSM; petik laman ini bagi kiraannya sendiri.")));
+    const how = methodPanel(card, info.route);
     return h("div", { class: "use" },
       h("div", { class: "use-btns" },
         toggle(card, "table", t("Table", "Jadual"), () => [...card.querySelectorAll("details.alt")]),
         toggle(card, "notes", t("Notes", "Nota"), () => [...card.querySelectorAll(":scope > details.more")]),
+        toggle(card, "method", t("Method", "Kaedah"), () => [how]),
         toggle(card, "quote", t("Cite", "Petik"), () => (more ? [more] : [])),
         h("span", { class: "use-gap" }),
         get("share", t("Share", "Kongsi"), hasChart ? t("Share this chart", "Kongsi carta ini") : t("Share this table", "Kongsi jadual ini"), share),
         hasChart ? get("picture", t("Picture", "Gambar"), t("Download picture", "Muat turun gambar"), picture) : "",
         hasTable ? get("file", hasChart ? t("Data", "Data") : t("Download table", "Muat turun jadual"), hasChart ? t("Download data", "Muat turun data") : t("Download table", "Muat turun jadual"), () => { LM.downloadCsv(tablesOf(card), name(".csv")); say(t("Data saved (CSV), as shown on the page. Its source and column notes are under Cite.", "Data disimpan (CSV), seperti yang dipaparkan. Sumber dan nota lajurnya ada di bawah Petik.")); }) : ""),
+      how,
       more,
       status);
   }
@@ -255,7 +294,7 @@
       // Notes travel with the figure, without the parts that only make sense on the page.
       const notes = [...card.querySelectorAll(":scope > .note:not(.lead), :scope > details.more .note")].map((p) => p.textContent.trim()).join(" ")
         .replace(/\s*\((see|lihat) [^)]*\)/g, "").replace(/(Click a column heading to sort|Klik tajuk lajur untuk menyusun jadual)\.\s*/g, "").trim();
-      card.append(bar(card, { title, kind: svg ? "Chart" : "Table", lead: lead ? lead.textContent.trim() : "", notes, credit: card._credit || "", url: `${new URL(LM.href(route.id), location.href).href.split("#")[0]}#${card.id}` }));
+      card.append(bar(card, { route: route.id, title, kind: svg ? "Chart" : "Table", lead: lead ? lead.textContent.trim() : "", notes, credit: card._credit || "", url: `${new URL(LM.href(route.id), location.href).href.split("#")[0]}#${card.id}` }));
     });
     const wanted = location.hash.slice(1), target = wanted && (cards.find((c) => c.id === wanted) || [...main.querySelectorAll(".grp")].find((g) => g.id === wanted));
     if (target && LM.toCard) setTimeout(() => target.scrollIntoView({ block: "start" }), 0);

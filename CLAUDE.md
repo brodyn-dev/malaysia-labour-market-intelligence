@@ -10,7 +10,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 ## 2. Peta fail
 
 - `analysis/`: `build_data.py` (pipeline), `analyses.py` (jadual terbitan + semakan), `audit.py`, `make_pages.py`, `serve.py`.
-- `site/`: `app.js`, `views.js`, `charts.js`, `explore.js` (filter + ayat penerangan setiap carta), `use.js` (nombor kad, butang), `flow.js` (soalan di Ringkasan, "On this page", "Where to go next"), `tables.js` (satu baris penerangan setiap jadual, EN dan BM; jadual baharu mesti ditambah), `palette.js`, `style.css`, `sw.js`, `index.html`; halaman `*.html` lain dan `data*.js` dijana.
+- `site/`: `app.js`, `views.js`, `charts.js`, `explore.js` (filter + ayat penerangan setiap carta), `use.js` (nombor kad, butang), `flow.js` (soalan di Ringkasan, "On this page", "Where to go next"), `methods.js` (kaedah setiap carta), `tables.js` (satu baris penerangan setiap jadual, EN dan BM; jadual baharu mesti ditambah), `palette.js`, `style.css`, `sw.js`, `index.html`; halaman `*.html` lain dan `data*.js` dijana.
 - `data/`: output dijana. `docs/`: nota dan arkib.
 
 ## 3. Arahan lazim
@@ -57,6 +57,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 - Ayat pertama mesti memberi MAKSUD, bukan angka sahaja (uji: "jadi, apa maksudnya kepada saya?"). Nisbah ditulis sebagai peratus atau contoh; perubahan ditulis naik atau turun (`move`), bukan "berubah +N%". "Paling" mesti dipilih daripada semua yang dipaparkan pada carta. P90/P10 = nisbah dua had, bukan pendapatan desil.
 - Label pendek mesti kekal maksud (bukan perkataan pertama; guna `catShort`). Bar perbezaan pertumbuhan yang positif boleh bermaksud "turun lebih sedikit": nyatakan melalui `fellLess`.
 - Tajuk kad mesti faham bila dibaca SENDIRI: sebut ukuran penuh ("kadar pengangguran Malaysia", bukan "kadar negara"; "gaji wanita", bukan "jurang itu"). Audit "titles that stand alone" menyemak sebahagian sahaja; baca semula setiap tajuk baharu.
+- Kad baharu, tajuk EN yang berubah atau susunan kad yang berubah: kemas kini `CHARTS` dalam `site/methods.js` (ikut urutan kad). Kiraan berubah dalam `analyses.py`: kemas kini `METHODS` dengan tangan, audit tidak menyemak maksudnya.
 - Setiap kad: tajuk + ayat pertama yang menjawab (SATU ayat; guna titik bertindih selepas "Yes"/"Ya"). Carta tanpa paksi masa mesti beri `period`. Soalan "adakah A dan B berkait" guna `linked()`, jangan taip jawapan. Gambar kongsi mesti difahami tanpa laman: tiada singkatan atau lajur tanpa nama.
 - Siri bulanan yang bermusim (gaji formal, `an_formal_distribution`): kira perubahan antara bulan yang SAMA sahaja (`sameMonth: true` pada carta), jangan dari baris pertama.
 - Jangan dakwa fail rajah "patuh semua jurnal": hanya syarat PLOS ONE telah dibaca (TIFF/EPS sahaja).

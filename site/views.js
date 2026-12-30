@@ -2192,6 +2192,7 @@
           li(t(`Download the official open tables (${tables} tables): all from OpenDOSM except one, shop prices from KPDN PriceCatcher.`, `Muat turun jadual terbuka rasmi (${tables} jadual): semuanya daripada OpenDOSM kecuali satu, iaitu harga kedai daripada PriceCatcher KPDN.`)),
           li(t(`Run ${checks.length} automated checks. A failure stops publishing; a warning is shown, never silently fixed.`, `Jalankan ${checks.length} semakan automatik. Kegagalan menghentikan penerbitan; amaran dipaparkan, bukan dibetulkan secara senyap.`)),
           li(t("Compute rates, shares, real (after-price) values and comparisons from those tables only.", "Kira kadar, bahagian, nilai benar (selepas inflasi) dan perbandingan daripada jadual itu sahaja.")),
+          li(t("Say how each chart was worked out: press \"Method\" under any chart.", "Nyatakan cara setiap carta dikira: tekan \"Kaedah\" di bawah mana-mana carta.")),
           li(t("Rebuild and publish automatically; the site looks for new DOSM data every day.", "Bina semula dan terbitkan laman secara automatik; laman ini mencari data DOSM baharu setiap hari.")))),
         card(t("How AI was used", "Penggunaan AI"), "", h("ul", {},
           li(t("The code, the analysis and most of the text were written with an AI assistant (Claude, by Anthropic), directed by the owner of BRODYN, who decides what is published.", "Kod, analisis dan kebanyakan teks ditulis dengan bantuan AI (Claude, daripada Anthropic), diarahkan oleh pemilik BRODYN yang menentukan apa yang diterbitkan.")),
@@ -2296,6 +2297,17 @@
   const NO_CATALOGUE = ["pricecatcher_state", "productivity_annual_p14"];
   // Tables the catalogue lists under another name (each page was opened and names the file).
   const CATALOGUE_AS = { cpi_2d: "cpi_headline", cpi_2d_annual: "cpi_annual", cpi_2d_annual_inflation: "cpi_annual_inflation", cpi_2d_core: "cpi_core", cpi_2d_lowincome: "cpi_lowincome", cpi_2d_state: "cpi_state", cpi_2d_strata: "cpi_strata", mei: "economic_indicators" };
+  LM.sourceLink = (name) => (NO_CATALOGUE.includes(name) ? h("code", {}, name) : h("a", { href: `${document.querySelector('meta[name="catalogue-url"]').content}/${CATALOGUE_AS[name] || name}`, target: "_blank", rel: "noopener" }, name));
+  /** Every method once, closed until asked for, with the pages that use it. */
+  function methodList() {
+    const box = h("div", {}), name = (id) => { const r = LM.routes.find((x) => x.id === id); return h("a", { href: "#/" + id }, t(r.en, r.ms)); };
+    LM.withMethods(box, () => Object.keys(LM.METHODS).map((id) => {
+      const on = id === "position" ? ["me"] : Object.keys(LM.CHARTS).filter((page) => LM.CHARTS[page].some((c) => c[1].split(" ").includes(id)));
+      return h("details", { class: "method" }, h("summary", {}, t(LM.METHODS[id].n[0], LM.METHODS[id].n[1])), ...LM.methodText(id).filter(Boolean),
+        h("p", {}, h("strong", {}, t("Used on", "Digunakan di") + ": "), ...on.flatMap((page, i) => (i ? [", ", name(page)] : [name(page)]))));
+    }));
+    return box;
+  }
   // The full list needs a file that other pages never load. Until it arrives the tables already here are listed; if it fails, say so and offer another try.
   function downloads(draw) {
     const box = h("div", {}), note = h("p", { class: "note", role: "status" });
@@ -2319,7 +2331,6 @@
         catch (e) { status.textContent = t("Copying is blocked here. Select the text and copy it.", "Penyalinan disekat di sini. Pilih teks dan salin."); }
       } }, t(`Copy ${label}`, `Salin ${label}`)));
     const li = (name, text) => h("li", {}, h("strong", {}, name + ": "), text);
-    const catalogue = document.querySelector('meta[name="catalogue-url"]').content;
     const sources = Object.keys(meta).filter((k) => !k.startsWith("_")).sort();
     const setsNow = () => [...Object.entries(window.DATA.derived).map(([name, d]) => ({ name, d, kind: t("Calculated here", "Dikira di sini") })),
       ...Object.entries({ ...window.DATA.tables, ...((window.DATA_MORE || {}).tables || {}) }).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, d]) => ({ name, d, kind: t("Source, as used here", "Sumber, seperti digunakan di sini") }))];
@@ -2348,6 +2359,7 @@
           li(t("Gini coefficient", "Pekali Gini"), t("inequality of income from 0 to 1. At 0 everyone has the same; at 1 one household has it all.", "ketidaksamarataan pendapatan daripada 0 hingga 1. Pada 0 semua orang sama; pada 1 satu isi rumah memiliki semuanya.")),
           li(t("Consumer price index", "Indeks harga pengguna"), t("the price of a fixed basket of goods and services. Its yearly rise is inflation.", "harga sebakul barang dan perkhidmatan yang tetap. Kenaikan tahunannya ialah inflasi.")),
           li(t("GDP", "KDNK"), t("the value of everything the economy produces in a period.", "nilai semua yang dihasilkan oleh ekonomi dalam sesuatu tempoh.")))),
+        card(t("How each analysis was done", "Cara setiap analisis dibuat"), t("Open a method to see what was done, the calculation, why it was done that way and where it stops. The same explanation sits under each chart, behind \"Method\".", "Buka satu kaedah untuk melihat apa yang dibuat, kiraannya, mengapa ia dibuat begitu dan hadnya. Penerangan yang sama ada di bawah setiap carta, di sebalik butang \"Kaedah\"."), methodList(), "", true),
         card(t("Read before you compare", "Baca sebelum membandingkan"), "", h("div", {}, cav("A16"), cav("W03"), cav("A24"), cav("A05"),
           h("p", {}, h("a", { href: "#/quality" }, t("All automated checks and warnings", "Semua semakan automatik dan amaran"))))),
         card(t("Reuse", "Guna semula"), "", h("ul", {},
@@ -2367,7 +2379,7 @@
           li("_idx, _index", t("index that starts at a common value, so that growth can be compared", "indeks yang bermula pada nilai sama, supaya pertumbuhan boleh dibandingkan")), li("real", t("after inflation", "selepas inflasi")), li("p10, p50, p90", t("10th, 50th and 90th percentile", "persentil ke-10, ke-50 dan ke-90")),
           li("date", t("first day of the month, quarter or year", "hari pertama bulan, suku tahun atau tahun itu")))),
         card(t("Official source tables", "Jadual sumber rasmi"), t("Each name opens its page on the OpenDOSM catalogue. A name without a link was not found there.", "Setiap nama membuka halamannya dalam katalog OpenDOSM. Nama tanpa pautan tidak dijumpai di sana."),
-          h("ul", { class: "src-list" }, sources.map((name) => h("li", {}, NO_CATALOGUE.includes(name) ? name : h("a", { href: `${catalogue}/${CATALOGUE_AS[name] || name}`, target: "_blank", rel: "noopener" }, name)))), "", true)));
+          h("ul", { class: "src-list" }, sources.map((name) => h("li", {}, LM.sourceLink(name)))), "", true)));
   }
 
   LM.routes.push(

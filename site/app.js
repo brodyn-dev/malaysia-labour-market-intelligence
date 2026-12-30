@@ -55,7 +55,7 @@
     // Paper is always light, whatever the screen theme is.
     themeBeforePrint = document.documentElement.getAttribute("data-theme");
     document.documentElement.setAttribute("data-theme", "light");
-    openedForPrint = [...document.querySelectorAll("main details")].filter((d) => !d.open && !d.classList.contains("years") && (!d.classList.contains("alt") || d.querySelectorAll("tbody tr").length <= 24));
+    openedForPrint = [...document.querySelectorAll("main details")].filter((d) => !d.open && !d.classList.contains("years") && !d.classList.contains("how") && (!d.classList.contains("alt") || d.querySelectorAll("tbody tr").length <= 24));
     openedForPrint.forEach((d) => { d.open = true; });
     LM.paper = PAPER; redraw();
     document.querySelectorAll("main details.years").forEach((d) => { const t = across(d.querySelector("table")); if (t) { d.after(t); hiddenForPrint.push(t); } });
@@ -158,6 +158,7 @@
   }));
   LM.loadMore = () => loadOnce("data_more.js", () => window.DATA_MORE);
   LM.loadTables = () => loadOnce("tables.js", () => LM.TABLES); // one plain line about each table
+  LM.loadMethods = () => loadOnce("methods.js", () => LM.METHODS && LM.CHARTS); // how each chart was worked out
   LM.ins = null;
   LM.raw = (key) => {
     if (!LM.ins) LM.ins = new Map(LM.rows("insights").map((r) => [r.key, r]));
@@ -409,6 +410,7 @@
     quality: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5L16 9.5",
     table: "M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9",
     notes: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 7.5h.01",
+    method: "M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01",
     share: "M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1",
     quote: "M4 16V11c0-3 1.5-4.5 4-5M4 11h5v5H4zM14 16V11c0-3 1.5-4.5 4-5M14 11h5v5h-5z",
     picture: "M20 11V5H4v14h8M4 16l5-5 4 4M15.5 8.5h.01M18 14v7M15 18l3 3 3-3",

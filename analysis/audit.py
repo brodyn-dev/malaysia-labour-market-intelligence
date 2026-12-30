@@ -422,6 +422,19 @@ function layoutChecks(doc, win, tag) {
   doc.querySelectorAll("button, a[href], input, select").forEach(function (e) { if (!e.getBoundingClientRect().width) return; var n = (e.getAttribute("aria-label") || e.textContent || e.getAttribute("title") || "").trim() || (e.labels && e.labels[0] && e.labels[0].textContent.trim()); if (!n) add("control without a name", tag + " " + label(e) + "#" + e.id); });
   if (/undefined|NaN|\[object/.test(doc.querySelector("main").innerText)) add("undefined/NaN in text", tag);
 }
+// Every chart carries the explanation written for it, not its neighbour's.
+function methodChecks(doc, win, view, lang) {
+  var LM = win.LM, cards = [].slice.call(doc.querySelectorAll("main .card, main .hero-chart")).filter(function (c) { return /^c\d+$/.test(c.id); }), told = LM.CHARTS[view] || [], tag = view + "/" + lang;
+  if (cards.length !== told.length) add("charts and written methods differ in number", tag + " " + cards.length + "/" + told.length);
+  cards.forEach(function (c, i) {
+    var h2 = c.querySelector("h2"), say = told[i] && told[i][0], cut = say ? say.indexOf("\u2026") : -1, body = c.querySelector("details.how");
+    if (lang === "en" && h2 && say && (cut < 0 ? h2.textContent.trim() !== say : h2.textContent.trim().indexOf(say.slice(0, cut)) !== 0)) add("method written for another chart", tag + " #" + c.id + " '" + h2.textContent.trim().slice(0, 40) + "'");
+    if (!body || body.querySelectorAll("p").length < 4) add("chart without its method", tag + " #" + c.id);
+    else if (/\u2014|null|NaN|undefined/.test(body.textContent)) add("method with a missing figure", tag + " #" + c.id);
+    var want = told[i] ? told[i][1].split(" ").filter(function (id) { return LM.METHODS[id].ex; }).length : 0, got = body ? [].filter.call(body.querySelectorAll("p > strong:first-child"), function (s) { return /^(Example|Contoh): $/.test(s.textContent); }).length : 0;
+    if (want !== got) add("method without its worked example", tag + " #" + c.id);
+  });
+}
 // Every card answers in plain words first; the statistic, its range and its method wait in the caption and the notes.
 function wordingChecks(doc, tag) {
   doc.querySelectorAll("main section.card, main .hero-chart").forEach(function (c) {
@@ -628,6 +641,8 @@ async function run() {
       for (var vi = 0; vi < VIEWS.length; vi++) {
         win.location.hash = "#/" + VIEWS[vi]; await wait(CFG.settle); res.n++;
         if (!wi) await plainText(doc, VIEWS[vi], lang);
+        await win.LM.loadMethods(); doc.querySelectorAll("main details.how").forEach(function (d) { d.open = true; }); await wait(60);
+        if (!wi && !/^(me|about|research)$/.test(VIEWS[vi])) methodChecks(doc, win, VIEWS[vi], lang);
         layoutChecks(doc, win, VIEWS[vi] + "/" + lang + "/" + w);
         if (!wi && VIEWS[vi] !== "me" && VIEWS[vi] !== "research") wordingChecks(doc, VIEWS[vi] + "/" + lang);
         if (w === CFG.contrastWidth) { contrastChecks(doc, win, VIEWS[vi] + "/" + lang + "/light"); }
@@ -825,6 +840,29 @@ def check_table_notes() -> None:
     area("table descriptions", [f"no description in tables.js: {x}" for x in sorted(have - noted)] + [f"tables.js describes a table that does not exist: {x}" for x in sorted(noted - have)], note=f"{len(have)} tables")
 
 
+def check_methods() -> None:
+    """methods.js explains every chart: both languages, no figures typed in, and only tables, functions and methods that exist. The browser part matches it to the drawn cards."""
+    src, code = read(SITE / "methods.js"), read(ROOT / "analysis/analyses.py")
+    head, tail = src.split("LM.CHARTS = {")
+    data = json.loads(re.search(r"\{.*\}", read(SITE / "data.js"), re.S).group(0))
+    names = re.findall(r"^    (\w+): \{ n: \[", head, re.M)
+    bad = []
+    for name, body in zip(names, re.split(r"^    \w+: \{ n: ", head, flags=re.M)[1:]):
+        body = "n: " + body
+        for part in ("n", "how", "why", "but"):
+            if not re.search(rf'(?:^|\s){part}: \["(?:[^"\\]|\\.)+", "(?:[^"\\]|\\.)+"\]', body):
+                bad.append(f"{name}: '{part}' is missing or lacks a language")
+        bad += [f"{name}: function {f} is not in analyses.py" for f in re.findall(r'fn: "(\w+)"', body) if f"def {f}(" not in code]
+        words = " ".join(re.findall(r'"(?:[^"\\]|\\.)*"', re.sub(r"`[^`]*`", "", body)))
+        bad += [f"{name}: typed-in figure {x}" for x in re.findall(r"\d+(?:\.\d+)?", re.sub(r"\bp\d+_\w+", "", words)) if x not in {"0", "1", "2", "10", "15", "24", "64", "65", "95", "100", "2019", "2020"}]
+    entries = [json.loads(x) for x in re.findall(r'^      (\[".*\]),$', tail, re.M)]
+    for title, ids, sources, tables in entries:
+        bad += [f"{title}: no method {x}" for x in ids.split() if x not in names] + ([] if ids else [f"{title}: no method"])
+        bad += [f"{title}: no source table {x}" for x in sources.split() if x not in data["meta"]] + [f"{title}: no calculated table {x}" for x in tables.split() if x not in data["derived"]]
+    bad += [f"method {x} is used by no chart" for x in names if x != "position" and not any(x in e[1].split() for e in entries)]
+    area("how each chart was worked out", bad[:8], note=f"{len(names)} methods, {len(entries)} charts and tables")
+
+
 def check_pages() -> None:
     """The per-page HTML files, sitemap and robots.txt must be what make_pages.py writes from today's index.html."""
     import importlib.util  # by path: CI runs "python -I", which leaves this folder off the import path
@@ -856,7 +894,7 @@ def check_pages() -> None:
 
 def main() -> int:
     static_only, quick = "--static" in sys.argv, "--quick" in sys.argv
-    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_series_colours, check_table_notes, check_pages, check_i18n, check_titles, check_privacy, check_deploy_config):
+    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_series_colours, check_table_notes, check_methods, check_pages, check_i18n, check_titles, check_privacy, check_deploy_config):
         try:
             fn()
         except Exception as e:  # a broken check must not hide as a pass
