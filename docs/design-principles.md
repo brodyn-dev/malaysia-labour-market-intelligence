@@ -12,9 +12,9 @@ These rules come from published guidance, not taste. Each one says what we chang
 | Mobile first, downloadable tables. | [Statistics Canada best practices](https://www.statcan.gc.ca) (cited via the search result; not read in full) | Layouts tested at 320 to 1280; every chart keeps its data table. |
 | Limit font sizes; do not centre text. | [Datawrapper](https://blog.datawrapper.de/text-in-data-visualizations) | The audit fails when one role (p, li, note) has more than one size. |
 
-## House reference: the reference report
+## House reference: an earlier private report
 
-The owner's own reference report (a sibling project, built with the same workflow and the Hallmark design skill) is the benchmark. Its client data and branding are not copied; only the structure and system are. What this project took from it:
+An earlier private report by the owner (a sibling project, built with the same workflow and the Hallmark design skill) is the benchmark. Its client data and branding are not copied; only the structure and system are. What this project took from it:
 
 | reference pattern | Here |
 |---|---|

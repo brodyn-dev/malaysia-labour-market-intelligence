@@ -290,7 +290,7 @@ Older log entries moved from PROGRESS.md.
 
 ## 2026-12-22 (sambungan 6) — Butang "Save PDF" pada semua halaman + reka letak cetak
 
-- Permintaan user: gaya "wrapped" (Spotify/Strava) untuk #/me + PDF simpan sendiri; PDF/cetak untuk semua halaman macam reference. Dipilih user: kad cerita langkah demi langkah; PDF #/me = ringkasan 1 halaman + lampiran sumber; **PDF semua halaman dahulu**.
+- Permintaan user: gaya "wrapped" (Spotify/Strava) untuk #/me + PDF simpan sendiri; PDF/cetak untuk semua halaman macam laporan rujukan. Dipilih user: kad cerita langkah demi langkah; PDF #/me = ringkasan 1 halaman + lampiran sumber; **PDF semua halaman dahulu**.
 - Dibuat: butang "Save PDF / Simpan PDF" dalam topbar (window.print). Cetak: sentiasa tema cerah, satu lajur, tile angka satu baris di atas, nota (`details.more`) dan jadual data pendek (<=24 baris) dibuka automatik; jadual jujukan panjang kekal tertutup; jadual >200 baris dipotong kepada 100 baris pertama dengan nota "jadual penuh di laman web". Audit penuh CLEAN (34 PDF).
 - Pelajaran: `overflow-wrap: anywhere` pada td/th memecahkan lajur pertama jadual (satu huruf setiap baris); jangan guna.
 - **Belum:** wrapped #/me dan PDF ringkasan #/me; header cetak pelayar (tarikh/tajuk) masih keluar kecuali pengguna matikan dalam dialog cetak; halaman cetak ada ruang kosong kerana kad tidak dipecah.
@@ -355,48 +355,48 @@ Older log entries moved from PROGRESS.md.
 
 - User beri satu kajian kes Behance (tapak tenaga angin "Galea" oleh Felipe Tardiolli) sebagai rujukan warna, tema, huruf, saiz, layout, hero, kad. Arahan: tiru bahasa visualnya untuk bina identiti sendiri. Aset TIDAK diguna: tiada logo, foto, teks atau nama Galea; hanya bahasa visual (palet, jenis huruf, bentuk, irama).
 - Diambil: palet slate-biru (Midnight Navy 16202D, Deep Slate 30496E, Silver Mist, kelabu sejuk), Helvetica (tindanan "Helvetica Neue", Helvetica, Arial; tiada muat turun), tajuk besar berat sederhana dengan separuh kedua kelabu (`.dim`), kad putih sudut 20px tanpa sempadan, blok gelap sudut 24px, butang pil dengan bulatan anak panah (CSS sahaja), pil sidebar penuh gelap bagi halaman semasa, label kurungan `[ Kumpulan ]` (hiasan CSS), kotak stat bernombor besar, kotak stat pertama berisi warna aksen, footer navy dengan sudut atas bulat.
-- Dikekalkan dari reference: shell (bar atas melekit, sidebar 17rem), palet Ctrl+K, ikon.
+- Dikekalkan dari laporan rujukan: shell (bar atas melekit, sidebar 17rem), palet Ctrl+K, ikon.
 - Perubahan teknikal: tajuk CTA ialah `div role=heading` (audit mahu satu saiz h2); `.foot` ada tema gelap sendiri; token cetak ditambah (`--color-deep`).
 - Sloplint 0 FAIL (3 WARN: aksen ~5.5% skrin, ukuran footer, butang berisi), audit penuh CLEAN. Belum disahkan di Linux CI. Belum dibuat: marquee, akordion [01], kad foto (tiada foto), 16 halaman kandungan belum disusun semula, hero bergambar.
 - Had jujur: Galea ialah tapak pemasaran bergambar; projek ini aplikasi data. Hanya bahasa visual boleh dipindahkan, bukan struktur halaman.
 
-## 2026-12-21 — Ikon sidebar dan palet Ctrl+K (corak reference)
+## 2026-12-21 — Ikon sidebar dan palet Ctrl+K (corak laporan rujukan)
 
 - Ikon: `LM.icon(name)` dalam `app.js`, 24px, garis sahaja, path ditulis sendiri (tiada font/library/imej); satu ikon setiap halaman dalam sidebar. Menu telefon (dropdown) tiada ikon.
 - Palet: `site/palette.js`. Ctrl+K / Cmd+K / "/" buka dialog (combobox + listbox, fokus kekal dalam input, anak panah, Enter, Esc, fokus dikembalikan, `aria-live` bilangan keputusan). Item: semua halaman (dengan kata carian tambahan, cth "salary" -> Pay) + tindakan tema, bahasa, cetak. Tiada data dicari, tiada apa disimpan atau diletak di alamat. Butang "Search / Ctrl K" di bar atas (ikon sahaja di telefon).
 - Audit: `paletteScenario` (butang, buka dengan Ctrl+K, fokus, ≥15 pilihan, mesej tiada padanan, Enter buka halaman, alamat tak berubah, Esc tutup + fokus kembali) pada semua lebar dan kedua-dua bahasa. Audit penuh CLEAN, sloplint 0 FAIL.
-- Belum: uji pembaca skrin sebenar dan telefon sebenar untuk palet; carian dalam data (negeri/daerah) belum ada; togol "Details" reference belum diambil.
+- Belum: uji pembaca skrin sebenar dan telefon sebenar untuk palet; carian dalam data (negeri/daerah) belum ada; togol "Details" laporan rujukan belum diambil.
 
-## 2026-12-21 — Padan reference pada huruf, saiz, bentuk, layout, kedudukan
+## 2026-12-21 — Padan laporan rujukan pada huruf, saiz, bentuk, layout, kedudukan
 
-- User jelaskan: "refer reference" bermaksud TIPOGRAFI, SAIZ, BENTUK, LAYOUT, KEDUDUKAN, bukan warna/tema. Warna dan tema akan datang dari contoh Behance yang user beri nanti (jangan putuskan sendiri). Pengajaran: tanya/ukur apa yang dimaksudkan dengan "rujuk" sebelum tukar apa-apa; jangan tafsir sebagai tema.
-- Dipadankan dari `reference/site/styles.css`: skala huruf (1.125 / 1.266 / 1.424 / 1.802rem, h1 clamp 1.5-2rem berat 600), badan 16px, label 14px, topbar melekit 3.5rem + sidebar 17rem melekit di bawahnya, pautan sidebar 36px/14px/sudut 6px, main padding 24, jurang panel 24, panel padding 24 sudut 12 sempadan 1px, stat 11.5rem padding 16 nilai 1.802rem, jadual head biasa (tidak melekit), butang 36px.
-- Dibuang: tanda jenama segi empat (reference tiada), penanda sidebar, kepala jadual melekit.
-- Audit: sasaran pautan sidebar diturunkan 44 -> 36px (selaras reference; WCAG 2.2 AA minimum 24px). Menu telefon kekal 44px.
+- User jelaskan: "refer laporan rujukan" bermaksud TIPOGRAFI, SAIZ, BENTUK, LAYOUT, KEDUDUKAN, bukan warna/tema. Warna dan tema akan datang dari contoh Behance yang user beri nanti (jangan putuskan sendiri). Pengajaran: tanya/ukur apa yang dimaksudkan dengan "rujuk" sebelum tukar apa-apa; jangan tafsir sebagai tema.
+- Dipadankan dari `laporan rujukan/site/styles.css`: skala huruf (1.125 / 1.266 / 1.424 / 1.802rem, h1 clamp 1.5-2rem berat 600), badan 16px, label 14px, topbar melekit 3.5rem + sidebar 17rem melekit di bawahnya, pautan sidebar 36px/14px/sudut 6px, main padding 24, jurang panel 24, panel padding 24 sudut 12 sempadan 1px, stat 11.5rem padding 16 nilai 1.802rem, jadual head biasa (tidak melekit), butang 36px.
+- Dibuang: tanda jenama segi empat (laporan rujukan tiada), penanda sidebar, kepala jadual melekit.
+- Audit: sasaran pautan sidebar diturunkan 44 -> 36px (selaras laporan rujukan; WCAG 2.2 AA minimum 24px). Menu telefon kekal 44px.
 - Warna masih sementara (kelabu neutral + biru lama) sehingga contoh Behance diterima.
-- Sloplint 0 FAIL, audit penuh CLEAN. Belum disahkan di Linux CI. Belum diambil dari reference: ikon sidebar, Ctrl+K, togol Details.
+- Sloplint 0 FAIL, audit penuh CLEAN. Belum disahkan di Linux CI. Belum diambil dari laporan rujukan: ikon sidebar, Ctrl+K, togol Details.
 
-## 2026-12-21 — Tema Almanac ditukar ke rupa reference
+## 2026-12-21 — Tema Almanac ditukar ke rupa laporan rujukan
 
-- User: tema Almanac (kertas slate, serif, segi empat) "buruk, tak macam reference". Betul: user minta rujukan reference, dan aku pilih tema Hallmark yang dideal, bukan rupa reference. Pengajaran: bila user sebut projek rujukan, tema = rupa projek itu (stamp `theme: custom`), bukan deal rawak.
-- Token ditukar (`site/tokens.css`): latar kelabu neutral `#f3f3f3`, panel putih, sempadan 1px, sudut 12px (kawalan 6px), fon sistem semua, satu biru `#0b5c8a`, siri warna Okabe-Ito, gelap = onyx. Struktur Hallmark (shell, sidebar, lebar 100rem) kekal. Warna jenama reference (raspberi/lime) TIDAK disalin.
+- User: tema Almanac (kertas slate, serif, segi empat) "buruk, tak macam laporan rujukan". Betul: user minta rujukan laporan rujukan, dan aku pilih tema Hallmark yang dideal, bukan rupa laporan rujukan. Pengajaran: bila user sebut projek rujukan, tema = rupa projek itu (stamp `theme: custom`), bukan deal rawak.
+- Token ditukar (`site/tokens.css`): latar kelabu neutral `#f3f3f3`, panel putih, sempadan 1px, sudut 12px (kawalan 6px), fon sistem semua, satu biru `#0b5c8a`, siri warna Okabe-Ito, gelap = onyx. Struktur Hallmark (shell, sidebar, lebar 100rem) kekal. Warna jenama laporan rujukan (raspberi/lime) TIDAK disalin.
 - Sloplint 0 FAIL, audit penuh CLEAN. Belum disahkan di Linux CI.
 
 ## 2026-12-21 — Reka bentuk fasa 3: Hallmark redesign (tema Almanac)
 
-- User marah kerana aku menolak guna skill `hallmark` dengan alasan peraturan dalam penerangan skill itu sendiri ("jangan pakai pada reka bentuk sedia ada kecuali user sebut namanya"); itu bukan peraturan user. Pengajaran: jangan pegang syarat dalam penerangan skill lebih ketat daripada niat jelas user; reference dibina dengan skill itu.
+- User marah kerana aku menolak guna skill `hallmark` dengan alasan peraturan dalam penerangan skill itu sendiri ("jangan pakai pada reka bentuk sedia ada kecuali user sebut namanya"); itu bukan peraturan user. Pengajaran: jangan pegang syarat dalam penerangan skill lebih ketat daripada niat jelas user; laporan rujukan dibina dengan skill itu.
 - Dijalankan `hallmark redesign` full, skop app screen: pra-semak (`sloplint --before`: 8 FAIL, 22 REFLEX), tema Almanac (dilihat gambarnya dan dibaca fail temanya), scaffold `tokens.css` + `base.css`, `style.css` ditulis semula dengan cap Hallmark dan token ruang/warna sahaja. Browser untuk render: `CHROME_PATH` ke Edge.
-- Hasil: kertas slate + helaian cetak pucat, satu magenta, garis dua berat, sudut segi empat, angka mono, prosa serif. Eyebrow dan huruf besar berjarak dibuang (lantai skill melarangnya; aku sendiri baru menambahnya meniru reference). CTA di halaman depan kini `div` dengan pautan butang sebenar. Kepala jadual melekit hanya pada jadual boleh isih. `<meta description>` ditambah.
+- Hasil: kertas slate + helaian cetak pucat, satu magenta, garis dua berat, sudut segi empat, angka mono, prosa serif. Eyebrow dan huruf besar berjarak dibuang (lantai skill melarangnya; aku sendiri baru menambahnya meniru laporan rujukan). CTA di halaman depan kini `div` dengan pautan butang sebenar. Kepala jadual melekit hanya pada jadual boleh isih. `<meta description>` ditambah.
 - Pengesahan: sloplint 0 FAIL, 0 REFLEX (satu WARN F4, satu waiver 72 pada rekod), `--kept` lulus (pautan, cangkuk skrip), audit penuh CLEAN, dilihat dalam pelayar (cerah, gelap).
 - **Fon tidak disertakan:** tema menamakan Hanken Grotesk, Newsreader, IBM Plex Mono; CSP melarang CDN dan memuat turun fail fon perlu kelulusan user. Tapak guna fon sistem (Segoe UI, Georgia, Consolas) sehingga fon ditempatkan sendiri (kemudian `NOTICE.md`).
 - **Belum:** 16 halaman kandungan tidak disusun semula (hanya sistem, shell dan halaman depan); belum diuji di Linux CI; ulasan "finish review" Hallmark dalam konteks segar tidak dijalankan; tiada ujian pelawat sebenar. `.hallmark/` dan `site/.hallmark/` diabaikan git.
 
-## 2026-12-21 — Reka bentuk fasa 2: rujuk projek reference (app shell)
+## 2026-12-21 — Reka bentuk fasa 2: rujuk projek laporan rujukan (app shell)
 
-- User tegur lagi: "kau tak pernah rujuk projek ni" (tunjuk reference). Betul: skill menamakan reference sebagai penanda aras tetapi aku hanya membaca teks skill, tidak membuka kod reference (`PROJECT/reference/site/styles.css`). Kini dibaca dan corak diambil (bukan data/jenama klien): app shell, dataran kelabu + panel putih, eyebrow, hero + tile. Dicatat dalam `docs/design-principles.md`.
+- User tegur lagi: "kau tak pernah rujuk projek ni" (tunjuk laporan rujukan). Betul: skill menamakan laporan rujukan sebagai penanda aras tetapi aku hanya membaca teks skill, tidak membuka kod laporan rujukan (`PROJECT/laporan rujukan/site/styles.css`). Kini dibaca dan corak diambil (bukan data/jenama klien): app shell, dataran kelabu + panel putih, eyebrow, hero + tile. Dicatat dalam `docs/design-principles.md`.
 - **Dibuat:** sidebar berkumpulan pada skrin >=60rem (`#side`, 6 kumpulan, medan `g` pada setiap route, `LM.groups`), menu lungsur kekal pada skrin sempit; latar kelabu neutral (#f3f3f3) dengan panel putih; eyebrow (kumpulan halaman) di atas tajuk; carta utama dan tiga tile statistik pada Ringkasan dalam panel.
 - **Audit:** semakan menu disesuaikan (skrin lebar: semak sidebar, 17 pautan, 44px, satu halaman semasa); corak senarai halaman dalam audit dikemas kini untuk medan `g`. Audit penuh CLEAN (136 render).
-- reference dibina dengan skill `hallmark` (tajuk fail CSS menyatakannya). Aku tidak panggil skill itu kerana ia dilarang pada reka bentuk sedia ada kecuali user menyebutnya; `/hallmark redesign` ialah pilihan jika user mahu.
+- laporan rujukan dibina dengan skill `hallmark` (tajuk fail CSS menyatakannya). Aku tidak panggil skill itu kerana ia dilarang pada reka bentuk sedia ada kecuali user menyebutnya; `/hallmark redesign` ialah pilihan jika user mahu.
 - **Belum:** 16 halaman kandungan masih susun atur kad lama; tiada palet pencarian (Ctrl K), toggle sembunyi, drill-down "+ Details", ikon, token ruang/jenis; belum diuji di Linux CI atau dengan pelawat sebenar.
 
 ## 2026-12-21 — Reka bentuk fasa 1: halaman depan dan enjin carta
@@ -799,7 +799,7 @@ Older log entries moved from PROGRESS.md.
 
 ## 2026-12-21 — Rebuild v2 Fasa 1+2: pipeline data dan semakan
 
-Keputusan user: bina semula dari kosong sebagai laporan web statik auto-update (macam reference).
+Keputusan user: bina semula dari kosong sebagai laporan web statik auto-update (macam laporan rujukan).
 
 - Survey OpenDOSM: **43 dataset labour** boleh dimuat turun tanpa API key (LFS bulanan/suku/tahunan,
   status pekerjaan, tempoh menganggur, belia, SRU/TRU, negeri/daerah/parlimen/DUN, sektor, gaji survei,
