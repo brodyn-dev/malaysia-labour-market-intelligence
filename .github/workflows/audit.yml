@@ -26,3 +26,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -I analysis/audit.py
+
+  # Runs only after a clean audit of a push to main.
+  version:
+    needs: audit
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      # One fixed copy per set of figures, so a citation can point to it. Nothing happens when the version already exists.
+      - name: Keep a copy of this data version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/keep-version.sh

@@ -31,6 +31,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 - `data/checks.csv`: R* = integriti pipeline (mesti pass, skrip exit 1 kalau gagal), D* = konsistensi
   dalaman DOSM (amaran, jangan "betulkan" senyap), W* = liputan/kaveat.
 - Jangan campur siri bulanan, suku tahun dan tahunan dalam satu carta (lihat D07-D09). Asas penduduk bertukar pada 2020 (fail tahunan) dan 2024 (bulanan/suku tahun), lihat A35: jangan kira pertumbuhan BILANGAN orang ikut negeri merentasi tahun itu; tanda dengan `censusNote(tahun)`.
+- Kesilapan angka atau maksud yang pernah live mesti dicatat di atas `analysis/corrections.json` (EN, BM). Jangan edit tangan `CORRECTIONS.md`, `CITATION.cff`, `site/corrections.js`.
 - Semua angka dalam teks laporan dikira dari data, bukan ditaip tangan. Teks UI/komen/commit = English.
 - Jangan push atau tukar visibiliti repo tanpa user minta jelas.
 - Gaji survei (`wages_*`) juga **warganegara sahaja**, kecuali `wages_noncitizen*`, `wages_real_state` dan baris `overall` `wages_ethnicity` (semua pekerja). Banding siri nominal dan benar bagi kumpulan yang SAMA. `formal_wages_state` = negeri majikan (A41).

@@ -847,6 +847,11 @@ def check_pages() -> None:
         if not (SITE / name).exists():
             fails.append(f"preview picture {name} is missing")
     area("page files and sitemap", fails)
+    fixes = json.loads(read(ROOT / "analysis/corrections.json"))
+    bad = [f"{c.get('date')} {c.get('page')}: page unknown, or a language is missing" for c in fixes if c.get("page") not in routes or not all(len(c.get(k, [])) == 2 and all(c[k]) for k in ("was", "now"))]
+    if [c["date"] for c in fixes] != sorted((c["date"] for c in fixes), reverse=True):
+        bad.append("not newest first")
+    area("corrections list", bad, note=f"{len(fixes)} entries")
 
 
 def main() -> int:

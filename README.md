@@ -15,13 +15,13 @@ Every page has an address in each language: `/prices` in English and `/ms/prices
 | Page | Topic |
 |---|---|
 | Overview | Headline rates, unemployment and participation history |
-| Where do I stand? | Four short comparisons: your monthly pay or your household income against DOSM distributions, how long you have been looking for work against other job seekers, or your certificate against pay and working below the qualification, or how common your kind of self-employment is, each with optional state, age, district and industry comparisons. Runs in your browser only: nothing typed is sent, saved or put in the address. A comparison with groups, not advice |
+| Where do I stand? | Five short comparisons: your monthly pay or your household income against DOSM distributions, how long you have been looking for work against other job seekers, or your certificate against pay and working below the qualification, or how common your kind of self-employment is, each with optional state, age, district and industry comparisons. Runs in your browser only: nothing typed is sent, saved or put in the address. A comparison with groups, not advice. The result can be saved as a picture with up to three comparisons you choose; the amount you typed is never on it |
 | Jobs | Youth, duration of unemployment, gender, underemployment, seasonality |
 | Pay | Nominal and real wages, productivity vs pay, education, labour share of GDP |
-| Pay by group | Pay by occupation, education, age and industry; formal-sector pay percentiles and bands; women's pay relative to men's |
+| Pay by group | Pay by occupation, education, age and industry; formal-sector pay percentiles and bands; women's pay relative to men's; pay of non-citizens beside citizens |
 | Mean vs median pay | How far the mean sits above the median over time, by group, by state and by sex |
 | Prices | Cost of living by category against wages |
-| States | State comparison of unemployment, wages and growth, and the cost of the same groceries beside pay |
+| States | State comparison of unemployment, wages and growth, the cost of the same groceries beside pay, and women in the labour force |
 | Districts | District-level unemployment, household income and poverty, with change since 2019 where boundaries allow |
 | Parliament and DUN | Unemployment, participation and labour force for 222 parliamentary seats and 600 state seats, with within-state gaps and change since 2021; household income and poverty by parliamentary seat since 2019 |
 | Sector productivity | Output per worker and per hour by sector |
@@ -29,12 +29,30 @@ Every page has an address in each language: `/prices` in English and `/ms/prices
 | Population | Age structure, births, life expectancy, where labour force growth came from, people without a job per hundred workers, working-age growth, population estimate vs survey |
 | Exports | Exports vs factory output and factory jobs, delay test, domestic vs re-exports |
 | Households and poverty | Household income, poverty and inequality, now and over the long run |
-| Data quality | Every automated check with its result, and the list of source tables |
+| Data quality | Every automated check with its result, the mistakes that were corrected, and the list of source tables |
+| For researchers | How to cite, what the measures mean, and every table as CSV |
+| About and method | Who makes it, how the numbers are made, how AI was used, and how to report a mistake |
 
 Live: https://labourmarket.brodynhq.com
 
 Every chart has a data table beneath it. Every number in the text is computed from the data, never typed by hand
 (the audit enforces this).
+
+## Citing, versions and corrections
+
+- For a figure DOSM publishes, cite DOSM. Cite this project for what it calculated. [CITATION.cff](CITATION.cff) feeds GitHub's
+  "Cite this repository" button, and every chart on the site gives its own citation.
+- Each set of figures has a **data version**, such as `2026-12-29-1a2b3c4`: the newest source date and a fingerprint of all figures.
+  It changes only when a figure changes. From version 78 of the site, each data version is kept as a
+  [release](https://github.com/brodyn-dev/malaysia-labour-market-intelligence/releases) with the source files and calculated tables.
+- Mistakes that were on the site are listed in [CORRECTIONS.md](CORRECTIONS.md) and on the Data quality page.
+
+## How AI was used
+
+The code, the analysis and most of the text were written with an AI assistant (Claude, by Anthropic), directed by the owner of
+BRODYN, who decides what is published. The AI does not supply the figures: a deterministic program calculates them from the official
+tables. AI can still choose a poor method or explain a figure wrongly. No outside statistician has reviewed the method, and not every
+line of code has been read by a person.
 
 ## How it works
 
@@ -79,12 +97,13 @@ python -I analysis/audit.py --static        # audit without the browser part
 - Household income is per household, not comparable with individual wages.
 - State price indices each use 2010 = 100, so only growth is comparable between states.
 - Some definitions are noted in the report as not verified. DOSM changed the poverty line in 2019, so poverty is compared from 2019 onwards.
-- Not tested: screen readers, real phones, printing. The audit is a smoke test, not a substitute.
+- Not tested: screen readers, a full round on real phones, and paper printing (pages are checked as PDF files only). The audit is a smoke test, not a substitute.
+- There is no DOI yet, and nobody outside the project has reviewed the method. Reporting a mistake needs a free GitHub account.
 
 ## Project layout
 
 ```
-analysis/   build_data.py, analyses.py, audit.py
+analysis/   build_data.py, analyses.py, make_pages.py, audit.py, corrections.json (edit this to add a correction)
 data/       raw/ (source snapshots), derived/ (analysis tables), checks.csv, sources.csv
 site/       the static report (index.html, style.css, app.js, views.js, generated data files)
 ```

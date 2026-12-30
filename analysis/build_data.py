@@ -24,6 +24,7 @@ import sys
 import time
 import urllib.request
 from statistics import median
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I mode does not add the script dir
@@ -972,6 +973,10 @@ def write_outputs(t, derived, meta_rows):
         core["derived"][n] = table_json(rows, union_cols(rows))
     # Static metadata only: the source dates make the file change when data changes, never otherwise.
     core["meta"]["_latest_monthly"] = t["lfs_month"][-1]["date"]
+    # Names this exact set of figures so a paper can point to it: the newest source date, then a fingerprint of every figure on the site.
+    # It moves when a figure changes, whether DOSM revised it or the method here did, and stays the same otherwise.
+    newest = max(parsedate_to_datetime(r["last_modified"]) for r in meta_rows if r["last_modified"]).strftime("%Y-%m-%d")
+    core["meta"]["_version"] = f"{newest}-{hashlib.sha256((js(core) + js(geo) + js(extra)).encode()).hexdigest()[:7]}"
     write_text(SITE / "data.js", "window.DATA=" + js(core) + ";\n")
     write_text(SITE / "data_geo.js", "window.DATA_GEO=" + js(geo) + ";\n")
     write_text(SITE / "data_more.js", "window.DATA_MORE=" + js(extra) + ";\n")

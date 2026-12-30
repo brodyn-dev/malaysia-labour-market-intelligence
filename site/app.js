@@ -90,6 +90,7 @@
   LM.date = (ms, kind) => {
     const dt = new Date(ms);
     if (kind === "y") return String(dt.getUTCFullYear());
+    if (kind === "d") return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(dt);
     if (kind === "q") return `${dt.getUTCFullYear()} Q${Math.floor(dt.getUTCMonth() / 3) + 1}`;
     return new Intl.DateTimeFormat(locale(), { month: "short", year: "numeric", timeZone: "UTC" }).format(dt);
   };

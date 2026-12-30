@@ -687,6 +687,9 @@ details.more p { margin: var(--space-2xs) 0 0; max-width: 70ch; }
   .me > :not(.me-out) { display: none; }
 }
 
+.ver { display: inline-block; padding-block: var(--space-2xs); font-variant-numeric: tabular-nums; }
+.fixes { display: grid; gap: var(--space-sm); } .fixes li > span:first-of-type { color: var(--color-muted); }
+
 /* ---------------------------------------------------------------- long pages: groups that open and close */
 .grp-bar { display: flex; justify-content: flex-end; margin: var(--space-md) 0 var(--space-xs); }
 .grp { margin: 0 0 var(--space-sm); scroll-margin-top: 7.5rem; }
