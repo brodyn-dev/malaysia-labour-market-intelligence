@@ -47,6 +47,7 @@
     an_household_vs_wage: ["Middle household income against middle pay", "Pendapatan isi rumah median berbanding gaji median"],
     an_income_percentiles: ["Household income at each percentile, and its change", "Pendapatan isi rumah pada setiap persentil, dan perubahannya"],
     an_industry_names: ["Official industry names in English and Malay", "Nama rasmi industri dalam bahasa Inggeris dan Melayu"],
+    an_ipi_jobs_lag: ["Do factory jobs follow factory production, and how many quarters later?", "Adakah pekerjaan kilang mengikut pengeluaran kilang, dan berapa suku tahun kemudian?"],
     an_ipi_vs_mfg_jobs: ["Growth of factory production, jobs and output, by quarter", "Pertumbuhan pengeluaran, pekerjaan dan output kilang, setiap suku tahun"],
     an_labour_force_growth_decomposition: ["Growth of the labour force: more people, or a larger share of them working", "Pertumbuhan tenaga buruh: penduduk bertambah, atau kadar penyertaan meningkat"],
     an_labour_share: ["Share of the economy paid to employees, by year", "Bahagian ekonomi yang dibayar kepada pekerja, setiap tahun"],

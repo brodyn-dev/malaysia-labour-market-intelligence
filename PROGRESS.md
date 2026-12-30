@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-30)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **70** (v70: 14 pembetulan halaman Parlimen dan DUN; v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman **71** (v71: 13 pembetulan halaman Ekonomi; v70: 14 pembetulan halaman Parlimen dan DUN; v69: 14 pembetulan halaman Daerah; v68: 14 pembetulan halaman Negeri; v67: bar atas telefon satu baris; v66: 14 pembetulan halaman Isi rumah, jalur nama halaman di telefon dan menu Lagi dibaiki; v65: 14 pembetulan halaman Harga; v64: nama halaman di telefon, butang Back, dan cetakan PDF ditulis semula; v63: 14 pembetulan Gaji mengikut kumpulan; v62: 14 pembetulan Gaji; v61: 14 pembetulan Pekerjaan; v60: gambaran seluruh penduduk dan reka bentuk lebih tenang di Ringkasan; v59: 14 pembetulan Ringkasan; v58: 14 pembetulan tiga halaman rujukan; v57: 16 pembetulan di "Di mana kedudukan saya?"; v56: 24 kad dan 2 tajuk besar ditulis semula; v55: halaman Gaji purata lawan median menerangkan maksud; v54: ayat semua kad, gambar kongsi, fail penerbitan; v53: ayat carta produktiviti; warna carta baharu; kad harga runcit di Negeri; tujuh halaman panjang berkumpulan, alamat BM `/ms/...`).
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi muat semua keputusan.
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 106 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -41,6 +41,17 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2026-12-30: v71, 13 pembetulan halaman Ekonomi
+
+- **Dua survei perkhidmatan tidak sekuat yang didakwa:** r 0.71 (2020-2026), 0.42 tanpa 2020-21 (`services.employees_vs_lfs.corr_ex_covid`). Jawapan kini "hanya sebahagian".
+- **Asas penduduk 2024 (A35)** kini disebut pada carta 1 dan 5, dalam ayat carta 1, 2, 3 dan 5, dan dalam kaveat halaman. Jumlah bekerja dalam `productivity_qtr` sama dengan `lfs_qtr`, jadi kilang dan perkhidmatan turut terjejas.
+- **Kilang, kesan lewat:** r 0.14 pada suku sama, 0.54 selepas 4 suku tahun; 0.45 hingga 0.62 tanpa mana-mana satu tahun (`an_ipi_jobs_lag`, lima jarak masa). Ditulis sebagai petunjuk awal. Kaitan lewat KDNK TIDAK dipaparkan: 0.56 jatuh kepada 0.12 tanpa satu tahun.
+- Ayat kilang dibetulkan: angka ialah perbandingan dengan suku sama setahun lalu, bukan suku ke suku.
+- Istilah "ukuran sentimen" bagi indeks pelopor dibuang: tiada sumber. Halaman katalog `mei` OpenDOSM memberi 404 (30 Dis 2026); takrif rasmi belum disahkan.
+- Tajuk besar dan ayat utama kini memberi maksud: pekerja dan tenaga buruh sama-sama bertambah 197 ribu, jadi pengangguran kekal 3.0%. Kad "r = 0.05" dibuang (milik halaman Eksport).
+- Kad baharu di HUJUNG halaman (carta 5): KDNK dan pekerjaan sejak 2023, supaya nombor carta lama kekal.
+- Belum diuji pada telefon sebenar.
 
 ### 2026-12-30: v70, 14 pembetulan halaman Parlimen dan DUN
 

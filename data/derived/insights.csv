@@ -483,6 +483,10 @@ gdp.employment_response.slope,macro,-0.2206,,pp employment growth per 1pp GDP gr
 gdp.employment_response.r2,macro,0.0663,,R2,,"gdp_qtr_real,lfs_qtr",
 gdp.yoy.latest,macro,5.5,,%,2026-07,gdp_qtr_real,
 gdp.employed_yoy.latest,macro,1.19,,%,2026-07,lfs_qtr,
+gdp.jobs_added.latest,macro,197.2,,k,2026-07,lfs_qtr,"People in work, change from the same quarter a year earlier."
+gdp.lf_added.latest,macro,197.4,,k,2026-07,lfs_qtr,"Labour force, change from the same quarter a year earlier."
+gdp.u_rate.latest,macro,3.0,,%,2026-07,lfs_qtr,
+gdp.u_rate.year_ago,macro,3.0,,%,2025-07,lfs_qtr,
 gdp.covid.worst_yoy,macro,-16.9,,%,2020-04,gdp_qtr_real,
 gdp.covid.employed_yoy_at_worst,macro,-1.29,,%,2020-04,lfs_qtr,Employment fell far less than GDP in the worst quarter (wage subsidy period); compare with gdp.covid.worst_yoy.
 gdp.covid.u_rate_yoy_at_worst,macro,1.8,,pp,2020-04,lfs_qtr,
@@ -535,6 +539,7 @@ services.establishment_employees.latest,activity,4695.647,,k,2026-07,"services_h
 services.establishment_coverage.latest,activity,44.4,,% of LFS services jobs,2026-07,"services_headline,productivity_qtr",Establishment-survey employees / LFS services employment. Below 100% means the survey covers only part of services (scope not verified).
 services.wage_per_employee.latest,activity,2564.3333,,RM/month,2026-07,services_headline,Quarterly wages bill / employees / 3. Average over all establishment employees; includes allowances (definition not verified); not comparable to the household-survey median wage.
 services.employees_vs_lfs.corr,activity,0.7095,,r,2020..2026,"services_headline,productivity_qtr","Establishment survey vs LFS services employment growth, n=27. Two independent sources."
+services.employees_vs_lfs.corr_ex_covid,activity,0.4237,,r,excl. 2020-21,"services_headline,productivity_qtr","The same comparison without the pandemic years, n=19. Much of the link over the whole period comes from the shared fall and recovery."
 services.wage_per_employee.yoy_latest,activity,2.39,,%,2026-07,services_headline,
 services.volume_vs_gdp.corr,activity,0.9281,,r,excl. 2020-21,"services_volume_headline,gdp_qtr_real","Year-on-year services volume index vs year-on-year real GDP, n=35."
 wrt.volume.latest_yoy,activity,4.493,,%,2026-10,iowrt,"Wholesale and retail trade volume index, year-on-year."

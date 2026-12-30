@@ -2460,6 +2460,11 @@ def macro_links(t, tables, I, add):
     ql = qrows[-1]
     I("gdp.yoy.latest", "macro", ql["gdp_yoy_pct"], "%", ym(ql["date"]), "gdp_qtr_real")
     I("gdp.employed_yoy.latest", "macro", ql["employed_yoy_pct"], "%", ym(ql["date"]), "lfs_qtr")
+    now, ago = lq[ql["date"]], lq[add_year(ql["date"], -1)]
+    I("gdp.jobs_added.latest", "macro", now["lf_employed"] - ago["lf_employed"], "k", ym(ql["date"]), "lfs_qtr", note="People in work, change from the same quarter a year earlier.")
+    I("gdp.lf_added.latest", "macro", now["lf"] - ago["lf"], "k", ym(ql["date"]), "lfs_qtr", note="Labour force, change from the same quarter a year earlier.")
+    I("gdp.u_rate.latest", "macro", now["u_rate"], "%", ym(ql["date"]), "lfs_qtr")
+    I("gdp.u_rate.year_ago", "macro", ago["u_rate"], "%", ym(add_year(ql["date"], -1)), "lfs_qtr")
     cov = [x for x in qrows if "2020-01-01" <= x["date"] <= "2021-10-01"]
     worst = min(cov, key=lambda x: x["gdp_yoy_pct"])
     I("gdp.covid.worst_yoy", "macro", worst["gdp_yoy_pct"], "%", ym(worst["date"]), "gdp_qtr_real")
@@ -2841,6 +2846,14 @@ def activity_links(t, tables, I, add):
       note=f"Year-on-year manufacturing production index vs real manufacturing value added, n={len(ex)}. A near-perfect match suggests quarterly value added is derived from the IPI (hypothesis, not confirmed by DOSM), so this is a consistency check, not independent evidence.")
     I("ipi.mfg.corr_with_jobs", "activity", c_job, "r", "excl. 2020-21", S, note="Same IPI growth vs manufacturing employment growth. Descriptive.")
     cm = pearson([x["ipi_mfg_yoy_pct"] for x in rows], [x["mfg_employment_yoy_pct"] for x in rows])
+    # Do factory jobs follow factory output with a delay? All five delays are published, each with its range when any one year is left out.
+    lag_rows, year_of = [], lambda x: x["date"][:4]
+    for lag in range(5):
+        pr = [(a["ipi_mfg_yoy_pct"], b["mfg_employment_yoy_pct"], year_of(b)) for a, b in zip(rows, rows[lag:]) if year_of(a) not in ("2020", "2021") and year_of(b) not in ("2020", "2021")]
+        fit = lambda ps: pearson([p[0] for p in ps], [p[1] for p in ps])
+        drop = [fit([p for p in pr if p[2] != y]) for y in sorted({p[2] for p in pr})]
+        lag_rows.append({"lag_quarters": lag, "corr": r(fit(pr), 2), "corr_lowest_without_a_year": r(min(drop), 2), "corr_highest_without_a_year": r(max(drop), 2), "n": len(pr)})
+    tables["an_ipi_jobs_lag"] = lag_rows
     I("ipi.mfg.corr_with_jobs_all", "activity", cm, "r", f"{rows[0]['date'][:4]}..{rows[-1]['date'][:4]}", S)
     if c_out > 0.99:
         add("A20", "analysis", "info", "pass", "Manufacturing IPI and manufacturing value added are almost identical",
@@ -2884,6 +2897,10 @@ def activity_links(t, tables, I, add):
     if len(ys) >= 8:
         I("services.employees_vs_lfs.corr", "activity", pearson([x["employees_yoy_pct"] for x in ys], [x["lfs_services_employment_yoy_pct"] for x in ys]), "r",
           f"{ys[0]['date'][:4]}..{ys[-1]['date'][:4]}", S, note=f"Establishment survey vs LFS services employment growth, n={len(ys)}. Two independent sources.")
+    calm = [x for x in ys if x["date"][:4] not in ("2020", "2021")]
+    if len(calm) >= 8:
+        I("services.employees_vs_lfs.corr_ex_covid", "activity", pearson([x["employees_yoy_pct"] for x in calm], [x["lfs_services_employment_yoy_pct"] for x in calm]), "r", "excl. 2020-21", S,
+          note=f"The same comparison without the pandemic years, n={len(calm)}. Much of the link over the whole period comes from the shared fall and recovery.")
     I("services.wage_per_employee.yoy_latest", "activity", la.get("wage_per_employee_yoy_pct"), "%", ym(la["date"]), "services_headline")
     add("A18", "analysis", "info", "pass", "Services establishment survey joins with LFS services employment",
         f"{len(ys)} quarters with year-on-year comparison; coverage {min(x['coverage_pct'] for x in srows if 'coverage_pct' in x)}-{max(x['coverage_pct'] for x in srows if 'coverage_pct' in x)}% of LFS services jobs.")
