@@ -435,6 +435,31 @@ function methodChecks(doc, win, view, lang) {
     if (want !== got) add("method without its worked example", tag + " #" + c.id);
   });
 }
+// A filter changes the chart and its caption, not the card's answer or notes, so the card must say so while it is on.
+function filterChecks(doc, win, tag) {
+  doc.querySelectorAll("main .xp").forEach(function (x) {
+    var card = x.closest(".card, .hero-chart"), body = x.querySelector(":scope > .xf-body"), mark = x.querySelector(":scope > .xf-whole"), at = tag + " #" + (card && card.id);
+    if (!body) return;
+    if (!mark || !mark.hidden) { add("filter: note about the full chart shown without a filter", at); return; }
+    var box = body.querySelector("input[type=checkbox]"), sel = body.querySelector("select"), cap = x.querySelector(".cap").textContent;
+    if (box) box.click(); else { sel.selectedIndex = sel.selectedIndex === 1 ? 0 : 1; fire(win, sel, "change"); }
+    if (mark.hidden) add("filter: nothing says the answer describes the full chart", at);
+    // A caption may name only the lowest or highest item; when that is the one picked, the words rightly stay the same, so try the last one too.
+    if (box && x.querySelector(".cap").textContent === cap) { var all = body.querySelectorAll("input[type=checkbox]"); box.click(); all[all.length - 1].click(); }
+    if (x.querySelector(".cap").textContent === cap) add("filter: caption did not follow the filter", at);
+    body.querySelector(":scope > button.tool").click();
+    if (!mark.hidden) add("filter: note stays after Reset", at);
+  });
+  var age = doc.getElementById("sector-age"), own = age && age.closest(".card, .hero-chart");
+  if (!own) return;
+  var before = own.querySelector(".cap-h").textContent, first = age.selectedIndex;
+  age.selectedIndex = first ? 0 : 1; fire(win, age, "change");
+  if (own.querySelector(".cap-h").textContent !== before) add("age picker: caption lost its chart number", tag);
+  if (own.querySelectorAll(".xf-b").length !== 1 || !own.querySelector(".card-head > .xf-b")) add("age picker: filter button doubled or misplaced", tag);
+  own.querySelector(".xf-b").click();
+  if (own.querySelector(".xf-body").hidden) add("age picker: filter button does not open the filter", tag);
+  own.querySelector(".xf-b").click(); age.selectedIndex = first; fire(win, age, "change");
+}
 // Every card answers in plain words first; the statistic, its range and its method wait in the caption and the notes.
 function wordingChecks(doc, tag) {
   doc.querySelectorAll("main section.card, main .hero-chart").forEach(function (c) {
@@ -655,6 +680,7 @@ async function run() {
         if (!wi) await plainText(doc, VIEWS[vi], lang);
         await win.LM.loadMethods(); doc.querySelectorAll("main details.how").forEach(function (d) { d.open = true; }); await wait(60);
         if (!wi && !/^(me|about|research)$/.test(VIEWS[vi])) methodChecks(doc, win, VIEWS[vi], lang);
+        if (!wi) filterChecks(doc, win, VIEWS[vi] + "/" + lang);
         layoutChecks(doc, win, VIEWS[vi] + "/" + lang + "/" + w);
         if (!wi && VIEWS[vi] !== "me" && VIEWS[vi] !== "research") wordingChecks(doc, VIEWS[vi] + "/" + lang);
         if (w === CFG.contrastWidth) { contrastChecks(doc, win, VIEWS[vi] + "/" + lang + "/light"); }

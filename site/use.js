@@ -288,9 +288,12 @@
       const heading = card.querySelector("h2"), svg = card.querySelector(".chart svg[aria-label]");
       const title = heading ? heading.textContent.trim() : svg ? svg.getAttribute("aria-label").split(". ")[0] : LM.t(route.en, route.ms);
       // One head per card: its number, its title and its filter. The caption below the chart carries the same number.
-      const label = svg ? t(`Chart ${i + 1}`, `Carta ${i + 1}`) : t(`Table ${i + 1}`, `Jadual ${i + 1}`), xp = card.querySelectorAll(".xp"), filter = xp.length === 1 && xp[0].querySelector(":scope > .xf-b");
-      if (heading && heading.parentElement === card) { const top = h("div", { class: "card-head" }); heading.before(top); top.append(h("div", {}, h("div", { class: "card-n" }, label), heading), filter || ""); }
-      card.querySelectorAll(".cap-h").forEach((p) => { p.textContent = t(`${label} in words`, `${label} dalam ayat`); });
+      const label = svg ? t(`Chart ${i + 1}`, `Carta ${i + 1}`) : t(`Table ${i + 1}`, `Jadual ${i + 1}`), filterOf = () => { const xp = card.querySelectorAll(".xp"); return xp.length === 1 && xp[0].querySelector(":scope > .xf-b"); };
+      if (heading && heading.parentElement === card) { const top = h("div", { class: "card-head" }); heading.before(top); top.append(h("div", {}, h("div", { class: "card-n" }, label), heading), filterOf() || ""); }
+      const number = () => card.querySelectorAll(".cap-h").forEach((p) => { p.textContent = t(`${label} in words`, `${label} dalam ayat`); });
+      number();
+      // A card that draws its chart anew (another age group) calls this, so the new chart gets its number and its filter button takes the old one's place.
+      card._redrawn = () => { const fresh = filterOf(); card.querySelector(":scope > .card-head > .xf-b")?.remove(); if (fresh) card.querySelector(":scope > .card-head")?.append(fresh); number(); };
       card.classList.add("barred");
       const lead = card.querySelector(":scope > .note.lead");
       // Notes travel with the figure, without the parts that only make sense on the page.

@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2026-12-30)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **84**. Perubahan setiap versi ada dalam Log Round.
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **86**. Perubahan setiap versi ada dalam Log Round.
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi: satu jawapan utama dan hingga 3 perbandingan pilihan pengguna (v77).
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 106 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -42,6 +42,12 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2027-01-01: v86, penanda semasa penapis aktif
+
+- Penapis mengubah carta dan kapsyen sahaja; tajuk, ayat jawapan, nota dan kaedah kekal untuk carta penuh. Kini kad memaparkan "Jawapan dan nota merujuk carta penuh." selagi penapis aktif (keputusan user: penanda, bukan sorok jawapan).
+- Dibaiki: menukar umur pada Carta 10 (Gaji mengikut kumpulan) menghilangkan nombor carta dalam kapsyen dan meninggalkan dua butang Tapis, yang atas tidak berfungsi.
+- Audit kini menguji penapis setiap carta (penanda muncul, kapsyen berubah, hilang selepas Set semula) dan pemilih umur Carta 10.
 
 ### 2027-01-01: v85, carian jumpa tajuk carta
 

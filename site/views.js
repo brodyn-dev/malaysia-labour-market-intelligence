@@ -372,7 +372,7 @@
     const rows = LM.rows("an_formal_sector_age"), ages = ageOrder(), out = h("div", {});
     const draw = (age) => out.replaceChildren(LM.bars(rows.filter((r) => r.age === age).map((r) => ({ label: sectorName(r.sector), value: r.median })).sort((a, b) => b.value - a.value), { fmt: (x) => n(x, 0), period: LM.pd("formal.sector_age.start_highest"), valueLabel: t(`Median pay, RM, age ${lab(age)}`, `Gaji median, RM, umur ${lab(age)}`), title: t(`Formal median pay by sector, age ${lab(age)}, Malaysian citizens (RM)`, `Gaji median formal mengikut sektor, umur ${lab(age)}, warganegara (RM)`) }));
     const first = ages[ages.findIndex((a) => a.startsWith("below")) + 2] || ages[0];
-    const pick = h("select", { id: "sector-age", onchange: (e) => { draw(e.target.value); LM.flushMount(); } }, ages.map((a) => h("option", { value: a, selected: a === first ? "selected" : null }, lab(a))));
+    const pick = h("select", { id: "sector-age", onchange: (e) => { draw(e.target.value); LM.flushMount(); out.closest(".card, .hero-chart")?._redrawn?.(); } }, ages.map((a) => h("option", { value: a, selected: a === first ? "selected" : null }, lab(a))));
     draw(first);
     return h("div", {}, h("p", {}, h("label", { for: "sector-age" }, t("Age group ", "Kumpulan umur ")), pick), out);
   }

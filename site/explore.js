@@ -149,6 +149,8 @@
     let state = fresh();
     const unit = (/\((RM|%)\)\s*$/.exec(opts.title || "") || [])[1] || (opts.unit || "").trim();
     const slot = h("div", {}), cap = h("div", { class: "cap" }), said = h("div", {}), body = h("div", { class: "xf-body", hidden: true }), note = h("span", { class: "xf-on" });
+    // The card's answer and notes are written for the whole chart, so say so while a filter is on.
+    const whole = h("p", { class: "note xf-whole", hidden: true }, t("The answer and notes describe the full chart.", "Jawapan dan nota merujuk carta penuh."));
     // use.js moves the button beside the card's title, and numbers the caption to match the card.
     const button = h("button", { type: "button", class: "xf-b", "aria-expanded": "false", onclick: () => { body.hidden = !body.hidden; button.setAttribute("aria-expanded", String(!body.hidden)); } }, t("Filter", "Tapis"), note);
     cap.append(h("p", { class: "cap-h" }, t("In words", "Dalam ayat")), said);
@@ -161,14 +163,14 @@
       Object.assign(cap, { _head: blocks[0]?.head || tidy(opts.title), _unit: unit, _active: !!v.active });
       slot.replaceChildren(v.chart || h("p", { class: "note" }, t("No figures for this choice. Widen the period or press Reset.", "Tiada angka untuk pilihan ini. Luaskan tempoh atau tekan Set semula.")));
       note.textContent = v.active ? t("on", "aktif") : "";
-      reset.disabled = !v.active;
+      reset.disabled = !v.active; whole.hidden = !v.active;
       if (live) { LM.flushMount(); LM.say(text || slot.textContent); }
     };
     const change = () => draw(true);
     const fill = () => { const c = build(state, change).filter(Boolean); body.replaceChildren(...c, reset); return c.length; };
     const any = fill();
     draw(false);
-    const root = h("div", { class: "xp" }, any ? button : "", any ? body : "", slot, cap);
+    const root = h("div", { class: "xp" }, any ? button : "", any ? body : "", whole, slot, cap);
     root._draw = () => view(state).chart; // a fresh copy of what is on show, for pictures
     return root;
   }
