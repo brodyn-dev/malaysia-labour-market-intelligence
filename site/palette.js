@@ -1,10 +1,11 @@
-/* Command palette: Ctrl+K, Cmd+K or "/" opens a search box that jumps to a page or runs a setting.
+/* Command palette: Ctrl+K, Cmd+K or "/" opens a search box that jumps to a page, a chart or a setting.
  * Plain DOM, textContent only. Combobox and listbox pattern: focus stays in the input, the arrows move the active option.
  * Nothing typed here is stored or put in the address. */
 (function () {
   "use strict";
   const LM = window.LM, t = LM.t;
   let overlay = null, input = null, list = null, live = null, items = [], shown = [], active = 0, returnTo = null;
+  let titles = "wait"; // the chart titles come with methods.js, fetched when the box first opens: "wait", "ok" or "fail"
 
   // Extra words each page answers to, so "salary" finds Pay and "cpi" finds Prices. They are search hints only, never shown as claims.
   const WORDS = {
@@ -23,7 +24,11 @@
   function buildItems() {
     const out = [], pages = t("Pages", "Halaman"), acts = t("Actions", "Tindakan");
     LM.groups.forEach((g) => LM.routes.filter((r) => r.g === g.id).forEach((r) => {
-      out.push({ kind: pages, icon: r.id, label: t(r.en, r.ms), hint: t(g.en, g.ms), words: WORDS[r.id] || "", run: () => LM.go(LM.href(r.id)) });
+      out.push({ kind: pages, icon: r.id, label: t(r.en, r.ms), hint: t(g.en, g.ms), words: (WORDS[r.id] || "") + " " + r.en + " " + r.ms, run: () => LM.go(LM.href(r.id)) });
+    }));
+    // Charts are found by their title in either language and listed once something is typed.
+    LM.routes.forEach((r) => ((LM.CHARTS || {})[r.id] || []).forEach(([en, ms], i) => {
+      out.push({ chart: true, kind: t("Charts and tables", "Carta dan jadual"), icon: r.id, label: t(en, ms), other: t(ms, en), hint: t(r.en, r.ms), run: () => LM.go(LM.href(r.id) + "#c" + (i + 1)) });
     }));
     const dark = LM.theme === "dark";
     out.push({ kind: acts, icon: dark ? "sun" : "moon", label: dark ? t("Switch to light theme", "Tukar ke tema cerah") : t("Switch to dark theme", "Tukar ke tema gelap"), words: "theme dark light mode tema gelap cerah", run: () => click("btn-theme") });
@@ -31,17 +36,28 @@
     return out;
   }
 
+  // Where a typed word sits in a chart title: 0 starts a word, 1 inside a word, 2 only in the other language, -1 nowhere. Short words must start a word, so "men" does not find "employment".
+  const starts = (text, k) => (" " + text.replace(/[^\p{L}\p{N}]+/gu, " ")).indexOf(" " + k) >= 0;
+  function place(x, k) {
+    const l = norm(x.label);
+    if (starts(l, k)) return 0;
+    if (k.length < 4) return -1;
+    return l.indexOf(k) >= 0 ? 1 : starts(norm(x.other), k) ? 2 : -1;
+  }
+
   function match(query) {
     const q = norm(query).trim();
-    if (!q) return items;
+    if (!q) return items.filter((x) => !x.chart);
     const toks = q.split(/\s+/), scored = [];
+    const kinds = [...new Set(items.map((x) => x.kind))];
     items.forEach((x) => {
+      if (x.chart) { const at = toks.map((k) => place(x, k)); if (!at.includes(-1)) scored.push({ x, s: Math.max(...at) }); return; }
       const l = norm(x.label), hay = l + " " + norm(x.hint || "") + " " + norm(x.words || "") + " " + norm(x.kind);
       if (!toks.every((k) => hay.indexOf(k) >= 0)) return;
       scored.push({ x, s: l.indexOf(q) === 0 ? 0 : l.indexOf(q) > 0 ? 1 : toks.every((k) => l.indexOf(k) >= 0) ? 2 : 3 });
     });
-    scored.sort((a, b) => a.s - b.s);
-    return scored.slice(0, 30).map((r) => r.x);
+    scored.sort((a, b) => kinds.indexOf(a.x.kind) - kinds.indexOf(b.x.kind) || a.s - b.s);
+    return scored.map((r) => r.x);
   }
 
   function render() {
@@ -56,7 +72,12 @@
       idx++;
       list.appendChild(li);
     });
-    if (!shown.length) { const e = el("li", "pal-empty", t("Nothing matches. Try a page name such as pay or prices, or a setting such as theme.", "Tiada padanan. Cuba nama halaman seperti gaji atau harga, atau tetapan seperti tema.")); e.setAttribute("role", "presentation"); list.appendChild(e); }
+    if (!shown.length) {
+      const e = el("li", "pal-empty", titles === "wait" ? t("Loading the chart titles\u2026", "Memuatkan tajuk carta\u2026")
+        : titles === "fail" ? t("The chart titles could not be loaded, so only page names were searched. Close this box and open it again to retry.", "Tajuk carta tidak dapat dimuatkan, jadi hanya nama halaman dicari. Tutup kotak ini dan buka semula untuk mencuba lagi.")
+        : t("No chart title or page name matches. Try another word, such as women, pay or poverty.", "Tiada tajuk carta atau nama halaman yang sepadan. Cuba perkataan lain, seperti wanita, gaji atau kemiskinan."));
+      e.setAttribute("role", "presentation"); list.appendChild(e);
+    }
     setActive(Math.min(active, Math.max(shown.length - 1, 0)));
     live.textContent = shown.length ? shown.length + t(" results", " keputusan") : t("No results", "Tiada keputusan");
   }
@@ -102,10 +123,20 @@
     returnTo = document.activeElement;
     items = buildItems();
     overlay.firstChild.setAttribute("aria-label", t("Command palette", "Palet arahan"));
-    input.setAttribute("aria-label", t("Search pages and settings", "Cari halaman dan tetapan"));
-    input.placeholder = t("Search pages and settings\u2026", "Cari halaman dan tetapan\u2026");
+    input.setAttribute("aria-label", t("Search charts and pages", "Cari carta dan halaman"));
+    input.placeholder = t("Search charts and pages\u2026", "Cari carta dan halaman\u2026");
     input.value = ""; shown = match(""); active = 0;
     overlay.hidden = false; render(); input.focus(); LM.layer.open(fold);
+    if (titles !== "ok") getTitles();
+  }
+  async function getTitles() {
+    titles = "wait";
+    titles = LM.CHARTS || await LM.loadMethods() ? "ok" : "fail";
+    if (overlay.hidden) return;
+    const on = shown[active];
+    items = buildItems(); shown = match(input.value);
+    active = Math.max(0, shown.findIndex((x) => on && x.kind === on.kind && x.label === on.label));
+    render();
   }
   const fold = () => { overlay.hidden = true; };
   function close(restore) {

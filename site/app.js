@@ -430,7 +430,7 @@
     headLink("icon", "icon-192.png");
     headLink("apple-touch-icon", "apple-touch-icon.png");
     const sb = document.getElementById("btn-search");
-    if (sb) { sb.querySelector(".lbl").textContent = LM.t("Search", "Cari"); sb.setAttribute("aria-label", LM.t("Search pages and settings", "Cari halaman dan tetapan")); }
+    if (sb) { sb.querySelector(".lbl").textContent = LM.t("Search", "Cari"); sb.setAttribute("aria-label", LM.t("Search charts and pages", "Cari carta dan halaman")); }
     document.getElementById("brand-title").textContent = LM.t("Malaysia Labour Market", "Pasaran Buruh Malaysia");
     document.getElementById("brand-sub").textContent = LM.t("Labour market intelligence", "Analisis pasaran buruh");
     const mb = document.getElementById("btn-menu");

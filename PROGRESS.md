@@ -43,6 +43,12 @@
 
 ## Log Round (terbaru atas)
 
+### 2027-01-01: v85, carian jumpa tajuk carta
+
+- Dahulu kotak carian hanya mencari nama halaman dan tetapan: "wanita", "pengangguran" dan "belia" tiada hasil di BM. Kini ia mencari tajuk setiap carta dan jadual dalam BM dan EN (taip dalam mana-mana bahasa, hasil ikut bahasa laman), dan pilihan terus membuka kad itu.
+- Tajuk diambil daripada `CHARTS` dalam `site/methods.js` (kini tajuk EN dan BM), dimuat kali pertama kotak dibuka. Audit membandingkan kedua-dua tajuk dengan kad sebenar, dan menguji carian "wanita" serta "women".
+- Had: hanya tajuk dicari, bukan isi carta. Nama negeri atau daerah (contoh "Selangor") dan sinonim (contoh "jantina") masih tiada hasil. Kad di "Where do I stand?" dan "For researchers" tidak disenaraikan kerana tiada alamat sendiri.
+
 ### 2026-12-30: v83 dan v84, warna bar negatif
 
 - **v84:** dalam ringkasan "Where do I stand?", bar di bawah nilai perbandingan dahulu kelabu di atas landasan kelabu (kontras 2.6 dalam mod cerah). Kini `--series-2`, sama seperti nilai negatif di carta lain (kontras 4.1 cerah, 3.7 gelap). Dilihat pada skrin dalam kedua-dua mod; audit penuh bersih.

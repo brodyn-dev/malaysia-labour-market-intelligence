@@ -198,7 +198,7 @@
     const draw = () => {
       const entry = (LM.CHARTS[route] || [])[Number(card.id.slice(1)) - 1];
       if (!entry) return h("p", {}, t("The method of this chart has not been written down yet.", "Kaedah carta ini belum ditulis."));
-      const [, ids, sources, tables] = entry;
+      const [, , ids, sources, tables] = entry;
       return [...names(ids).flatMap((id) => [h("h3", {}, t(LM.METHODS[id].n[0], LM.METHODS[id].n[1])), ...LM.methodText(id)]),
         h("h3", {}, t("Where the figures come from", "Dari mana angka ini datang")),
         sources ? h("p", {}, h("strong", {}, t("Official tables", "Jadual rasmi") + ": "), ...listed(names(sources).map(LM.sourceLink))) : "",

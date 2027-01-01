@@ -427,11 +427,11 @@ function methodChecks(doc, win, view, lang) {
   var LM = win.LM, cards = [].slice.call(doc.querySelectorAll("main .card, main .hero-chart")).filter(function (c) { return /^c\d+$/.test(c.id); }), told = LM.CHARTS[view] || [], tag = view + "/" + lang;
   if (cards.length !== told.length) add("charts and written methods differ in number", tag + " " + cards.length + "/" + told.length);
   cards.forEach(function (c, i) {
-    var h2 = c.querySelector("h2"), say = told[i] && told[i][0], cut = say ? say.indexOf("\u2026") : -1, body = c.querySelector("details.how");
-    if (lang === "en" && h2 && say && (cut < 0 ? h2.textContent.trim() !== say : h2.textContent.trim().indexOf(say.slice(0, cut)) !== 0)) add("method written for another chart", tag + " #" + c.id + " '" + h2.textContent.trim().slice(0, 40) + "'");
+    var h2 = c.querySelector("h2"), say = told[i] && told[i][lang === "en" ? 0 : 1], ends = say ? say.split("\u2026") : [], head = h2 ? h2.textContent.trim() : "", body = c.querySelector("details.how");
+    if (h2 && say && (ends.length < 2 ? head !== say : head.indexOf(ends[0].trim()) !== 0 || !head.endsWith(ends[1].trim()))) add("method written for another chart", tag + " #" + c.id + " '" + h2.textContent.trim().slice(0, 40) + "'");
     if (!body || body.querySelectorAll("p").length < 4) add("chart without its method", tag + " #" + c.id);
     else if (/\u2014|null|NaN|undefined/.test(body.textContent)) add("method with a missing figure", tag + " #" + c.id);
-    var want = told[i] ? told[i][1].split(" ").filter(function (id) { return LM.METHODS[id].ex; }).length : 0, got = body ? [].filter.call(body.querySelectorAll("p > strong:first-child"), function (s) { return /^(Example|Contoh): $/.test(s.textContent); }).length : 0;
+    var want = told[i] ? told[i][2].split(" ").filter(function (id) { return LM.METHODS[id].ex; }).length : 0, got = body ? [].filter.call(body.querySelectorAll("p > strong:first-child"), function (s) { return /^(Example|Contoh): $/.test(s.textContent); }).length : 0;
     if (want !== got) add("method without its worked example", tag + " #" + c.id);
   });
 }
@@ -530,6 +530,18 @@ async function paletteScenario(doc, win, lang, w) {
   doc.querySelector(".pal").dispatchEvent(new win.KeyboardEvent("keydown", {key: "Escape", bubbles: true})); await wait(150);
   if (!doc.querySelector(".pal-scrim").hidden) add("palette: Escape did not close it", tag);
   if (doc.activeElement !== before) add("palette: focus not returned after Escape", tag + " " + (doc.activeElement && doc.activeElement.tagName) + "#" + (doc.activeElement && doc.activeElement.id));
+  // A word that is only in chart titles finds the chart in either language, and Enter goes to that card.
+  for (var word of ["wanita", "women"]) {
+    doc.dispatchEvent(new win.KeyboardEvent("keydown", {key: "k", ctrlKey: true, bubbles: true})); await wait(300);
+    inp.value = word; fire(win, inp, "input"); await wait(100);
+    var hit = doc.querySelector(".pal-opt .pal-l"), name = hit && hit.textContent;
+    if (!hit) { add("palette: no chart found by a word in its title", tag + " " + word); continue; }
+    layoutChecks(doc, win, "palette-" + word + "/" + tag);
+    inp.dispatchEvent(new win.KeyboardEvent("keydown", {key: "Enter", bubbles: true})); await wait(600);
+    var card = doc.getElementById(win.location.hash.slice(1)), ch = card && card.querySelector("h2"), cr = card && card.getBoundingClientRect();
+    if (!ch || ch.textContent.trim() !== name) add("palette: Enter opened another chart", tag + " '" + name + "'");
+    else if (!cr.height || cr.top < 0 || cr.top > win.innerHeight / 2) add("palette: the chosen chart is not in view", tag + " " + Math.round(cr.top));
+  }
   win.location.hash = "#/overview"; await wait(CFG.settle);
 }
 async function meScenario(doc, win, lang, w) {
@@ -856,10 +868,11 @@ def check_methods() -> None:
         words = " ".join(re.findall(r'"(?:[^"\\]|\\.)*"', re.sub(r"`[^`]*`", "", body)))
         bad += [f"{name}: typed-in figure {x}" for x in re.findall(r"\d+(?:\.\d+)?", re.sub(r"\bp\d+_\w+", "", words)) if x not in {"0", "1", "2", "10", "15", "24", "64", "65", "95", "100", "2019", "2020"}]
     entries = [json.loads(x) for x in re.findall(r'^      (\[".*\]),$', tail, re.M)]
-    for title, ids, sources, tables in entries:
+    bad += [f"{e[0]}: needs an English title, a Malay title, methods and two lists of tables" for e in entries if len(e) != 5 or not e[1]]
+    for title, _, ids, sources, tables in (e for e in entries if len(e) == 5):
         bad += [f"{title}: no method {x}" for x in ids.split() if x not in names] + ([] if ids else [f"{title}: no method"])
         bad += [f"{title}: no source table {x}" for x in sources.split() if x not in data["meta"]] + [f"{title}: no calculated table {x}" for x in tables.split() if x not in data["derived"]]
-    bad += [f"method {x} is used by no chart" for x in names if x != "position" and not any(x in e[1].split() for e in entries)]
+    bad += [f"method {x} is used by no chart" for x in names if x != "position" and not any(x in e[2].split() for e in entries if len(e) == 5)]
     area("how each chart was worked out", bad[:8], note=f"{len(names)} methods, {len(entries)} charts and tables")
 
 

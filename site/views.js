@@ -2304,7 +2304,7 @@
   function methodList() {
     const box = h("div", {}), name = (id) => { const r = LM.routes.find((x) => x.id === id); return h("a", { href: "#/" + id }, t(r.en, r.ms)); };
     LM.withMethods(box, () => Object.keys(LM.METHODS).map((id) => {
-      const on = id === "position" ? ["me"] : Object.keys(LM.CHARTS).filter((page) => LM.CHARTS[page].some((c) => c[1].split(" ").includes(id)));
+      const on = id === "position" ? ["me"] : Object.keys(LM.CHARTS).filter((page) => LM.CHARTS[page].some((c) => c[2].split(" ").includes(id)));
       return h("details", { class: "method" }, h("summary", {}, t(LM.METHODS[id].n[0], LM.METHODS[id].n[1])), ...LM.methodText(id).filter(Boolean),
         h("p", {}, h("strong", {}, t("Used on", "Digunakan di") + ": "), ...on.flatMap((page, i) => (i ? [", ", name(page)] : [name(page)]))));
     }));
