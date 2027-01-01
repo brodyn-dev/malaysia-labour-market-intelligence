@@ -1,10 +1,10 @@
 # Progress Log
 
-## Status semasa (kemas kini 2026-12-30)
+## Status semasa (kemas kini 2027-01-01)
 
 - **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **86**. Perubahan setiap versi ada dalam Log Round.
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi: satu jawapan utama dan hingga 3 perbandingan pilihan pengguna (v77).
-- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 106 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
+- Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 108 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
 
 ## Keputusan tetap
@@ -30,12 +30,13 @@
 | Pendaftaran SSM Brodyn Enterprise | Sah hingga 27 Sep 2027; user perlu perbaharui |
 | Kemas kini berjadual | Disahkan jalan: larian `schedule` 24-27 Dis 2026 semua lulus, tapi sekitar 08:46-09:10 UTC, bukan 02:17 (punca belum disiasat) |
 | Laluan commit bot dengan data DOSM baharu | Diuji 28 Dis 2026 (`dd37691`, PPI dan MEI). Larian gagal jika kita push ke analysis/, data/ atau site/ semasa ia berjalan: jalankan semula |
-| Telefon sebenar: gambar kongsi (versi 21+ teks muat penuh?), butang kongsi, pasang PWA/service worker; pembaca skrin; cetak; bar atas telefon versi 67 (terutama iPhone); butang bawah carta versi 54 (Kongsi terus ke aplikasi, Gambar, Data, Petik) | Belum diuji (`docs/manual-test.md`) |
+| Telefon sebenar: gambar kongsi (versi 21+ teks muat penuh?), butang kongsi, pasang PWA/service worker; pembaca skrin; cetak; bar atas telefon versi 67 (terutama iPhone); butang bawah carta versi 54 (Kongsi terus ke aplikasi, Gambar, Data, Petik); carian tajuk carta (v85); penanda penapis dan Carta 10 di Gaji mengikut kumpulan (v86) | Belum diuji (`docs/manual-test.md`) |
 | Produktiviti (dinyahflasi GDP) vs gaji (CPI) tak setara sepenuhnya | Kaveat kekal |
 | D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan | Punca hampir pasti (A35): fail tahunan guna asas penduduk baharu dari 2020, bulanan/suku tahun dari 2024. Belum disahkan DOSM; jangan campur frekuensi |
 | D13, D14, D16, D17: ketakpadanan kecil/lama | Direkod dalam `data/checks.csv` |
 | `productivity_state`: pekerja dikira ikut tempat kerja atau tempat tinggal? | Belum disahkan dengan DOSM; nota ada di halaman Sector productivity dan States |
 | W03/A35: asas penduduk bertukar 2020 (tahunan) dan 2024 (bulanan/suku tahun), BUKAN 2025 | Data menunjukkan 2024; halaman katalog `lfs_month` DOSM kata 2025. Ditanya dalam mesej DOSM |
+| Carian (v85) tidak menemui nama negeri atau daerah dan sinonim seperti "jantina" | Tidak mendesak; user pilih carian tajuk carta sahaja |
 | Semakan kod penuh (views/app/charts/build_data baris demi baris) | Separa |
 | `docs/screenshots/3-gaji.png` menunjukkan butang carta lama (sebelum versi 50) | Tidak mendesak; ambil semula jika tangkapan skrin dihantar ke tempat lain |
 | `.pbix` DataModel belum diimbas; salinan sandaran lama di luar repo | Perlu keputusan user |
@@ -317,37 +318,6 @@
 - Kumpulan tempoh mencari kerja DOSM memang bertemu di hujung (katalog: 6-12 bulan, bawah 3, lebih 12); label dikekalkan, borang menerangkan.
 - Audit penuh bersih; ujian baharu untuk jumlah negatif dalam `audit.py`.
 
-### 2026-12-29: Versi 56, 24 kad dan 2 tajuk besar ditulis semula
-
-- 125 kad dibaca sebagai orang awam (BM); 24 yang lemah kini menjawab soalan dahulu, kemudian angka. "Berubah +N%" diganti dengan naik atau turun (`move`, `moves` dalam `views.js`).
-- Tajuk besar gaji formal dan isi rumah: P90/P10 ialah nisbah dua had, bukan "desil teratas memperoleh 5.7 kali". Kini "sepersepuluh teratas bermula pada RM X".
-- Isi rumah carta 1: yang paling meningkat antara lima persentil ialah ke-25, bukan ke-50. Jawapan kini dipilih daripada semua bar yang dipaparkan.
-- Sektor carta 11: jawapan dahulu diuji dengan pertumbuhan KDNK termasuk 2020, sedangkan carta mengecualikannya; kini siri yang sama.
-- Belum disemak dengan cara ini: halaman "Di mana kedudukan saya?" dan halaman rujukan.
-
-### 2026-12-29: Versi 55, halaman Gaji purata lawan median menerangkan maksud
-
-- Teguran user: carta memberi angka tetapi tidak menerangkan maksud "purata lebih tinggi daripada median". Kini tajuk besar, 11 kad dan legend menjawab terus: separuh pekerja bergaji di bawah angka median, purata bukan gaji orang biasa. Nisbah dalam ayat pertama ditulis sebagai peratus ("29% lebih tinggi"); nisbah 1.29 diterangkan dalam Nota.
-- Perlis paling besar dalam ringgit, Kelantan paling besar secara nisbah: kedua-dua kad kini menyebut ukuran yang digunakan.
-- "Sekurang-kurangnya separuh" (bukan "lebih separuh"): itu sahaja yang dijamin apabila purata melebihi median.
-
-### 2026-12-29: Versi 54, ayat semua kad, gambar kongsi dan fail untuk penerbitan
-
-- 136 kad (EN dan BM): tajuk biasanya soalan, ayat pertama menjawab dalam bahasa biasa dengan angka dan tempoh. r, R², persentil dan takrif dipindah ke kotak ayat dan Nota. Tajuk rasmi carta kini ada metrik, kumpulan, unit dan tempoh. Jawapan "adakah dua perkara ini berkait" dikira oleh `linked()` daripada ujian yang sama dengan kotak ayat (`LM.trust`), jadi berubah sendiri bila data berubah.
-- Kongsi / Gambar: PNG 1400 px yang lengkap sendiri (soalan, jawapan, legend, carta, ukuran, nota, sumber, alamat). Jika pelayar tiada fungsi kongsi: gambar disimpan dan teks disalin.
-- Petik: rajah PNG 2250 px 300 dpi dan SVG tanpa tajuk di dalam, kapsyen rajah, petikan APA, BibTeX, nota data.
-- Peta haba menamakan semua lajur dan semua nilai; peta petak guna nama penuh negeri jika muat; garis putus-putus kekal dalam legend gambar. Carta 5 di Harga: unit betul ialah mata, bukan %.
-- Audit baharu "wordingChecks": setiap kad ada tajuk dan jawapan, tiada istilah statistik di situ, setiap kapsyen ada tahun.
-- Syarat jurnal yang dibaca: PLOS ONE sahaja (terima TIFF/EPS sahaja, jadi PNG/SVG perlu ditukar). Halaman Nature dan APA tidak dapat dibaca: jangan dakwa patuh semua jurnal.
-
-### 2026-12-29: Versi 53, carta produktiviti lawan gaji untuk orang awam dan penyelidik
-- Maklum balas pengguna: kad 4 halaman Negeri tidak difahami orang awam (ayat pertama ialah nilai r). Kini dua lapisan: tajuk soalan + jawapan biasa + contoh; r, julat 95% dan kesan tanpa Putrajaya kekal dalam kotak "dalam ayat" (teks yang disalin).
-- Contoh dua negeri dipilih oleh data (gaji berbeza paling banyak 1%, hasil paling jauh berbeza; kini Labuan dan Johor), hanya selepas ayat tentang semua negeri supaya bukan bukti pilihan.
-- Istilah "produktiviti" dikekalkan di sebelah "hasil setiap pekerja". Nota menyatakan ia bukan ukuran kerajinan. Takrif disemak pada katalog `productivity_state`: KDNK harga malar 2015 dibahagi bilangan bekerja.
-- `LM.scatter`: nama titik cuba kanan, kiri, atas, bawah dan tidak menindih titik lain; nama paksi panjang jadi dua baris; `read` untuk ayat hover dengan unit.
-- Dibaiki: menu "Dalam halaman ini" menanda kad yang salah selepas skrol naik dan turun (`flow.js`).
-- Belum dibuat: carta titik lain (Daerah, Parlimen, Isi rumah, Sektor, Eksport) masih gaya ayat lama.
-
 ## Indeks arkib
 
-- Entri versi 52 dan ke bawah (hingga 2026-12-29, termasuk semua entri 2026-12-22 dan 2026-12-28): `docs/PROGRESS-ARCHIVE.md`.
+- Entri versi 56 dan ke bawah (hingga 2026-12-29, termasuk semua entri 2026-12-22 dan 2026-12-28): `docs/PROGRESS-ARCHIVE.md`.
