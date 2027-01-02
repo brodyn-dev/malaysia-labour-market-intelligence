@@ -688,11 +688,18 @@ async function meScenario(doc, win, lang, w) {
   var seek = doc.querySelector('input[name="me-mode"][value="seek"]'), grad = doc.querySelector('input[name="me-mode"][value="grad"]');
   if (!seek || !grad) { add("personal page: mode choice missing", tag); return; }
   seek.click();
-  setField(doc, win, "me-sk-time", firstOption(doc, "me-sk-time")); setField(doc, win, "me-sk-age", firstOption(doc, "me-sk-age"));
+  setField(doc, win, "me-sk-time", firstOption(doc, "me-sk-time")); doc.getElementById("me-sk-young").click();
+  // Every state opens a list of districts, or says there is none; an empty list that can be opened looks broken.
+  [].slice.call(doc.getElementById("me-sk-state").options, 1).forEach(function (o) {
+    setField(doc, win, "me-sk-state", o.value); var d = doc.getElementById("me-sk-district");
+    if (d.options.length < 2 && !d.disabled) add("personal page: empty district list can be opened", tag + " " + o.value);
+  });
+  var cert = [].map.call(doc.querySelectorAll("#me-cert option"), function (o) { return o.textContent; }).join();
+  if (/schooling|persekolahan/.test(cert)) add("personal page: a certificate is named as schooling", tag);
   setField(doc, win, "me-sk-state", firstOption(doc, "me-sk-state")); await wait(150);
   setField(doc, win, "me-sk-district", firstOption(doc, "me-sk-district")); await wait(300);
-  cards = doc.querySelectorAll(".me-out section.card").length;
-  if (cards < 4) add("personal page: job-search answer has too few cards", tag + " " + cards);
+  cards = doc.querySelectorAll(".me-out section.card").length; doc.getElementById("me-sk-young").click();
+  if (cards < 5) add("personal page: job-search answer has too few cards", tag + " " + cards);
   layoutChecks(doc, win, "me-seek-filled/" + tag);
   if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-seek-filled/" + lang + "/light");
   grad.click();
@@ -704,7 +711,7 @@ async function meScenario(doc, win, lang, w) {
   var stored = ""; try { stored = JSON.stringify(win.localStorage); } catch (e) { /* storage blocked */ }
   if (win.location.hash !== hash0 || win.location.search !== search0 || /3000|2500|8000/.test(win.location.hash + stored)) add("personal page: input reached the address or storage", tag);
   setField(doc, win, "me-hh", "", "input"); setField(doc, win, "me-hh-state", "");
-  ["me-sf-group", "me-sk-time", "me-sk-age", "me-sk-state", "me-gr-cert", "me-gr-age", "me-gr-state"].forEach(function (id) { setField(doc, win, id, ""); });
+  ["me-sf-group", "me-sk-time", "me-sk-state", "me-gr-cert", "me-gr-age", "me-gr-state"].forEach(function (id) { setField(doc, win, id, ""); });
   pay.click(); setField(doc, win, "me-pay", "", "input");
   setField(doc, win, "me-then-pay", "", "input");
   ["me-state", "me-age", "me-job", "me-cert", "me-industry", "me-sector", "me-then-year"].forEach(function (id) { setField(doc, win, id, ""); }); await wait(400);

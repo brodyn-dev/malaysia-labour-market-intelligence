@@ -4,6 +4,11 @@
 Mistakes in figures or in what the site said about them, newest first. Changes of wording or layout that did not mislead are not listed.
 Figures are as they stood on the date of the correction. The list was put together on 30 December 2026 from the project's work log, so an earlier mistake may be missing.
 
+## 2027-01-02: Pay by group
+
+- **Was:** Three certificate groups were named "No formal schooling", "SPM" and "STPM".
+- **Now:** "No certificate or not applicable", "SPM or below" and "STPM or certificate", as DOSM defines them. The pay figures were right; only the names were wrong.
+
 ## 2027-01-02: Pay
 
 - **Was:** Pay has roughly kept up with what workers produce.

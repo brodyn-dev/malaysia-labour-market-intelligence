@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2027-01-02)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **92**. Perubahan setiap versi ada dalam Log Round.
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **95**. Perubahan setiap versi ada dalam Log Round.
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi: satu jawapan utama dan hingga 3 perbandingan pilihan pengguna (v77).
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 108 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -43,6 +43,13 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (4 soalan, dikemas 2 Jan 2027; hantar ke data@dosm.gov.my) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2027-01-02: v95, pilihan dalam "Di mana kedudukan saya?" (live)
+
+- **Nama sijil ikut takrif DOSM** (katalog `wages_certificate`): `none` = tiada sijil atau tidak berkenaan, `spm` = SPM dan ke bawah, `stpm` = STPM atau sijil. Dahulu `none` memakai label pendidikan ("Tiada persekolahan formal"). Label melalui `catLab()` / `certLab()`; dicatat dalam `corrections.json`. Angka tidak berubah.
+- Perlis, KL, Labuan dan Putrajaya: kotak daerah dimatikan dengan sebab (DOSM mengira sebagai satu kawasan).
+- Mencari kerja: senarai umur diganti satu kotak tanda 15-24, kerana hanya umur itu ada kadar pengangguran.
+- Audit baharu: senarai daerah kosong tidak boleh dibuka; sijil tidak dinamakan persekolahan.
 
 ### 2027-01-02: v94, tiga perbandingan baharu di "Di mana kedudukan saya?" (live)
 
