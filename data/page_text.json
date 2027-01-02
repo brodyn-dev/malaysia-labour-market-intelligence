@@ -1,0 +1,1478 @@
+{
+ "answers": {
+  "": [
+   [
+    "How high is unemployment?",
+    "3.0% of the labour force had no job in Oct 2026; the peak was 5.3% in May 2020."
+   ],
+   [
+    "Where do people work?",
+    "Out of every hundred workers in 2025, 65 are in services, 26 in industry and 9 in agriculture."
+   ],
+   [
+    "Are people employees or working for themselves?",
+    "Out of every hundred workers, 75 are employees and 19 work for themselves without staff (Oct 2026)."
+   ],
+   [
+    "How many people work or look for work?",
+    "71.0% of people aged 15-64 work or are looking for work, and 68.9% have a job (Oct 2026)."
+   ],
+   [
+    "Has pay grown faster than prices?",
+    "Yes: from 2015 to 2025, middle pay rose 51% and prices rose 19%."
+   ]
+  ],
+  "me": [
+   [
+    "Start with one answer",
+    "Enter your monthly gross pay. Your position appears at once; the optional boxes add more comparisons."
+   ]
+  ],
+  "jobs": [
+   [
+    "How high is youth unemployment?",
+    "About 10 in every 100 people aged 15-24 in the labour force have no job, against 3 in every 100 for all ages (Jun 2026)."
+   ],
+   [
+    "Who are the unemployed?",
+    "More than half are young: people aged 15-24 are 56% of the unemployed but only 17% of the labour force (Jun 2026)."
+   ],
+   [
+    "How long have the unemployed been looking?",
+    "Up to three months for 64% of those actively looking, and over a year for 5% (Jun 2026)."
+   ],
+   [
+    "How many have looked for work for over a year?",
+    "About 22 thousand people, or 5 in every 100 who are actively looking (Jun 2026)."
+   ],
+   [
+    "Is the gap between men and women who work or look for work getting smaller?",
+    "Yes, but not since 2018: 57 in every 100 women work or look for work (2025), against 45 in 1982; for men it is 83, against 85."
+   ],
+   [
+    "Who works below their qualification?",
+    "Young people most often: 64% of workers aged 15-24 with a diploma or degree are in semi-skilled or low-skilled jobs (Jul to Sept 2026)."
+   ],
+   [
+    "Does unemployment follow the seasons?",
+    "Hardly: if nothing else changed, a rate of 3.0% would only move between 2.9% and 3.1% over a year."
+   ]
+  ],
+  "pay": [
+   [
+    "Has pay grown faster than prices?",
+    "Yes: the middle worker's pay in 2015 was worth RM 2,317 in 2025 money, and it is now RM 2,940 a month."
+   ],
+   [
+    "How much of the pay rise only covered higher prices?",
+    "About RM 37 of every extra RM 100: average pay rose RM 1,315 a month from 2015 to 2025, and RM 481 of that only kept up with prices."
+   ],
+   [
+    "Has pay kept up with what workers produce?",
+    "It depends on how you count: since 2015, pay after inflation rose 27% and output per worker 24% (the chart), but before inflation pay rose 40% and output 45%."
+   ],
+   [
+    "How much more do workers with a diploma or degree earn?",
+    "A typical worker with a diploma, degree or higher earns 2.1 times as much as one with secondary schooling: RM 4,571 against RM 2,227 a month (2025)."
+   ],
+   [
+    "How much of the country's income goes to employees?",
+    "Of every RM 100 the country earns, RM 34 is paid to employees and RM 62 goes to businesses, their owners and the self-employed (2025)."
+   ],
+   [
+    "Do men earn more at every age?",
+    "Yes, but the gap varies widely: from RM 5 a month at ages 25-29 to RM 1,080 at ages 60-64 (2025)."
+   ],
+   [
+    "Are women paid less in the same kind of job?",
+    "Yes: in the same kind of job, women's pay averages RM 657 a month less than men's (2025)."
+   ],
+   [
+    "Do women still earn less at the same age, certificate or industry?",
+    "Yes, in every comparison: women's average pay is below men's by RM 237 to RM 689 a month, depending on what is held the same (2025)."
+   ]
+  ],
+  "wages": [
+   [
+    "How much do the lowest, middle and top earners get?",
+    "One in ten formal workers earn RM 1,700 a month or less, half earn RM 3,000 or less, and one in ten earn RM 9,600 or more (Jun 2026)."
+   ],
+   [
+    "Whose pay is rising faster than prices?",
+    "Not everyone's: in a year, pay after inflation rose 2.8% in the middle and 2.4% for the top tenth, but hardly changed for the lowest-paid tenth, at +0.2% (Jun 2026)."
+   ],
+   [
+    "How many workers are in each pay band?",
+    "About 27 in every 100 formal workers earn below RM 2,000 a month (Jun 2026), against 38 in Jun 2022."
+   ],
+   [
+    "Which jobs pay the most?",
+    "Managers and professionals: typical pay is RM 6,186 and RM 6,124 a month, about 3.5 times the RM 1,758 in elementary jobs (2025)."
+   ],
+   [
+    "At what age is pay highest?",
+    "At ages 40-44: typical pay is RM 3,826 a month, and it is lower at every older age, down to RM 2,663 at 60-64 (2025)."
+   ],
+   [
+    "Which qualification pays the most?",
+    "Degree: typical pay is RM 5,276 a month, 2.4 times the RM 2,203 for SPM or below, the group with the most workers (2025)."
+   ],
+   [
+    "Which industries pay the most?",
+    "Education: typical pay is RM 5,990 a month, 2.2 times the RM 2,663 for Manufacturing, the group with the most workers (2025)."
+   ],
+   [
+    "Do women earn as much as men of the same age?",
+    "Not quite at any age: for every ringgit men earn, women earn almost the same at ages 25-29 but 62 sen at 60-64 (2025)."
+   ],
+   [
+    "Which formal industries pay the most?",
+    "Finance and insurance: typical pay is RM 6,400 a month, 2.6 times the RM 2,500 for Wholesale and retail, the group with the most workers (Jun 2026)."
+   ],
+   [
+    "Which sector pays the most at your age?",
+    "Mining in 10 of 11 age groups, but it has only 0.5% of formal workers; among the other sectors, services most often comes first, in 5 (Jun 2026)."
+   ],
+   [
+    "How far apart are the sectors at each age?",
+    "Almost nothing at the start, but widest at ages 40-44: from RM 2,500 a month in agriculture to RM 14,056 in mining (Jun 2026)."
+   ],
+   [
+    "Do men and women in formal jobs earn the same?",
+    "Almost: typical pay is RM 2,964 for women and RM 3,000 for men (Jun 2026); in the household survey, which counts more kinds of employees, women earn 93 sen for every ringgit (2025)."
+   ],
+   [
+    "What does a group like yours earn?",
+    "Find it among 63 groups: typical pay runs from RM 1,642 a month (no formal schooling) to RM 6,186 (managers) in 2025."
+   ],
+   [
+    "Do the survey and formal records agree at each age?",
+    "Not at every age: the two are within 5% of each other in 4 of 9 age groups, although they almost match for all ages together (2025)."
+   ],
+   [
+    "Do the survey and formal records give the same middle pay?",
+    "Almost: middle pay is RM 2,920 in formal records and RM 2,940 in the survey (2025), even though the records cover only about 67% as many people."
+   ],
+   [
+    "Is non-citizens' pay catching up with citizens' pay?",
+    "Yes, but not since 2017: their typical pay is 58 sen for every ringgit a citizen earns (2025), against 50 in 2010 and 62 in 2017."
+   ],
+   [
+    "Is the lower pay of non-citizens linked to schooling?",
+    "In large part: paid like citizens with the same schooling, non-citizens would average RM 2,670 a month instead of RM 2,134, still RM 1,133 below citizens (2025)."
+   ]
+  ],
+  "meanmedian": [
+   [
+    "Does average pay show what most workers earn?",
+    "No: in 16 of 16 states the average is above what at least half of workers earn; in Perlis half earn RM 2,013 a month or less, while the average is RM 3,401 (2025)."
+   ],
+   [
+    "Does average pay show typical pay within each job?",
+    "No: the average is higher than typical pay in 9 of 9 job groups; among Managers, half earn RM 6,186 a month or less, while the average is RM 7,344 (2025)."
+   ],
+   [
+    "Is typical pay rising as fast as the average?",
+    "Yes, almost: over 2010-2025 typical pay grew 4.6% a year and the average 4.6%, before taking out price rises."
+   ],
+   [
+    "Is average pay moving away from typical pay?",
+    "Hardly: the average was 29% above typical pay in 2010 and 29% above it in 2025."
+   ],
+   [
+    "How many ringgit is average pay above typical pay?",
+    "RM 863 a month in 2025, against RM 436 in 2010; with price rises taken out, it is RM 641 against RM 436."
+   ],
+   [
+    "In which jobs is average pay furthest from typical pay?",
+    "Skilled agriculture, where the average is 33% above typical pay; the closest is Professionals, at 10% (2025)."
+   ],
+   [
+    "At which education level is average pay furthest from typical pay?",
+    "Secondary, where the average is 23% above typical pay; the closest is Tertiary, at 15% (2025)."
+   ],
+   [
+    "In which states is average pay furthest from typical pay?",
+    "Kelantan, where the average is 73% above typical pay; the closest is Putrajaya, at 12% (2025)."
+   ],
+   [
+    "Is average pay further from typical pay for men or women?",
+    "About the same: the average is 30% above typical pay for men and 30% above it for women (2025)."
+   ],
+   [
+    "Average and typical pay for every group",
+    "63 groups in 2025: the median is typical pay, and the ratio shows how far the average (mean) is above it."
+   ],
+   [
+    "Average and typical pay, year by year",
+    "The median is typical pay: half of workers earn that or less."
+   ]
+  ],
+  "prices": [
+   [
+    "Did pay rise faster than the cost of essentials?",
+    "Yes: the middle worker's pay rose 51% over 2015-2025, food 33%, and housing and utilities 18%."
+   ],
+   [
+    "What rose most in price?",
+    "Food & Beverages rose most, 32.5% over 2015-2025; Information & Communication fell 10.5%."
+   ],
+   [
+    "What pushed food prices up?",
+    "Mostly eating out: of every RM 100 added to the price of the same food over 2015-2025, about RM 57 came from eating out and RM 12 from fish & seafood."
+   ],
+   [
+    "Did eating out rise more than cooking at home?",
+    "Yes: eating out rose 46.6% over 2015-2025, food at home 23.7% and all prices 19.3%."
+   ],
+   [
+    "When did food prices rise most?",
+    "In 2022: food prices rose 6.8% that year, and eating out made up 56% of the rise."
+   ],
+   [
+    "What is pushing food prices up now?",
+    "Eating out more than anything else: food prices rose 1.8% in the 12 months to Nov 2026, and about RM 69 of every RM 100 of that rise came from it."
+   ],
+   [
+    "Which foods for the home rose most?",
+    "Fruit & nuts ground & other preparations rose most, 48.1% over 2015-2025; cane & beet sugar rose least, 0.1%."
+   ],
+   [
+    "Prices of every type of food",
+    "55 types. Fastest over the latest 12 months: eggs, 9.8%."
+   ],
+   [
+    "How fast are prices rising now?",
+    "Prices are 1.9% higher than a year ago; core inflation, which leaves out some items whose prices swing, is 1.6% (Nov 2026)."
+   ],
+   [
+    "Does the lowest pay keep up with prices?",
+    "Only just: in Jun 2026 pay of the lowest-paid tenth could buy 0.9% more than a year earlier, but less in Mar 2026 and May 2026."
+   ],
+   [
+    "When did the biggest price rises come?",
+    "Food & Beverages rose most in 2022, up 5.8% that year, and Restaurant & Accommodation Services in 2023, up 5.5%."
+   ],
+   [
+    "Do prices rise faster for low-income households?",
+    "Hardly any difference overall: 1.74% a year against 1.78% for all households over 2015-2025."
+   ],
+   [
+    "Do prices rise faster in towns or rural areas?",
+    "In towns: 1.82% a year in urban areas against 1.49% in rural areas over 2015-2025."
+   ],
+   [
+    "Where did prices rise fastest?",
+    "Overall, prices rose fastest in Putrajaya (2.3% a year) and slowest in Labuan (0.8%) over 2015-2025."
+   ],
+   [
+    "Price rises by state and category",
+    "Average yearly price growth over 2015-2025, for 16 states and territories."
+   ],
+   [
+    "Price rises for every category",
+    "How much each category rose over 2015-2025, how fast it is rising now, and how unsteady it has been."
+   ]
+  ],
+  "states": [
+   [
+    "Where is unemployment highest?",
+    "In Sabah, at 5.8% against 3.0% for the whole country (Jul to Sept 2026)."
+   ],
+   [
+    "Is unemployment lower than before the pandemic?",
+    "In most states, yes: it is lower in 10 of 16 and higher in 6, compared with the same months of 2019."
+   ],
+   [
+    "Which states contributed most to the fall in Malaysia's unemployment rate?",
+    "Sabah most: the change in its own rate accounts for about 35% of the fall in Malaysia's unemployment rate since Jul to Sept 2019, from 3.27% to 2.97%."
+   ],
+   [
+    "Is pay higher in states where workers produce more?",
+    "Not necessarily: without Putrajaya, which stands far apart, the link among the other states is weak; for example, median pay in Sarawak and Johor is almost the same (RM 2,707 and RM 2,688), yet output per worker in Sarawak is 1.6 times as high."
+   ],
+   [
+    "Which states had the biggest pay rises after inflation?",
+    "In Sarawak, where median pay after inflation rose 4.6% a year; in Johor it hardly moved (0.2% a year), against 2.4% for the whole country (2014-2016 to 2023-2025)."
+   ],
+   [
+    "Unemployment, pay and output in every state",
+    "Unemployment and the labour force are for Jul to Sept 2026; pay and output are for 2025."
+   ],
+   [
+    "Do groceries cost less where pay is low?",
+    "Hardly, so low pay buys less: the same 15 groceries differ by at most 15% between states, while median pay differs by up to 160%."
+   ],
+   [
+    "Which state has the lowest share of women working or looking for work?",
+    "In Terengganu, where 43% of women work or look for work, against 71% in Selangor; for men the states differ much less (2025)."
+   ],
+   [
+    "Has the share of women working or looking for work risen in every state?",
+    "No: it is clearly up in 11 of 14 states since 1982-1984, but it has hardly moved in Sarawak, Kelantan and Terengganu."
+   ]
+  ],
+  "districts": [
+   [
+    "Do poorer districts have more unemployment?",
+    "In general, yes, but much of the link comes from Sabah: among districts in the other states it is weaker."
+   ],
+   [
+    "Is poverty lower where household income is higher?",
+    "In general, yes: districts with higher household income usually have less poverty, though not every one."
+   ],
+   [
+    "Which districts have the highest poverty rate?",
+    "In Pitas (Sabah), 50% of households are below the poverty line, against 5.1% nationwide (2024)."
+   ],
+   [
+    "Where is household income lowest?",
+    "In Pantu (Sarawak), half of households have RM 2,525 a month or less, against RM 7,017 nationwide (2024)."
+   ],
+   [
+    "Where is household income highest?",
+    "In Ulu Langat (Selangor), half of households have RM 11,404 a month or more, against RM 7,017 nationwide (2024)."
+   ],
+   [
+    "Where did household income rise most?",
+    "In Sabak Bernam (Selangor), up 39.5% after inflation over 2019-2024; income beat prices in 82% of the 74 districts outside Perak, Sabah and Sarawak that can be ranked."
+   ],
+   [
+    "Where did household income fall most?",
+    "In Langkawi (Kedah), down 19.1% after inflation over 2019-2024; income fell in 13 of the 74 districts outside Perak, Sabah and Sarawak that can be ranked."
+   ],
+   [
+    "Are the poorest districts outside Perak, Sabah and Sarawak getting less poor?",
+    "Only half are: poverty fell in 5 of these ten and rose in 5 between 2019 and 2024; the country's 21 poorest districts, all in Sabah and Sarawak, are not here because boundaries changed there."
+   ],
+   [
+    "How did household income and poverty change in each district, 2019 to 2024?",
+    "162 districts, 2019, 2022, 2024. The change is after inflation."
+   ],
+   [
+    "Which districts have the highest unemployment?",
+    "Tenom (Sabah) has the highest rate, 11.1% against 3.2% nationwide, among the 118 districts large enough to rank (2024)."
+   ],
+   [
+    "Which districts have the lowest unemployment?",
+    "Barat Daya (Pulau Pinang) has the lowest rate, 0.9%, among the 118 districts large enough to rank (2024)."
+   ],
+   [
+    "Income, poverty and unemployment in every district",
+    "All 162 districts, 2024."
+   ]
+  ],
+  "constituencies": [
+   [
+    "Do the same seats stay high in unemployment?",
+    "Mostly yes: seats that were high in 2021 were usually still high in 2023."
+   ],
+   [
+    "How much does unemployment vary between seats?",
+    "Half of the 209 ranked seats are at 3.2% or lower, but in Sabah no seat is below 5.4% (2023)."
+   ],
+   [
+    "How much does unemployment vary between state seats?",
+    "Half of the 234 ranked state seats (DUN) are at 3.0% or lower; rates run from 0.5% to 12.1% (2023)."
+   ],
+   [
+    "In which states does unemployment differ most from seat to seat?",
+    "Kuala Lumpur (5.6 points), but one seat makes that gap: without Bandar Tun Razak it is 3.0, and Sabah is widest (4.4)."
+   ],
+   [
+    "Where did unemployment fall most?",
+    "In Parit (Perak), from 6.3% in 2021 to 4.0% in 2023, among 191 seats that can be compared: most of Kedah and part of Kelantan cannot."
+   ],
+   [
+    "Where did unemployment rise most?",
+    "In Bandar Tun Razak (W.P. Kuala Lumpur), from 4.4% to 6.5%, one of only 13 rises among 191 seats that can be compared: most of Kedah and part of Kelantan cannot."
+   ],
+   [
+    "Do small seats' figures jump around more?",
+    "Not by much: the smallest seats kept their place almost as well as the largest between 2021 and 2023."
+   ],
+   [
+    "Seats with the highest and lowest unemployment in each state",
+    "Unemployment in ranked parliamentary seats, 2023."
+   ],
+   [
+    "Where did household income rise most?",
+    "In P.092 Sabak Bernam (Selangor), up 79.6% after inflation over 2019-2024; income beat prices in 75% of the 209 seats that can be ranked."
+   ],
+   [
+    "Where did household income fall most?",
+    "In P.176 Kimanis (Sabah), down 24.1% after inflation over 2019-2024; income fell in 52 of the 209 seats that can be ranked."
+   ],
+   [
+    "Are the poorest seats getting less poor?",
+    "Most are: poverty fell in 8 of these ten and rose in 2 between 2019 and 2024; 9 of the ten are in Sabah."
+   ],
+   [
+    "How did household income and poverty change in each seat, 2019 to 2024?",
+    "222 seats, 2019, 2022, 2024. The change is after inflation."
+   ],
+   [
+    "Unemployment in every seat",
+    "222 seats, 2023."
+   ],
+   [
+    "All state seats (DUN)",
+    "600 seats in 13 states, 2023."
+   ]
+  ],
+  "sectors": [
+   [
+    "In which sector did output per worker grow most?",
+    "Construction: output per worker rose 44.5% over 2015-2025, though in 2021 it was almost back where it started."
+   ],
+   [
+    "Which sector produces the most per worker?",
+    "Mining and quarrying, RM 1,289,065 a year for each worker, against RM 140,720 in Manufacturing, the next highest (2025)."
+   ],
+   [
+    "Which sectors added most to the rise in output per worker in Malaysia?",
+    "Services gave the most, 61% of the rise over 2015-2025, but it has 60% of the jobs; Manufacturing gave 26% with only 17%."
+   ],
+   [
+    "Did output per worker rise because jobs moved between sectors?",
+    "Hardly: gains and losses mostly cancelled out, leaving 3% of the rise over 2015-2025."
+   ],
+   [
+    "In which sectors is output per worker higher than a year ago?",
+    "Output per worker rose in 4 of 5 sectors over the year to 2026 Q3, most in Manufacturing (+7.4%)."
+   ],
+   [
+    "Which sectors' share of jobs grew, and which shrank?",
+    "Services gained the most: its share of jobs went from 58.2% to 62.6% over 2015-2025, while Construction lost the most, from 10.8% to 8.5%."
+   ],
+   [
+    "Which manufacturing and service industries produce the most per worker?",
+    "Beverages and tobacco products, RM 559,249 for each worker, while Textiles, wearing apparel and leather products produced the least, RM 24,473 (2025)."
+   ],
+   [
+    "Which of DOSM's selected industries produce the most per worker?",
+    "Information, communication and technology (ICT) is the highest at RM 406,875 for each worker, and Retail and food & beverages the lowest at RM 50,621 (2025)."
+   ],
+   [
+    "Which states produce the most for each worker?",
+    "Putrajaya and Labuan, both very small, then Sarawak at RM 134,942; Sabah is the lowest at RM 65,967 (2025)."
+   ],
+   [
+    "Why is output per worker lower in some states?",
+    "In Sabah, the lowest, each worker produces 35% less than in all states together, because more of its jobs are in lower-output sectors and because output is lower inside the same sectors (2025)."
+   ],
+   [
+    "Do states with faster growth add more jobs?",
+    "Not clearly: the states whose economy grew fastest are not always the ones that added jobs fastest."
+   ],
+   [
+    "In which states did the economy grow much faster than jobs?",
+    "Pulau Pinang: its economy grew 6.1% a year and jobs 1.3%, while in Sabah it was 3.2% and 2.8%."
+   ],
+   [
+    "Are people producing more, or working longer?",
+    "Producing more: output per hour rose 2.3% a year over 2015-2025, while the hours each person worked fell 1.3% over the whole period."
+   ]
+  ],
+  "economy": [
+   [
+    "Do jobs grow when the economy grows?",
+    "Only loosely: outside the pandemic years, a quarter of faster economic growth says little about faster job growth in that same quarter."
+   ],
+   [
+    "Do busier factories hire more people?",
+    "Not at once: factory output and factory jobs rarely speed up in the same quarter, though jobs may follow about a year later."
+   ],
+   [
+    "Do two surveys show the same changes in service jobs?",
+    "Only partly: outside the pandemic years they often move differently, and the business survey counts fewer jobs, about 44 for every hundred in the household survey (2026 Q3)."
+   ],
+   [
+    "Can DOSM's economic index give early warning of unemployment?",
+    "No: DOSM's leading index rose 1.1% over the year to Oct 2026, but its past moves say little about later unemployment."
+   ],
+   [
+    "Has the economy outgrown jobs since the pandemic?",
+    "Mostly yes: in 14 of 15 quarters since 2023, the economy grew faster than the number of people in work."
+   ]
+  ],
+  "exports": [
+   [
+    "Do factory jobs rise with exports?",
+    "There is no steady pattern: faster export growth does not reliably come with faster factory job growth in the same quarter."
+   ],
+   [
+    "Do factories produce more when exports rise?",
+    "Yes: when exports grow faster than a year earlier, factory output usually does too."
+   ],
+   [
+    "Are factory jobs growing now?",
+    "Barely: in the year to 2026 Q3, factory jobs rose 0.3% while exports rose 46.1%."
+   ],
+   [
+    "Did jobs grow as much as exports?",
+    "No: over 2015-2025 exports grew 7.5% a year, factory output 4.3% and factory jobs 1.8%."
+   ],
+   [
+    "Do factory jobs follow exports later?",
+    "Possibly: factory jobs may follow about a year later, but factory output points the other way at that delay."
+   ],
+   [
+    "How much of our exports are foreign goods sent out again?",
+    "About 23% in 2025, against 6% in 2010: foreign goods brought in and sent on."
+   ],
+   [
+    "Exports and imports by year",
+    "Values as published (RM), summed over calendar years."
+   ],
+   [
+    "How fast are exports growing now?",
+    "Faster than usual: in the 12 months to Nov 2026 they rose 38.1%, against an average of 7.5% a year over 2015-2025."
+   ]
+  ],
+  "people": [
+   [
+    "How fast is Malaysia ageing?",
+    "Faster than before: the share aged 65 and over took 40 years to go from 3.3% to 5.0%, then 16 years to reach 8.4% (2026)."
+   ],
+   [
+    "Why are more people working or looking for work?",
+    "Mostly because there are more people of working age, 69% of the 4.8 million increase over 2010-2025, but the number of citizens of working age is growing more slowly than before."
+   ],
+   [
+    "Are families getting smaller?",
+    "Yes: at today's birth rates a woman would have 1.5 children on average, against 2.1 in 2010 and 6.3 in 1958."
+   ],
+   [
+    "Is the labour force growing faster than the population?",
+    "Yes: since 2010 the labour force grew 39% and the working-age population 25%."
+   ],
+   [
+    "How many people are without a job for every hundred who have one?",
+    "107 in 2025, against 140 in 2010: compared with the number of workers, there are fewer children, fewer working-age people without a job and more people aged 65 and over."
+   ],
+   [
+    "Do two DOSM sources give the same number of working-age people?",
+    "Yes: the yearly survey's working-age population is within 0.2% of the population estimate (2025)."
+   ],
+   [
+    "People with and without a job, year by year",
+    "People with a job went from 11.9 million in 2010 to 16.6 million in 2025, while those without one, for every hundred workers, went from 140 to 107."
+   ],
+   [
+    "Is the working-age population still growing as fast?",
+    "No: the number of citizens aged 15 to 64 grew 0.8% a year over 2024-2026, against 1.8% over 2010-2015."
+   ],
+   [
+    "Are people living longer?",
+    "Yes: life expectancy at birth is 75.5 years in 2026, against 71.2 in 1991, though it dipped to 73.8 in 2022."
+   ]
+  ],
+  "households": [
+   [
+    "Whose household income grew most?",
+    "Lower-middle-income households: after inflation, their income rose 11.1% over 2019-2024, against 6.0% for low-income households and 0.6% for high-income households."
+   ],
+   [
+    "How far apart are rich and poor households?",
+    "A household near the top has 5.7 times the income of one near the bottom: RM 16,202 against RM 2,835 a month (2024)."
+   ],
+   [
+    "Is income shared more equally than before?",
+    "Yes: the inequality score (Gini) fell from a peak of 0.56 in 1976 to 0.39 in 2024, on a scale where 0 means everyone has the same."
+   ],
+   [
+    "Has household income beaten inflation?",
+    "Yes: in 2024 money, the middle household had RM 1,203 a month in 1976 and has RM 7,017 now, about 6 times as much."
+   ],
+   [
+    "How has poverty changed over the long run?",
+    "It fell from 38% of households in 1976 to 0.4% in 2016; the jump in 2019 is a higher poverty line, not more poor households."
+   ],
+   [
+    "Is poverty falling on the new poverty line?",
+    "Yes, slightly: 5.1% of households were below the poverty line in 2024, against 5.6% in 2019, but the share below half the middle income has hardly moved, at 16.7%."
+   ],
+   [
+    "Which states have the most poverty?",
+    "Sabah has the most, 17.7% of households, and Putrajaya the least, 0.2% (2024)."
+   ],
+   [
+    "Which states have the highest household income?",
+    "Half of households in Kuala Lumpur have RM 10,802 a month or more; in Kelantan the middle is RM 4,083 (2024), before allowing for living costs."
+   ],
+   [
+    "Where is income shared least equally?",
+    "In Sabah: a high-income household there gets 5.8 times a low-income one, against 4.0 times in Terengganu, the most equal (2024)."
+   ],
+   [
+    "Do states with higher income have less poverty?",
+    "In general, yes, but not everywhere: the middle household in Sabah gets about as much as in Kedah and Perlis, yet 17.7% are poor against 8.4% and 3.6%."
+   ],
+   [
+    "How does household income compare with one person's pay?",
+    "The middle household's income is 2.5 times the middle worker's pay (2024), because a home can have several earners and other income."
+   ],
+   [
+    "Income, spending and poverty in every state",
+    "Income, spending, inequality and poverty for every state."
+   ],
+   [
+    "What do states with more poverty have in common?",
+    "Usually lower household income and lower typical pay: states with more poverty tend to have these too, while the other measures show no clear link."
+   ]
+  ],
+  "about": [
+   [
+    "Install it on your phone",
+    "Open it like an app, with its own icon and no browser bar. It is the same site, not a separate download."
+   ]
+  ],
+  "quality": [
+   [
+    "Can you trust these numbers?",
+    "Yes for the broad picture, with care for small areas and long comparisons: none of the 108 automatic checks failed, and 26 gave a warning."
+   ],
+   [
+    "Mistakes we corrected",
+    "19 mistakes in figures or in what we said about them, newest first."
+   ],
+   [
+    "Every check, in technical detail",
+    "108 checks: 82 pass, 26 warnings, 0 failures."
+   ],
+   [
+    "Sources",
+    "88 official tables: OpenDOSM, and one from KPDN PriceCatcher."
+   ]
+  ],
+  "research": [
+   [
+    "How each analysis was done",
+    "Open a method to see what was done, the calculation, why it was done that way and where it stops."
+   ],
+   [
+    "Download the tables",
+    "The tables behind this site, as CSV, with a line on what each holds."
+   ],
+   [
+    "What the column names mean",
+    "The column names in the files are short codes in English; these are the common parts."
+   ],
+   [
+    "Official source tables",
+    "Each name opens its page on the OpenDOSM catalogue. A name without a link was not found there."
+   ]
+  ],
+  "ms": [
+   [
+    "Berapa tinggi kadar pengangguran?",
+    "3.0% daripada tenaga buruh tiada pekerjaan pada Okt 2026; puncaknya 5.3% pada Mei 2020."
+   ],
+   [
+    "Di sektor mana orang bekerja?",
+    "Daripada setiap seratus pekerja pada 2025, 65 bekerja dalam perkhidmatan, 26 dalam industri dan 9 dalam pertanian."
+   ],
+   [
+    "Makan gaji atau bekerja sendiri?",
+    "Daripada setiap seratus pekerja, 75 makan gaji dan 19 bekerja sendiri tanpa pekerja (Okt 2026)."
+   ],
+   [
+    "Berapa ramai yang bekerja atau mencari kerja?",
+    "71.0% penduduk berumur 15-64 bekerja atau mencari kerja, dan 68.9% mempunyai pekerjaan (Okt 2026)."
+   ],
+   [
+    "Adakah gaji naik lebih cepat daripada harga?",
+    "Ya: dari 2015 hingga 2025, gaji di tengah naik 51% dan harga naik 19%."
+   ]
+  ],
+  "ms/me": [
+   [
+    "Mulakan dengan mengisi satu kotak",
+    "Masukkan gaji kasar bulanan anda."
+   ]
+  ],
+  "ms/jobs": [
+   [
+    "Berapa tinggi pengangguran belia?",
+    "Kira-kira 10 daripada setiap 100 orang berumur 15-24 dalam tenaga buruh tiada kerja, berbanding 3 daripada setiap 100 bagi semua umur (Jun 2026)."
+   ],
+   [
+    "Siapa yang menganggur?",
+    "Lebih separuh ialah belia: mereka yang berumur 15-24 membentuk 56% daripada penganggur tetapi hanya 17% tenaga buruh (Jun 2026)."
+   ],
+   [
+    "Sudah berapa lama penganggur mencari kerja?",
+    "Sehingga tiga bulan bagi 64% daripada mereka yang aktif mencari, dan lebih setahun bagi 5% (Jun 2026)."
+   ],
+   [
+    "Berapa ramai mencari kerja lebih setahun?",
+    "Kira-kira 22 ribu orang, iaitu 5 daripada setiap 100 yang aktif mencari kerja (Jun 2026)."
+   ],
+   [
+    "Adakah jurang antara lelaki dan wanita yang bekerja atau mencari kerja semakin kecil?",
+    "Ya, tetapi terhenti sejak 2018: 57 daripada setiap 100 wanita bekerja atau mencari kerja (2025), berbanding 45 pada 1982; bagi lelaki 83, berbanding 85."
+   ],
+   [
+    "Siapa yang bekerja di bawah kelayakan?",
+    "Paling kerap dalam kalangan belia: 64% pekerja berumur 15-24 yang ada diploma atau ijazah bekerja dalam pekerjaan separuh mahir atau berkemahiran rendah (Jul hingga Sep 2026)."
+   ],
+   [
+    "Adakah pengangguran ikut musim?",
+    "Hampir tidak: jika tiada perubahan lain, kadar 3.0% hanya akan bergerak antara 2.9% dan 3.1% sepanjang tahun."
+   ]
+  ],
+  "ms/pay": [
+   [
+    "Adakah gaji naik lebih cepat daripada harga?",
+    "Ya: gaji pekerja di tengah pada 2015 bernilai RM 2,317 dalam duit 2025, dan kini RM 2,940 sebulan."
+   ],
+   [
+    "Berapa banyak kenaikan gaji hanya menampung kenaikan harga?",
+    "Kira-kira RM 37 daripada setiap RM 100 kenaikan: gaji purata naik RM 1,315 sebulan dari 2015 hingga 2025, dan RM 481 daripadanya hanya menampung kenaikan harga."
+   ],
+   [
+    "Adakah gaji seiring dengan hasil kerja?",
+    "Bergantung pada cara mengira: sejak 2015, gaji selepas inflasi naik 27% dan hasil setiap pekerja 24% (dalam carta), tetapi sebelum tolak inflasi gaji naik 40% dan hasil 45%."
+   ],
+   [
+    "Berapa lebih tinggi gaji pekerja yang ada diploma atau ijazah?",
+    "Gaji biasa pekerja berdiploma, berijazah atau lebih tinggi ialah 2.1 kali gaji pekerja berpendidikan menengah: RM 4,571 berbanding RM 2,227 sebulan (2025)."
+   ],
+   [
+    "Berapa bahagian pendapatan negara yang sampai kepada pekerja?",
+    "Daripada setiap RM 100 pendapatan negara, RM 34 dibayar kepada pekerja dan RM 62 pergi kepada perniagaan, pemiliknya dan mereka yang bekerja sendiri (2025)."
+   ],
+   [
+    "Adakah lelaki bergaji lebih tinggi pada setiap umur?",
+    "Ya, tetapi jurangnya jauh berbeza: daripada RM 5 sebulan pada umur 25-29 hingga RM 1,080 pada umur 60-64 (2025)."
+   ],
+   [
+    "Adakah wanita dibayar kurang dalam jenis kerja yang sama?",
+    "Ya: dalam jenis kerja yang sama, gaji wanita secara purata RM 657 sebulan lebih rendah daripada lelaki (2025)."
+   ],
+   [
+    "Adakah gaji wanita masih lebih rendah pada umur, sijil atau industri yang sama?",
+    "Ya, dalam setiap perbandingan: gaji purata wanita RM 237 hingga RM 689 sebulan lebih rendah daripada lelaki, bergantung pada perkara yang disamakan (2025)."
+   ]
+  ],
+  "ms/wages": [
+   [
+    "Berapa gaji pekerja di bawah, tengah dan atas?",
+    "Seorang daripada sepuluh pekerja formal bergaji RM 1,700 sebulan atau kurang, separuh RM 3,000 atau kurang, dan seorang daripada sepuluh RM 9,600 atau lebih (Jun 2026)."
+   ],
+   [
+    "Gaji siapa naik lebih cepat daripada harga?",
+    "Bukan semua orang: dalam setahun, gaji selepas inflasi naik 2.8% di tengah dan 2.4% bagi sepersepuluh teratas, tetapi hampir tidak berubah bagi sepersepuluh terendah, iaitu +0.2% (Jun 2026)."
+   ],
+   [
+    "Berapa ramai pekerja dalam setiap jalur gaji?",
+    "Kira-kira 27 daripada setiap 100 pekerja formal bergaji bawah RM 2,000 sebulan (Jun 2026), berbanding 38 pada Jun 2022."
+   ],
+   [
+    "Pekerjaan mana bergaji paling tinggi?",
+    "Pengurus dan profesional: gaji biasa RM 6,186 dan RM 6,124 sebulan, kira-kira 3.5 kali RM 1,758 dalam pekerjaan asas (2025)."
+   ],
+   [
+    "Pada umur berapa gaji paling tinggi?",
+    "Umur 40-44: gaji biasa RM 3,826 sebulan, dan ia lebih rendah pada setiap umur selepasnya, hingga RM 2,663 pada umur 60-64 (2025)."
+   ],
+   [
+    "Kelayakan mana bergaji paling tinggi?",
+    "Ijazah: gaji biasa RM 5,276 sebulan, 2.4 kali RM 2,203 bagi SPM dan ke bawah, kumpulan yang paling ramai pekerja (2025)."
+   ],
+   [
+    "Industri mana bergaji paling tinggi?",
+    "Pendidikan: gaji biasa RM 5,990 sebulan, 2.2 kali RM 2,663 bagi Pembuatan, kumpulan yang paling ramai pekerja (2025)."
+   ],
+   [
+    "Adakah gaji wanita sama dengan lelaki sebaya?",
+    "Belum sama sepenuhnya pada mana-mana umur: bagi setiap ringgit lelaki, wanita memperoleh hampir sama pada umur 25-29 tetapi 62 sen pada umur 60-64 (2025)."
+   ],
+   [
+    "Industri formal mana bergaji paling tinggi?",
+    "Kewangan dan insurans: gaji biasa RM 6,400 sebulan, 2.6 kali RM 2,500 bagi Borong dan runcit, kumpulan yang paling ramai pekerja (Jun 2026)."
+   ],
+   [
+    "Sektor mana bergaji tertinggi pada umur anda?",
+    "Perlombongan dalam 10 daripada 11 kumpulan umur, tetapi ia hanya meliputi 0.5% pekerja formal; antara sektor lain, perkhidmatan paling kerap di tempat pertama, dalam 5 kumpulan (Jun 2026)."
+   ],
+   [
+    "Berapa jauh beza gaji antara sektor pada setiap umur?",
+    "Hampir tiada beza pada permulaan, tetapi paling jauh pada umur 40-44: daripada RM 2,500 sebulan dalam pertanian hingga RM 14,056 dalam perlombongan (Jun 2026)."
+   ],
+   [
+    "Adakah lelaki dan wanita dalam kerja formal bergaji sama?",
+    "Hampir sama: gaji biasa RM 2,964 bagi wanita dan RM 3,000 bagi lelaki (Jun 2026); dalam survei isi rumah, yang mengira lebih banyak jenis pekerja, wanita memperoleh 93 sen bagi setiap ringgit lelaki (2025)."
+   ],
+   [
+    "Berapa gaji kumpulan seperti anda?",
+    "Cari antara 63 kumpulan: gaji biasa daripada RM 1,642 sebulan (tiada persekolahan formal) hingga RM 6,186 (pengurus) pada 2025."
+   ],
+   [
+    "Adakah gaji survei dan rekod formal sepadan pada setiap umur?",
+    "Tidak pada setiap umur: beza kedua-duanya 5% atau kurang dalam 4 daripada 9 kumpulan umur, walaupun hampir sama bagi semua umur sekali gus (2025)."
+   ],
+   [
+    "Adakah survei dan rekod formal memberi gaji di tengah yang sama?",
+    "Hampir sama: gaji di tengah ialah RM 2,920 dalam rekod formal dan RM 2,940 dalam survei (2025), walaupun rekod itu hanya meliputi kira-kira 67% daripada bilangan orang."
+   ],
+   [
+    "Adakah gaji bukan warganegara semakin menghampiri gaji warganegara?",
+    "Ya, tetapi terhenti sejak 2017: gaji biasa mereka 58 sen bagi setiap ringgit gaji warganegara (2025), berbanding 50 sen pada 2010 dan 62 sen pada 2017."
+   ],
+   [
+    "Adakah gaji bukan warganegara yang lebih rendah berkait dengan pendidikan?",
+    "Sebahagian besarnya: jika dibayar seperti warganegara dengan tahap pendidikan yang sama, purata gaji mereka RM 2,670 sebulan, bukan RM 2,134, tetapi masih RM 1,133 di bawah warganegara (2025)."
+   ]
+  ],
+  "ms/meanmedian": [
+   [
+    "Adakah gaji purata sama dengan gaji orang biasa?",
+    "Tidak: di 16 daripada 16 negeri, sekurang-kurangnya separuh pekerja bergaji di bawah purata; di Perlis, separuh bergaji RM 2,013 sebulan atau kurang, sedangkan puratanya RM 3,401 (2025)."
+   ],
+   [
+    "Adakah gaji purata sama dengan gaji biasa dalam setiap pekerjaan?",
+    "Tidak: purata lebih tinggi daripada gaji biasa dalam 9 daripada 9 kumpulan pekerjaan; bagi kumpulan Pengurus, separuh bergaji RM 6,186 sebulan atau kurang, sedangkan puratanya RM 7,344 (2025)."
+   ],
+   [
+    "Adakah gaji orang biasa naik secepat gaji purata?",
+    "Ya, hampir sama: sepanjang 2010-2025 gaji orang biasa naik 4.6% setahun dan gaji purata 4.6%, sebelum ditolak kenaikan harga."
+   ],
+   [
+    "Adakah gaji purata semakin jauh daripada gaji orang biasa?",
+    "Hampir tidak berubah: purata 29% lebih tinggi daripada gaji orang biasa pada 2010 dan 29% lebih tinggi pada 2025."
+   ],
+   [
+    "Berapa ringgit gaji purata melebihi gaji orang biasa?",
+    "RM 863 sebulan pada 2025, berbanding RM 436 pada 2010; selepas kenaikan harga ditolak, RM 641 berbanding RM 436."
+   ],
+   [
+    "Pekerjaan mana yang gaji puratanya paling jauh daripada gaji biasa?",
+    "Pertanian mahir, puratanya 33% lebih tinggi daripada gaji orang biasa; paling dekat ialah Profesional, 10% (2025)."
+   ],
+   [
+    "Tahap pendidikan mana yang gaji puratanya paling jauh daripada gaji biasa?",
+    "Menengah, puratanya 23% lebih tinggi daripada gaji orang biasa; paling dekat ialah Tertiari, 15% (2025)."
+   ],
+   [
+    "Negeri mana yang gaji puratanya paling jauh daripada gaji biasa?",
+    "Kelantan, puratanya 73% lebih tinggi daripada gaji orang biasa; paling dekat ialah Putrajaya, 12% (2025)."
+   ],
+   [
+    "Gaji purata siapa lebih jauh daripada gaji biasa, lelaki atau wanita?",
+    "Hampir sama: purata 30% lebih tinggi daripada gaji biasa bagi lelaki dan 30% bagi wanita (2025)."
+   ],
+   [
+    "Gaji purata dan gaji biasa bagi setiap kumpulan",
+    "63 kumpulan pada 2025: median ialah gaji biasa, dan nisbah menunjukkan sejauh mana purata melebihinya."
+   ],
+   [
+    "Gaji purata dan gaji biasa, tahun demi tahun",
+    "Median ialah gaji biasa: separuh pekerja bergaji sebanyak itu atau kurang."
+   ]
+  ],
+  "ms/prices": [
+   [
+    "Adakah gaji naik lebih cepat daripada harga keperluan?",
+    "Ya: gaji pekerja di tengah naik 51% sepanjang 2015-2025, makanan 33%, serta perumahan dan utiliti 18%."
+   ],
+   [
+    "Apa yang paling naik harganya?",
+    "Makanan & Minuman paling naik, 32.5% sepanjang 2015-2025; Maklumat & Komunikasi turun 10.5%."
+   ],
+   [
+    "Apa yang menaikkan harga makanan?",
+    "Kebanyakannya makan di luar: daripada setiap RM 100 kenaikan harga makanan yang sama sepanjang 2015-2025, kira-kira RM 57 datang daripada makan di luar dan RM 12 daripada ikan & makanan laut."
+   ],
+   [
+    "Adakah makan di luar naik lebih banyak daripada masak di rumah?",
+    "Ya: makan di luar naik 46.6% sepanjang 2015-2025, makanan di rumah 23.7% dan semua harga 19.3%."
+   ],
+   [
+    "Bilakah harga makanan paling naik?",
+    "Pada 2022: harga makanan naik 6.8% pada tahun itu, dan makan di luar membentuk 56% daripada kenaikan."
+   ],
+   [
+    "Apa yang menaikkan harga makanan sekarang?",
+    "Makan di luar lebih daripada yang lain: harga makanan naik 1.8% dalam 12 bulan hingga Nov 2026, dan kira-kira RM 69 daripada setiap RM 100 kenaikan itu datang daripadanya."
+   ],
+   [
+    "Makanan mana untuk di rumah yang paling naik?",
+    "Makanan tersedia dari buah-buahan & kacang paling naik, 48.1% sepanjang 2015-2025; gula tebu & gula bit paling kurang, 0.1%."
+   ],
+   [
+    "Harga setiap jenis makanan",
+    "55 jenis. Paling pantas dalam 12 bulan terkini: telur, 9.8%."
+   ],
+   [
+    "Berapa cepat harga naik sekarang?",
+    "Harga 1.9% lebih tinggi daripada setahun lalu; inflasi teras, yang mengecualikan sebahagian item yang harganya mudah turun naik, ialah 1.6% (Nov 2026)."
+   ],
+   [
+    "Adakah gaji terendah dapat mengejar kenaikan harga?",
+    "Ya, tetapi sedikit sahaja: pada Jun 2026 gaji sepersepuluh terendah dapat membeli 0.9% lebih banyak berbanding setahun sebelumnya, tetapi kurang pada Mac 2026 dan Mei 2026."
+   ],
+   [
+    "Bilakah kenaikan harga terbesar berlaku?",
+    "Makanan & Minuman paling naik pada 2022, sebanyak 5.8% pada tahun itu, dan Restoran & Perkhidmatan Penginapan pada 2023, sebanyak 5.5%."
+   ],
+   [
+    "Adakah harga naik lebih cepat bagi isi rumah berpendapatan rendah?",
+    "Hampir tiada beza secara keseluruhan: 1.74% setahun berbanding 1.78% bagi semua isi rumah sepanjang 2015-2025."
+   ],
+   [
+    "Harga naik lebih cepat di bandar atau luar bandar?",
+    "Di bandar: 1.82% setahun di kawasan bandar berbanding 1.49% di luar bandar sepanjang 2015-2025."
+   ],
+   [
+    "Di mana harga naik paling cepat?",
+    "Secara keseluruhan, harga naik paling cepat di Putrajaya (2.3% setahun) dan paling perlahan di Labuan (0.8%) sepanjang 2015-2025."
+   ],
+   [
+    "Kenaikan harga mengikut negeri dan kategori",
+    "Purata pertumbuhan harga tahunan sepanjang 2015-2025, bagi 16 negeri dan wilayah."
+   ],
+   [
+    "Kenaikan harga bagi setiap kategori",
+    "Berapa banyak setiap kategori naik sepanjang 2015-2025, berapa cepat ia naik sekarang, dan sejauh mana ia turun naik."
+   ]
+  ],
+  "ms/states": [
+   [
+    "Di mana pengangguran paling tinggi?",
+    "Di Sabah, iaitu 5.8% berbanding 3.0% bagi seluruh negara (Jul hingga Sep 2026)."
+   ],
+   [
+    "Adakah pengangguran lebih rendah daripada sebelum pandemik?",
+    "Di kebanyakan negeri, ya: ia lebih rendah di 10 daripada 16 negeri dan lebih tinggi di 6, berbanding bulan yang sama pada 2019."
+   ],
+   [
+    "Negeri mana paling menyumbang kepada penurunan kadar pengangguran Malaysia?",
+    "Sabah paling banyak: perubahan kadarnya sendiri menyumbang kira-kira 35% daripada penurunan kadar pengangguran Malaysia sejak Jul hingga Sep 2019, daripada 3.27% kepada 2.97%."
+   ],
+   [
+    "Adakah gaji lebih tinggi di negeri yang pekerjanya menghasilkan lebih banyak?",
+    "Tidak semestinya: tanpa Putrajaya yang jauh berbeza, kaitan antara negeri lain lemah; contohnya, gaji median di Sarawak dan Johor hampir sama (RM 2,707 dan RM 2,688), tetapi hasil setiap pekerja di Sarawak ialah 1.6 kali ganda Johor."
+   ],
+   [
+    "Di negeri mana gaji paling banyak naik selepas inflasi?",
+    "Di Sarawak, gaji median selepas inflasi naik 4.6% setahun; di Johor ia hampir tidak bergerak (0.2% setahun), berbanding 2.4% bagi seluruh negara (2014-2016 hingga 2023-2025)."
+   ],
+   [
+    "Pengangguran, gaji dan hasil di setiap negeri",
+    "Pengangguran dan tenaga buruh bagi Jul hingga Sep 2026; gaji dan hasil bagi 2025."
+   ],
+   [
+    "Adakah barang runcit lebih murah di negeri bergaji rendah?",
+    "Tidak banyak bezanya, jadi gaji yang rendah membeli kurang barang: harga 15 barang runcit yang sama berbeza paling banyak 15% antara negeri, tetapi gaji median berbeza hingga 160%."
+   ],
+   [
+    "Di negeri mana paling rendah kadar wanita yang bekerja atau mencari kerja?",
+    "Di Terengganu: 43% wanita di sana bekerja atau mencari kerja, berbanding 71% di Selangor; bagi lelaki, beza antara negeri jauh lebih kecil (2025)."
+   ],
+   [
+    "Adakah kadar wanita yang bekerja atau mencari kerja naik di semua negeri?",
+    "Tidak: ia jelas meningkat di 11 daripada 14 negeri sejak 1982-1984, tetapi ia hampir tidak berubah di Sarawak, Kelantan dan Terengganu."
+   ]
+  ],
+  "ms/districts": [
+   [
+    "Adakah daerah yang lebih miskin lebih tinggi penganggurannya?",
+    "Secara umumnya ya, tetapi sebahagian besar kaitan ini datang dari Sabah: antara daerah di negeri lain, kaitannya lebih lemah."
+   ],
+   [
+    "Adakah kemiskinan lebih rendah di tempat berpendapatan tinggi?",
+    "Secara umumnya ya: daerah yang pendapatan isi rumahnya lebih tinggi biasanya kurang miskin, walaupun bukan semuanya."
+   ],
+   [
+    "Daerah mana paling tinggi kadar kemiskinannya?",
+    "Di Pitas (Sabah), 50% isi rumah berada di bawah garis kemiskinan, berbanding 5.1% di seluruh negara (2024)."
+   ],
+   [
+    "Di mana pendapatan isi rumah paling rendah?",
+    "Di Pantu (Sarawak), separuh isi rumah berpendapatan RM 2,525 sebulan atau kurang, berbanding RM 7,017 di seluruh negara (2024)."
+   ],
+   [
+    "Di mana pendapatan isi rumah paling tinggi?",
+    "Di Ulu Langat (Selangor), separuh isi rumah berpendapatan RM 11,404 sebulan atau lebih, berbanding RM 7,017 di seluruh negara (2024)."
+   ],
+   [
+    "Di mana pendapatan isi rumah paling naik?",
+    "Di Sabak Bernam (Selangor), naik 39.5% selepas inflasi sepanjang 2019-2024; pendapatan mengatasi harga di 82% daripada 74 daerah di luar Perak, Sabah dan Sarawak yang boleh diberi kedudukan."
+   ],
+   [
+    "Di mana pendapatan isi rumah paling turun?",
+    "Di Langkawi (Kedah), turun 19.1% selepas inflasi sepanjang 2019-2024; pendapatan turun di 13 daripada 74 daerah di luar Perak, Sabah dan Sarawak yang boleh diberi kedudukan."
+   ],
+   [
+    "Adakah daerah termiskin di luar Perak, Sabah dan Sarawak semakin kurang miskin?",
+    "Hanya separuh: kemiskinan turun di 5 daripada sepuluh daerah ini dan naik di 5 antara 2019 dan 2024; 21 daerah termiskin di negara ini, semuanya di Sabah dan Sarawak, tiada di sini kerana sempadan daerah di sana berubah."
+   ],
+   [
+    "Bagaimana pendapatan dan kemiskinan isi rumah berubah di setiap daerah, 2019 hingga 2024?",
+    "162 daerah, 2019, 2022, 2024. Perubahan dikira selepas inflasi."
+   ],
+   [
+    "Daerah mana paling tinggi penganggurannya?",
+    "Tenom (Sabah) mencatat kadar tertinggi, 11.1% berbanding 3.2% di seluruh negara, antara 118 daerah yang cukup besar untuk diberi kedudukan (2024)."
+   ],
+   [
+    "Daerah mana paling rendah penganggurannya?",
+    "Barat Daya (Pulau Pinang) mencatat kadar terendah, 0.9%, antara 118 daerah yang cukup besar untuk diberi kedudukan (2024)."
+   ],
+   [
+    "Pendapatan, kemiskinan dan pengangguran di setiap daerah",
+    "Semua 162 daerah, 2024."
+   ]
+  ],
+  "ms/constituencies": [
+   [
+    "Adakah kawasan yang sama kekal tinggi penganggurannya?",
+    "Kebanyakannya ya: kawasan yang tinggi pada 2021 biasanya masih tinggi pada 2023."
+   ],
+   [
+    "Sejauh mana pengangguran berbeza antara kawasan?",
+    "Separuh daripada 209 kawasan yang diberi kedudukan berada pada 3.2% atau lebih rendah, tetapi di Sabah tiada kawasan di bawah 5.4% (2023)."
+   ],
+   [
+    "Sejauh mana pengangguran berbeza antara kawasan DUN?",
+    "Separuh daripada 234 kawasan DUN yang diberi kedudukan berada pada 3.0% atau lebih rendah; kadarnya antara 0.5% hingga 12.1% (2023)."
+   ],
+   [
+    "Di negeri mana pengangguran paling berbeza antara kawasan?",
+    "Kuala Lumpur (5.6 mata), tetapi satu kawasan yang membentuk jurang itu: tanpa Bandar Tun Razak, jurangnya 3.0 dan Sabah paling besar (4.4)."
+   ],
+   [
+    "Di mana pengangguran paling turun?",
+    "Di Parit (Perak), daripada 6.3% pada 2021 kepada 4.0% pada 2023, antara 191 kawasan yang boleh dibandingkan: kebanyakan kawasan Kedah dan sebahagian Kelantan tidak termasuk."
+   ],
+   [
+    "Di mana pengangguran paling naik?",
+    "Di Bandar Tun Razak (W.P. Kuala Lumpur), daripada 4.4% kepada 6.5%, satu daripada hanya 13 kenaikan antara 191 kawasan yang boleh dibandingkan: kebanyakan kawasan Kedah dan sebahagian Kelantan tidak termasuk."
+   ],
+   [
+    "Adakah angka kawasan kecil lebih tidak menentu?",
+    "Tidak banyak bezanya: kawasan terkecil mengekalkan kedudukan hampir sama baik dengan yang terbesar antara 2021 dan 2023."
+   ],
+   [
+    "Kawasan dengan pengangguran tertinggi dan terendah di setiap negeri",
+    "Pengangguran di kawasan parlimen yang diberi kedudukan, 2023."
+   ],
+   [
+    "Di mana pendapatan isi rumah paling naik?",
+    "Di P.092 Sabak Bernam (Selangor), naik 79.6% selepas inflasi sepanjang 2019-2024; pendapatan mengatasi harga di 75% daripada 209 kawasan yang boleh diberi kedudukan."
+   ],
+   [
+    "Di mana pendapatan isi rumah paling turun?",
+    "Di P.176 Kimanis (Sabah), turun 24.1% selepas inflasi sepanjang 2019-2024; pendapatan turun di 52 daripada 209 kawasan yang boleh diberi kedudukan."
+   ],
+   [
+    "Adakah kawasan termiskin semakin kurang miskin?",
+    "Kebanyakannya ya: kemiskinan turun di 8 daripada sepuluh kawasan ini dan naik di 2 antara 2019 dan 2024; 9 daripadanya di Sabah."
+   ],
+   [
+    "Bagaimana pendapatan dan kemiskinan isi rumah berubah di setiap kawasan, 2019 hingga 2024?",
+    "222 kawasan, 2019, 2022, 2024. Perubahan dikira selepas inflasi."
+   ],
+   [
+    "Pengangguran di setiap kawasan",
+    "222 kawasan, 2023."
+   ],
+   [
+    "Semua kawasan DUN",
+    "600 kawasan di 13 negeri, 2023."
+   ]
+  ],
+  "ms/sectors": [
+   [
+    "Di sektor mana hasil setiap pekerja paling meningkat?",
+    "Pembinaan: hasil setiap pekerja naik 44.5% sepanjang 2015-2025, walaupun pada 2021 hasilnya hampir kembali ke paras asal."
+   ],
+   [
+    "Sektor mana menghasilkan paling banyak bagi setiap pekerja?",
+    "Perlombongan dan pengkuarian, RM 1,289,065 setahun bagi setiap pekerja, berbanding RM 140,720 bagi Pembuatan, yang kedua tertinggi (2025)."
+   ],
+   [
+    "Sektor mana paling menyumbang kepada kenaikan hasil setiap pekerja di Malaysia?",
+    "Perkhidmatan menyumbang paling banyak, 61% daripada kenaikan sepanjang 2015-2025, tetapi ia mempunyai 60% pekerjaan; Pembuatan menyumbang 26% dengan hanya 17%."
+   ],
+   [
+    "Adakah hasil setiap pekerja naik kerana pekerjaan beralih antara sektor?",
+    "Hampir tidak: kesan positif dan negatif banyak membatalkan satu sama lain, meninggalkan 3% daripada kenaikan sepanjang 2015-2025."
+   ],
+   [
+    "Di sektor mana hasil setiap pekerja lebih tinggi daripada setahun lalu?",
+    "Hasil setiap pekerja naik dalam 4 daripada 5 sektor dalam setahun hingga 2026 Q3, terutama Pembuatan (+7.4%)."
+   ],
+   [
+    "Bahagian pekerja di sektor mana bertambah, dan di mana berkurang?",
+    "Perkhidmatan bertambah paling banyak: bahagian pekerjaannya naik daripada 58.2% kepada 62.6% sepanjang 2015-2025, manakala Pembinaan paling banyak berkurang, daripada 10.8% kepada 8.5%."
+   ],
+   [
+    "Industri pembuatan dan perkhidmatan mana menghasilkan paling banyak bagi setiap pekerja?",
+    "Minuman dan produk tembakau, RM 559,249 bagi setiap pekerja, manakala Produk tekstil, pakaian dan kulit paling rendah, RM 24,473 (2025)."
+   ],
+   [
+    "Industri terpilih DOSM mana menghasilkan paling banyak bagi setiap pekerja?",
+    "Teknologi, maklumat dan komunikasi (ICT) paling tinggi, RM 406,875 bagi setiap pekerja, dan Peruncitan dan makanan & minuman paling rendah, RM 50,621 (2025)."
+   ],
+   [
+    "Negeri mana menghasilkan paling banyak bagi setiap pekerja?",
+    "Putrajaya dan Labuan, kedua-duanya sangat kecil, diikuti Sarawak pada RM 134,942; Sabah paling rendah pada RM 65,967 (2025)."
+   ],
+   [
+    "Kenapa hasil setiap pekerja lebih rendah di sesetengah negeri?",
+    "Di Sabah, yang terendah, setiap pekerja menghasilkan 35% kurang berbanding semua negeri bersama, kerana lebih banyak pekerjaannya dalam sektor berhasil rendah dan kerana hasil dalam sektor yang sama lebih rendah (2025)."
+   ],
+   [
+    "Adakah negeri yang tumbuh pantas menambah lebih banyak pekerjaan?",
+    "Tidak jelas: negeri yang ekonominya tumbuh paling pantas tidak semestinya menambah pekerjaan paling cepat."
+   ],
+   [
+    "Di negeri mana ekonomi tumbuh jauh lebih cepat daripada pekerjaan?",
+    "Pulau Pinang: ekonominya tumbuh 6.1% setahun dan pekerjaan 1.3%, manakala di Sabah masing-masing 3.2% dan 2.8%."
+   ],
+   [
+    "Adakah pekerja menghasilkan lebih banyak, atau bekerja lebih lama?",
+    "Menghasilkan lebih banyak: hasil setiap jam naik 2.3% setahun sepanjang 2015-2025, manakala jam bekerja setiap orang turun 1.3% sepanjang tempoh itu."
+   ]
+  ],
+  "ms/economy": [
+   [
+    "Adakah pekerjaan bertambah apabila ekonomi tumbuh?",
+    "Hanya sedikit: di luar tahun pandemik, pertumbuhan ekonomi yang lebih pantas tidak banyak menggambarkan pertambahan pekerjaan pada suku tahun yang sama."
+   ],
+   [
+    "Adakah kilang yang lebih sibuk mengambil lebih ramai pekerja?",
+    "Tidak serta-merta: pengeluaran kilang dan pekerjaan kilang jarang meningkat pada suku tahun yang sama, tetapi pekerjaan mungkin menyusul kira-kira setahun kemudian."
+   ],
+   [
+    "Adakah dua survei menunjukkan perubahan yang sama dalam pekerjaan perkhidmatan?",
+    "Hanya sebahagian: di luar tahun pandemik, kedua-dua survei kerap bergerak berbeza, dan survei perniagaan mengira lebih sedikit pekerjaan, kira-kira 44 bagi setiap seratus dalam survei isi rumah (2026 Q3)."
+   ],
+   [
+    "Bolehkah indeks ekonomi DOSM memberi amaran awal tentang pengangguran?",
+    "Tidak: indeks pelopor DOSM naik 1.1% dalam setahun hingga Okt 2026, tetapi pergerakannya yang lalu tidak banyak menggambarkan pengangguran kemudian."
+   ],
+   [
+    "Adakah ekonomi tumbuh lebih laju daripada pekerjaan selepas pandemik?",
+    "Kebanyakannya ya: pada 14 daripada 15 suku tahun sejak 2023, ekonomi tumbuh lebih laju daripada bilangan orang bekerja."
+   ]
+  ],
+  "ms/exports": [
+   [
+    "Adakah pekerjaan kilang naik bersama eksport?",
+    "Tiada corak yang tetap: pertumbuhan eksport yang lebih pantas tidak semestinya disertai pertumbuhan pekerjaan kilang yang lebih pantas pada suku yang sama."
+   ],
+   [
+    "Adakah kilang mengeluarkan lebih banyak apabila eksport naik?",
+    "Ya: apabila eksport tumbuh lebih pantas berbanding setahun sebelumnya, pengeluaran kilang biasanya begitu juga."
+   ],
+   [
+    "Adakah pekerjaan kilang bertambah sekarang?",
+    "Hampir tidak: dalam setahun hingga 2026 Q3, pekerjaan kilang naik 0.3% manakala eksport naik 46.1%."
+   ],
+   [
+    "Adakah pekerjaan bertambah sebanyak eksport?",
+    "Tidak: sepanjang 2015-2025 eksport tumbuh 7.5% setahun, pengeluaran kilang 4.3% dan pekerjaan kilang 1.8%."
+   ],
+   [
+    "Adakah pekerjaan kilang menyusul selepas eksport naik?",
+    "Mungkin: pekerjaan kilang mungkin menyusul kira-kira setahun kemudian, tetapi pengeluaran kilang menunjukkan arah bertentangan pada jarak masa itu."
+   ],
+   [
+    "Berapa banyak eksport kita ialah barang luar yang dihantar keluar semula?",
+    "Kira-kira 23% pada 2025, berbanding 6% pada 2010: barang asing yang dibawa masuk lalu dihantar semula."
+   ],
+   [
+    "Eksport dan import mengikut tahun",
+    "Nilai seperti diterbitkan (RM), dijumlahkan mengikut tahun kalendar."
+   ],
+   [
+    "Berapa cepat eksport tumbuh sekarang?",
+    "Lebih pantas daripada biasa: dalam 12 bulan hingga Nov 2026 eksport naik 38.1%, berbanding purata 7.5% setahun sepanjang 2015-2025."
+   ]
+  ],
+  "ms/people": [
+   [
+    "Berapa cepat Malaysia menua?",
+    "Lebih cepat daripada dahulu: bahagian berumur 65 tahun ke atas mengambil 40 tahun untuk naik daripada 3.3% kepada 5.0%, kemudian 16 tahun untuk mencapai 8.4% (2026)."
+   ],
+   [
+    "Kenapa semakin ramai orang bekerja atau mencari kerja?",
+    "Terutamanya kerana penduduk umur bekerja semakin ramai, iaitu 69% daripada pertambahan 4.8 juta sepanjang 2010-2025, tetapi bilangan warganegara umur bekerja kini bertambah lebih perlahan."
+   ],
+   [
+    "Adakah keluarga semakin kecil?",
+    "Ya: pada kadar kelahiran sekarang, seorang wanita akan mempunyai purata 1.5 anak, berbanding 2.1 pada 2010 dan 6.3 pada 1958."
+   ],
+   [
+    "Adakah tenaga buruh bertambah lebih cepat daripada penduduk?",
+    "Ya: sejak 2010 tenaga buruh bertambah 39% dan penduduk umur bekerja 25%."
+   ],
+   [
+    "Berapa orang tidak bekerja bagi setiap seratus yang bekerja?",
+    "107 pada 2025, berbanding 140 pada 2010: berbanding bilangan pekerja, kanak-kanak kini lebih sedikit, penduduk umur bekerja yang tidak bekerja lebih sedikit, dan warga 65 tahun ke atas lebih ramai."
+   ],
+   [
+    "Adakah dua sumber DOSM memberi bilangan penduduk umur bekerja yang sama?",
+    "Ya: penduduk umur bekerja dalam survei tahunan berbeza hanya 0.2% daripada anggaran penduduk (2025)."
+   ],
+   [
+    "Orang bekerja dan tidak bekerja, tahun demi tahun",
+    "Orang bekerja berubah daripada 11.9 juta pada 2010 kepada 16.6 juta pada 2025, manakala yang tidak bekerja, bagi setiap seratus pekerja, daripada 140 kepada 107."
+   ],
+   [
+    "Adakah penduduk umur bekerja masih bertambah sepantas dahulu?",
+    "Tidak: warganegara berumur 15 hingga 64 tahun bertambah 0.8% setahun sepanjang 2024-2026, berbanding 1.8% sepanjang 2010-2015."
+   ],
+   [
+    "Adakah orang hidup lebih lama?",
+    "Ya: jangka hayat semasa lahir ialah 75.5 tahun pada 2026, berbanding 71.2 pada 1991, walaupun pernah turun kepada 73.8 pada 2022."
+   ]
+  ],
+  "ms/households": [
+   [
+    "Pendapatan isi rumah siapa paling meningkat?",
+    "Isi rumah berpendapatan bawah sederhana: selepas inflasi, pendapatan mereka naik 11.1% sepanjang 2019-2024, berbanding 6.0% bagi isi rumah berpendapatan rendah dan 0.6% bagi isi rumah berpendapatan tinggi."
+   ],
+   [
+    "Sejauh mana jurang isi rumah kaya dan miskin?",
+    "Isi rumah hampir di atas berpendapatan 5.7 kali ganda isi rumah hampir di bawah: RM 16,202 berbanding RM 2,835 sebulan (2024)."
+   ],
+   [
+    "Adakah pendapatan diagih lebih sama rata daripada dahulu?",
+    "Ya: skor ketidaksamarataan (Gini) turun daripada puncak 0.56 pada 1976 kepada 0.39 pada 2024, pada skala yang 0 bermaksud semua sama."
+   ],
+   [
+    "Adakah pendapatan isi rumah mengatasi inflasi?",
+    "Ya: dalam nilai wang 2024, isi rumah di tengah berpendapatan RM 1,203 sebulan pada 1976 dan RM 7,017 sekarang, kira-kira 6 kali ganda."
+   ],
+   [
+    "Bagaimana kemiskinan berubah dalam jangka panjang?",
+    "Ia turun daripada 38% isi rumah pada 1976 kepada 0.4% pada 2016; lonjakan pada 2019 berpunca daripada garis kemiskinan yang dinaikkan, bukan lebih ramai yang miskin."
+   ],
+   [
+    "Adakah kemiskinan turun dengan garis kemiskinan baharu?",
+    "Ya, sedikit: 5.1% isi rumah berada di bawah garis kemiskinan pada 2024, berbanding 5.6% pada 2019, tetapi bahagian yang berpendapatan bawah separuh pendapatan tengah hampir tidak berubah, 16.7%."
+   ],
+   [
+    "Negeri mana paling banyak kemiskinan?",
+    "Sabah paling banyak, 17.7% isi rumah, dan Putrajaya paling sedikit, 0.2% (2024)."
+   ],
+   [
+    "Negeri mana paling tinggi pendapatan isi rumahnya?",
+    "Separuh isi rumah di Kuala Lumpur berpendapatan RM 10,802 sebulan atau lebih; di Kelantan nilai tengahnya RM 4,083 (2024), sebelum mengambil kira kos sara hidup."
+   ],
+   [
+    "Di mana pendapatan paling tidak sama rata?",
+    "Di Sabah: isi rumah berpendapatan tinggi di sana mendapat 5.8 kali ganda isi rumah berpendapatan rendah, berbanding 4.0 kali di Terengganu, yang paling sama rata (2024)."
+   ],
+   [
+    "Adakah negeri berpendapatan tinggi kurang miskin?",
+    "Secara umumnya ya, tetapi bukan di semua tempat: isi rumah di tengah di Sabah berpendapatan hampir sama dengan Kedah dan Perlis, tetapi 17.7% miskin berbanding 8.4% dan 3.6%."
+   ],
+   [
+    "Berapa kali ganda pendapatan isi rumah berbanding gaji seorang?",
+    "Pendapatan isi rumah di tengah ialah 2.5 kali gaji pekerja di tengah (2024), kerana sebuah rumah boleh ada beberapa orang bergaji dan pendapatan lain."
+   ],
+   [
+    "Pendapatan, perbelanjaan dan kemiskinan di setiap negeri",
+    "Pendapatan, perbelanjaan, ketidaksamarataan dan kemiskinan bagi setiap negeri."
+   ],
+   [
+    "Apa persamaan antara negeri yang lebih tinggi kemiskinannya?",
+    "Biasanya pendapatan isi rumah yang lebih rendah dan gaji biasa yang lebih rendah: negeri yang lebih miskin selalunya begini, manakala ukuran lain tidak menunjukkan kaitan yang jelas."
+   ]
+  ],
+  "ms/about": [
+   [
+    "Pasang di telefon anda",
+    "Buka seperti aplikasi, dengan ikon sendiri dan tanpa bar pelayar."
+   ]
+  ],
+  "ms/quality": [
+   [
+    "Bolehkah angka ini dipercayai?",
+    "Ya bagi gambaran besar, tetapi berhati-hati dengan kawasan kecil dan perbandingan jangka panjang: tiada satu pun daripada 108 semakan automatik gagal, dan 26 memberi amaran."
+   ],
+   [
+    "Kesilapan yang telah dibetulkan",
+    "19 kesilapan pada angka atau penerangannya, yang terbaru dahulu."
+   ],
+   [
+    "Setiap semakan, dengan butiran teknikal",
+    "108 semakan: 82 lulus, 26 amaran, 0 gagal."
+   ],
+   [
+    "Sumber",
+    "88 jadual rasmi: OpenDOSM, dan satu daripada PriceCatcher KPDN."
+   ]
+  ],
+  "ms/research": [
+   [
+    "Cara setiap analisis dibuat",
+    "Buka satu kaedah untuk melihat apa yang dibuat, kiraannya, mengapa ia dibuat begitu dan hadnya."
+   ],
+   [
+    "Muat turun jadual",
+    "Jadual yang digunakan oleh laman ini, dalam CSV, dengan satu baris tentang isinya."
+   ],
+   [
+    "Maksud nama lajur",
+    "Nama lajur dalam fail ialah kod pendek bahasa Inggeris; ini bahagian yang kerap digunakan."
+   ],
+   [
+    "Jadual sumber rasmi",
+    "Setiap nama membuka halamannya dalam katalog OpenDOSM. Nama tanpa pautan tidak dijumpai di sana."
+   ]
+  ]
+ },
+ "changed": {
+  "": [
+   "d963027501eb",
+   "2027-01-02"
+  ],
+  "me": [
+   "df3a54d3547e",
+   "2027-01-02"
+  ],
+  "jobs": [
+   "1b3b0123cad4",
+   "2027-01-02"
+  ],
+  "pay": [
+   "e2d8242dddc2",
+   "2027-01-02"
+  ],
+  "wages": [
+   "8a720df19f4e",
+   "2027-01-02"
+  ],
+  "meanmedian": [
+   "7a02bb47827d",
+   "2027-01-02"
+  ],
+  "prices": [
+   "b1f3893a89c5",
+   "2027-01-02"
+  ],
+  "states": [
+   "a9382e4c0f21",
+   "2027-01-02"
+  ],
+  "districts": [
+   "41838ac74c95",
+   "2027-01-02"
+  ],
+  "constituencies": [
+   "62fc53215495",
+   "2027-01-02"
+  ],
+  "sectors": [
+   "d23bb8cb99dc",
+   "2027-01-02"
+  ],
+  "economy": [
+   "a66ad522fc8f",
+   "2027-01-02"
+  ],
+  "exports": [
+   "7e500c14719f",
+   "2027-01-02"
+  ],
+  "people": [
+   "6ba2b146c6b8",
+   "2027-01-02"
+  ],
+  "households": [
+   "c69be521382b",
+   "2027-01-02"
+  ],
+  "about": [
+   "61454b514fd3",
+   "2027-01-02"
+  ],
+  "quality": [
+   "d7db6534310d",
+   "2027-01-02"
+  ],
+  "research": [
+   "e0de39f5aa5f",
+   "2027-01-02"
+  ],
+  "ms": [
+   "04531d1fc481",
+   "2027-01-02"
+  ],
+  "ms/me": [
+   "731db2381240",
+   "2027-01-02"
+  ],
+  "ms/jobs": [
+   "f0894c536d0a",
+   "2027-01-02"
+  ],
+  "ms/pay": [
+   "7ae310c321a8",
+   "2027-01-02"
+  ],
+  "ms/wages": [
+   "fd2dd48bc1ec",
+   "2027-01-02"
+  ],
+  "ms/meanmedian": [
+   "1b51ce9d3db7",
+   "2027-01-02"
+  ],
+  "ms/prices": [
+   "39ad68cda990",
+   "2027-01-02"
+  ],
+  "ms/states": [
+   "17188a34b9a0",
+   "2027-01-02"
+  ],
+  "ms/districts": [
+   "5c5d46808cee",
+   "2027-01-02"
+  ],
+  "ms/constituencies": [
+   "21cf637ba39e",
+   "2027-01-02"
+  ],
+  "ms/sectors": [
+   "0a9d2361257f",
+   "2027-01-02"
+  ],
+  "ms/economy": [
+   "a320b62c205d",
+   "2027-01-02"
+  ],
+  "ms/exports": [
+   "f933fcedee87",
+   "2027-01-02"
+  ],
+  "ms/people": [
+   "6000e7b1e5f7",
+   "2027-01-02"
+  ],
+  "ms/households": [
+   "7d789c1f9c37",
+   "2027-01-02"
+  ],
+  "ms/about": [
+   "ee4edd004595",
+   "2027-01-02"
+  ],
+  "ms/quality": [
+   "0c70f6213dfb",
+   "2027-01-02"
+  ],
+  "ms/research": [
+   "ce94b745436a",
+   "2027-01-02"
+  ]
+ }
+}

@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2027-01-02)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **96**. Perubahan setiap versi ada dalam Log Round.
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **97**. Perubahan setiap versi ada dalam Log Round.
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi: satu jawapan utama dan hingga 3 perbandingan pilihan pengguna (v77).
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 108 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -44,6 +44,14 @@
 
 ## Log Round (terbaru atas)
 
+### 2027-01-02: v97, soalan dan jawapan carta dalam HTML (live)
+
+- Sebab: Google membaca `/pay` pada 29 Dis tetapi belum mengindeksnya; HTML halaman nipis (140-190 patah perkataan). Punca sebenar tidak dinyatakan Google, jadi ini bukan jaminan.
+- `make_pages.py` kini membuka setiap halaman dalam Edge/Chrome, membaca tajuk dan ayat pertama setiap kad, dan menyimpannya dalam `data/page_text.json` (dijana, jangan edit tangan). Tanpa pelayar, skrip berhenti tanpa menulis apa-apa.
+- `sitemap.xml` ada `lastmod`: tarikh teks halaman itu sendiri berubah, bukan tarikh skrip dijalankan.
+- Audit membandingkan setiap soalan dan jawapan dalam fail dengan kad yang dilukis (diuji dengan ayat yang sengaja dirosakkan). Belum teruji: larian kemas kini data berjadual dengan langkah ini.
+- Search Console (2 Jan 2027, seluruh brodynhq.com): 7 diindeks, 24 Discovered, 1 Crawled (`/pay`), 1 redirect. Semak semula sekitar 16 Jan.
+
 ### 2027-01-02: v96, kotak sektor menunggu umur (live)
 
 - "Gaji saya": kotak "Sektor luas" ditutup sehingga umur dipilih, kerana angka sektor adalah mengikut umur; sektor dikosongkan jika umur dibuang. Audit menyemak kedua-dua keadaan.
@@ -78,7 +86,7 @@
 - Tahun petikan kini tahun angka diterbitkan, bukan tahun pembaca (`LM.versionYear`). Petikan laman dan `CITATION.cff` guna DOI versi yang tepat (10.5281/zenodo.25782968, 30 Dis 2026).
 - `doi-version` dalam `site/index.html` = versi data, alamat DOI, tarikh terbit. **Selepas setiap versi data baharu masuk Zenodo: tukar baris ini dengan tangan.** Jika belum, laman guna DOI semua versi dan memberitahu pembaca bahawa DOI versi itu belum disenaraikan. Semakan audit baharu: `citations`.
 - Pekerja negeri: semua tempat kini sebut DOSM nampaknya mengira ikut tempat kerja, belum disahkan. Bukti: KL RM 227 ribu (dibahagi penduduk bekerja) lawan RM 102 ribu (angka DOSM). Catatan pembetulan 30 Dis disunting supaya tidak berbunyi pasti.
-- Zenodo masih melabel rekod "Software"; user perlu tukar kepada Dataset di akaun Zenodo.
+- Zenodo: user menukar jenis rekod kepada Dataset pada 2 Jan 2027 (disahkan melalui API; DOI kekal). Versi seterusnya daripada GitHub mungkin berlabel "Software" semula: semak.
 
 ### 2027-01-02: v91, tajuk bahasa mudah
 

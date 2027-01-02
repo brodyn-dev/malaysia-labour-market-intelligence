@@ -728,6 +728,11 @@ async function plainText(doc, view, lang) {
   if (page.title !== doc.title) add("title in the file differs from the app", tag);
   var facts = [].map.call(page.querySelectorAll("main .facts li"), function (e) { return e.textContent; }), all = " " + doc.querySelector("main").textContent.replace(/\s+/g, " ") + " ";
   if (!facts.length) add("plain text has no facts", tag);
+  // Every question and answer in the file must be the one on a drawn card, and no card with an answer may be missing from the file.
+  var qa = function (d, sel, q, a) { return [].map.call(d.querySelectorAll(sel), function (c) { var x = q(c), y = a(c); return x && y ? flat(x).trim() + " | " + flat(y).trim() : ""; }).filter(Boolean); };
+  var told = qa(page, "main .asked h2", function (e) { return e; }, function (e) { return e.nextElementSibling; });
+  var drawn = qa(doc, "main section.card, main .hero-chart", function (c) { return c.querySelector("h2"); }, function (c) { return c.querySelector(":scope > .lead"); });
+  if (told.join("\n") !== drawn.join("\n")) add("question or answer in the file differs from the card", tag + " file " + told.length + ", page " + drawn.length + ": " + (told.filter(function (x) { return drawn.indexOf(x) < 0; })[0] || ""));
   if (lang === "ms") { // DOSM has a Malay name for every industry and price category, so no English one should be drawn
     var LM = doc.defaultView.LM, english = {};
     LM.rows("an_industry_names").concat(LM.rows("an_coicop_inflation")).forEach(function (r) { if (r.name !== r.name_ms) english[r.name] = 1; });

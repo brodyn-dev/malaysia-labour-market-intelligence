@@ -2,19 +2,30 @@
 the sitemap and robots.txt, all from site/index.html. Also CITATION.cff (from the data version) and the list of corrections (from corrections.json).
 
 The app draws every page itself. These files give each address its own title, description and canonical link, and the
-main figures as plain text, so search engines and readers without JavaScript find more than an empty page. The app
-replaces that text with the charts. Titles come from the page list in views.js and figures from insights.csv, so run this
+main figures and the question and answer of every chart as plain text, so search engines and readers without JavaScript
+find more than an empty page. The app replaces that text with the charts. The answers are worked out by the app, so this
+script opens each page in Edge or Chrome, reads them, and keeps them in data/page_text.json. Titles come from the page list in views.js and figures from insights.csv, so run this
 after changing index.html or the pages, and after building new data.
 """
+import base64
 import csv
+import hashlib
+import http.server
 import json
+import os
 import re
+import shutil
+import subprocess
+import tempfile
+import threading
+from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
+PAGE_TEXT = ROOT / "data/page_text.json"  # "answers": what each page says, by address; "changed": a fingerprint of each page's text and the day it last changed
 NAME = "Malaysia Labour Market Intelligence"
 AUTHOR = "Hafizz Dzulkifli"  # a Malay name has no family name, so it is kept whole
 DOI = "10.5281/zenodo.25782967"  # all versions; the same address is in site/index.html (doi-url). doi-version there names the DOI of one data version
@@ -188,14 +199,100 @@ def texts() -> dict[str, tuple]:
     }
 
 
-def plain(page: str, i: int, text: tuple, names: dict[str, dict]) -> str:
-    """The page as plain HTML: heading, facts, source, and links to every other page. i: 0 English, 1 Malay."""
-    (heading, facts), own = text, "ms/" if i else ""
+def address(page: str, i: int) -> str:
+    """"pay" or "ms/pay"; the front pages are "" and "ms"."""
+    return "/".join(filter(None, ["ms" if i else "", page]))
+
+
+def find_browser() -> str:
+    for c in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+              r"C:\Program Files\Google\Chrome\Application\chrome.exe", "msedge", "chromium", "google-chrome", "chrome"):
+        if Path(c).exists() or shutil.which(c):
+            return c
+    raise SystemExit("Edge or Chrome is needed to read the answers from the pages; nothing was written.")
+
+
+READER = """<!doctype html><meta charset="utf-8"><pre id="out"></pre><script>
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), flat = (e) => e.textContent.replace(/\\s+/g, " ").trim(), got = {};
+async function read(path) {
+  const f = document.createElement("iframe"); f.style.cssText = "width:1280px;height:900px"; f.src = "/" + path; document.body.append(f);
+  await new Promise((r) => { f.onload = r; });
+  const drawn = () => f.contentDocument.querySelector("main h1") && !f.contentDocument.querySelector("main .plain");
+  for (let i = 0; i < 100 && !drawn(); i++) await wait(100);
+  await wait(200);
+  const d = f.contentDocument;
+  if (!drawn()) throw new Error("not drawn: /" + path);
+  got[path] = [...d.querySelectorAll("main section.card, main .hero-chart")].map((c) => [c.querySelector("h2"), c.querySelector(":scope > .lead")]).filter(([q, a]) => q && a).map((qa) => qa.map(flat));
+  f.remove();
+}
+(async () => { for (const p of __PATHS__) await read(p); return got; })().catch((e) => ({ error: String(e) }))
+  .then((r) => { document.getElementById("out").textContent = "READ_" + "JSON" + btoa(unescape(encodeURIComponent(JSON.stringify(r)))) + "READ_" + "END"; });
+</script>"""
+
+
+def read_answers(paths: list[str]) -> dict[str, list]:
+    """The question and first sentence of every card, as the app draws them from today's data."""
+    page = READER.replace("__PATHS__", json.dumps(paths)).encode("utf-8")
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *a, **k):
+            super().__init__(*a, directory=str(SITE), **k)
+
+        def translate_path(self, path):  # /pay is answered by pay.html and /ms by ms/index.html, as the hosting does
+            found = Path(super().translate_path(path))
+            own = found / "index.html" if found.is_dir() else found.with_name(found.name + ".html")
+            return str(own if own.is_file() and (found.is_dir() or not found.exists()) else found)
+
+        def do_GET(self):
+            if self.path != "/__read.html":
+                if self.path == "/ms":  # the files in ms/ use ../ and the browser must not be sent to /ms/
+                    self.path = "/ms/index.html"
+                return super().do_GET()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(page)))
+            self.end_headers()
+            self.wfile.write(page)
+
+        def log_message(self, *a):
+            pass
+
+    class Server(http.server.ThreadingHTTPServer):
+        request_queue_size = 128
+
+    browser = find_browser()
+    with Server(("127.0.0.1", 0), Handler) as srv:
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        profile = tempfile.mkdtemp(prefix="page-text-")
+        try:
+            r = subprocess.run([browser, *(["--no-sandbox"] if os.environ.get("CI") else []), "--headless=new", "--disable-gpu", "--no-first-run", "--disable-extensions",
+                                f"--user-data-dir={profile}", "--virtual-time-budget=120000", "--dump-dom", f"http://127.0.0.1:{srv.server_address[1]}/__read.html"],
+                               capture_output=True, text=True, timeout=180)
+        finally:
+            srv.shutdown()
+            shutil.rmtree(profile, ignore_errors=True)
+    found = re.search(r"READ_JSON([\w+/=]+)READ_END", r.stdout)
+    assert found, "the browser gave no answer"
+    got = json.loads(base64.b64decode(found[1]))
+    assert "error" not in got, got.get("error")
+    return got
+
+
+def words(page: str, i: int, text: tuple, answers: dict) -> str:
+    """What the page says before the app draws it: heading, facts, source, then the question and answer of every chart."""
+    heading, facts = text
     items = "".join(f"<li>{escape(f[i], quote=False)}</li>" for f in facts)
+    source = ("Source: Department of Statistics Malaysia (OpenDOSM). Calculations by BRODYN; not an official product.", "Sumber: Jabatan Perangkaan Malaysia (OpenDOSM). Pengiraan oleh BRODYN; bukan produk rasmi.")[i]
+    asked = "".join(f"<h2>{escape(q, quote=False)}</h2><p>{escape(a, quote=False)}</p>" for q, a in answers.get(address(page, i), []))
+    return f'<h1>{escape(heading[i], quote=False)}</h1><ul class="facts">{items}</ul><p class="note">{source}</p><div class="asked">{asked}</div>'
+
+
+def plain(page: str, i: int, text: tuple, names: dict[str, dict], answers: dict) -> str:
+    """The page as plain HTML: its words, and links to every other page. i: 0 English, 1 Malay."""
+    own = "ms/" if i else ""
     links = "".join(f'<li><a href="{"/" + own + ("" if k == "overview" else k) if k != "overview" or not i else "/ms"}">{escape(r["title"][i], quote=False)}</a></li>'
                     for k, r in names.items() if k != (page or "overview"))
-    source = ("Source: Department of Statistics Malaysia (OpenDOSM). Calculations by BRODYN; not an official product.", "Sumber: Jabatan Perangkaan Malaysia (OpenDOSM). Pengiraan oleh BRODYN; bukan produk rasmi.")[i]
-    return (f'<div class="page plain"><h1>{escape(heading[i], quote=False)}</h1><ul class="facts">{items}</ul><p class="note">{source}</p>'
+    return (f'<div class="page plain">{words(page, i, text, answers)}'
             f'<h2>{("More pages", "Halaman lain")[i]}</h2><ul>{links}</ul></div>')
 
 
@@ -214,12 +311,12 @@ def malay(html: str) -> str:
 def build() -> dict[Path, str]:
     index = (SITE / "index.html").read_text(encoding="utf-8")
     base = re.search(r'<link rel="canonical" href="([^"]+)">', index)[1]
-    names, text = routes(), texts()
+    names, text, kept = routes(), texts(), json.loads(PAGE_TEXT.read_text(encoding="utf-8"))
     assert PAGES.keys() == PAGES_MS.keys() == text.keys() - {""} == names.keys() - {"overview"}, "every page needs a title, a description and facts in both languages"
     title = lambda page, i: names[page or "overview"]["title"][i] + (f" · {BRAND[i]}" if page else "")
 
     def put(html: str, page: str, i: int) -> str:
-        done, hits = re.subn(r"<!-- facts -->.*?<!-- /facts -->", lambda _: f"<!-- facts -->{plain(page, i, text[page], names)}<!-- /facts -->", html, flags=re.S)
+        done, hits = re.subn(r"<!-- facts -->.*?<!-- /facts -->", lambda _: f"<!-- facts -->{plain(page, i, text[page], names, kept['answers'])}<!-- /facts -->", html, flags=re.S)
         assert hits == 1, "index.html needs the two facts markers"
         return done
     index = re.sub(r"<title>.*?</title>", lambda _: f"<title>{title('', 0)}</title>", put(index, "", 0), count=1)
@@ -257,7 +354,7 @@ def build() -> dict[Path, str]:
             }
             html = html.replace("</head>", f'<script type="application/ld+json">{json.dumps(dataset, ensure_ascii=False)}</script>\n</head>')
         out[SITE / "ms" / f"{page or 'index'}.html" if lang == "ms" else SITE / f"{page}.html"] = html
-    urls = "".join(f"  <url><loc>{base}{page}</loc></url>\n" for page in ["", *PAGES, "ms", *(f"ms/{p}" for p in PAGES)])
+    urls = "".join(f"  <url><loc>{base}{page}</loc><lastmod>{kept['changed'][page][1]}</lastmod></url>\n" for page in ["", *PAGES, "ms", *(f"ms/{p}" for p in PAGES)])
     out[SITE / "sitemap.xml"] = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
     manifest = json.loads((SITE / "manifest.webmanifest").read_text(encoding="utf-8"))
     manifest.update(name=NAME_MS, short_name="Pasaran Buruh", lang="ms", start_url="/ms",
@@ -309,7 +406,21 @@ references:
             ROOT / "CORRECTIONS.md": "\n".join(md), ROOT / "CITATION.cff": cff}
 
 
+def refresh() -> None:
+    """Read the answers again, and note today's date beside each page whose own text is no longer what it was."""
+    text, today = texts(), datetime.now(timezone.utc).date().isoformat()
+    before = json.loads(PAGE_TEXT.read_text(encoding="utf-8"))["changed"] if PAGE_TEXT.exists() else {}
+    pages = [(page, i) for i in (0, 1) for page in ["", *PAGES]]
+    answers = read_answers([address(*p) for p in pages])
+    changed = {}
+    for page, i in pages:
+        mark, own = hashlib.sha256(words(page, i, text[page], answers).encode("utf-8")).hexdigest()[:12], address(page, i)
+        changed[own] = before[own] if before.get(own, [""])[0] == mark else [mark, today]
+    PAGE_TEXT.write_text(json.dumps({"answers": answers, "changed": changed}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
+    refresh()
     files = build()
     (SITE / "ms").mkdir(exist_ok=True)
     for path, html in files.items():
