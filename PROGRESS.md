@@ -44,6 +44,18 @@
 
 ## Log Round (terbaru atas)
 
+### 2027-01-02: v93 kad "Adakah gaji seiring dengan hasil kerja?" (live)
+
+- Jawapan kini "Bergantung pada cara mengira": selepas inflasi gaji +27% lawan hasil +24%, tetapi sebelum tolak inflasi +40% lawan +45% (2015-2025). Jawapan dipilih daripada data: jika dua ukuran sepakat, ia kembali kepada "Ya" atau "Tidak".
+- Kaedah baharu `per_worker_now` (`methods.js`), satu entri dalam `corrections.json` (jadi 18), nota kaedah dikemas kini.
+
+### 2027-01-02: draf nota kaedah untuk semakan pakar (belum dihantar)
+
+- `docs/method-note.docx` (EN): enam soalan kaedah, had dan 13 rujukan yang disahkan di Crossref atau laman penerbit. User pilih pakar dan hantar sendiri.
+- Dapatan semasa menulis: 2015-2025 gaji median benar 2.41% lawan hasil setiap pekerja 2.20% setahun, tetapi secara nominal pampasan setiap pekerja 3.45% lawan KDNK setiap pekerja 3.78%. Arah berlawanan; kad Gaji dibaiki dalam v93.
+- 25 pasangan korelasi negeri: 9 dengan p < 0.05, 8 kekal selepas Benjamini-Hochberg, 6 selepas Bonferroni. Dua kaitan rapuh (Putrajaya, Sabah) tetap lulus, jadi semakan tanpa satu negeri masih perlu.
+- Pemberat makanan: disahkan penyelesaian terbaik (tiada pemberat dipaksa sifar).
+
 ### 2027-01-02: v92, petikan dibaiki
 
 - Tahun petikan kini tahun angka diterbitkan, bukan tahun pembaca (`LM.versionYear`). Petikan laman dan `CITATION.cff` guna DOI versi yang tepat (10.5281/zenodo.25782968, 30 Dis 2026).

@@ -4,6 +4,11 @@
 Mistakes in figures or in what the site said about them, newest first. Changes of wording or layout that did not mislead are not listed.
 Figures are as they stood on the date of the correction. The list was put together on 30 December 2026 from the project's work log, so an earlier mistake may be missing.
 
+## 2027-01-02: Pay
+
+- **Was:** Pay has roughly kept up with what workers produce.
+- **Now:** It depends on how you count. That holds after inflation, with two different price measures. Before inflation, pay rose more slowly than output per worker.
+
 ## 2026-12-30: States
 
 - **Was:** Sabah accounted for 56% of the fall in Malaysia's unemployment rate.
