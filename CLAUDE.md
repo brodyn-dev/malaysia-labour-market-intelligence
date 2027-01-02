@@ -9,7 +9,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 
 ## 2. Peta fail
 
-- `analysis/`: `build_data.py` (pipeline), `analyses.py` (jadual terbitan + semakan), `audit.py`, `make_pages.py`, `serve.py`.
+- `analysis/`: `build_data.py` (pipeline), `analyses.py` (jadual terbitan + semakan), `audit.py`, `make_pages.py`, `make_og.py` (gambar pratonton pautan `og.png`, `og-ms.png`), `serve.py`.
 - `site/`: `app.js`, `views.js`, `charts.js`, `explore.js` (filter + ayat penerangan setiap carta), `use.js` (nombor kad, butang), `flow.js` (soalan di Ringkasan, "On this page", "Where to go next"), `methods.js` (kaedah setiap carta), `tables.js` (satu baris penerangan setiap jadual, EN dan BM; jadual baharu mesti ditambah), `palette.js`, `style.css`, `sw.js`, `index.html`; halaman `*.html` lain dan `data*.js` dijana.
 - `data/`: output dijana. `docs/`: nota dan arkib.
 
@@ -17,7 +17,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 
 - Bina data: `python analysis/build_data.py` (`--offline` guna `data/raw/`)
 - Jana semula halaman (selepas bina data atau ubah laman): `python analysis/make_pages.py`
-- Audit statik: `python -I analysis/audit.py --static` (audit penuh jalan di GitHub CI)
+- Audit: `python -I analysis/audit.py` (penuh, kira-kira 1 minit; juga jalan di GitHub CI), `--static` (fail sahaja, cepat). Jalankan dari folder projek: ia menyemak folder semasa.
 - Preview: konfigurasi "site" dalam `.claude/launch.json` (`analysis/serve.py 8765`)
 
 ## 4. Peraturan data

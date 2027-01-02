@@ -2,6 +2,81 @@
 
 Older log entries moved from PROGRESS.md.
 
+### 2026-12-29: v64, cetakan PDF semua halaman
+
+- User minta semua versi PDF disemak. Punca utama: carta dilukis ikut lebar skrin, jadi PDF dari telefon jadi gergasi dan dari komputer jadi halus. Kini carta dilukis semula pada lebar kertas (`LM.room`, `LM.tall`) sebelum mencetak dan dipulihkan selepasnya.
+- Turut dibaiki: dua jadual bertindih di Kualiti data, lajur terkeluar di Gaji purata lawan median, kad terpotong antara helaian, helaian kosong di hujung, tajuk kumpulan terputus, jadual tahun dibaringkan, chip "Pada halaman ini" dan pengaki laman tidak dicetak.
+- Diuji: 36 halaman (EN dan BM) dari komputer, 18 halaman BM dari telefon (tema gelap), tanpa warna latar (4 halaman), dan skrin sama tepat selepas mencetak (36 semakan). Hanya enjin Chrome diuji; Safari/iPhone dan pencetak sebenar BELUM.
+- Dibiarkan: ruang putih di bawah sesetengah helaian, kerana kad tidak dipecahkan. Jadual lebih 200 baris mencetak 100 baris pertama.
+- Audit kini turut menangkap perkataan bertindih, melepasi tepi, huruf terlalu kecil/besar dan helaian kosong.
+
+### 2026-12-29: v64, nama halaman di telefon dan butang Back
+
+- Aduan user: di telefon orang tidak tahu berada di halaman mana, dan Back tidak menutup menu Lagi.
+- Pengepala telefon kini menunjukkan ikon dan nama halaman (`#here`), kekal semasa menatal; "Lagi" ditanda jika halaman itu ada di dalamnya; butang bertukar kepada "Tutup" semasa menu terbuka.
+- Menu dan kotak cari mengambil satu langkah sejarah (`LM.layer` dalam `app.js`), jadi Back menutupnya. Memilih halaman menggantikan langkah itu (`LM.go`).
+- Butang cetak/PDF kini di pengepala telefon sebaris dengan EN/BM; dibuang daripada carian kerana sentiasa kelihatan.
+- Audit kini menyemak Back menutup menu dan pengepala menamakan halaman. Belum diuji pada telefon sebenar.
+
+### 2026-12-29: v63, 14 pembetulan halaman Gaji mengikut kumpulan
+
+- Silap banding dibetulkan: gaji formal hampir di atas (P90) melonjak sekitar pertukaran tahun, tetapi laman membandingkan Jan 2022 dengan Jun 2026. Kini bulan yang sama: jurang P90/P10 6.2 kali kepada 5.6 kali (dulu ditulis 8.1 kepada 5.7), P90 naik 20% (dulu 1.1%). Pilihan carta `sameMonth` (`explore.js`) membuat ayat penerangan mengikut bulan yang sama.
+- `formal.*.first` dalam `insights` masih bulan pertama (Jan 2022): jangan guna untuk ayat perubahan.
+- Ayat industri dan kelayakan membandingkan kumpulan tertinggi dengan kumpulan yang paling ramai pekerja (dipilih daripada data). Perlombongan disebut bersama saiznya.
+- Gaji wanita dalam sen; angka survei (93 sen, 2025) dan rekod formal (99 sen, Jun 2026) disebut bersama dan tidak dicampur.
+- Semua laman: nama panjang pada carta bar di telefon kini dua baris, bukan dipotong. Jadual `cls: "tight"` mengekalkan lajur pertama semasa ditatal.
+- Bonus sebagai sebab lonjakan ialah andaian, belum disahkan.
+
+### 2026-12-29: v62, 14 pembetulan halaman Gaji
+
+- Gaji selepas inflasi kini dalam ringgit tahun terkini (RM 2,317 pada 2015 dalam duit 2025, kini RM 2,940), bukan ringgit 2010. Kadar pertumbuhan tidak berubah. Carta 1 bermula 2015 supaya satu tahun mula sahaja dipakai dalam ayat.
+- Kejatuhan 14% pada 2020 ditanda pada carta 1 dan dijelaskan dalam Nota (`worstFall`, dikira daripada data). Label nota carta boleh diletak di bawah garisan: `notes[].under` (`app.js`).
+- Carta 3 tanpa garis pekerjaan; carta 2, 7 dan jadual 8 bertajuk soalan baharu; jadual 8 dua lajur (pecahan penuh kekal dalam `an_why_gender_pay`).
+- Nisbah gaji wanita ditulis "RM 93 bagi setiap RM 100"; pada 2010 RM 100. Sebab penurunan tidak diketahui, jadi laman tidak meneka.
+- Diuji: audit penuh bersih; BM di telefon dan komputer, EN di komputer. Belum diuji: EN di telefon dan tema gelap (dilihat sendiri), pembaca sebenar.
+
+### 2026-12-29: 14 pembetulan di Pekerjaan, dan takrif penganggur di Ringkasan (v61)
+
+- **Penganggur bukan semestinya mencari kerja:** takrif DOSM (katalog `lfs_month_duration`) termasuk yang bersedia bekerja tetapi tidak aktif mencari, kira-kira 1 daripada 5. Ayat v60 "sedang mencari kerja (menganggur)" dibetulkan.
+- Takrif guna tenaga tidak penuh kini disahkan daripada katalog: kemahiran = pekerja berpendidikan tertiari dalam kerja separuh mahir atau berkemahiran rendah; masa = bekerja bawah 30 jam seminggu tetapi mahu lebih. Kumpulan tempoh: bawah 3, 3-6, 6-12, lebih 12 bulan.
+- Garis belia bulanan bergerigi sebelum 2022 dan licin selepasnya (`smoothFrom` dalam `views.js` mengesannya); katalog DOSM tidak terangkan sebabnya. Tempoh menganggur juga menunjukkan corak sama.
+- Angka suku tahun ditulis tiga bulan (`quarter`), bukan satu bulan. Belia = warna siri 1 di semua carta halaman ini.
+- Kad angka gaya tenang: `h("div", { class: "kpis calm" })` + `trend()`. Halaman lain masih gaya lama.
+
+### 2026-12-29: Gambaran seluruh penduduk di Ringkasan (v60)
+
+- User tanya "3.0% daripada apa, 16.6 juta berbanding apa, 17.1 juta itu apa": jalur baharu (`wholeCountry` dalam `views.js`) pecahkan semua penduduk kepada bekerja, menganggur, umur bekerja di luar tenaga buruh, bawah 15 dan 65 ke atas. "Tenaga buruh" dinamakan atas jalur dan diterangkan.
+- Setiap kad angka ada pembanding pendek (daripada 100 orang, daripada jumlah penduduk, separuh pekerja, RM 100 setahun lalu).
+- Reka bentuk ditenangkan: jalur guna dua warna sahaja (bekerja, menganggur) dan kelabu untuk yang lain; semua kad putih dengan baris sejajar (subgrid); di telefon kad satu lajur dengan garis di kanan.
+- Dua sumber (`lfs_year` 15-64 dan anggaran penduduk) mesti tahun yang sama; jika tidak, jalur tidak dipaparkan. Beza jumlah 2025 kira-kira 0.1%. Jalur bukan carta bernombor.
+
+### 2026-12-29: 14 pembetulan di Ringkasan (v59)
+
+- Bahagian atas: satu ayat rumusan (pengangguran, gaji lawan harga, inflasi) dibina daripada data; "Perlu diingat" di bawah kad angka menggantikan "Baca ini dahulu" di hujung halaman.
+- Kad angka: puncak COVID dibuang (dahulu dibaca sebagai Okt 2026); gaji sebut warganegara dan maksud median; bilangan bekerja kini daripada siri TAHUNAN (`lfs_year`, ditambah dalam `SITE_PAGES`); garis kecil ada tempoh; "juta", bukan "M".
+- Jawapan soalan: ekonomi dan eksport menjawab ya/tidak jelas dengan ujian yang sama seperti halamannya (`linkSize`, R2); soalan separuh jawab dilengkapkan; perlombongan dilabel "bukan gaji".
+- Carta 2-4 dilipat dalam satu kumpulan (nombor kekal), carta 5 baharu: gaji median lawan harga, 2015 = 100.
+- Telefon: soalan dan jawapan terbuka dari awal. Panjang halaman masih kira-kira lapan skrin.
+- Ayat carta SEMUA halaman: perubahan bawah satu mata peratus kini tulis kedua-dua hujung dengan dua perpuluhan (`moved` dalam `explore.js`).
+
+### 2026-12-29: 14 pembetulan di Tentang, Kualiti data dan Untuk penyelidik (v58)
+
+- Tentang: "Siapa di belakangnya" kini kad pertama; tarikh data disenaraikan ikut kekerapan terbitan (dahulu tersalah kata semua gaji tahunan); jadual tanpa lesen disahkan dinamakan; dinyatakan jujur bahawa laporan hanya melalui GitHub.
+- Kualiti data: kad "Bolehkah angka ini dipercayai?" dan maksud amaran ikut kumpulan (`WARN_GROUPS` dalam `views.js`; amaran baharu tanpa kumpulan jatuh ke "Lain-lain"). Jadual semakan dua lajur, bermula dengan amaran, ada ayat bila tiada yang gagal. Tarikh tahunan dan suku tahun ditulis betul.
+- Untuk penyelidik: 15 istilah, maksud nama lajur, satu baris penerangan bagi 188 jadual (`site/tables.js`, dimuat bila perlu). Audit baharu "table descriptions" gagal jika jadual tiada penerangan.
+- Kod "(Semakan A16)" jadi pautan yang membuka semakan itu.
+- Katalog OpenDOSM dibuka semula: 86 daripada 87 jadual DOSM menyatakan CC BY 4.0. Lapan jadual (7 `cpi_2d*` dan `mei`) ADA halaman dengan nama lain (`CATALOGUE_AS`); teks lama kata tiada.
+- Audit penuh bersih. Teks teknikal semakan kekal English.
+
+### 2026-12-29: 16 pembetulan di "Di mana kedudukan saya?" (v57)
+
+- Serius: tanda tolak kini ditolak (dahulu `-5` dibaca RM 5); angka "bekerja di bawah kelayakan" menyebut umur; pecahan dipilih oleh `inWords()` (64% = 2 daripada 3, dahulu 1 daripada 2); gaji ikut sijil dilabel "semua umur, bukan gaji permulaan".
+- Jawapan utama dahulu: `middleLine()` menyebut atas/bawah orang di tengah dan beza RM. Ayat guna "orang di tengah", carta kekal "median", dengan satu nota maksud median.
+- Belanja purata negeri ditulis sebagai beza RM; industri dan sektor luas dibezakan; kumpulan perbandingan gaji dan ketiadaan angka pendapatan kerja sendiri dinyatakan pada borang; ribu ditukar ke juta melalui `heads()`.
+- Turut dibaiki: pendapatan melebihi titik tertinggi dahulu memaparkan ">100%", kini ">99%".
+- Kumpulan tempoh mencari kerja DOSM memang bertemu di hujung (katalog: 6-12 bulan, bawah 3, lebih 12); label dikekalkan, borang menerangkan.
+- Audit penuh bersih; ujian baharu untuk jumlah negatif dalam `audit.py`.
+
 ### 2026-12-29: Versi 56, 24 kad dan 2 tajuk besar ditulis semula
 
 - 125 kad dibaca sebagai orang awam (BM); 24 yang lemah kini menjawab soalan dahulu, kemudian angka. "Berubah +N%" diganti dengan naik atau turun (`move`, `moves` dalam `views.js`).
