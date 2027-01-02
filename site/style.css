@@ -803,7 +803,7 @@ details.more p { margin: var(--space-2xs) 0 0; max-width: 70ch; }
   .tablewrap:has(thead th:nth-child(7)) :is(td, th) { font-size: 7pt; padding-inline: 2px; }
   .tablewrap:has(thead th:nth-child(7)) tbody :is(td, th) { padding-block: 1px; line-height: 1.28; }
   .tablewrap tbody .keep { white-space: nowrap; }
-  .me-out, .hero-slide { display: block; }
+  .me-out, .hero-slide { display: block; } .sl-more > .twin { display: none !important; }
   .story, .story .summary { border-color: var(--color-edge) !important; } .sum-tile, .ans { border-color: var(--color-edge); }
   .story .summary, .sum-grid, .sum-tile { break-inside: avoid; background: none; } .sum-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
   .sum-tile, .sum-tile.first { padding: var(--space-sm) var(--space-md); } .sum-big { font-size: 1.5rem; } .sum-cap { font-size: var(--text-sm); } .ring { width: 6rem !important; } .ring strong, .gl-fig { font-size: 1.5rem !important; } .gl-cap { font-size: var(--text-md) !important; } .sum-tile.first .sum-big, .sl-big { font-size: 2.25rem; } .sum-meter { width: 8rem; }

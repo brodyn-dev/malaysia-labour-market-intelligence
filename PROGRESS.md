@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2027-01-02)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **97**. Perubahan setiap versi ada dalam Log Round.
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **98**. Perubahan setiap versi ada dalam Log Round.
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi: satu jawapan utama dan hingga 3 perbandingan pilihan pengguna (v77).
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 108 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -45,6 +45,11 @@
 | Jenis rekod Zenodo | Kini Dataset. Versi seterusnya daripada GitHub mungkin kembali "Software": semak selepas setiap versi, dan tukar `doi-version` |
 
 ## Log Round (terbaru atas)
+
+### 2027-01-02: v98, carta berulang dibuang daripada PDF (live)
+
+- PDF "Di mana kedudukan saya?": kad dua nilai mencetak bar besar dan "Carta penuh" yang sama. Kini `twin: true` pada `_viz` (`views.js`) menyembunyikan salinan itu pada kertas sahaja; skrin tidak berubah. Kad makanan kekal kerana ada nilai ketiga (makan di luar).
+- Audit membandingkan nilai kedua-dua carta (diuji dengan tanda yang sengaja salah). 36 PDF dijana, 24 muka surat dilihat. Uji cetakan dengan profil pelayar baharu: profil lama memaparkan versi laman yang tersimpan.
 
 ### 2027-01-02: gambar pratonton pautan baharu (live)
 

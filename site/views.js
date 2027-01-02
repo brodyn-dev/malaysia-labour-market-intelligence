@@ -777,7 +777,7 @@
     const d = (you / ref - 1) * 100, diff = Math.abs(you - ref), g = plain;
     c._you = Math.abs(d) < 2 ? t(`Your ${rm(you)} is within ${rm(diff)} of the ${g}.`, `Jumlah anda, ${rm(you)}, beza tidak lebih ${rm(diff)} daripada ${g}.`)
       : t(`Your ${rm(you)} is ${rm(diff)} a month ${d > 0 ? "more" : "less"} than the ${g}, about ${rm(diff * 12)} over a year.`, `Jumlah anda, ${rm(you)}, ${d > 0 ? "lebih" : "kurang"} ${rm(diff)} sebulan daripada ${g}, kira-kira ${rm(diff * 12)} setahun.`);
-    c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: you }, b: { label: refLabel, value: ref }, fmt: rm, tone: d >= 2 ? "up" : d <= -2 ? "down" : "flat", gap: d,
+    c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: you }, b: { label: refLabel, value: ref }, twin: true, fmt: rm, tone: d >= 2 ? "up" : d <= -2 ? "down" : "flat", gap: d,
       big: Math.abs(d) < 2 ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "-"}${n(Math.abs(d), 0)}%`, cap: t(`against the ${g}`, `berbanding ${g}`) };
     return c;
   };
@@ -797,7 +797,7 @@
       : d > 0 ? t(`After prices, you are ahead by about ${rm(now - need)} a month.`, `Selepas inflasi, kuasa beli anda bertambah kira-kira ${rm(now - need)} sebulan.`)
       : t(`Prices have moved faster than your pay: you are about ${rm(need - now)} a month short of where you were.`, `Harga naik lebih laju daripada gaji anda: kuasa beli anda berkurang kira-kira ${rm(need - now)} sebulan berbanding dahulu.`);
     const word = flat ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "-"}${n(Math.abs(d), 0)}%`;
-    c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: now }, b: { label: ref, value: need }, refShort: String(pi.year), secret: true, fmt: rm, tone: flat ? "flat" : d > 0 ? "up" : "down", gap: d, growth: true, sect: "buy", row: t("Your pay after prices", "Gaji anda selepas inflasi"),
+    c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: now }, b: { label: ref, value: need }, refShort: String(pi.year), twin: true, secret: true, fmt: rm, tone: flat ? "flat" : d > 0 ? "up" : "down", gap: d, growth: true, sect: "buy", row: t("Your pay after prices", "Gaji anda selepas inflasi"),
       big: word, cap: t(`buying power of your pay since ${pi.year}`, `kuasa beli gaji anda sejak ${pi.year}`),
       post: [t("What my pay can buy", "Kuasa beli gaji saya"), flat ? t(`as in ${pi.year}, after price rises`, `seperti ${pi.year}, selepas harga naik`) : d > 0 ? t(`more than in ${pi.year}, after price rises`, `lebih tinggi daripada ${pi.year}, selepas harga naik`) : t(`less than in ${pi.year}, after price rises`, `lebih rendah daripada ${pi.year}, selepas harga naik`)] };
     c._viz.postBig = unsigned(c._viz);
@@ -815,7 +815,7 @@
       t("Uses DOSM's national food and beverages price index. It asks how much food a month of pay could buy, not how much you spend on food.", "Menggunakan indeks harga makanan dan minuman nasional DOSM. Ia mengira berapa banyak makanan yang boleh dibeli dengan gaji sebulan, bukan perbelanjaan makanan anda."));
     c._you = t(`A month of your pay buys ${amount(d)} food ${tone(d) === "flat" ? "as" : "than"} in ${pi.year}.`, `Gaji sebulan anda boleh membeli makanan ${amount(d)} berbanding ${pi.year}.`)
       + (dAway == null ? "" : t(` Counting eating out only: ${amount(dAway)}.`, ` Jika dikira makan di luar sahaja: ${amount(dAway)}.`));
-    c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: now }, b: { label: ref, value: need }, refShort: String(pi.year), secret: true, fmt: rm, tone: tone(d), gap: d, growth: true, sect: "buy", row: title,
+    c._viz = { kind: "vs", a: { label: t("You", "Anda"), value: now }, b: { label: ref, value: need }, refShort: String(pi.year), twin: dAway == null, secret: true, fmt: rm, tone: tone(d), gap: d, growth: true, sect: "buy", row: title,
       big: tone(d) === "flat" ? t("About the same", "Hampir sama") : `${d > 0 ? "+" : "-"}${n(Math.abs(d), 0)}%`, cap: t(`food your pay can buy since ${pi.year}`, `makanan yang mampu dibeli sejak ${pi.year}`),
       post: [t("Food my pay can buy", "Makanan yang gaji saya mampu beli"), tone(d) === "flat" ? t(`as in ${pi.year}`, `seperti ${pi.year}`) : d > 0 ? t(`more than in ${pi.year}`, `lebih banyak daripada ${pi.year}`) : t(`less than in ${pi.year}`, `lebih sedikit daripada ${pi.year}`)] };
     c._viz.postBig = unsigned(c._viz);
@@ -917,7 +917,8 @@
     if (sp.kind === "rank") vis = LM.waffle(sp.pct, { label: sp.cap, title: p.title });
     else if (sp.kind === "vs") vis = LM.versus(sp.a, sp.b, { fmt: sp.fmt, title: p.title });
     else vis = p.body;
-    if (sp.kind !== "keep") tail.push(h("details", { class: "more" }, h("summary", {}, t("Full chart", "Carta penuh")), p.body));
+    // twin: the full chart holds only the two values already drawn large, so paper, which opens every fold, leaves it out.
+    if (sp.kind !== "keep") tail.push(h("details", { class: "more" + (sp.twin ? " twin" : "") }, h("summary", {}, t("Full chart", "Carta penuh")), p.body));
     return h("section", { class: "card slide hero-slide k-" + sp.kind + " tone-" + (sp.tone || "flat") },
       h("h2", {}, p.title),
       h("div", { class: "sl-big" }, sp.big),

@@ -661,6 +661,13 @@ async function meScenario(doc, win, lang, w) {
     for (var bi = 0; bi < 20 && !doc.querySelector(".story-nav button").disabled; bi++) doc.querySelector(".story-nav button").click();
     await wait(200);
   }
+  // Paper leaves out a full chart marked "twin": it must hold exactly the two values already drawn large, and no such repeat may go unmarked.
+  [].slice.call(doc.querySelectorAll(".me-out .k-vs")).forEach(function (s) {
+    var nums = function (root) { return [].slice.call(root.querySelectorAll("details.alt tbody td")).map(function (c) { return c.textContent.replace(/[^0-9.]/g, ""); }).filter(Boolean).sort().join("|"); };
+    var fold = s.querySelector(".sl-more > details"), big = nums(s.querySelector(".sl-vis")), small = fold ? nums(fold) : "";
+    if (!big || (fold && !small)) add("personal page: a comparison has no table to check", tag + " " + s.querySelector("h2").textContent);
+    else if (fold && fold.classList.contains("twin") !== (big === small)) add("personal page: a repeated chart is printed, or a chart with more in it is left off paper", tag + " " + s.querySelector("h2").textContent + " " + big + " / " + small);
+  });
   layoutChecks(doc, win, "me-pay-filled/" + tag);
   if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-pay-filled/" + lang + "/light");
   setField(doc, win, "me-pay", "abc", "input"); await wait(500);
