@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2027-01-02)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **95**. Perubahan setiap versi ada dalam Log Round.
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **96**. Perubahan setiap versi ada dalam Log Round.
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi: satu jawapan utama dan hingga 3 perbandingan pilihan pengguna (v77).
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 108 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -43,6 +43,10 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (4 soalan, dikemas 2 Jan 2027; hantar ke data@dosm.gov.my) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2027-01-02: v96, kotak sektor menunggu umur (live)
+
+- "Gaji saya": kotak "Sektor luas" ditutup sehingga umur dipilih, kerana angka sektor adalah mengikut umur; sektor dikosongkan jika umur dibuang. Audit menyemak kedua-dua keadaan.
 
 ### 2027-01-02: v95, pilihan dalam "Di mana kedudukan saya?" (live)
 

@@ -635,6 +635,7 @@ async function meScenario(doc, win, lang, w) {
   doc.querySelectorAll(".me-form details").forEach(function (d) { d.open = true; });
   setField(doc, win, "me-pay", "3000", "input"); await wait(500);
   ["me-state", "me-age", "me-job", "me-cert", "me-industry"].forEach(function (id) { setField(doc, win, id, firstOption(doc, id)); }); await wait(300);
+  if (doc.getElementById("me-sector").disabled) add("personal page: the sector list stays closed after an age is chosen", tag);
   setField(doc, win, "me-sector", firstOption(doc, "me-sector")); setField(doc, win, "me-then-pay", "2500", "input"); setField(doc, win, "me-then-year", "2019"); await wait(400);
   var goal = doc.querySelector(".me-out .goal select");
   if (!goal) add("personal page: no pay target choice", tag);
@@ -715,6 +716,7 @@ async function meScenario(doc, win, lang, w) {
   pay.click(); setField(doc, win, "me-pay", "", "input");
   setField(doc, win, "me-then-pay", "", "input");
   ["me-state", "me-age", "me-job", "me-cert", "me-industry", "me-sector", "me-then-year"].forEach(function (id) { setField(doc, win, id, ""); }); await wait(400);
+  if (!doc.getElementById("me-sector").disabled) add("personal page: a sector can be chosen without an age, which changes nothing", tag);
 }
 // The page files carry the main figures as plain text for search engines. The heading must be the one the app draws,
 // and every number in that text must also appear on the drawn page.

@@ -1555,16 +1555,24 @@
     const hhDist = distPicker("me-hh-district", () => me.hhState, () => me.hhDistrict, (val) => { me.hhDistrict = val; });
     const skDist = distPicker("me-sk-district", () => me.skState, () => me.skDistrict, (val) => { me.skDistrict = val; });
     const stateOpts = hhS.map((r) => [r.state, r.state]), ageOpts = AGE4.map((a) => [a, a]);
+    // The sector figures are by age, so a sector alone would change nothing: the list opens once an age is chosen.
+    const sector = sel("me-sector", me.sector, [...new Set(LM.rows("an_formal_sector_age").map((r) => r.sector))].map((s) => [s, sectorName(s)]), (val) => { me.sector = val; });
+    const sectorByAge = () => {
+      sector.disabled = !me.age;
+      sector.options[0].textContent = me.age ? t("Choose", "Pilih") : t("Choose your age group first", "Pilih kumpulan umur dahulu");
+      if (!me.age) sector.value = me.sector = "";
+    };
+    sectorByAge();
     const payFields = h("div", {},
       field("me-pay", t("Monthly gross pay, before tax (RM)", "Gaji kasar bulanan, sebelum cukai (RM)"), t("Compared with Malaysian citizens in formal-sector jobs, meaning jobs with EPF or SOCSO contributions.", "Dibandingkan dengan warganegara dalam sektor formal, iaitu pekerjaan dengan caruman KWSP atau PERKESO."), money("me-pay", "pay")),
-      duo(field("me-age", t("Age group", "Kumpulan umur"), "", sel("me-age", me.age, fAge.map((r) => [r.category, lab(r.category)]), (val) => { me.age = val; })),
+      duo(field("me-age", t("Age group", "Kumpulan umur"), "", sel("me-age", me.age, fAge.map((r) => [r.category, lab(r.category)]), (val) => { me.age = val; sectorByAge(); })),
         field("me-state", t("State", "Negeri"), "", sel("me-state", me.state, stW.map((r) => [r.state, r.state]), (val) => { me.state = val; }))),
       h("p", { class: "note hint" }, t("Both optional. For state, choose where your employer is registered, not where you live.", "Kedua-duanya pilihan. Bagi negeri, pilih tempat majikan anda berdaftar, bukan tempat tinggal.")),
       more(me.job || me.cert || me.industry || me.sector || me.thenPay, t("Add job, education, industry or old pay", "Tambah pekerjaan, pendidikan, industri atau gaji lama"),
         field("me-job", t("Kind of job", "Jenis pekerjaan"), t("What you do yourself, in DOSM's nine broad groups.", "Kerja yang anda sendiri buat, dalam sembilan kumpulan luas DOSM."), sel("me-job", me.job, JOBS.filter((c) => dims.some((r) => r.dimension === "occupation" && r.category === c && r.median != null)).map((c) => [c, `${lab(c)}: ${t(...JOB_EG[c])}`]), (val) => { me.job = val; })),
         field("me-cert", t("Highest certificate", "Sijil tertinggi"), t("There is no separate figure for a Master's or PhD.", "Tiada angka berasingan untuk Sarjana atau PhD."), sel("me-cert", me.cert, certs.map((c) => [c, certLab(c)]), (val) => { me.cert = val; })),
         field("me-industry", t("Industry", "Industri"), t("What your employer does, from a detailed list. Compared with workers of all ages.", "Jenis perniagaan majikan anda, daripada senarai terperinci. Dibandingkan dengan pekerja semua umur."), sel("me-industry", me.industry, inds.map((c) => [c, lab(c)]), (val) => { me.industry = val; })),
-        field("me-sector", t("Broad sector, with your age", "Sektor luas, mengikut umur anda"), t("Only five large groups, but it compares you with people your own age. Fill in the age group too.", "Hanya lima kumpulan besar, tetapi anda dibandingkan dengan orang seumur anda. Isi kumpulan umur juga."), sel("me-sector", me.sector, [...new Set(LM.rows("an_formal_sector_age").map((r) => r.sector))].map((s) => [s, sectorName(s)]), (val) => { me.sector = val; })),
+        field("me-sector", t("Broad sector, with your age", "Sektor luas, mengikut umur anda"), t("Only five large groups, but it compares you with people your own age, so it needs your age group.", "Hanya lima kumpulan besar, tetapi anda dibandingkan dengan orang seumur anda, jadi kumpulan umur perlu diisi."), sector),
         duo(field("me-then-pay", t("Old monthly pay (RM)", "Gaji bulanan lama (RM)"), "", money("me-then-pay", "thenPay")),
           field("me-then-year", t("In which year?", "Pada tahun berapa?"), "", sel("me-then-year", me.thenYear, LM.rows("an_me_price_index").map((r) => [String(r.year), String(r.year)]).reverse(), (val) => { me.thenYear = val; }, t("Choose", "Pilih")))),
         h("p", { class: "note hint" }, t(`Old pay shows whether your pay kept up with prices and food prices and, from ${LM.rows("an_wage_trend")[0].date.slice(0, 4)}, with other people's pay.`, `Gaji lama menunjukkan sama ada gaji anda seiring dengan harga, harga makanan dan, mulai ${LM.rows("an_wage_trend")[0].date.slice(0, 4)}, gaji orang lain.`))));
