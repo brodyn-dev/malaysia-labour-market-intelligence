@@ -36,13 +36,19 @@
 | D13, D14, D16, D17: ketakpadanan kecil/lama | Direkod dalam `data/checks.csv` |
 | `productivity_state`: pekerja dikira ikut tempat kerja atau tempat tinggal? | Belum disahkan dengan DOSM; nota ada di halaman Sector productivity dan States |
 | W03/A35: asas penduduk bertukar 2020 (tahunan) dan 2024 (bulanan/suku tahun), BUKAN 2025 | Data menunjukkan 2024; halaman katalog `lfs_month` DOSM kata 2025. Ditanya dalam mesej DOSM |
-| Carian (v85) tidak menemui nama negeri atau daerah dan sinonim seperti "jantina" | Tidak mendesak; user pilih carian tajuk carta sahaja |
+| Carian (v89) menemui negeri dan daerah, tetapi bukan kawasan Parlimen/DUN, nama bandar (Shah Alam) atau sinonim seperti "jantina" | Tidak mendesak |
 | Semakan kod penuh (views/app/charts/build_data baris demi baris) | Separa |
 | `docs/screenshots/3-gaji.png` menunjukkan butang carta lama (sebelum versi 50) | Tidak mendesak; ambil semula jika tangkapan skrin dihantar ke tempat lain |
 | `.pbix` DataModel belum diimbas; salinan sandaran lama di luar repo | Perlu keputusan user |
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2027-01-02: v89, carian faham negeri dan daerah
+
+- 16 negeri/wilayah dan 162 daerah, dengan nama lain yang biasa ditaip (`ALIAS`, `palette.js`: penang, jb, kl, hulu langat). Negeri membuka barisnya dalam jadual negeri (`tr.found`), daerah membuka "Cari daerah saya" yang sudah terisi.
+- Nama tempat tidak masuk ke alamat laman. Nama bandar sengaja tiada: bandar bukan daerah.
+- Audit menaip setiap nama (EN, BM) dan gagal jika ada yang tidak ditemui atau angkanya tidak kelihatan selepas dipilih.
 
 ### 2027-01-02: v88, fon Hanken Grotesk dan tukar halaman lebih laju
 

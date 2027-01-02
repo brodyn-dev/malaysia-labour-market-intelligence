@@ -1,4 +1,4 @@
-/* Command palette: Ctrl+K, Cmd+K or "/" opens a search box that jumps to a page, a chart or a setting.
+/* Command palette: Ctrl+K, Cmd+K or "/" opens a search box that jumps to a page, a state or district, a chart or a setting.
  * Plain DOM, textContent only. Combobox and listbox pattern: focus stays in the input, the arrows move the active option.
  * Nothing typed here is stored or put in the address. */
 (function () {
@@ -17,6 +17,12 @@
     quality: "data quality checks method sources", research: "research cite citation download csv licence source definitions",
   };
 
+  // Other names and spellings people type for a place. Towns are left out: a town is not a district.
+  const ALIAS = {
+    "Pulau Pinang": "penang", Melaka: "malacca", "Negeri Sembilan": "n9 negri", "Kuala Lumpur": "kl wp wilayah persekutuan federal territory", Labuan: "wp wilayah persekutuan federal territory", Putrajaya: "wp wilayah persekutuan federal territory",
+    "Johor Bahru": "jb baru baharu", "Kota Bharu": "kb bahru baru baharu", "Kota Kinabalu": "kk", "Ulu Langat": "hulu", "Ulu Selangor": "hulu", Maradong: "meradong",
+  };
+
   const norm = (x) => String(x).toLowerCase();
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const click = (id) => { const b = document.getElementById(id); if (b) b.click(); };
@@ -26,6 +32,11 @@
     LM.groups.forEach((g) => LM.routes.filter((r) => r.g === g.id).forEach((r) => {
       out.push({ kind: pages, icon: r.id, label: t(r.en, r.ms), hint: t(g.en, g.ms), words: (WORDS[r.id] || "") + " " + r.en + " " + r.ms, run: () => LM.go(LM.href(r.id)) });
     }));
+    // Places are listed once something is typed. A state opens its row in the table of states, a district its answer in "Find my district".
+    const places = t("States and districts", "Negeri dan daerah"), short = (s) => s.replace("W.P. ", "");
+    const place = (icon, label, hint, words, run) => out.push({ place: true, kind: places, icon, label, hint, names: norm(label + " " + (ALIAS[label] || "")), words: norm(words + " " + hint), run });
+    LM.rows("an_state_latest").forEach((r) => place("states", short(r.state), t("State", "Negeri"), "state negeri", () => openState(short(r.state))));
+    LM.rows("an_household_district").forEach((r, i) => place("districts", r.district, short(r.state), "district daerah " + (ALIAS[short(r.state)] || ""), () => openDistrict(i)));
     // Charts are found by their title in either language and listed once something is typed.
     LM.routes.forEach((r) => ((LM.CHARTS || {})[r.id] || []).forEach(([en, ms], i) => {
       out.push({ chart: true, kind: t("Charts and tables", "Carta dan jadual"), icon: r.id, label: t(en, ms), other: t(ms, en), hint: t(r.en, r.ms), run: () => LM.go(LM.href(r.id) + "#c" + (i + 1)) });
@@ -34,6 +45,24 @@
     out.push({ kind: acts, icon: dark ? "sun" : "moon", label: dark ? t("Switch to light theme", "Tukar ke tema cerah") : t("Switch to dark theme", "Tukar ke tema gelap"), words: "theme dark light mode tema gelap cerah", run: () => click("btn-theme") });
     out.push({ kind: acts, icon: "language", label: LM.lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu", words: "language bahasa english melayu BM EN", run: () => click("btn-lang") });
     return out;
+  }
+
+  function openState(name) {
+    LM.go(LM.href("states"));
+    const head = [...document.querySelectorAll("main .tablewrap tbody th")].find((th) => th.textContent === name && !th.closest("details"));
+    if (!head) return;
+    const row = head.parentElement, box = row.closest(".tablewrap");
+    row.classList.add("found"); head.tabIndex = -1;
+    row.closest(".card").scrollIntoView({ block: "start" });
+    box.scrollTop = Math.max(0, row.offsetTop - (box.clientHeight - row.offsetHeight) / 2);
+    head.focus({ preventScroll: true });
+  }
+  function openDistrict(i) {
+    LM.go(LM.href("districts"));
+    const pick = document.getElementById("find-district");
+    if (!pick) return;
+    pick.value = String(i); pick.dispatchEvent(new Event("change", { bubbles: true }));
+    pick.closest(".finder").scrollIntoView({ block: "start" }); pick.focus({ preventScroll: true });
   }
 
   // Where a typed word sits in a chart title: 0 starts a word, 1 inside a word, 2 only in the other language, -1 nowhere. Short words must start a word, so "men" does not find "employment".
@@ -45,12 +74,20 @@
     return l.indexOf(k) >= 0 ? 1 : starts(norm(x.other), k) ? 2 : -1;
   }
 
+  // The same for a place: 0 and 1 in its own name, 2 in the state it belongs to. At least one word must be in the name, or "Johor" would list every district there.
+  function placeAt(x, toks) {
+    const at = toks.map((k) => (starts(x.names, k) ? 0 : k.length > 3 && norm(x.label).indexOf(k) >= 0 ? 1 : starts(x.words, k) ? 2 : -1));
+    return at.includes(-1) || Math.min(...at) === 2 ? -1 : Math.max(...at);
+  }
+
   function match(query) {
     const q = norm(query).trim();
-    if (!q) return items.filter((x) => !x.chart);
+    if (!q) return items.filter((x) => !x.chart && !x.place);
     const toks = q.split(/\s+/), scored = [];
     const kinds = [...new Set(items.map((x) => x.kind))];
+    const words = q.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
     items.forEach((x) => {
+      if (x.place) { const s = q.length > 1 && words.length ? placeAt(x, words) : -1; if (s >= 0) scored.push({ x, s }); return; }
       if (x.chart) { const at = toks.map((k) => place(x, k)); if (!at.includes(-1)) scored.push({ x, s: Math.max(...at) }); return; }
       const l = norm(x.label), hay = l + " " + norm(x.hint || "") + " " + norm(x.words || "") + " " + norm(x.kind);
       if (!toks.every((k) => hay.indexOf(k) >= 0)) return;
@@ -74,8 +111,8 @@
     });
     if (!shown.length) {
       const e = el("li", "pal-empty", titles === "wait" ? t("Loading the chart titles\u2026", "Memuatkan tajuk carta\u2026")
-        : titles === "fail" ? t("The chart titles could not be loaded, so only page names were searched. Close this box and open it again to retry.", "Tajuk carta tidak dapat dimuatkan, jadi hanya nama halaman dicari. Tutup kotak ini dan buka semula untuk mencuba lagi.")
-        : t("No chart title or page name matches. Try another word, such as women, pay or poverty.", "Tiada tajuk carta atau nama halaman yang sepadan. Cuba perkataan lain, seperti wanita, gaji atau kemiskinan."));
+        : titles === "fail" ? t("The chart titles could not be loaded, so only page and place names were searched. Close this box and open it again to retry.", "Tajuk carta tidak dapat dimuatkan, jadi hanya nama halaman dan tempat dicari. Tutup kotak ini dan buka semula untuk mencuba lagi.")
+        : t("No chart, page, state or district matches. Try another word, such as women, poverty or Kelantan. Towns are not listed: try the district.", "Tiada carta, halaman, negeri atau daerah yang sepadan. Cuba perkataan lain, seperti wanita, kemiskinan atau Kelantan. Nama bandar tiada dalam senarai: cuba nama daerahnya."));
       e.setAttribute("role", "presentation"); list.appendChild(e);
     }
     setActive(Math.min(active, Math.max(shown.length - 1, 0)));
@@ -123,8 +160,8 @@
     returnTo = document.activeElement;
     items = buildItems();
     overlay.firstChild.setAttribute("aria-label", t("Command palette", "Palet arahan"));
-    input.setAttribute("aria-label", t("Search charts and pages", "Cari carta dan halaman"));
-    input.placeholder = t("Search charts and pages\u2026", "Cari carta dan halaman\u2026");
+    input.setAttribute("aria-label", t("Search charts, pages and places", "Cari carta, halaman dan tempat"));
+    input.placeholder = t("Search charts, pages, places\u2026", "Cari carta, halaman, tempat\u2026");
     input.value = ""; shown = match(""); active = 0;
     overlay.hidden = false; render(); input.focus(); LM.layer.open(fold);
     if (titles !== "ok") getTitles();
