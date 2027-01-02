@@ -88,4 +88,4 @@ The pictures were checked in one desktop browser. Please check on a real iPhone 
 
 1. Tap "Share" under a chart and choose WhatsApp, Threads or Facebook. The picture should arrive with its question, answer, source and address. Some apps drop the text that comes with a picture; the picture alone must still make sense.
 2. Tap "Picture" and open the saved file. No text may be cut off.
-3. Under "Cite", save "Figure, PNG 300 dpi" and place it in a Word document, then copy the figure caption and paste it below. Check the file type and size your journal asks for: some accept TIFF or EPS only.
+3. Under "More", then "Cite", save "Figure, PNG 300 dpi" and place it in a Word document, then copy the figure caption and paste it below. Check the file type and size your journal asks for: some accept TIFF or EPS only.

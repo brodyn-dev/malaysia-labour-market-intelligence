@@ -264,16 +264,25 @@
       h("p", { class: "note" }, h("a", { href: meta("catalogue-url"), target: "_blank", rel: "noopener" }, t("Original tables: OpenDOSM data catalogue", "Jadual asal: katalog data OpenDOSM")),
         t(". For a figure published by DOSM, cite DOSM; cite this site for what it calculated.", ". Bagi angka terbitan DOSM, petik DOSM; petik laman ini bagi kiraannya sendiri.")));
     const how = methodPanel(card, info.route);
-    return h("div", { class: "use" },
-      h("div", { class: "use-btns" },
-        toggle(card, "table", t("Table", "Jadual"), () => [...card.querySelectorAll("details.alt")]),
+    // Three buttons stay in view; the rest wait behind "More", so a page of charts is not a page of buttons.
+    const rest = h("div", { class: "use-btns use-rest", hidden: true },
         toggle(card, "notes", t("Notes", "Nota"), () => [...card.querySelectorAll(":scope > details.more")]),
         toggle(card, "method", t("Method", "Kaedah"), () => [how]),
         toggle(card, "quote", t("Cite", "Petik"), () => (more ? [more] : [])),
+        hasChart ? get("picture", t("Picture", "Gambar"), t("Download picture", "Muat turun gambar"), picture) : "",
+        hasTable ? get("file", hasChart ? t("Data", "Data") : t("Download table", "Muat turun jadual"), hasChart ? t("Download data", "Muat turun data") : t("Download table", "Muat turun jadual"), () => { LM.downloadCsv(tablesOf(card), name(".csv")); say(t("Data saved (CSV), as shown on the page. Its source and column notes are under More, then Cite.", "Data disimpan (CSV), seperti yang dipaparkan. Sumber dan nota lajurnya ada di bawah Lagi, kemudian Petik.")); }) : "");
+    const open = h("button", { type: "button", class: "tool get", "aria-expanded": "false", "aria-label": hasChart ? t("More for this chart", "Lagi untuk carta ini") : t("More for this table", "Lagi untuk jadual ini"), onclick: () => {
+      rest.hidden = !rest.hidden; open.setAttribute("aria-expanded", String(!rest.hidden));
+      // Closing it also closes what its buttons opened: their own buttons are out of sight now.
+      if (rest.hidden) rest.querySelectorAll('[aria-expanded="true"]').forEach((b) => b.click());
+    } }, LM.icon("more"), h("span", {}, t("More", "Lagi")));
+    return h("div", { class: "use" },
+      h("div", { class: "use-btns" },
+        toggle(card, "table", t("Table", "Jadual"), () => [...card.querySelectorAll("details.alt")]),
         h("span", { class: "use-gap" }),
         get("share", t("Share", "Kongsi"), hasChart ? t("Share this chart", "Kongsi carta ini") : t("Share this table", "Kongsi jadual ini"), share),
-        hasChart ? get("picture", t("Picture", "Gambar"), t("Download picture", "Muat turun gambar"), picture) : "",
-        hasTable ? get("file", hasChart ? t("Data", "Data") : t("Download table", "Muat turun jadual"), hasChart ? t("Download data", "Muat turun data") : t("Download table", "Muat turun jadual"), () => { LM.downloadCsv(tablesOf(card), name(".csv")); say(t("Data saved (CSV), as shown on the page. Its source and column notes are under Cite.", "Data disimpan (CSV), seperti yang dipaparkan. Sumber dan nota lajurnya ada di bawah Petik.")); }) : ""),
+        open),
+      rest,
       how,
       more,
       status);

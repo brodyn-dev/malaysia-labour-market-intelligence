@@ -83,18 +83,24 @@
     if (groups.length > 1) groups[0].before(h("div", { class: "grp-bar" }, all));
   }
   let watch = null;
+  // The list closes on a click elsewhere and on Escape, like any menu.
+  const openList = () => document.querySelector(".toc-d[open]");
+  document.addEventListener("click", (e) => { const d = openList(); if (d && !e.composedPath().includes(d)) d.open = false; });
+  document.addEventListener("keydown", (e) => { const d = openList(); if (d && e.key === "Escape") { d.open = false; d.querySelector("summary").focus(); } });
   function onThisPage(main) {
     const cards = [...main.querySelectorAll("section.card, .hero-chart, .grp")].filter((c) => c.querySelector("h2") && !c.parentElement.closest(".grp"));
     const few = 5, start = main.querySelector(".hero, .grid");
     if (cards.length < few || !start) return;
     cards.forEach((c, i) => { if (!c.id) c.id = "s" + (i + 1); });
-    const links = cards.map((c) => h("a", { href: "#" + c.id, onclick: () => { if (c.matches(".grp")) c.open = true; } }, c.querySelector("h2").textContent));
-    const row = h("div", { class: "toc-r" }, links);
-    start.before(h("nav", { class: "toc", "aria-label": LM.t("On this page", "Dalam halaman ini") }, h("span", { class: "toc-h" }, LM.t("On this page", "Dalam halaman ini")), row));
+    // One button that names where the reader is; the questions open below it as a list, each in full.
+    const here = h("span", { class: "toc-now" }), title = LM.t("On this page", "Dalam halaman ini");
+    const links = cards.map((c) => h("a", { href: "#" + c.id, onclick: () => { list.open = false; if (c.matches(".grp")) c.open = true; } }, c.querySelector("h2").textContent));
+    const list = h("details", { class: "toc-d" }, h("summary", {}, h("span", { class: "toc-h" }, title), here), h("div", { class: "toc-r" }, links));
+    start.before(h("nav", { class: "toc", "aria-label": title }, list));
     const mark = (card) => links.forEach((a, i) => {
       if (cards[i] !== card) { a.removeAttribute("aria-current"); return; }
       a.setAttribute("aria-current", "true");
-      row.scrollLeft = a.offsetLeft - row.offsetLeft - (row.clientWidth - a.offsetWidth) / 2; // moves the row only, never the page
+      here.textContent = a.textContent;
     });
     // Keep the full set of cards in the reading band, not only the ones that just moved: when a card leaves, the one still there must take over.
     const inBand = new Set();

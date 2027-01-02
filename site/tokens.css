@@ -27,16 +27,16 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* Dark palette after the FORMA case study (Behance), toned down: charcoal not pure black and soft white type (less halation), and a desaturated rose accent (saturated colours vibrate on dark; Material dark-theme guidance). Extra series hues are added for chart legibility. */
+  /* Dark palette: the same blue identity as the light theme. Charcoal, not pure black, and soft white type (less halation). Chart colours keep the order of the light set (blue, orange, teal, purple, gold, ink), so one thing has one hue in both themes. */
   --color-paper: #0f1115; --color-paper-2: #14171d; --color-paper-3: #1f232b;
   --color-ink: #ececf0; --color-ink-2: #d5d8df; --color-muted: #a3a9b5; --color-dim: #7c8391;
   --color-rule: #252a33; --color-rule-2: #4a515f; --color-edge: #2a2f39; --shadow-card: none;
-  --color-accent: #e8808c; --color-accent-2: #f2a0a9; --color-accent-ink: #0f1115; --color-focus: #f2a0a9; --color-tint: #2e1a20; --color-caption: #1f232b;
-  --color-fill: #b23a4e; --color-on-fill: #ffffff;
-  --color-sheet: #171a21; --color-deep: #4d1a26; --color-on-deep: #f4f1f2; --color-on-deep-dim: #e6d6d9;
+  --color-accent: #8fb4f5; --color-accent-2: #b3ccf9; --color-accent-ink: #0f1115; --color-focus: #b3ccf9; --color-tint: #1b2638; --color-caption: #1f232b;
+  --color-fill: #3a62b0; --color-on-fill: #ffffff;
+  --color-sheet: #171a21; --color-deep: #1e3050; --color-on-deep: #f1f2f4; --color-on-deep-dim: #c9d3e3;
   --color-cta: #e6b45e; --color-on-cta: #0f1115; --color-on-cta-2: #3a2c0c;
   --color-error: #f08a96; --color-success: #6cd08f; --color-warn: #e6b45e;
-  --series-1: #e8808c; --series-2: #1a89c5; --series-3: #eebc4a; --series-4: #47d6cf; --series-5: #aa9afc; --series-6: #f4f5f8; --color-heat: #e8808c; --color-on-series: #0f1115;
+  --series-1: #5b9bff; --series-2: #d9622b; --series-3: #47d6cf; --series-4: #b04ac0; --series-5: #eebc4a; --series-6: #f4f5f8; --color-heat: #5b9bff; --color-on-series: #0f1115;
 }
 /* Print is always the light, plain paper version. */
 @media print {

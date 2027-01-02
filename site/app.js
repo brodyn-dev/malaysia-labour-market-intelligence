@@ -137,6 +137,11 @@
   };
   const h = LM.h;
   LM.sv = sv;
+  /** Keep "RM" on the same line as its amount. Tables and charts are left alone: their text is also copied as data. */
+  LM.keepRM = (root) => {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) { const x = walk.currentNode; if (/RM \d/.test(x.data) && !x.parentElement.closest("table, svg, textarea, pre, code, .cite")) x.data = x.data.replace(/RM (?=\d)/g, "RM\u00a0"); }
+  };
 
   // ---------- data access
   LM.D = () => window.DATA;
@@ -281,6 +286,8 @@
     const holder = h("div", {});
     wrap.classList.add("said"); // every value is written on the chart, so paper leaves the data table out
     const fmt = opts.fmt || ((v) => LM.n(v, 1));
+    // A bar carries its own value, so ringgit is written beside it: the unit in the title is not shown on the card.
+    const ringgit = /\(RM\)/.test(opts.title || "") && !opts.unit, said = (v) => (ringgit ? `${v < 0 ? "-" : ""}RM ${fmt(Math.abs(v))}` : fmt(v) + (opts.unit || ""));
     wrap.append(holder, altTable([{ label: opts.valueLabel || LM.t("Value", "Nilai"), pts: items.map((it, i) => [i, it.value]), cats: items.map((i) => i.label) }], { cat: true, fmt }));
     const draw = () => {
       const W = LM.room(holder);
@@ -292,7 +299,7 @@
       const tops = [], lineH = LM.paper ? 13 : 16; let H = 3; names.forEach((l) => { tops.push(H); H += rowH + (l.length - 1) * lineH; }); H += 3;
       const vals = items.map((i) => i.value);
       // Value labels use the mono face (about 8px a character on wide fallback fonts), so room is reserved by the longest one.
-      const room = Math.max(64, Math.max(...items.map((i) => (fmt(i.value) + (opts.unit || "")).length)) * 8.5 + 12), bw = W - bx - 4 - room;
+      const room = Math.max(64, Math.max(...items.map((i) => said(i.value).length)) * 8.5 + 12), bw = W - bx - 4 - room;
       const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals, opts.max ?? -Infinity);
       const X = (v) => bx + ((v - lo) / (hi - lo || 1)) * bw, z = X(0);
       const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": (opts.title || "") + ". " + LM.t("The data table below has the values.", "Jadual data di bawah mengandungi nilai.") });
@@ -301,7 +308,7 @@
         const by = inline ? y + 7 - up + (names[i].length - 1) * (lineH / 2) : y + 20 + (names[i].length - 1) * 16;
         svg.append(...names[i].map((line, k) => sv("text", { class: "bar-l", x: inline ? 0 : bx, y: inline ? y + 19 - up + k * lineH : y + 14 + k * 16 }, line)),
           sv("rect", { class: "bar" + (it.value < 0 ? " neg" : ""), x, y: by, width: Math.max(w, 1), height: 14, rx: 3 }),
-          sv("text", { class: "bar-v", x: Math.max(X(it.value), z) + 6, y: by + 12 }, fmt(it.value) + (opts.unit || "")),
+          sv("text", { class: "bar-v", x: Math.max(X(it.value), z) + 6, y: by + 12 }, said(it.value)),
           // The zero line is drawn only beside each bar, so it never strikes through a label.
           sv("line", { class: "axis", x1: z, x2: z, y1: by - 1, y2: by + 15 }));
       });
@@ -389,6 +396,7 @@
   // Icons are drawn here on a 24px grid, stroke only: no icon font, no library, no image request.
   const ICON = {
     overview: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+    about: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 7.5h.01",
     me: "M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6",
     more: "M4 12h2M11 12h2M18 12h2",
     close: "M6 6l12 12M18 6L6 18",
@@ -542,6 +550,7 @@
     if (LM.useBars) LM.useBars(main, r);
     LM.evenOut();
     if (LM.flow) LM.flow(main, r);
+    LM.keepRM(main);
   };
   LM.start = function () {
     // Page menu: a disclosure button. Escape and a click outside close it; picking a page closes it and the page heading takes focus.

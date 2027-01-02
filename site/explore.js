@@ -148,17 +148,20 @@
   function explorer(opts, fresh, build, view) {
     let state = fresh();
     const unit = (/\((RM|%)\)\s*$/.exec(opts.title || "") || [])[1] || (opts.unit || "").trim();
-    const slot = h("div", {}), cap = h("div", { class: "cap" }), said = h("div", {}), body = h("div", { class: "xf-body", hidden: true }), note = h("span", { class: "xf-on" });
+    const slot = h("div", {}), cap = h("details", { class: "cap" }), said = h("div", {}), body = h("div", { class: "xf-body", hidden: true }), note = h("span", { class: "xf-on" });
     // The card's answer and notes are written for the whole chart, so say so while a filter is on.
     const whole = h("p", { class: "note xf-whole", hidden: true }, t("The answer and notes describe the full chart.", "Jawapan dan nota merujuk carta penuh."));
     // use.js moves the button beside the card's title, and numbers the caption to match the card.
     const button = h("button", { type: "button", class: "xf-b", "aria-expanded": "false", onclick: () => { body.hidden = !body.hidden; button.setAttribute("aria-expanded", String(!body.hidden)); } }, t("Filter", "Tapis"), note);
-    cap.append(h("p", { class: "cap-h" }, t("In words", "Dalam ayat")), said);
+    cap.append(h("summary", { class: "cap-h" }, t("In words", "Dalam ayat")), said);
     const reset = h("button", { type: "button", class: "tool", onclick: () => { state = fresh(); fill(); draw(true); body.querySelector("select, input")?.focus(); } }, t("Reset", "Set semula"));
     const draw = (live) => {
       const v = view(state), blocks = blocksOf(v.say), text = flat(blocks), wasOpen = !!slot.querySelector("details.alt[open]");
       if (wasOpen && v.chart) v.chart.querySelector("details.alt").open = true;
-      said.replaceChildren(...paint(blocks)); cap._text = text; cap.hidden = !text;
+      said.replaceChildren(...paint(blocks)); LM.keepRM(said);
+      // The card already gives the answer, so the words stay folded until a filter makes them the only text that fits the chart.
+      if (live && !!v.active !== !!cap._active) cap.open = !!v.active;
+      cap._text = text; cap.hidden = !text;
       // What a citation, a paper or a shared picture calls this figure: measure, group and period, whatever the card's plain title says.
       Object.assign(cap, { _head: blocks[0]?.head || tidy(opts.title), _unit: unit, _active: !!v.active });
       slot.replaceChildren(v.chart || h("p", { class: "note" }, t("No figures for this choice. Widen the period or press Reset.", "Tiada angka untuk pilihan ini. Luaskan tempoh atau tekan Set semula.")));

@@ -1,8 +1,8 @@
 # Progress Log
 
-## Status semasa (kemas kini 2027-01-01)
+## Status semasa (kemas kini 2027-01-02)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **86**. Perubahan setiap versi ada dalam Log Round.
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **87**. Perubahan setiap versi ada dalam Log Round.
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi: satu jawapan utama dan hingga 3 perbandingan pilihan pengguna (v77).
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 108 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -43,6 +43,15 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2027-01-02: v87, paparan lebih tenang dan tema gelap biru
+
+- User minta audit rupa: laman tidak nampak AI slop, tetapi bising. User pilih "buang bising dulu"; fon dan kelajuan kemudian.
+- Bar skrol lebih lembut (sidebar: hanya semasa tetikus atau fokus di situ). Baris pil "On this page" menjadi satu butang dengan senarai. Setiap carta: Jadual, Kongsi, "Lagi" (Nota, Kaedah, Petik, Gambar, Data). "Carta N dalam ayat" tertutup; terbuka apabila penapis aktif dan dalam PDF.
+- Kecil: "RM" tidak terpisah daripada angkanya (`LM.keepRM`), bar ringgit menulis RM, kurungan menu dibuang, ikon "Tentang" sendiri.
+- Audit baharu `foldChecks`: butang "On this page" pernah tersorok sepenuhnya semasa kerja ini dan audit lama lulus juga.
+- Tema gelap ditukar daripada ros dan maroon kepada biru (user setuju selepas melihat gambar). Turutan warna carta kini sama dengan tema cerah: pasangan terdekat 19.4, buta warna 10.7.
+- Belum: fon sendiri, kelajuan tukar halaman (0.3-0.9 s pada CPU 4x perlahan, simulasi), telefon sebenar.
 
 ### 2027-01-01: v86, penanda semasa penapis aktif
 

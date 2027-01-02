@@ -435,6 +435,25 @@ function methodChecks(doc, win, view, lang) {
     if (want !== got) add("method without its worked example", tag + " #" + c.id);
   });
 }
+// Folded parts must still be reachable: the list of questions on a long page, and the buttons behind "More" on a card.
+function foldChecks(doc, win, tag) {
+  var seen = function (e) { return !!e && e.getBoundingClientRect().height > 0; }, list = doc.querySelector("main .toc-d");
+  if (list) {
+    var head = list.querySelector("summary"), links = list.querySelectorAll("a");
+    if (!seen(head)) add("on this page: the button is not visible", tag);
+    list.open = true;
+    links.forEach(function (a) { if (!seen(a)) add("on this page: a question is not visible in the open list", tag); });
+    doc.querySelector("main h1").click();
+    if (list.open) add("on this page: a click elsewhere leaves the list open", tag);
+  }
+  var use = doc.querySelector("main .use"), rest = use && use.querySelector(".use-rest"), more = use && use.querySelector(".use-gap ~ [aria-expanded]");
+  if (!use) return;
+  if (!rest || !more) { add("card buttons: no More button", tag); return; }
+  if (seen(rest)) add("card buttons: the folded buttons show before More is pressed", tag);
+  more.click(); if (!seen(rest.querySelector("button"))) add("card buttons: More opens nothing", tag);
+  var inner = rest.querySelector("[aria-expanded]"); if (inner) inner.click();
+  more.click(); if (seen(rest) || (inner && inner.getAttribute("aria-expanded") === "true")) add("card buttons: closing More leaves a part open", tag);
+}
 // A filter changes the chart and its caption, not the card's answer or notes, so the card must say so while it is on.
 function filterChecks(doc, win, tag) {
   doc.querySelectorAll("main .xp").forEach(function (x) {
@@ -657,7 +676,8 @@ async function meScenario(doc, win, lang, w) {
 async function plainText(doc, view, lang) {
   var file = "/" + CFG.site + "/" + (lang === "ms" ? "ms/" : "") + (view === "overview" ? "index" : view) + ".html", tag = view + "/" + lang;
   var page = new DOMParser().parseFromString(await (await fetch(file)).text(), "text/html"), h1 = page.querySelector("main h1"), shown = doc.querySelector("main h1");
-  if (!h1 || !shown || h1.textContent !== shown.textContent) { add("plain text heading differs from the page", tag + " '" + (h1 && h1.textContent) + "' vs '" + (shown && shown.textContent) + "'"); return; }
+  var flat = function (e) { return e.textContent.replace(/\s+/g, " "); }; // the app joins RM to its amount with a no-break space
+  if (!h1 || !shown || flat(h1) !== flat(shown)) { add("plain text heading differs from the page", tag + " '" + (h1 && h1.textContent) + "' vs '" + (shown && shown.textContent) + "'"); return; }
   if (page.title !== doc.title) add("title in the file differs from the app", tag);
   var facts = [].map.call(page.querySelectorAll("main .facts li"), function (e) { return e.textContent; }), all = " " + doc.querySelector("main").textContent.replace(/\s+/g, " ") + " ";
   if (!facts.length) add("plain text has no facts", tag);
@@ -680,7 +700,7 @@ async function run() {
         if (!wi) await plainText(doc, VIEWS[vi], lang);
         await win.LM.loadMethods(); doc.querySelectorAll("main details.how").forEach(function (d) { d.open = true; }); await wait(60);
         if (!wi && !/^(me|about|research)$/.test(VIEWS[vi])) methodChecks(doc, win, VIEWS[vi], lang);
-        if (!wi) filterChecks(doc, win, VIEWS[vi] + "/" + lang);
+        if (!wi) foldChecks(doc, win, VIEWS[vi] + "/" + lang); filterChecks(doc, win, VIEWS[vi] + "/" + lang);
         layoutChecks(doc, win, VIEWS[vi] + "/" + lang + "/" + w);
         if (!wi && VIEWS[vi] !== "me" && VIEWS[vi] !== "research") wordingChecks(doc, VIEWS[vi] + "/" + lang);
         if (w === CFG.contrastWidth) { contrastChecks(doc, win, VIEWS[vi] + "/" + lang + "/light"); }
