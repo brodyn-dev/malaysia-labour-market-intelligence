@@ -634,7 +634,7 @@ async function meScenario(doc, win, lang, w) {
   if (!doc.querySelector(".me-out .example")) add("personal page: empty form shows no example", tag);
   doc.querySelectorAll(".me-form details").forEach(function (d) { d.open = true; });
   setField(doc, win, "me-pay", "3000", "input"); await wait(500);
-  ["me-state", "me-age", "me-cert", "me-industry"].forEach(function (id) { setField(doc, win, id, firstOption(doc, id)); }); await wait(300);
+  ["me-state", "me-age", "me-job", "me-cert", "me-industry"].forEach(function (id) { setField(doc, win, id, firstOption(doc, id)); }); await wait(300);
   setField(doc, win, "me-sector", firstOption(doc, "me-sector")); setField(doc, win, "me-then-pay", "2500", "input"); setField(doc, win, "me-then-year", "2019"); await wait(400);
   var goal = doc.querySelector(".me-out .goal select");
   if (!goal) add("personal page: no pay target choice", tag);
@@ -642,7 +642,7 @@ async function meScenario(doc, win, lang, w) {
   var cards = doc.querySelectorAll(".me-out section.card").length;
   if (cards < 5) add("personal page: pay answer has too few cards", tag + " " + cards);
   if (!doc.querySelector(".me-out svg .marker")) add("personal page: no position marker", tag);
-  if (doc.querySelectorAll(".me-out .glance button.gl-row").length < 10) add("personal page: the at-a-glance slide is missing comparisons", tag);
+  if (doc.querySelectorAll(".me-out .glance button.gl-row").length < 12) add("personal page: the at-a-glance slide is missing comparisons", tag);
   // The share panel: at most three comparisons on the picture, and the grocery basket (which would give the pay away) is never offered.
   var toShare = doc.querySelector(".me-out .gl-acts button");
   if (!toShare) add("personal page: no way to share from the result", tag);
@@ -671,7 +671,7 @@ async function meScenario(doc, win, lang, w) {
   setField(doc, win, "me-hh-state", firstOption(doc, "me-hh-state")); await wait(150);
   setField(doc, win, "me-hh-district", firstOption(doc, "me-hh-district")); await wait(300);
   cards = doc.querySelectorAll(".me-out section.card").length;
-  if (cards < 3) add("personal page: household answer has too few cards", tag + " " + cards);
+  if (cards < 5) add("personal page: household answer has too few cards", tag + " " + cards);
   layoutChecks(doc, win, "me-house-filled/" + tag);
   if (w === CFG.contrastWidth) contrastChecks(doc, win, "me-house-filled/" + lang + "/light");
   pay.click();
@@ -707,7 +707,7 @@ async function meScenario(doc, win, lang, w) {
   ["me-sf-group", "me-sk-time", "me-sk-age", "me-sk-state", "me-gr-cert", "me-gr-age", "me-gr-state"].forEach(function (id) { setField(doc, win, id, ""); });
   pay.click(); setField(doc, win, "me-pay", "", "input");
   setField(doc, win, "me-then-pay", "", "input");
-  ["me-state", "me-age", "me-cert", "me-industry", "me-sector", "me-then-year"].forEach(function (id) { setField(doc, win, id, ""); }); await wait(400);
+  ["me-state", "me-age", "me-job", "me-cert", "me-industry", "me-sector", "me-then-year"].forEach(function (id) { setField(doc, win, id, ""); }); await wait(400);
 }
 // The page files carry the main figures as plain text for search engines. The heading must be the one the app draws,
 // and every number in that text must also appear on the drawn page.

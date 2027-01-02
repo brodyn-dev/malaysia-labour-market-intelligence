@@ -44,6 +44,12 @@
 
 ## Log Round (terbaru atas)
 
+### 2027-01-02: v94, tiga perbandingan baharu di "Di mana kedudukan saya?" (live)
+
+- Jenis pekerjaan (soalan baharu dalam bahagian pilihan, sembilan kumpulan DOSM dengan contoh), kenaikan gaji setahun lawan gaji median (mulai 2010, guna gaji lama), dan perubahan pendapatan isi rumah ikut sepersepuluh (2019-2024, nilai tengah sepuluh persentil).
+- Tiada jadual data baharu, jadi versi data dan DOI kekal. Belum masuk: bukan warganegara dan kawasan Parlimen.
+- Ayat gambar kongsi ditulis untuk orang yang belum buka laman (maklum balas user): "gaji biasa" ganti "orang di tengah", "27% lebih rendah" tanpa tanda tolak, takrif pekerja dan "biasa" di kaki gambar. Perbandingan wanita lawan lelaki tidak lagi dipilih sendiri kerana ia fakta umum. Gaya tidak berubah.
+
 ### 2027-01-02: v93 kad "Adakah gaji seiring dengan hasil kerja?" (live)
 
 - Jawapan kini "Bergantung pada cara mengira": selepas inflasi gaji +27% lawan hasil +24%, tetapi sebelum tolak inflasi +40% lawan +45% (2015-2025). Jawapan dipilih daripada data: jika dua ukuran sepakat, ia kembali kepada "Ya" atau "Tidak".
