@@ -40,9 +40,14 @@
 | Semakan kod penuh (views/app/charts/build_data baris demi baris) | Separa |
 | `docs/screenshots/3-gaji.png` menunjukkan butang carta lama (sebelum versi 50) | Tidak mendesak; ambil semula jika tangkapan skrin dihantar ke tempat lain |
 | `.pbix` DataModel belum diimbas; salinan sandaran lama di luar repo | Perlu keputusan user |
-| Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (3 soalan; versi 5 soalan mengandungi soalan gaji benar yang SALAH) belum dihantar oleh user | Terbuka |
+| Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (4 soalan, dikemas 2 Jan 2027; hantar ke data@dosm.gov.my) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2027-01-02: mesej DOSM dikemas (belum dihantar)
+
+- `lfs_dun` 2023: lajur kelihatan tertukar. Johor (56): `lf_employed` = orang di luar tenaga buruh. Melaka (28) dan Negeri Sembilan (36): `lf_outside` = tenaga buruh. `ep_ratio` ketiga-tiga negeri terjejas. Kesimpulan kita daripada data, belum disahkan DOSM.
+- Laman tidak terjejas: halaman kawasan memakai kadar dan tenaga buruh sahaja (A37).
 
 ### 2027-01-02: v90, carian faham Parlimen dan DUN
 

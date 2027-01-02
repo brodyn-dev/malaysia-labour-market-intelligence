@@ -85,6 +85,9 @@ and would be grateful for clarification, so that we describe the data correctly.
 - **Observation (columns):** in `lfs_dun` 2023, employed plus unemployed is far below the labour force in all 56 Johor seats
   (N.01 Buloh Kasap: 7.7 + 0.7 against 16.2), and the outside-labour-force column repeats the labour force in Melaka and
   Negeri Sembilan. In `lfs_district`, the labour force of Sabah in 2020 is blank for 25 districts and contradicts its parts in 2.
+- **Likely cause (checked 2027-01-02, inferred from the data):** in the 56 Johor seats `lf_employed` equals the number of people outside the labour force implied by
+  `lf` and `p_rate` (56 of 56 within rounding), and `lf_outside` equals that number plus the unemployed (55 of 56). In Melaka (28) and Negeri Sembilan (36)
+  `lf_outside` equals employed plus unemployed, that is, the labour force. `ep_ratio` follows the wrong columns in all three states.
 - **Observation (totals):** the parliamentary seats add up to the state labour force in `lfs_state_sex` within 0.02% for every
   state in 2023, but not in 2021 (12 of 16 states differ by more than 2%, worst Sabah +26%) or 2022 (12 of 16, worst Kedah -52%).
   In `lfs_dun`, 207 of 209 parliamentary seats are matched by their state seats within 5% in 2023 (exceptions: P.040 Kemaman
