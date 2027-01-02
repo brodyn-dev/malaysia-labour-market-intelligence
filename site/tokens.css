@@ -1,4 +1,8 @@
 /* Report tokens (neutral plane, white panels, one blue), light and dark. Colours are written in hex (converted from the theme's oklch values) so every tool that reads computed colours can parse them. */
+/* Hanken Grotesk (SIL Open Font License, fonts/OFL.txt), served from this site. Until it arrives, Arial stands in at the same width and height, so nothing jumps. */
+@font-face { font-family: "Hanken Grotesk"; src: url("fonts/hanken-grotesk-v12.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Hanken stand-in"; src: local("Arial"); font-weight: 400 599; size-adjust: 99%; ascent-override: 101%; descent-override: 30.3%; line-gap-override: 0%; }
+@font-face { font-family: "Hanken stand-in"; src: local("Arial Bold"); font-weight: 600 700; size-adjust: 95%; ascent-override: 105.3%; descent-override: 31.6%; line-gap-override: 0%; }
 :root {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
@@ -19,9 +23,9 @@
   --color-error: #a3231b; --color-success: #1d6b3a; --color-warn: #8a4b00;
   /* Chart colours. Any two can meet in one chart (readers pick series), so every pair must stay easy to tell apart, also for colour-blind readers: audit.py measures it. */
   --series-1: #2e5bda; --series-2: #b13e06; --series-3: #087970; --series-4: #890185; --series-5: #a4932e; --series-6: #16202d; --color-heat: #1f459f; --color-on-series: #fefefe;
-  --font-display: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --font-body: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --font-outlier: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-display: "Hanken Grotesk", "Hanken stand-in", Arial, system-ui, sans-serif;
+  --font-body: "Hanken Grotesk", "Hanken stand-in", Arial, system-ui, sans-serif;
+  --font-outlier: "Hanken Grotesk", "Hanken stand-in", Arial, system-ui, sans-serif;
   --color-scrim: rgba(0, 0, 0, 0.45); --radius-card: 20px; --radius-lg: 24px; --radius-pill: 999px; --radius-full: 999px; --rule-hair: 1px; --rule-bar: 2px; --shadow-card: 0 1px 3px rgba(22, 32, 45, 0.10);
   --tracking-display: -0.03em; --display-weight: 600;
 }

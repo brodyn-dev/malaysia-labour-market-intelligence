@@ -692,6 +692,8 @@ async function run() {
   for (var wi = 0; wi < CFG.widths.length; wi++) {
     var w = CFG.widths[wi]; await load(w); await wait(500);
     var win = document.getElementById("f").contentWindow, doc = win.document;
+    // Text is measured below, so the site's own font must be in place first, not the stand-in.
+    await doc.fonts.ready; if (!Array.from(doc.fonts).some(function (x) { return x.status === "loaded" && doc.defaultView.getComputedStyle(doc.body).fontFamily.replace(/["']/g, "").split(",")[0] === x.family.replace(/["']/g, ""); })) add("the site's own font did not load", "width " + w);
     for (var li = 0; li < CFG.langs.length; li++) {
       var lang = CFG.langs[li]; var lb = CFG.langSel ? doc.querySelector(CFG.langSel.replace("{lang}", lang)) : null; if (lb && doc.documentElement.lang !== lang) lb.click(); await wait(700);
       menuChecks(doc, win, "menu/" + lang + "/" + w);

@@ -240,7 +240,7 @@
 
   // ------------------------------------------------------------------ jobs
   const tail = (table, key, k = 60) => LM.rows(table).slice(-k).map((r) => r[key]);
-  const month = (m, style = "long") => new Intl.DateTimeFormat(LM.lang === "ms" ? "ms-MY" : "en-GB", { month: style, timeZone: "UTC" }).format(Date.UTC(2000, m - 1, 1));
+  const month = (m, style = "long") => LM.dates({ month: style }).format(Date.UTC(2000, m - 1, 1));
   /** The three months a quarterly figure covers, so that it is not read as a single month. */
   const quarter = (date) => { const [y, m] = String(date).split("-").map(Number); return t(`${month(m, "short")} to ${month(m + 2, "short")} ${y}`, `${month(m, "short")} hingga ${month(m + 2, "short")} ${y}`); };
   /** The year from which the monthly youth rate moves far less than it did before, or null. The change is in the published figures; DOSM's page does not explain it. */

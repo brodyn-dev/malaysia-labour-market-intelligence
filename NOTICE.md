@@ -38,7 +38,13 @@ This project is independent and is not endorsed by, or an official product of, D
 
 ## Software
 
-The site uses no third-party libraries, fonts or CDN assets. Charts are hand-written SVG.
+The site uses no third-party libraries or CDN assets. Charts are hand-written SVG.
+
+### Font: Hanken Grotesk
+
+`site/fonts/hanken-grotesk-v12.woff2` is the Latin subset of [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) as
+served by Google Fonts (version 12, weights 400 to 700), unchanged. Copyright 2021 The Hanken Grotesk Project Authors, SIL Open
+Font License 1.1: see `site/fonts/OFL.txt`. It is served from this site, so a visitor's browser does not contact Google.
 
 ### Audit-only dependency: PyMuPDF
 

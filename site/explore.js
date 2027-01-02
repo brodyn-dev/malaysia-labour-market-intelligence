@@ -112,7 +112,12 @@
     if (r == null || Math.abs(r) >= 1) return { r };
     const z = Math.atanh(r), w = 1.96 / Math.sqrt(pts.length - 3), side = r < 0 ? -1 : 1;
     let left = null;
-    pts.forEach((p, i) => { const q = pearson(pts.filter((_, k) => k !== i)); if (q != null && (!left || side * q < side * left.r)) left = { r: q, label: p.label }; });
+    // r without each point in turn, worked out from the sums so that hundreds of points stay quick.
+    const size = pts.length, mean = (k) => pts.reduce((a, p) => a + p[k], 0) / size, mx = mean("x"), my = mean("y"), share = size / (size - 1);
+    let xy = 0, xx = 0, yy = 0;
+    pts.forEach((p) => { xy += (p.x - mx) * (p.y - my); xx += (p.x - mx) ** 2; yy += (p.y - my) ** 2; });
+    const without = ({ x, y }) => { const dx = x - mx, dy = y - my, a = xx - share * dx * dx, b = yy - share * dy * dy, none = 1e-9; return a > none * xx && b > none * yy ? (xy - share * dx * dy) / Math.sqrt(a * b) : null; };
+    pts.forEach((p) => { const q = without(p); if (q != null && (!left || side * q < side * left.r)) left = { r: q, label: p.label }; });
     // A link leans on one point when leaving that point out takes away a fifth of the scale or turns the link around.
     return { r, lo: Math.tanh(z - w), hi: Math.tanh(z + w), left, leans: !!left && !!left.label && Math.abs(r) >= 0.2 && side * (r - left.r) >= 0.2 };
   }

@@ -35,7 +35,7 @@ After the owner named Hallmark, the site was redesigned with the Hallmark skill 
 - Figures in the mono face with tabular numerals; prose in the serif; heads and controls in the grotesk.
 - Eyebrows and tracked capitals removed (the earlier reference-style label above each title and the capitalised sidebar headings).
 - Floor: 0 FAIL, 0 REFLEX on the final lint; one WARN (three filled-button recipes: the call to action, its button and the selected filter) and one waived finding (72, a measurement artefact of closed data tables). Full audit CLEAN.
-- Fonts: the theme names Hanken Grotesk, Newsreader and IBM Plex Mono. They are NOT bundled (the strict CSP forbids a font CDN, and fetching font files needs the owner's approval), so the site shows system fallbacks (Segoe UI, Georgia, Consolas) until they are self-hosted. A font notice would then be added to `NOTICE.md`.
+- Font: Hanken Grotesk for all text, self-hosted from `site/fonts/` since version 88 (notice in `NOTICE.md`). Saved chart pictures still use Arial.
 
 ## Not yet done
 

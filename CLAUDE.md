@@ -69,6 +69,7 @@ Live: https://labourmarket.brodynhq.com. Jenama: BRODYN. Dashboard Power BI lama
 - Halaman semasa di telefon ditanda dengan blok pejal, bukan teks tebal sahaja: bar atas satu baris dan tab semasa memakai warna yang sama (`--color-deep`). Klik luar disemak dengan `composedPath()`, bukan `e.target`, kerana butang boleh dilukis semula. Uji sentuhan pada ikon dan tulisan, bukan `btn.click()`.
 - Cetakan/PDF: carta mesti ambil lebar daripada `LM.room` dan tinggi daripada `LM.tall` (`app.js`), bukan `clientWidth`; carta yang mencetak semua nilainya diberi kelas `said`. Peraturan kertas duduk dalam blok `@media print` TERAKHIR di `style.css`. Apa-apa yang diubah dalam `beforeprint` mesti dipulihkan dalam `afterprint`.
 - Ubah UI: audit penuh (`python -I analysis/audit.py`) mesti bersih sebelum push, bukan `--static` sahaja.
+- Kelajuan: format nombor dan tarikh melalui `LM.n`, `LM.date` atau `LM.dates`, jangan `new Intl.*` bagi setiap angka. Carta dilukis semula hanya apabila lebarnya berubah (`redraw`, `app.js`): kalau data carta berubah, panggil `draw()` sendiri.
 - Gambar kongsi (canvas): fon berbeza ikut peranti, jadi teks panjang mesti mengecil sampai muat (`fitLines` dalam `views.js`), jangan dipotong. Uji dengan fon lebar.
 
 ## 6. Legacy v1 (Power BI)

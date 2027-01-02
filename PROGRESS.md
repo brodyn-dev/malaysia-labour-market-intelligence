@@ -44,6 +44,15 @@
 
 ## Log Round (terbaru atas)
 
+### 2027-01-02: v88, fon Hanken Grotesk dan tukar halaman lebih laju
+
+- User pilih Hanken Grotesk daripada tiga contoh. Fail 34 KB (`site/fonts/`, OFL 1.1, notis dalam `NOTICE.md`) dihidang dari laman sendiri; CSP ditambah `font-src 'self'`, service worker menyimpannya untuk luar talian.
+- Arial pengganti diselaraskan lebar dan tingginya, jadi halaman hampir tidak melompat semasa fon dimuat (CLS 0 hingga 0.0013, simulasi).
+- Audit menunggu fon dimuat sebelum mengukur teks, dan gagal jika fon tiada.
+- Gambar carta yang dimuat turun masih Arial (SVG dalam gambar tidak boleh memuat fon luar). Belum: telefon sebenar.
+- Tukar halaman: 0.15-1.7 s jadi 0.1-0.5 s (CPU 4x perlahan, simulasi). Punca: pemformat nombor dan tarikh dibuat semula bagi setiap angka (kini `LM.dates`, `figures`), setiap carta dilukis tiga kali (kini hanya apabila lebarnya berubah), semakan "tanpa satu titik" mengira semula semua titik (kini daripada jumlah), jadual lebih 60 baris disusun atur hanya apabila hampir dilihat.
+- Banding kod lama dan baharu: 74 daripada 75 paparan sama tepat (satu lagi dirakam semasa kaedah masih dimuat), PDF Parlimen dan Gaji mengikut kumpulan sama piksel.
+
 ### 2027-01-02: v87, paparan lebih tenang dan tema gelap biru
 
 - User minta audit rupa: laman tidak nampak AI slop, tetapi bising. User pilih "buang bising dulu"; fon dan kelajuan kemudian.
@@ -51,7 +60,7 @@
 - Kecil: "RM" tidak terpisah daripada angkanya (`LM.keepRM`), bar ringgit menulis RM, kurungan menu dibuang, ikon "Tentang" sendiri.
 - Audit baharu `foldChecks`: butang "On this page" pernah tersorok sepenuhnya semasa kerja ini dan audit lama lulus juga.
 - Tema gelap ditukar daripada ros dan maroon kepada biru (user setuju selepas melihat gambar). Turutan warna carta kini sama dengan tema cerah: pasangan terdekat 19.4, buta warna 10.7.
-- Belum: fon sendiri, kelajuan tukar halaman (0.3-0.9 s pada CPU 4x perlahan, simulasi), telefon sebenar.
+- Belum: kelajuan tukar halaman (0.3-0.9 s pada CPU 4x perlahan, simulasi), telefon sebenar.
 
 ### 2027-01-01: v86, penanda semasa penapis aktif
 

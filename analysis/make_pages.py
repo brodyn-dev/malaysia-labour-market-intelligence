@@ -198,7 +198,7 @@ def malay(html: str) -> str:
                      ('href="manifest.webmanifest"', 'href="manifest-ms.webmanifest"')):
         assert html.count(old) == 1, old
         html = html.replace(old, new)
-    return re.sub(r'((?:href|src)=")(?=[\w-]+\.(?:js|css|png|webmanifest))', r"\1../", html)
+    return re.sub(r'((?:href|src)=")(?=(?:fonts/)?[\w-]+\.(?:js|css|png|webmanifest|woff2))', r"\1../", html)
 
 
 def build() -> dict[Path, str]:

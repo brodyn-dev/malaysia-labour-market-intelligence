@@ -86,13 +86,17 @@
     wordsForPrint.forEach(([x, was]) => { x.data = was; }); wordsForPrint = [];
     hiddenForPrint.forEach((x) => { if (x.classList.contains("print-cut")) x.remove(); else x.hidden = false; }); hiddenForPrint = [];
   });
-  LM.n = (x, d = 1) => (x == null || Number.isNaN(x) ? "—" : new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(Math.abs(x) < 0.5 * 10 ** -d ? 0 : x)); // no "-0.00"
+  // Making a formatter is slow and a page writes thousands of figures, so each kind is made once per language.
+  const made = new Map(), keep = (key, make) => { const k = locale() + key; if (!made.has(k)) made.set(k, make()); return made.get(k); };
+  const figures = (d) => keep("n" + d, () => new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }));
+  LM.dates = (opts) => keep(JSON.stringify(opts), () => new Intl.DateTimeFormat(locale(), { ...opts, timeZone: "UTC" }));
+  LM.n = (x, d = 1) => (x == null || Number.isNaN(x) ? "—" : figures(d).format(Math.abs(x) < 0.5 * 10 ** -d ? 0 : x)); // no "-0.00"
   LM.date = (ms, kind) => {
     const dt = new Date(ms);
     if (kind === "y") return String(dt.getUTCFullYear());
-    if (kind === "d") return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(dt);
+    if (kind === "d") return LM.dates({ day: "numeric", month: "short", year: "numeric" }).format(dt);
     if (kind === "q") return `${dt.getUTCFullYear()} Q${Math.floor(dt.getUTCMonth() / 3) + 1}`;
-    return new Intl.DateTimeFormat(locale(), { month: "short", year: "numeric", timeZone: "UTC" }).format(dt);
+    return LM.dates({ month: "short", year: "numeric" }).format(dt);
   };
   LM.ms = (s) => (typeof s === "number" ? Date.UTC(s, 0, 1) : Date.parse(s));
   LM.dstr = (s, kind) => LM.date(LM.ms(s), kind || (String(s).length === 4 ? "y" : "m"));
@@ -337,14 +341,16 @@
   // draw after attach and on resize
   const pending = new Set();
   // A chart replaced by a filter is dropped here instead of being redrawn off the page.
-  const ro = new ResizeObserver(() => { requestAnimationFrame(() => pending.forEach((f) => { if (!f.el.isConnected) pending.delete(f); else if (f.el.clientWidth) f(); })); });
-  function redraw() { pending.forEach((f) => { if (f.el.isConnected && (LM.paper || f.el.clientWidth)) f(); }); }
+  const ro = new ResizeObserver(() => { requestAnimationFrame(() => { pending.forEach((f) => { if (!f.el.isConnected) pending.delete(f); }); redraw(); }); });
+  // A chart is drawn again only when its room has changed. All widths are read before anything is drawn, so the browser lays the page out once.
+  const roomOf = (f) => (LM.paper ? "paper" : f.el.clientWidth), drawAt = (f, room) => { f.at = room; f(); };
+  function redraw() { [...pending].filter((f) => f.el.isConnected).map((f) => [f, roomOf(f)]).forEach(([f, room]) => { if (room && room !== f.at) drawAt(f, room); }); }
   LM.afterMount = (el, draw) => {
     draw.el = el;
     pending.add(draw);
-    (LM.mounted ||= []).push(() => { draw(); ro.observe(el); });
+    (LM.mounted ||= []).push(draw);
   };
-  LM.flushMount = () => { const m = LM.mounted || []; LM.mounted = []; m.forEach((f) => f()); };
+  LM.flushMount = () => { const m = LM.mounted || []; LM.mounted = []; m.map((f) => [f, roomOf(f)]).forEach(([f, room]) => { drawAt(f, room); ro.observe(f.el); }); };
   LM.clearPending = () => { pending.clear(); ro.disconnect(); };
 
   /** Cards that share a row: close in height, they end level; far apart, each takes a full row. Heights are set once, so opening a note in one card leaves the other alone. */
@@ -381,7 +387,8 @@
     };
     cols.forEach((c, i) => head.append(h("th", { scope: "col", "aria-sort": "none", class: cls[i] }, h("button", { type: "button", onclick: () => { dir = key === c.key ? -dir : 1; key = c.key; render(); } }, c.label))));
     render();
-    return h("div", { class: "tablewrap" + (opts.cls ? " " + opts.cls : ""), tabindex: "0", role: "region", "aria-label": opts.label || "" }, h("table", {}, h("thead", {}, head), body));
+    const LONG = 60; // rows: such a table always fills its scroll box, so the browser may lay it out when it comes near (style.css)
+    return h("div", { class: "tablewrap" + (rows.length > LONG ? " long" : "") + (opts.cls ? " " + opts.cls : ""), tabindex: "0", role: "region", "aria-label": opts.label || "" }, h("table", {}, h("thead", {}, head), body));
   };
 
   // ---------- shell: nav, footer, router
