@@ -996,7 +996,7 @@
     // To begin with, one from each part of the result, then the next ones until the places are filled.
     const each = SECTS.map(([id]) => others.find((sp) => (sp.sect || "more") === id && !sp.onAsk)).filter(Boolean), chosen = new Set([...each, ...others].filter((sp, i, all) => all.indexOf(sp) === i && !sp.onAsk).slice(0, PICKS));
     const img = h("img", { class: "share-img", width: "1080", height: "1920", alt: "" }), note = h("p", { class: "sum-d", role: "status" });
-    const plain = money ? t("The amount you typed is not on the picture, but someone could work it out roughly from the percentages. Check it before you share.", "Jumlah yang anda taip tiada pada gambar, tetapi orang mungkin boleh menganggarnya daripada peratus. Semak dahulu sebelum berkongsi.") : t("The picture shows the answers you chose. Check it before you share it.", "Gambar ini menunjukkan jawapan yang anda pilih. Semak dahulu sebelum berkongsi.");
+    const plain = money ? t("The amount you typed is not on the picture, but someone could work it out roughly from the percentages. Check it before you share. The printed report does show the amount.", "Jumlah yang anda taip tiada pada gambar, tetapi orang mungkin boleh menganggarnya daripada peratus. Semak dahulu sebelum berkongsi. Laporan yang dicetak memaparkan jumlah itu.") : t("The picture shows the answers you chose. Check it before you share it.", "Gambar ini menunjukkan jawapan yang anda pilih. Semak dahulu sebelum berkongsi.");
     note.textContent = plain;
     let file, url;
     const save = () => { if (!url) return; const a = h("a", { href: url, download: "where-do-i-stand.png" }); document.body.append(a); a.click(); a.remove(); };
@@ -1021,7 +1021,8 @@
     const pick = others.length > 1 ? h("fieldset", { class: "pick" }, h("legend", {}, others.length > PICKS ? t(`Choose up to ${n(PICKS, 0)} comparisons for the picture`, `Pilih sehingga ${n(PICKS, 0)} perbandingan untuk gambar`) : t("Choose what goes on the picture", "Pilih apa yang masuk dalam gambar")), boxes.map(({ sp, box }) => h("label", { class: "chip" }, box, h("span", {}, sp.post[0])))) : "";
     return { draw, el: h("div", { class: "share" }, img,
       h("div", { class: "share-side" }, h("h2", { tabindex: "-1" }, t("Share your result", "Kongsi keputusan anda")), pick,
-        h("div", { class: "share-go" }, h("button", { type: "button", class: "share-main", onclick: share }, t("Share", "Kongsi")), h("button", { type: "button", class: "tool", onclick: save }, t("Save picture", "Simpan gambar"))), note)) };
+        h("div", { class: "share-go" }, h("button", { type: "button", class: "share-main", onclick: share }, t("Share", "Kongsi")), h("button", { type: "button", class: "tool", onclick: save }, t("Save picture", "Simpan gambar")),
+          h("button", { type: "button", class: "tool share-pdf", "aria-label": t("Save the full report as a PDF or print it", "Simpan laporan penuh sebagai PDF atau cetak"), title: t("Save as PDF or print", "Simpan sebagai PDF atau cetak"), onclick: () => window.print() }, LM.icon("print"))), note)) };
   }
   // Every comparison on one view, with a sentence that says how they fit together. Each row opens its own slide.
   // jump = null draws the same view as an example, without buttons.

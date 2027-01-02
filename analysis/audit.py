@@ -654,6 +654,12 @@ async function meScenario(doc, win, lang, w) {
     if (/KPDN|grocer|runcit/i.test(doc.querySelector(".pick").textContent)) add("personal page: the grocery basket is offered for the picture", tag);
     var img = doc.querySelector(".share-img"), before = img.src;
     if (!/^data:image/.test(before) || /3,?000/.test(img.alt)) add("personal page: share picture missing or it carries the pay", tag);
+    [].slice.call(doc.querySelectorAll(".share-go button")).forEach(function (b) {
+      var words = doc.createRange(); words.selectNodeContents(b); var wr = words.getBoundingClientRect(), br = b.getBoundingClientRect();
+      if (wr.left < br.left + 4 || wr.right > br.right - 4) add("personal page: the words of a share button spill out of it", tag + " " + b.textContent); });
+    var pdf = doc.querySelector("button.share-pdf"), realPrint = win.print, asked = 0;
+    if (!pdf) add("personal page: no way to save the result as a PDF beside the picture", tag);
+    else { win.print = function () { asked++; }; pdf.click(); win.print = realPrint; if (asked !== 1) add("personal page: the PDF button does not open the print window", tag); }
     on[0].click(); await wait(300);
     if (img.src === before || picks.some(function (b) { return b.disabled; })) add("personal page: the picture does not follow the choice", tag);
     layoutChecks(doc, win, "me-share/" + tag);

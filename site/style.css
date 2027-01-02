@@ -299,6 +299,7 @@ details.alt summary { font-size: var(--text-sm); }
 .share-side { display: grid; gap: var(--space-md); width: 100%; align-content: center; }
 .share-side h2 { margin: 0; color: var(--color-on-deep); }
 .share-go { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.share-pdf { display: inline-grid; place-items: center; width: 3rem; min-height: 3rem; padding: 0; } .share-pdf svg { width: 1.25rem; height: 1.25rem; }
 .share-main { min-height: 3rem; padding: 0 var(--space-xl); border: 0; border-radius: var(--radius-pill); background: #c8f169; color: #14182b; font: inherit; font-weight: 700; cursor: pointer; }
 .pick { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-xs); min-width: 0; }
 .pick legend { padding: 0; margin: 0 0 var(--space-xs); color: var(--color-on-deep); font-size: var(--text-md); }
@@ -308,7 +309,7 @@ details.alt summary { font-size: var(--text-sm); }
 .pick .chip input:disabled { cursor: default; } .pick .chip input:disabled + span { color: var(--color-on-deep-dim); border-style: dashed; }
 .pick .chip input:focus-visible + span { outline: 2px solid var(--color-on-deep); outline-offset: 2px; }
 @media (min-width: 96rem) { .share { grid-template-columns: 16rem minmax(0, 1fr); align-items: center; gap: var(--space-xl); } }
-@media (max-width: 40rem) { .share-img { width: min(100%, 15rem); } .share-go > * { flex: 1; } }
+@media (max-width: 40rem) { .share-img { width: min(100%, 15rem); } .share-go { flex-wrap: nowrap; gap: var(--space-xs); } .share-go > button { flex: 1 1 auto; padding-inline: var(--space-sm); } .share-go > .share-pdf { flex: none; padding: 0; } }
 .cite { margin: var(--space-2xs) 0 var(--space-xs); padding: var(--space-sm); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--color-paper-2); border-radius: var(--radius-md, 12px); font-size: var(--text-sm); }
 .src-list a, .dl-table .linkish { display: inline-block; min-width: 24px; min-height: 24px; line-height: 24px; }
 .src-list { columns: 16rem; padding-left: var(--space-lg); overflow-wrap: anywhere; }

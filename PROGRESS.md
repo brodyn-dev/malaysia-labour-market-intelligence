@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2027-01-02)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **98**. Perubahan setiap versi ada dalam Log Round.
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **99**. Perubahan setiap versi ada dalam Log Round.
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi: satu jawapan utama dan hingga 3 perbandingan pilihan pengguna (v77).
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 108 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -45,6 +45,11 @@
 | Jenis rekod Zenodo | Kini Dataset. Versi seterusnya daripada GitHub mungkin kembali "Software": semak selepas setiap versi, dan tukar `doi-version` |
 
 ## Log Round (terbaru atas)
+
+### 2027-01-02: v99, ikon pencetak di skrin kongsi (live)
+
+- Maklum balas user: selepas siap membanding, hanya Kongsi dan Simpan gambar yang ada; PDF tersorok dalam ikon pencetak di atas. Kini ikon pencetak ada sebaris dengan kedua-duanya (user memilih ikon sahaja, tanpa tulisan; nama ada untuk pembaca skrin), dan nota menyebut bahawa laporan yang dicetak memaparkan jumlah yang ditaip. Ikon di atas kekal.
+- Audit menyemak butang itu membuka tetingkap cetak. Belum diuji: telefon sebenar, dan pelayar dalam WhatsApp atau Facebook, yang mungkin tidak menyokong cetakan.
 
 ### 2027-01-02: v98, carta berulang dibuang daripada PDF (live)
 
