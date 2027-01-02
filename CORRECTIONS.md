@@ -27,7 +27,7 @@ Figures are as they stood on the date of the correction. The list was put togeth
 ## 2026-12-30: Sector productivity
 
 - **Was:** Two charts of output per worker by state gave different orders.
-- **Now:** Both now use the figure DOSM publishes. One had divided a state's GDP by the workers who live there, not those who work there.
+- **Now:** Both now use the figure DOSM publishes. One had divided a state's GDP by the residents who have a job, which is not the count of workers DOSM uses.
 
 ## 2026-12-30: Population
 

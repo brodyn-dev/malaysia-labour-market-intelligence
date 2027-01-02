@@ -2,7 +2,7 @@
 
 ## Status semasa (kemas kini 2027-01-02)
 
-- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **91**. Perubahan setiap versi ada dalam Log Round.
+- **Live:** https://labourmarket.brodynhq.com (Vercel; alamat vercel.app lama redirect ke sini). Repo GitHub PUBLIC. Versi laman di web **92**. Perubahan setiap versi ada dalam Log Round.
 - Laporan web BM/EN, cerah/gelap, PWA, setiap halaman ada alamat sendiri. "Where do I stand?" ada 5 mod, gambar kongsi: satu jawapan utama dan hingga 3 perbandingan pilihan pengguna (v77).
 - Data: lfs_month sampai **Oct 2026**, CPI sampai Nov 2026; 108 semakan (0 gagal, 26 amaran). Audit CI lulus pada commit terakhir kod.
 - Lesen data CC BY 4.0 (`productivity_annual_p14` belum disahkan). Fail Power BI lama di `archive/powerbi-v1/`.
@@ -43,6 +43,13 @@
 | Semakan BM oleh penutur asli (teks dikemas versi 19; maklum balas pengguna masih masuk); `docs/design-principles.md` lapuk; `docs/dosm-message.md` (4 soalan, dikemas 2 Jan 2027; hantar ke data@dosm.gov.my) belum dihantar oleh user | Terbuka |
 
 ## Log Round (terbaru atas)
+
+### 2027-01-02: v92, petikan dibaiki
+
+- Tahun petikan kini tahun angka diterbitkan, bukan tahun pembaca (`LM.versionYear`). Petikan laman dan `CITATION.cff` guna DOI versi yang tepat (10.5281/zenodo.25782968, 30 Dis 2026).
+- `doi-version` dalam `site/index.html` = versi data, alamat DOI, tarikh terbit. **Selepas setiap versi data baharu masuk Zenodo: tukar baris ini dengan tangan.** Jika belum, laman guna DOI semua versi dan memberitahu pembaca bahawa DOI versi itu belum disenaraikan. Semakan audit baharu: `citations`.
+- Pekerja negeri: semua tempat kini sebut DOSM nampaknya mengira ikut tempat kerja, belum disahkan. Bukti: KL RM 227 ribu (dibahagi penduduk bekerja) lawan RM 102 ribu (angka DOSM). Catatan pembetulan 30 Dis disunting supaya tidak berbunyi pasti.
+- Zenodo masih melabel rekod "Software"; user perlu tukar kepada Dataset di akaun Zenodo.
 
 ### 2027-01-02: v91, tajuk bahasa mudah
 

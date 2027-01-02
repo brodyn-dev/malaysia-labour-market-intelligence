@@ -39,14 +39,14 @@
   const named = (info) => info.formal || info.title; // a reference names the measure, not the question on the card
   /** The measure with its unit, unless the name already gives the unit. */
   const measured = (info, dated) => named(info) + (dated && info.period ? `, ${info.period}` : "") + (info.unit && !/\([^)]*(RM|%|points|mata peratus|index|indeks)|percentage points|mata peratus/.test(named(info)) ? ` (${info.unit})` : "");
-  const apa = (info) => `${PERSON}, & ${AUTHOR}. (${new Date().getFullYear()}). ${named(info)}${info.period ? `, ${info.period}` : ""} [${info.kind || "Chart"}]. ${SITE_NAME} (data version ${LM.version()}). Data source: ${sourceOf(info)}. Retrieved ${today()}, from ${info.url}`;
-  const bibtex = (info) => ["@misc{" + `brodyn_${slug(named(info)).replace(/-/g, "_")}_${new Date().getFullYear()},`,
-    `  author = {{${PERSON}} and {${AUTHOR}}},`, `  title = {${named(info).replace(/[{}]/g, "").replace(/([%&#$_])/g, "\\$1")}},`, `  year = {${new Date().getFullYear()}},`,
-    `  howpublished = {${SITE_NAME}},`, `  version = {${LM.version()}},`, info.url === LM.doiUrl() ? `  doi = {${info.url.split("doi.org/")[1]}},` : "", `  url = {${info.url}},`, `  note = {Data source: ${sourceOf(info)}${info.period ? `, ${info.period}` : ""}. Accessed ${today()}}`, "}"].filter(Boolean).join("\n");
+  const apa = (info) => `${PERSON}, & ${AUTHOR}. (${LM.versionYear()}). ${named(info)}${info.period ? `, ${info.period}` : ""} [${info.kind || "Chart"}]. ${SITE_NAME} (data version ${LM.version()}). Data source: ${sourceOf(info)}. Retrieved ${today()}, from ${info.url}`;
+  const bibtex = (info) => ["@misc{" + `brodyn_${slug(named(info)).replace(/-/g, "_")}_${LM.versionYear()},`,
+    `  author = {{${PERSON}} and {${AUTHOR}}},`, `  title = {${named(info).replace(/[{}]/g, "").replace(/([%&#$_])/g, "\\$1")}},`, `  year = {${LM.versionYear()}},`,
+    `  howpublished = {${info.title === SITE_NAME ? "Website" : SITE_NAME}},`, `  version = {${LM.version()}},`, info.url.includes("doi.org/") ? `  doi = {${info.url.split("doi.org/")[1]}},` : "", `  url = {${info.url}},`, `  note = {Data source: ${sourceOf(info)}${info.period ? `, ${info.period}` : ""}. Accessed ${today()}}`, "}"].filter(Boolean).join("\n");
   /** The text that goes under the figure in a paper: what it shows, the figures in words, the limits, the source and its licence. */
   const legend = (info) => `${t(`${info.kind === "Table" ? "Table" : "Figure"} X.`, `${info.kind === "Table" ? "Jadual" : "Rajah"} X.`)} ${measured(info, true)}. ${info.words ? info.words + " " : ""}${info.notes ? `${t("Note:", "Nota:")} ${info.notes} ` : ""}`
-    + t(`Source: ${AUTHOR} (${new Date().getFullYear()}), ${SITE_NAME}, data version ${LM.version()}, calculated from ${sourceHere(info)} data, ${LICENCE} (${meta("licence-url")}). Not an official DOSM figure. ${info.url}, accessed ${todayHere()}.`,
-      `Sumber: ${AUTHOR} (${new Date().getFullYear()}), ${SITE_NAME}, versi data ${LM.version()}, dikira daripada data ${sourceHere(info)}, ${LICENCE} (${meta("licence-url")}). Bukan angka rasmi DOSM. ${info.url}, dicapai pada ${todayHere()}.`);
+    + t(`Source: ${AUTHOR} (${LM.versionYear()}), ${SITE_NAME}, data version ${LM.version()}, calculated from ${sourceHere(info)} data, ${LICENCE} (${meta("licence-url")}). Not an official DOSM figure. ${info.url}, accessed ${todayHere()}.`,
+      `Sumber: ${AUTHOR} (${LM.versionYear()}), ${SITE_NAME}, versi data ${LM.version()}, dikira daripada data ${sourceHere(info)}, ${LICENCE} (${meta("licence-url")}). Bukan angka rasmi DOSM. ${info.url}, dicapai pada ${todayHere()}.`);
   /** A post: the question, the answer, what was measured, the source and the way back. */
   const post = (info) => [info.title, info.answer || info.words, "", named(info) === info.title ? null : `${measured(info)}.`, `${t("Data", "Data")}: ${sourceHere(info)}. ${t("Chart and calculation", "Carta dan kiraan")}: ${AUTHOR}.`, info.url].filter((x) => x != null).join("\n");
 
@@ -55,7 +55,12 @@
   LM.version = () => window.DATA.meta._version;
   LM.personUrl = () => meta("author-url");
   LM.makerUrl = () => meta("maker-url");
-  LM.doiUrl = () => meta("doi-url"); // leads to the newest permanent copy; Zenodo lists the DOI of each version
+  LM.doiUrl = () => meta("doi-url"); // leads to the newest permanent copy
+  /** The permanent copy of exactly these figures, when its DOI is known: "data version, DOI address, date published" in index.html. */
+  const kept = () => { const [version, url, date] = meta("doi-version").split(" "); return version === LM.version() ? { url, date } : null; };
+  LM.versionDoiUrl = () => (kept() || {}).url || null;
+  /** The year these figures came out, not the year someone reads them. */
+  LM.versionYear = () => ((kept() || {}).date || LM.version()).slice(0, 4);
   LM.repo = () => meta("report-url").replace(/\/issues\/new$/, "");
   LM.versionUrl = () => `${LM.repo()}/releases/tag/data-${LM.version()}`;
   LM.citeApa = (info) => apa(info).replace("[Chart]", info.period || info.title !== SITE_NAME ? "[Chart]" : "[Website]").replace(`${info.title} [Website]. ${SITE_NAME} (`, `${SITE_NAME} [Website] (`);

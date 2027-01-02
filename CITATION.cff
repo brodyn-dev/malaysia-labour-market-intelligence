@@ -8,9 +8,9 @@ authors:
     affiliation: "BRODYN"
     orcid: "https://orcid.org/0009-0003-5958-6800"
   - name: "BRODYN"
-doi: "10.5281/zenodo.25782967"
+doi: "10.5281/zenodo.25782968"
 version: "2026-12-28-3759714"
-date-released: "2026-12-28"
+date-released: "2026-12-30"
 url: "https://labourmarket.brodynhq.com/"
 repository-code: "https://github.com/brodyn-dev/malaysia-labour-market-intelligence"
 license: CC-BY-4.0

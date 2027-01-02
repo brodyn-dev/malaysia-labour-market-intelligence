@@ -170,6 +170,25 @@ def check_unsafe_patterns() -> None:
     area("unsafe patterns", fails)
 
 
+def check_citation() -> None:
+    """A reference must give the year the figures came out and the DOI of those figures, or say that it does not know that DOI."""
+    use, cff = SITE / "use.js", ROOT / "CITATION.cff"
+    if not use.exists() or not cff.exists():
+        return skip("citations", "no CITATION.cff")
+    fails, text, page = [], read(cff), read(SITE / CONFIG["entry"])
+    if "getFullYear" in read(use):
+        fails.append("use.js takes the year of a citation from the reader's clock")
+    field = lambda k: (re.search(rf'^{k}: "(.+)"$', text, re.M) or [0, ""])[1]
+    kept = re.search(r'name="doi-version" content="(\d{4}-\d\d-\d\d-[0-9a-f]{7}) https://doi\.org/(10\.5281/zenodo\.\d+) (\d{4}-\d\d-\d\d)"', page)
+    if not kept:
+        fails.append("index.html: doi-version is not 'data version, DOI address, date'")
+    elif field("version") == kept[1] and (field("doi"), field("date-released")) != (kept[2], kept[3]):
+        fails.append("CITATION.cff does not give the DOI and date of its data version")
+    elif field("version") != kept[1] and field("doi") == kept[2]:
+        fails.append("CITATION.cff gives the DOI of another data version")
+    area("citations", fails, note="DOI of this data version" if kept and field("version") == kept[1] else "DOI of all versions")
+
+
 def check_versions() -> None:
     swp, ep = SITE / "sw.js", SITE / CONFIG["entry"]
     if not swp.exists() or not ep.exists():
@@ -974,7 +993,7 @@ def check_pages() -> None:
 
 def main() -> int:
     static_only, quick = "--static" in sys.argv, "--quick" in sys.argv
-    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_series_colours, check_table_notes, check_methods, check_pages, check_i18n, check_titles, check_privacy, check_deploy_config):
+    for fn in (check_rebuild, check_data_checks, check_data_references, check_typed_numbers, check_freshness, check_hardcoded_numbers, check_unsafe_patterns, check_versions, check_citation, check_series_colours, check_table_notes, check_methods, check_pages, check_i18n, check_titles, check_privacy, check_deploy_config):
         try:
             fn()
         except Exception as e:  # a broken check must not hide as a pass
