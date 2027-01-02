@@ -24,7 +24,7 @@
 
 | Isu | Status / tindakan |
 |---|---|
-| Laman dalam Google | Kedudukan sebenar belum disahkan. Bacaan sitemap terakhir 26 Dis 2026 (19 halaman; kini 36). User minta pengindeksan halaman utama 28 Dis. Sekitar 4 Jan 2027: semak laporan Pages di Search Console dan sama ada Discovered pages sudah 36 |
+| Laman dalam Google | Kedudukan sebenar belum disahkan. Bacaan sitemap terakhir 26 Dis 2026 (19 halaman; kini 36). User minta pengindeksan halaman utama 28 Dis. Keadaan 2 Jan 2027 dan langkah seterusnya: lihat log v97. Semak semula sekitar 16 Jan 2027 |
 | Direktori MakaKami | User hantar borang 28 Dis 2026; menunggu semakan moderator. Jika bukti Malaysia diminta: `/ms/about`. Jangan hantar sijil SSM tanpa menutup alamat |
 | Langkah `make_pages.py` dalam kemas kini berjadual | Lulus tanpa data baharu (larian 52303469554). Audit dan commit dengan data baharu sebenar belum teruji bersama langkah ini: semak selepas data DOSM seterusnya |
 | Pendaftaran SSM Brodyn Enterprise | Sah hingga 27 Sep 2027; user perlu perbaharui |
@@ -44,13 +44,17 @@
 
 ## Log Round (terbaru atas)
 
+### 2027-01-02: gambar pratonton pautan baharu (live)
+
+- `og.png` dan `og-ms.png` kini ikut gaya gambar kongsi (biru gelap, Hanken Grotesk, gelang dengan tanda soal; tiada angka). `make_og.py` melukis melalui Edge/Chrome. Versi laman kekal 97. LinkedIn/WhatsApp mungkin menyimpan gambar lama seketika.
+
 ### 2027-01-02: v97, soalan dan jawapan carta dalam HTML (live)
 
 - Sebab: Google membaca `/pay` pada 29 Dis tetapi belum mengindeksnya; HTML halaman nipis (140-190 patah perkataan). Punca sebenar tidak dinyatakan Google, jadi ini bukan jaminan.
 - `make_pages.py` kini membuka setiap halaman dalam Edge/Chrome, membaca tajuk dan ayat pertama setiap kad, dan menyimpannya dalam `data/page_text.json` (dijana, jangan edit tangan). Tanpa pelayar, skrip berhenti tanpa menulis apa-apa.
 - `sitemap.xml` ada `lastmod`: tarikh teks halaman itu sendiri berubah, bukan tarikh skrip dijalankan.
-- Audit membandingkan setiap soalan dan jawapan dalam fail dengan kad yang dilukis (diuji dengan ayat yang sengaja dirosakkan). Belum teruji: larian kemas kini data berjadual dengan langkah ini.
-- Search Console (2 Jan 2027, seluruh brodynhq.com): 7 diindeks, 24 Discovered, 1 Crawled (`/pay`), 1 redirect. Semak semula sekitar 16 Jan.
+- Audit membandingkan setiap soalan dan jawapan dalam fail dengan kad yang dilukis (diuji dengan ayat yang sengaja dirosakkan). Larian "Update data" 53299714862 (2 Jan 2027, tanpa data baharu) lulus: fail yang dijana di GitHub sama dengan yang di-commit. Dengan data baharu sebenar: belum teruji.
+- Search Console (2 Jan 2027, seluruh brodynhq.com): 7 diindeks, 24 Discovered, 1 Crawled (`/pay`), 1 redirect. User minta pengindeksan `/pay` dan enam halaman BM (`/ms`, me, constituencies, pay, jobs, states) pada 2 Jan. Semak semula sekitar 16 Jan; jangan minta semula sebelum itu.
 
 ### 2027-01-02: v96, kotak sektor menunggu umur (live)
 
