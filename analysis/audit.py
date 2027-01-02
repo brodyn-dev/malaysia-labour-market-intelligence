@@ -586,22 +586,24 @@ async function paletteScenario(doc, win, lang, w) {
     if (!ch || ch.textContent.trim() !== name) add("palette: Enter opened another chart", tag + " '" + name + "'");
     else if (!cr.height || cr.top < 0 || cr.top > win.innerHeight / 2) add("palette: the chosen chart is not in view", tag + " " + Math.round(cr.top));
   }
-  // Every state and district is found by its name, and picking one shows its own figures.
+  // Every state, district, parliamentary seat and state seat is found by its name, and picking one shows its own figures.
   var ask = async function (q) { if (doc.querySelector(".pal-scrim").hidden) { doc.dispatchEvent(new win.KeyboardEvent("keydown", {key: "k", ctrlKey: true, bubbles: true})); await wait(200); } inp.value = q; fire(win, inp, "input"); return [].map.call(doc.querySelectorAll(".pal-opt"), function (o) { return [o.querySelector(".pal-l"), o.querySelector(".pal-k")].map(function (x) { return x ? x.textContent : ""; }).join("|"); }); };
   var inView = function (el) { var r = el && el.getBoundingClientRect(); return r && r.height && r.top >= 0 && r.bottom <= win.innerHeight; };
   if (w === CFG.widths[0]) {
     var short = function (s) { return s.replace("W.P. ", ""); }, lost = [];
     for (var s of win.LM.rows("an_state_latest")) if (!(await ask(short(s.state))).includes(short(s.state) + "|" + win.LM.t("State", "Negeri"))) lost.push(s.state);
     for (var d of win.LM.rows("an_household_district")) if (!(await ask(d.district + " " + short(d.state))).includes(d.district + "|" + short(d.state)) || !(await ask(d.district)).includes(d.district + "|" + short(d.state))) lost.push(d.district);
+    for (var sets of [["an_con_parlimen", win.LM.t("Parliament, ", "Parlimen, ")], ["an_con_dun", "DUN, "]]) for (var c of win.LM.rows(sets[0])) if (!(await ask(c.area.replace(/^[PN]\.\d+\s*/, ""))).includes(c.area + "|" + sets[1] + short(c.state))) lost.push(c.area);
     if (lost.length) add("palette: places not found", tag + " " + lost.slice(0, 5));
   }
-  for (var place of [["penang", "Pulau Pinang"], ["kota bharu", "Kota Bharu"]]) {
+  for (var place of [["penang", "Pulau Pinang"], ["kota bharu", "Kota Bharu"], ["p108", "Shah Alam"], ["buloh kasap", "N.01 Buloh Kasap"]]) {
+    win.location.hash = "#/overview"; await wait(CFG.settle); // so that the layout check sees the box, not the last answer behind it
     await ask(place[0]); layoutChecks(doc, win, "palette-" + place[0] + "/" + tag);
     inp.dispatchEvent(new win.KeyboardEvent("keydown", {key: "Enter", bubbles: true})); await wait(600);
-    var got = place[0] === "penang" ? doc.querySelector("tr.found th") : doc.querySelector(".finder-out thead th:nth-child(2)");
+    var got = /penang|kasap/.test(place[0]) ? doc.querySelector("tr.found th") : doc.querySelector(".finder-out thead th:nth-child(2)");
     if (!got || got.textContent !== place[1]) add("palette: picking a place did not show its figures", tag + " " + place[0]);
     else if (!inView(got)) add("palette: the chosen place is not in view", tag + " " + place[0]);
-    if (/penang|bharu/i.test(win.location.href)) add("palette: the chosen place reached the address", tag);
+    if (/penang|bharu|p108|shah|kasap/i.test(win.location.href)) add("palette: the chosen place reached the address", tag);
   }
   win.location.hash = "#/overview"; await wait(CFG.settle);
 }

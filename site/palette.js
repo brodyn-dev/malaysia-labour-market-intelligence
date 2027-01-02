@@ -1,4 +1,4 @@
-/* Command palette: Ctrl+K, Cmd+K or "/" opens a search box that jumps to a page, a state or district, a chart or a setting.
+/* Command palette: Ctrl+K, Cmd+K or "/" opens a search box that jumps to a page, a state, district or seat, a chart or a setting.
  * Plain DOM, textContent only. Combobox and listbox pattern: focus stays in the input, the arrows move the active option.
  * Nothing typed here is stored or put in the address. */
 (function () {
@@ -23,6 +23,8 @@
     "Johor Bahru": "jb baru baharu", "Kota Bharu": "kb bahru baru baharu", "Kota Kinabalu": "kk", "Ulu Langat": "hulu", "Ulu Selangor": "hulu", Maradong: "meradong",
   };
 
+  const CODE = /^[PN]\.\d+\s*/; // "P.140 Segamat"
+
   const norm = (x) => String(x).toLowerCase();
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const click = (id) => { const b = document.getElementById(id); if (b) b.click(); };
@@ -34,13 +36,17 @@
     }));
     // Places are listed once something is typed. A state opens its row in the table of states, a district its answer in "Find my district".
     const places = t("States and districts", "Negeri dan daerah"), short = (s) => s.replace("W.P. ", "");
-    const place = (icon, label, hint, words, run) => out.push({ place: true, kind: places, icon, label, hint, names: norm(label + " " + (ALIAS[label] || "")), words: norm(words + " " + hint), run });
+    const place = (icon, label, hint, words, run, kind = places) => { const name = label.replace(CODE, ""); out.push({ place: true, kind, icon, label, hint, names: norm(label + " " + (ALIAS[name] || "") + " " + label.slice(0, label.length - name.length).replace(".", "")), words: norm(words + " " + hint), run }); };
     LM.rows("an_state_latest").forEach((r) => place("states", short(r.state), t("State", "Negeri"), "state negeri", () => openState(short(r.state))));
     LM.rows("an_household_district").forEach((r, i) => place("districts", r.district, short(r.state), "district daerah " + (ALIAS[short(r.state)] || ""), () => openDistrict(i)));
     // Charts are found by their title in either language and listed once something is typed.
     LM.routes.forEach((r) => ((LM.CHARTS || {})[r.id] || []).forEach(([en, ms], i) => {
       out.push({ chart: true, kind: t("Charts and tables", "Carta dan jadual"), icon: r.id, label: t(en, ms), other: t(ms, en), hint: t(r.en, r.ms), run: () => LM.go(LM.href(r.id) + "#c" + (i + 1)) });
     }));
+    // Seats come after the charts: many share a word with one ("Paya" and "pay"), and a seat's own name finds little else.
+    const seats = t("Parliament and DUN seats", "Kawasan Parlimen dan DUN"), P = LM.rows("an_con_parlimen");
+    P.forEach((r, i) => place("constituencies", r.area, t("Parliament, ", "Parlimen, ") + short(r.state), "parliament parlimen seat kawasan", () => openSeat(i), seats));
+    LM.rows("an_con_dun").forEach((r) => place("constituencies", r.area, "DUN, " + short(r.state), "state seat kawasan", () => openSeat(P.findIndex((p) => p.state === r.state && p.area === r.parliament), r.area), seats));
     const dark = LM.theme === "dark";
     out.push({ kind: acts, icon: dark ? "sun" : "moon", label: dark ? t("Switch to light theme", "Tukar ke tema cerah") : t("Switch to dark theme", "Tukar ke tema gelap"), words: "theme dark light mode tema gelap cerah", run: () => click("btn-theme") });
     out.push({ kind: acts, icon: "language", label: LM.lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu", words: "language bahasa english melayu BM EN", run: () => click("btn-lang") });
@@ -57,12 +63,22 @@
     box.scrollTop = Math.max(0, row.offsetTop - (box.clientHeight - row.offsetHeight) / 2);
     head.focus({ preventScroll: true });
   }
-  function openDistrict(i) {
-    LM.go(LM.href("districts"));
-    const pick = document.getElementById("find-district");
-    if (!pick) return;
+  const openDistrict = (i) => answer("districts", "find-district", i);
+  /** A state seat (DUN) has no answer of its own: it opens the parliamentary seat around it, at its own row. */
+  function openSeat(i, dun) {
+    const box = answer("constituencies", "find-seat", i), head = box && dun && [...box.querySelectorAll("tbody th")].find((th) => th.textContent === dun);
+    if (!head) return;
+    head.parentElement.classList.add("found"); head.tabIndex = -1;
+    head.scrollIntoView({ block: "center" }); head.focus({ preventScroll: true });
+  }
+  // Opens a page with one choice already made in its "Find my ..." box.
+  function answer(page, id, i) {
+    LM.go(LM.href(page));
+    const pick = document.getElementById(id);
+    if (!pick) return null;
     pick.value = String(i); pick.dispatchEvent(new Event("change", { bubbles: true }));
     pick.closest(".finder").scrollIntoView({ block: "start" }); pick.focus({ preventScroll: true });
+    return pick.closest(".finder");
   }
 
   // Where a typed word sits in a chart title: 0 starts a word, 1 inside a word, 2 only in the other language, -1 nowhere. Short words must start a word, so "men" does not find "employment".
@@ -112,7 +128,7 @@
     if (!shown.length) {
       const e = el("li", "pal-empty", titles === "wait" ? t("Loading the chart titles\u2026", "Memuatkan tajuk carta\u2026")
         : titles === "fail" ? t("The chart titles could not be loaded, so only page and place names were searched. Close this box and open it again to retry.", "Tajuk carta tidak dapat dimuatkan, jadi hanya nama halaman dan tempat dicari. Tutup kotak ini dan buka semula untuk mencuba lagi.")
-        : t("No chart, page, state or district matches. Try another word, such as women, poverty or Kelantan. Towns are not listed: try the district.", "Tiada carta, halaman, negeri atau daerah yang sepadan. Cuba perkataan lain, seperti wanita, kemiskinan atau Kelantan. Nama bandar tiada dalam senarai: cuba nama daerahnya."));
+        : t("No chart, page or place matches. Try another word, such as women, poverty or Kelantan. Towns are not listed: try the district or parliamentary seat.", "Tiada carta, halaman atau tempat yang sepadan. Cuba perkataan lain, seperti wanita, kemiskinan atau Kelantan. Nama bandar tiada dalam senarai: cuba nama daerah atau kawasan Parlimennya."));
       e.setAttribute("role", "presentation"); list.appendChild(e);
     }
     setActive(Math.min(active, Math.max(shown.length - 1, 0)));
