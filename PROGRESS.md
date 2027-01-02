@@ -30,7 +30,7 @@
 | Pendaftaran SSM Brodyn Enterprise | Sah hingga 27 Sep 2027; user perlu perbaharui |
 | Kemas kini berjadual | Disahkan jalan: larian `schedule` 24-27 Dis 2026 semua lulus, tapi sekitar 08:46-09:10 UTC, bukan 02:17 (punca belum disiasat) |
 | Laluan commit bot dengan data DOSM baharu | Diuji 28 Dis 2026 (`dd37691`, PPI dan MEI). Larian gagal jika kita push ke analysis/, data/ atau site/ semasa ia berjalan: jalankan semula |
-| Telefon sebenar: gambar kongsi (v94: teks muat penuh?), pratonton pautan di WhatsApp/LinkedIn, butang kongsi, pasang PWA/service worker; pembaca skrin; cetak; bar atas telefon versi 67 (terutama iPhone); butang bawah carta versi 54 (Kongsi terus ke aplikasi, Gambar, Data, Petik); carian tajuk carta (v85); penanda penapis dan Carta 10 di Gaji mengikut kumpulan (v86) | Belum diuji (`docs/manual-test.md`) |
+| Telefon sebenar: gambar kongsi (v94: teks muat penuh?), pratonton pautan di WhatsApp/LinkedIn, butang kongsi, pasang PWA/service worker; pembaca skrin; cetak dan simpan PDF "Di mana kedudukan saya?" (v98); bar atas telefon versi 67 (terutama iPhone); butang bawah carta versi 54 (Kongsi terus ke aplikasi, Gambar, Data, Petik); carian tajuk carta (v85); penanda penapis dan Carta 10 di Gaji mengikut kumpulan (v86) | Belum diuji (`docs/manual-test.md`) |
 | Produktiviti (dinyahflasi GDP) vs gaji (CPI) tak setara sepenuhnya | Kaveat kekal |
 | D07-D09: siri bulanan lebih tinggi daripada suku tahun/tahunan | Punca hampir pasti (A35): fail tahunan guna asas penduduk baharu dari 2020, bulanan/suku tahun dari 2024. Belum disahkan DOSM; jangan campur frekuensi |
 | D13, D14, D16, D17: ketakpadanan kecil/lama | Direkod dalam `data/checks.csv` |
